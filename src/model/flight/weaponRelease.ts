@@ -1,10 +1,11 @@
 import type { GameContent, Vec } from "../../data/types.ts";
 import { weaponAt, type WeaponDefinition } from "../../data/weaponCatalog.ts";
 import { nosePoint } from "../nose.ts";
-import { planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
+import { pelletVariation, planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { type ImpactFamily, impactFamily } from "../weaponImpacts.ts";
 import { AMMO_PER_ATTACK, ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
+import { flightEncounterSeed } from "../world/index.ts";
 import { flightAudio } from "./flightAudio.ts";
 
 type Strike = (
@@ -89,6 +90,8 @@ export function releaseFriendlyVolley(
   events: FlightEvent[],
   shooter: "ada" | "ally" = "ada",
 ): PlayerVolley {
+  const seed = flightEncounterSeed(flight);
+  const firstId = flight.nextId;
   const volley = planPlayerVolley(definition, {
     aim,
     baseDamage: content.tuning.flight.playerShotDamage,
@@ -96,6 +99,7 @@ export function releaseFriendlyVolley(
     baseSpeed: content.tuning.flight.projectileSpeed,
     inheritedVelocity,
     origin,
+    pelletVariation: (index) => pelletVariation(seed, `shot:${firstId + index}`),
     viewportWidth,
   });
   for (const { delay, ...projectile } of volley.projectiles) {

@@ -672,24 +672,28 @@ describe("integrated combat", () => {
     expect(flight.shots).toHaveLength(first);
     const queued = flight.pendingPellets!;
     expect(queued).toHaveLength(second + last);
-    expect(queued[0]!.delay).toBeCloseTo(0.05, 12);
-    expect(queued.at(-1)!.delay).toBeCloseTo(0.11, 12);
+    expect(queued[0]!.delay).toBeCloseTo(0.02, 12);
+    expect(queued.at(-1)!.delay).toBeCloseTo(0.05, 12);
     for (const { shot } of queued) {
       expect(shot.enemy).toBe(true);
       expect(shot.effectFamily).toBe("pellet");
       expect(shot.damage).toBeCloseTo(
         CONTENT.tuning.flight.playerShotDamage * fireDamageRatio(profile),
       );
-      expect(shot.life * profile.projectileSpeed).toBeCloseTo(WEAPON_REACH.enemy.scattershot, 12);
+      // A pellet's life covers the reach at its own speed, which varies by up to 3%.
+      const ownSpeed = WEAPON_REACH.enemy.scattershot / shot.life;
+      expect(Math.abs(ownSpeed / profile.projectileSpeed - 1)).toBeLessThanOrEqual(0.03);
+      expect(shot.fade?.projectedRange).toBe(WEAPON_REACH.enemy.scattershot);
       expect(shot.fade?.fadeStartFraction).toBe(0.65);
     }
+    expect(new Set(queued.map(({ shot }) => shot.life)).size).toBe(queued.length);
     const middle = queued.slice(0, second).map(({ shot }) => shot.id);
     const final = queued.slice(second).map(({ shot }) => shot.id);
-    stepFlight(CONTENT, 0.049, idle, flight);
+    stepFlight(CONTENT, 0.019, idle, flight);
     expect(flight.shots).toHaveLength(first);
     stepFlight(CONTENT, 0.001, idle, flight);
     expect(flight.shots.slice(first).map(({ id }) => id)).toEqual(middle);
-    stepFlight(CONTENT, 0.06, idle, flight);
+    stepFlight(CONTENT, 0.03, idle, flight);
     expect(flight.shots.slice(first + second).map(({ id }) => id)).toEqual(final);
     expect(flight.pendingPellets).toBeUndefined();
   });

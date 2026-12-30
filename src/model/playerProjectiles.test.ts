@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { FINAL_UPGRADE_LEVEL } from "../data/upgradeLevels.ts";
-import { WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
-import { planPlayerVolley, projectileOpacity, type VolleyContext } from "./playerProjectiles.ts";
+import { PELLET_VARIATION, WEAPON_CATALOG, weaponAt } from "../data/weaponCatalog.ts";
+import {
+  pelletVariation,
+  planPlayerVolley,
+  projectileOpacity,
+  type VolleyContext,
+} from "./playerProjectiles.ts";
 
 const LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
 const context: VolleyContext = {
@@ -71,8 +76,8 @@ describe("pure player projectile volleys", () => {
       const scatter = weaponAt("scattershot", level);
       const delays = planPlayerVolley(scatter, context).projectiles.map((shot) => shot.delay ?? 0);
       expect(delays).toEqual(delays.toSorted((a, b) => a - b));
-      expect([...new Set(delays)]).toEqual([0, 0.06, 0.12]);
-      const [first, second, third] = [0, 0.06, 0.12].map((delay) =>
+      expect([...new Set(delays)]).toEqual([0, 0.03, 0.06]);
+      const [first, second, third] = [0, 0.03, 0.06].map((delay) =>
         scatter.anglesDegrees.filter((_, index) => delays[index] === delay),
       );
       evenly(first!, 30);
@@ -86,6 +91,39 @@ describe("pure player projectile volleys", () => {
       expect(scatter.rangeWorld).toBe(150);
     },
   );
+
+  it("varies each pellet evenly within its limits, from its own id alone", () => {
+    const pellets = Array.from({ length: 2000 }, (_, index) =>
+      pelletVariation(173, `shot:${index}`),
+    );
+    const { degrees, speedShare } = PELLET_VARIATION;
+    for (const [values, limit] of [
+      [pellets.map((pellet) => pellet.degrees), degrees],
+      [pellets.map((pellet) => pellet.speedRatio - 1), speedShare],
+    ] as const) {
+      expect(Math.max(...values)).toBeLessThanOrEqual(limit);
+      expect(Math.min(...values)).toBeGreaterThanOrEqual(-limit);
+      expect(Math.max(...values)).toBeGreaterThan(0.9 * limit);
+      expect(Math.min(...values)).toBeLessThan(-0.9 * limit);
+      const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+      expect(Math.abs(mean)).toBeLessThan(0.05 * limit);
+    }
+    expect(pelletVariation(173, "shot:7")).toEqual(pellets[7]);
+    expect(pelletVariation(174, "shot:7")).not.toEqual(pellets[7]);
+  });
+
+  it("flies a faster and a slower pellet the same reach", () => {
+    for (const speedRatio of [0.97, 1.03]) {
+      const [shot] = planPlayerVolley(WEAPON_CATALOG.scattershot[0], {
+        ...context,
+        pelletVariation: () => ({ degrees: 2, speedRatio }),
+      }).projectiles;
+      const speed = Math.hypot(shot!.velocity.x, shot!.velocity.y);
+      expect(speed).toBeCloseTo(400 * speedRatio, 9);
+      expect(speed * shot!.life).toBeCloseTo(150, 9);
+      expect(shot!.fade!.initialLife).toBe(shot!.life);
+    }
+  });
 
   it("keeps laser and scatter fans at their visible offsets for cardinal and diagonal world headings", () => {
     const cases = [

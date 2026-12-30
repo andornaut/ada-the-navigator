@@ -1,7 +1,7 @@
 import type { Vec } from "../data/types.ts";
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
 import type { FireIntent } from "./ai/index.ts";
-import { projectileReach } from "./playerProjectiles.ts";
+import { fanHeading, type PelletVariation, projectileReach } from "./playerProjectiles.ts";
 
 interface EnemyProjectileContext {
   readonly baseLifetime: number;
@@ -11,6 +11,14 @@ interface EnemyProjectileContext {
 }
 
 type EnemyRay = Readonly<Pick<FireIntent, "aim" | "origin">>;
+
+/** An enemy pellet's fire with its random change of angle and speed; its reach stays. */
+export function variedPellet<Fire extends Pick<FireIntent, "aim" | "speed">>(
+  { degrees, speedRatio }: PelletVariation,
+  fire: Fire,
+): Fire {
+  return { ...fire, aim: fanHeading(fire.aim, degrees), speed: fire.speed * speedRatio };
+}
 
 /**
  * Captures a traveling shot's world velocity and reach once per launch: a shared weapon's shot

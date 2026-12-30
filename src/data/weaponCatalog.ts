@@ -90,7 +90,9 @@ const fan = (count: number, spread: number) =>
 
 // Each baseline holds one weapon's values shared by its levels.
 const MULTI_LASER_SPREAD = 8;
-const SCATTER_ROW_SECONDS = 0.06;
+const SCATTER_ROW_SECONDS = 0.03;
+/** The most a pellet's angle and speed change either way (gameplay/rules.md "Flight and combat"). */
+export const PELLET_VARIATION = { degrees: 2, speedShare: 0.03 } as const;
 
 function scatterRows(first: number, middle: number, last: number) {
   const rows = [fan(first, 30), fan(middle, 15), last === 1 ? [0] : fan(last, 4)];

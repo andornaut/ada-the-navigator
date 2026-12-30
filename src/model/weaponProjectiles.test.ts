@@ -483,7 +483,9 @@ describe("integrated weapon projectiles", () => {
     const { flight } = launched("scattershot");
     flight.facing = { x: 1, y: 0 };
     stepFlight(CONTENT, 0.001, { ...idle, aim: { x: 1, y: 0 }, viewportWidth: 720 }, flight);
-    const center = flight.shots.find((shot) => Math.abs(shot.velocity.y) < 0.000001)!;
+    const center = flight.shots.toSorted(
+      (a, b) => Math.abs(a.velocity.y) - Math.abs(b.velocity.y),
+    )[0]!;
     expect(center.projectile).toBe("dot");
     flight.shots = [center];
     delete flight.pendingPellets;
@@ -538,9 +540,9 @@ describe("integrated weapon projectiles", () => {
       const final = queued.slice(second).map(({ shot }) => shot);
 
       for (const [dt, count] of [
-        [0.049, first],
+        [0.019, first],
         [0.001, first + second],
-        [0.059, first + second],
+        [0.029, first + second],
         [0.001, first + second + third],
       ] as const) {
         stepFlight(CONTENT, dt, idle, flight);

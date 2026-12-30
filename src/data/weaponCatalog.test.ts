@@ -4,7 +4,7 @@ import { gameplayDoc, markdownTable, namedRow, tableRecords } from "../testing/m
 import { scatterRowCounts } from "../testing/scatterRows.ts";
 import { enemyFire } from "./enemyCatalog.ts";
 import { FINAL_UPGRADE_LEVEL } from "./upgradeLevels.ts";
-import { definitionSpeed, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
+import { definitionSpeed, PELLET_VARIATION, WEAPON_CATALOG, weaponAt } from "./weaponCatalog.ts";
 
 const RULES = gameplayDoc("rules.md");
 const LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
@@ -68,6 +68,18 @@ describe("weapon levels", () => {
   it.each(LEVELS)("takes Scattershot's three rows at level %i from rules.md", (level) => {
     const row = namedRow(RULES, `Pellets in rows one to three at level ${level}`);
     expect(scatterRowCounts(level).join(" / ")).toBe(row.Value);
+    const gap = namedRow(RULES, "Gap between the three rows of a volley").Value;
+    const delays = [...new Set(weaponAt("scattershot", level).pelletDelays)];
+    expect(delays.map((delay) => `${delay * 1000} ms`)).toEqual(["0 ms", gap, "60 ms"]);
+  });
+
+  it("takes a pellet's random change from rules.md", () => {
+    expect(`±${PELLET_VARIATION.degrees}°`).toBe(
+      namedRow(RULES, "Random change to each pellet's angle").Value,
+    );
+    expect(`±${PELLET_VARIATION.speedShare * 100}%`).toBe(
+      namedRow(RULES, "Random change to each pellet's speed").Value,
+    );
   });
 
   it.each([

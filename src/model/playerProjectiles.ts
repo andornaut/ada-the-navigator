@@ -1,8 +1,9 @@
 import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { Vec } from "../data/types.ts";
-import type { WeaponDefinition } from "../data/weaponCatalog.ts";
+import { PELLET_VARIATION, type WeaponDefinition } from "../data/weaponCatalog.ts";
 import { fromScreen, rotate, toScreen } from "../lib/index.ts";
 
 export interface VolleyContext {
@@ -13,7 +14,14 @@ export interface VolleyContext {
   /** Shooter velocity captured once at launch; omitted for existing stationary/allied fire. */
   readonly inheritedVelocity?: Vec;
   readonly origin: Vec;
+  /** The random change to the pellet at `index` in the volley; omitted, pellets fly true. */
+  readonly pelletVariation?: (index: number) => PelletVariation;
   readonly viewportWidth: number;
+}
+/** A Scattershot pellet's change of angle, and the ratio its speed is multiplied by. */
+export interface PelletVariation {
+  readonly degrees: number;
+  readonly speedRatio: number;
 }
 export interface ProjectileFade {
   readonly fadeStartFraction: number;
@@ -55,6 +63,19 @@ export function fanHeading(aim: Vec, degrees: number): Vec {
   const world = fromScreen(rotate((degrees * Math.PI) / 180, toScreen(unit)));
   const worldLength = Math.hypot(world.x, world.y);
   return { x: world.x / worldLength, y: world.y / worldLength };
+}
+
+/**
+ * The random change to the pellet with shot id `id`, Ada's or an enemy's. Each pellet has its own
+ * stream, so it shifts no other roll.
+ */
+export function pelletVariation(seed: number, id: string): PelletVariation {
+  const random = randomStream(seed, `pellet:${id}`);
+  const eitherWay = () => random() * 2 - 1;
+  return {
+    degrees: eitherWay() * PELLET_VARIATION.degrees,
+    speedRatio: 1 + eitherWay() * PELLET_VARIATION.speedShare,
+  };
 }
 
 /**
@@ -100,7 +121,6 @@ export function planPlayerVolley(
   if (!Number.isFinite(length) || length === 0) {
     return { interval, projectiles: [] };
   }
-  const speed = context.baseSpeed * definition.speedRatio;
   const damage = context.baseDamage * definition.damageRatio;
   const count = definition.anglesDegrees.length;
   const fan =
@@ -108,7 +128,10 @@ export function planPlayerVolley(
       ? { fan: { count, origin: { x: context.origin.x, y: context.origin.y } } }
       : {};
   const projectiles = definition.anglesDegrees.map((degrees, index): PlayerProjectile => {
-    const heading = fanHeading(context.aim, degrees);
+    const variation =
+      definition.projectileKind === "dot" ? context.pelletVariation?.(index) : undefined;
+    const heading = fanHeading(context.aim, degrees + (variation?.degrees ?? 0));
+    const speed = context.baseSpeed * definition.speedRatio * (variation?.speedRatio ?? 1);
     const delay = definition.pelletDelays?.[index];
     return {
       ...(definition.blastRadius === null ? {} : { blast: definition.blastRadius }),

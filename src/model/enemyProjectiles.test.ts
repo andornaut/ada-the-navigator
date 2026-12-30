@@ -4,8 +4,8 @@ import { enemyFire } from "../data/enemyCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts";
 import { fromScreen } from "../lib/index.ts";
-import { planEnemyProjectile } from "./enemyProjectiles.ts";
-import { projectileOpacity } from "./playerProjectiles.ts";
+import { planEnemyProjectile, variedPellet } from "./enemyProjectiles.ts";
+import { fanHeading, projectileOpacity } from "./playerProjectiles.ts";
 
 const zero = { x: 0, y: 0 };
 const unit = (point: Vec) => {
@@ -104,6 +104,24 @@ describe("enemy projectile launch", () => {
       }
     },
   );
+
+  it("flies a varied Scattershot pellet the same reach", () => {
+    const { projectileSpeed: speed, reach } = enemyFire({ level: 1, weapon: "scattershot" });
+    const fire = { ...ray({ x: 1, y: 0 }), reach, speed };
+    const varied = variedPellet({ degrees: 2, speedRatio: 1.03 }, fire);
+    const shot = planEnemyProjectile(
+      {
+        baseLifetime: 4,
+        definition: weaponAt("scattershot", 1),
+        inheritedVelocity: { x: 0, y: 0 },
+      },
+      varied,
+    );
+    const flown = Math.hypot(shot.velocity.x, shot.velocity.y);
+    expect(varied.aim).toEqual(fanHeading(fire.aim, 2));
+    expect(flown).toBeCloseTo(speed * 1.03, 9);
+    expect(flown * shot.life).toBeCloseTo(WEAPON_REACH.enemy.scattershot, 9);
+  });
 
   it("flies a Ring burst bolt a fixed 300 without inherited velocity", () => {
     const { projectileSpeed: speed, reach } = enemyFire({ level: 1, weapon: "ringBurst" });

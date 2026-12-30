@@ -44,7 +44,7 @@ import { worldFlowAt } from "../currents.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { recoverHull } from "../enemyHullRecovery.ts";
-import { planEnemyProjectile } from "../enemyProjectiles.ts";
+import { planEnemyProjectile, variedPellet } from "../enemyProjectiles.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { FRIGATE_ESCORT_ROLE, frigateEscortStation } from "../frigateEscorts.ts";
 import { encounterOf, worldRetainedPackMembers } from "../geography.ts";
@@ -53,6 +53,7 @@ import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { needleChannelContains } from "../needle/contact/index.ts";
 import { activePhantomSong, allyWing, phantomSongSpeed } from "../phantom/allies/index.ts";
+import { pelletVariation } from "../playerProjectiles.ts";
 import { questGuardAnchor, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
 import { strikeRock } from "../rockRicochet.ts";
@@ -61,6 +62,7 @@ import type { FlightEvent, FlightInput, FlightState, Shot, SpaceObject } from ".
 import { impactFamily } from "../weaponImpacts.ts";
 import {
   canonicalPosition,
+  flightEncounterSeed,
   flightWorldContext,
   worldDelta,
   worldDistance,
@@ -854,7 +856,9 @@ export function enemies(
           definition: shared,
           inheritedVelocity: launchVelocity,
         },
-        fire,
+        fire.weapon === "scattershot"
+          ? variedPellet(pelletVariation(flightEncounterSeed(flight), id), fire)
+          : fire,
       );
       const shot: Shot = {
         ...fire.origin,
