@@ -2144,7 +2144,7 @@ describe("giving ore at the hub", () => {
     expect([f.flight.cargo, f.model.state.progress[2].deposited]).toEqual([0, 45]);
     expect(f.panel.showLine).toHaveBeenLastCalledWith(
       "Quartz",
-      "Thanks, Ada! That's 45 of 60.",
+      "Thanks, Ada! That's 45 of 100.",
       "story",
     );
     expect(f.button(give)).toBeUndefined();
