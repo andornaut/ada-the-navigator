@@ -1220,16 +1220,14 @@ confirmation and handoff guidance.
 These play in flight after a dialogue page or a station closes, by the
 [Leaving lines](quests.md#leaving-lines) rule.
 
-| Action                            | Line                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| Ore given to the hub, more needed | Astra: “We gave the hub {amount} ore. We need {left} more.”                |
-| Ore given to the hub, enough      | Astra: “We gave the hub {amount} ore. That's enough for now!”              |
-| Mining contract turned in         | Astra: “The hub took our {amount} ore. That contract's done.”              |
-| Job accepted                      | Astra: “We've got a new job: {title}.”                                     |
-| Job dropped                       | Astra: “We've dropped that job. It's still on the board if we want it.”    |
-| Item handed over, more to do      | Astra: “We dropped off the {item}.”                                        |
-| Stardust given to a project       | Astra: “We gave {amount} Stardust to the {project}. It needs {left} more.” |
-| Project fully funded              | Ada: “That's all the {project} needed. They can build it now!”             |
+| Action                            | Line                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------- |
+| Ore given to the hub, more needed | Astra: “We gave the hub {amount} ore. We need {left} more.”             |
+| Ore given to the hub, enough      | Astra: “We gave the hub {amount} ore. That's enough for now!”           |
+| Mining contract turned in         | Astra: “The hub took our {amount} ore. That contract's done.”           |
+| Job accepted                      | Astra: “We've got a new job: {title}.”                                  |
+| Job dropped, back on a board      | Astra: “We've dropped that job. It's still on the board if we want it.” |
+| Job dropped, no board             | Astra: “We've dropped that job.”                                        |
 
 {left} for the hub counts to the next ore goal. Story steps have their own lines:
 
