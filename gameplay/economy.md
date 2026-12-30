@@ -716,7 +716,8 @@ Stardust. Phantom has no community projects. Show the project pane only when
 the galaxy has an unlocked, nonempty project catalog. Jobs and Community
 projects are separate Station tabs, each opening its own page; the
 Projects tab appears once the galaxy's projects unlock, so Phantom never shows
-it.
+it. The Projects tab and the Donate button carry a heart icon. While the galaxy has an unfunded project,
+the tab's button is pink; once all are funded, it has the other tabs' colour.
 
 | Tab      | Footer label | Page title         |
 | -------- | ------------ | ------------------ |
