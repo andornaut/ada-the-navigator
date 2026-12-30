@@ -1515,6 +1515,7 @@ rules.
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Completionist       | Reach 100% mapped in all six galaxies.                        |
 | Port of Call        | Dock at 20 different stations.                                |
+| Finders Keepers     | Salvage 25 wrecks.                                            |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
@@ -1526,6 +1527,8 @@ rules.
 | Seasoned Pilot      | Defeat 100 enemies.                                           |
 | Veteran Navigator   | Defeat 1,000 enemies.                                         |
 | Second Wind         | Recharge from 10% shields or lower to full during one flight. |
+| Not a Scratch       | Defeat a frigate without taking a hit.                        |
+| Three for One       | Defeat 3 enemies with one Heavy Missile.                      |
 | Still Flying        | Make 25 emergency returns after shield failure.               |
 | Master Miner        | Collect 5,000 ore.                                            |
 
@@ -1639,6 +1642,19 @@ full in that flight. Continue preserves the attempt. Shield failure, a
 return to Earth or a new galaxy flight ends the attempt. A full shield from
 launching or changing equipment does not complete it.
 
+Finders Keepers counts each environmental wreck once, when Scan recovers its
+loot. A repeat Scan of the same wreck adds nothing. Keep the lifetime total through
+Continue, Restart and galaxy reset. An older save without a count starts at zero.
+
+Not a Scratch follows one frigate from the first damage Ada does to it until she
+destroys it. Any hit on Ada in that time, from any enemy, ends the attempt with
+that frigate, and so does the end of the flight. A hit that a cheat absorbs still
+counts as a hit. A frigate that an ally or a rock destroys does not qualify.
+
+Three for One needs one Heavy Missile fired by Ada to destroy three enemies, by its
+impact and its blast together. An enemy counts here as it does for Seasoned Pilot.
+Defeats from different missiles do not add up.
+
 Still Flying counts one emergency return when shield depletion ends Ada’s
 flight. Voluntary returns to Earth, low shields and resuming the emergency
 scene do not add to the count. Keep the lifetime total through Continue and
@@ -1681,6 +1697,7 @@ Preserve urgent dialogue priority.
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Completionist       | Six maps filled in. I think that calls for six treats, Penny.              |
 | Port of Call        | Twenty stations. Penny’s already picked her favorite welcome mat.          |
+| Finders Keepers     | Twenty-five wrecks searched. Penny calls it fetch.                         |
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
 | Back for More       | Three different runs. Penny packs for all of them now.                     |
@@ -1692,6 +1709,8 @@ Preserve urgent dialogue priority.
 | Seasoned Pilot      | A hundred enemies down. You’ve gotten good at keeping us safe.             |
 | Veteran Navigator   | A thousand enemies down. I still remember the first time we flew together. |
 | Second Wind         | Shields full again. You can let go of the seat now, Penny.                 |
+| Not a Scratch       | A whole frigate, and not one hit on us. Penny never even ducked.           |
+| Three for One       | One missile, three down. I had to count twice.                             |
 | Still Flying        | Twenty-five emergency jumps. Penny still takes the good seat.              |
 | Master Miner        | Five thousand ore. Penny, that’s more rocks than you’ve brought home.      |
 
@@ -1727,6 +1746,7 @@ entry showed “{have} of {need}”. Every other unlocked entry shows no count.
 | Stronghold Breaker                      |
 | Cartographer                            |
 | Port of Call                            |
+| Finders Keepers                         |
 | Reliable Hand                           |
 | Back for More                           |
 | Seasoned Pilot                          |
@@ -1747,6 +1767,7 @@ unlocked achievement stays unlocked when a total changes.
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
 | Completionist      | Galaxies ever 100% mapped, of 6                          |
 | Port of Call       | Distinct stations Ada has docked at, of 20               |
+| Finders Keepers    | Lifetime wrecks salvaged, of 25                          |
 | Reliable Hand      | Lifetime completed station jobs, of 10                   |
 | Back for More      | Distinct completed repeatable activities, of 3           |
 | Clear Skies        | Of those four captains, how many are defeated            |
