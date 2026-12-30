@@ -116,7 +116,8 @@ export function heldStorySave({ earlier = [], page, reference }, edit = () => {}
   model.start();
   const document = model.saveDocument();
   edit(document);
-  let position = storyStart(resolveStoryScene(STORY_CONTEXT, reference));
+  const holodisks = Object.values(document.progress).filter(({ holodisk }) => holodisk).length;
+  let position = storyStart(resolveStoryScene({ ...STORY_CONTEXT, holodisks }, reference));
   for (let left = position.scene.pages.length; position.page !== page && left > 0; left--) {
     position = advance(position) ?? position;
   }
@@ -146,6 +147,17 @@ function glowRuns() {
       ? [{ background, steps: transition.steps }]
       : [];
   });
+}
+
+/** A save of Sunflower's flight as its holodisk goes in, held on the moment's first page. */
+export function holodiskMomentSave() {
+  const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+  Object.assign(model.state, { prologueSeen: true, started: true });
+  model.state.progress[1].opened = true;
+  model.startGalaxy(1);
+  model.recoverHolodisk();
+  assert.equal(model.storyView?.page.id, "holodisk:0", "The holodisk goes in");
+  return model.save();
 }
 
 /** The page's placement in logical px of the view, and the CSS px scale. */
@@ -337,11 +349,7 @@ export function storyCaptures(ctx) {
   // The memory celebration on the phone: the glow on each Astra page, then the burst at set times
   // from leaving the last, as memory-celebration-<step>.png.
   async function memoryCelebration() {
-    const { edit, reference } = ABOARD_PAGES.holodisk;
-    const page = await ctx.openHome(
-      heldStorySave({ page: "holodisk:0", reference }, selecting(1, edit)),
-      { viewport: views.phone.viewport },
-    );
+    const page = await ctx.openHome(holodiskMomentSave(), { viewport: views.phone.viewport });
     await pauseClock(page);
     await ctx.phoneInsets();
     await page.clock.resume();
@@ -349,16 +357,18 @@ export function storyCaptures(ctx) {
     await page.locator(".ada-story-ship:not([hidden])").waitFor({ state: "attached" });
     await fieldDrawn(page);
     await page.waitForTimeout(HOLODISK_SETTLE_MS + 900);
-    const next = page.locator(".ada-story-controls button >> visible=true").last();
+    // The shaking page never holds still for a pointer, so its button is clicked directly.
+    const next = () =>
+      page.locator('[data-action="story-next"]').evaluate((button) => button.click());
     await inTurn(["insert", "restored", "growth", "memory"], async (step) => {
       await page.waitForTimeout(1200);
       await ctx.pageShot(`memory-celebration-${step}.png`);
       if (step !== "memory") {
-        await next.click();
+        await next();
       }
     });
     await pauseClock(page);
-    await next.evaluate((button) => button.click());
+    await next();
     await inTurn([300, 550, 700, 880, 1150, 1350, 1550, 2100], async (at) => {
       const from = await page.evaluate(() => Number(document.body.dataset.at ?? 0));
       await page.clock.runFor(at - from);
