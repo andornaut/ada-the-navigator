@@ -10,8 +10,6 @@ export type DeferredFlightAchievement = (typeof DEFERRED_FLIGHT_ACHIEVEMENTS)[nu
 export type AchievementGoal =
   | { readonly kind: "prologue" }
   | { readonly kind: "differentReplay" }
-  /** Landmarks charted in the galaxy with the most charted, of that galaxy's landmarks. */
-  | { readonly kind: "chartOne" }
   /** Landmarks charted across all six galaxies, of all their landmarks. */
   | { readonly kind: "chartAll" }
   | { readonly kind: "saleableCharts"; readonly need: number }
@@ -101,15 +99,8 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     condition: "Collect 50 saleable charts across all galaxies.",
     counted: true,
     goal: { kind: "saleableCharts", need: 50 },
+    // "cartographer" is a retired badge's id: saves that hold it must not show this one unlocked.
     id: "chartCollector",
-    name: "Chart Collector",
-  },
-  {
-    astra: "You charted every landmark in this galaxy.",
-    condition: "Chart every landmark in one galaxy.",
-    counted: true,
-    goal: { kind: "chartOne" },
-    id: "cartographer",
     name: "Cartographer",
   },
   {
@@ -134,7 +125,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     counted: true,
     goal: { kind: "mapAll" },
     id: "sixFullCircles",
-    name: "Six Full Circles",
+    name: "Completionist",
   },
   {
     astra: "Twenty stations. Penny’s already picked her favorite welcome mat.",

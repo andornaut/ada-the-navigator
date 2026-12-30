@@ -377,24 +377,6 @@ export function achievementProgress(
         ),
         need: goal.need,
       };
-    case "chartOne": {
-      const galaxies = Object.keys(totals.landmarks)
-        .map(Number)
-        .filter((galaxy) => (totals.landmarks[galaxy] ?? 0) > 0);
-      if (galaxies.length === 0) {
-        return { have: 0, need: 0 };
-      }
-      // The galaxy with the most charted, nearest to done on a tie.
-      const best = galaxies.reduce((a, b) => {
-        const order =
-          charted(totals, achievements, b) - charted(totals, achievements, a) ||
-          (totals.landmarks[a] ?? 0) -
-            charted(totals, achievements, a) -
-            ((totals.landmarks[b] ?? 0) - charted(totals, achievements, b));
-        return order > 0 ? b : a;
-      });
-      return { have: charted(totals, achievements, best), need: totals.landmarks[best] ?? 0 };
-    }
     case "chartAll": {
       const galaxies = GALAXY_NUMBERS;
       const need = galaxies.every((galaxy) => (totals.landmarks[galaxy] ?? 0) > 0)
@@ -529,14 +511,6 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   builder: counted,
   captain: counted,
   chartAll: counted,
-  chartOne: {
-    // Any one galaxy fully charted, not only the one the card counts.
-    holds: ({ achievements, totals }) =>
-      Object.entries(totals.landmarks).some(
-        ([galaxy, total]) => total > 0 && charted(totals, achievements, Number(galaxy)) >= total,
-      ),
-    scopes: ["game"],
-  },
   defeats: counted,
   differentReplay: counted,
   dockedStations: counted,

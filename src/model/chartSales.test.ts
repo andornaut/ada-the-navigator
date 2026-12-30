@@ -749,7 +749,7 @@ describe("chart sales", () => {
     }
   });
 
-  it("unlocks Chart Collector on the fiftieth actual saleable chart, once", () => {
+  it("unlocks Cartographer on the fiftieth actual saleable chart, once", () => {
     const model = flying();
     const prior = landmarkSites({}, 2)
       .slice(0, 49)

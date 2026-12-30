@@ -918,7 +918,7 @@ describe("jobs in play", () => {
     expect(model.state.progress[1].charted).not.toContain(held.target.id);
     model.interact();
     expect(model.state.progress[1].charted).toContain(held.target.id);
-    // Charting and the completed job count toward Cartographer and Helping Hand.
+    // Charting and the completed job count toward Astra's Atlas and Helping Hand.
     expect(model.state.achievements.charted[1]).toEqual([held.target.id]);
     expect(model.state.achievements.jobs).toBe(10);
     expect(model.state.achievements.unlocked).toContain("reliableHand");

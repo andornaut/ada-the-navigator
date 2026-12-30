@@ -47,8 +47,8 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 26 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 26).map(({ id }) => id)).toEqual([
+  it("lists the 25 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 25).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
@@ -56,7 +56,6 @@ describe("Gameplay's achievements", () => {
       "clearSkies",
       "strongholdBreaker",
       "chartCollector",
-      "cartographer",
       "astrasAtlas",
       "fullCircle",
       "sixFullCircles",
@@ -78,7 +77,7 @@ describe("Gameplay's achievements", () => {
     ]);
     expect(ACHIEVEMENTS).toHaveLength(31);
     expect(
-      ACHIEVEMENTS.slice(26).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(25).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -123,7 +122,6 @@ describe("Gameplay's achievements", () => {
       "clearSkies",
       "strongholdBreaker",
       "chartCollector",
-      "cartographer",
       "astrasAtlas",
       "fullCircle",
       "sixFullCircles",
@@ -149,7 +147,7 @@ describe("Gameplay's achievements", () => {
   });
 });
 
-describe("Chart Collector lifetime evidence", () => {
+describe("Cartographer lifetime evidence", () => {
   it("counts the same landmark once per galaxy and persists credit through Restart", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const first = landmarkSites({}, 1)[0]!.id;
@@ -159,11 +157,11 @@ describe("Chart Collector lifetime evidence", () => {
       model.recordAchievement({ galaxy, id: landmark, kind: "chartAcquired" });
       model.recordAchievement({ galaxy, id: landmark, kind: "chartAcquired" });
     }
-    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+    expect(view(model, "Cartographer").progress).toEqual({ have: 2, need: 50 });
     model.restart();
-    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+    expect(view(model, "Cartographer").progress).toEqual({ have: 2, need: 50 });
     model.recordAchievement({ galaxy: 1, id: first, kind: "chartAcquired" });
-    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+    expect(view(model, "Cartographer").progress).toEqual({ have: 2, need: 50 });
   });
 
   it("backfills only unsold charts in a legacy save and preserves the evidence through a galaxy reset", () => {
@@ -175,12 +173,12 @@ describe("Chart Collector lifetime evidence", () => {
     saved.achievements.charted = { 1: [saleable!.id, unproven!.id] };
     expect(saved.achievements.saleableCharts).toBeUndefined();
     const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
-    expect(view(continued, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
+    expect(view(continued, "Cartographer").progress).toEqual({ have: 1, need: 50 });
     expect(continued.state.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
     const reset = resetGalaxy(saved, 173);
     expect(reset.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
     const again = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, reset);
-    expect(view(again, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
+    expect(view(again, "Cartographer").progress).toEqual({ have: 1, need: 50 });
     expect(restoreSave(again.save())?.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
   });
 
@@ -194,7 +192,7 @@ describe("Chart Collector lifetime evidence", () => {
     saved.progress[1].charted = charts;
     saved.progress[1].unsoldCharts = charts;
     const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
-    expect(view(continued, "Chart Collector").unlocked).toBe(true);
+    expect(view(continued, "Cartographer").unlocked).toBe(true);
     expect(continued.achievementNotice).toBeUndefined();
     expect(continued.state.achievements.pendingFlightCelebrations ?? []).not.toContain(
       "chartCollector",
@@ -325,7 +323,7 @@ describe("lifetime map coverage", () => {
     }
     const model = relaunch(CONTENT, saved);
     expect(view(model, "Full Circle").unlocked).toBe(true);
-    expect(view(model, "Six Full Circles").progress).toEqual({ have: 5, need: 6 });
+    expect(view(model, "Completionist").progress).toEqual({ have: 5, need: 6 });
     expect(model.achievementNotice).toBeUndefined();
     expect(model.map?.mapped).toBe(99);
     const flight = model.state.flight!;
@@ -334,26 +332,23 @@ describe("lifetime map coverage", () => {
     flight.velocity = { x: 0, y: 0 };
     model.step(0.001, idle);
     expect(model.map?.mapped).toBe(100);
-    expect(view(model, "Six Full Circles").unlocked).toBe(true);
+    expect(view(model, "Completionist").unlocked).toBe(true);
     expect(unlocked(model).filter((id) => id === "sixFullCircles")).toHaveLength(1);
     const nextModel = relaunch(CONTENT, resetGalaxy(model.saveDocument(), 173));
-    expect(view(nextModel, "Six Full Circles").unlocked).toBe(true);
+    expect(view(nextModel, "Completionist").unlocked).toBe(true);
     expect(nextModel.state.achievements.mapped).toEqual(model.state.achievements.mapped);
     nextModel.restart();
-    expect(view(nextModel, "Six Full Circles").unlocked).toBe(true);
+    expect(view(nextModel, "Completionist").unlocked).toBe(true);
   });
 });
 
 describe("collections and helping", () => {
-  it("unlocks a completed smaller galaxy even when the card counts a larger incomplete galaxy", () => {
-    const state = newAchievements();
-    const totals = { ...achievementTotals(newGameState().progress), landmarks: { 1: 5, 2: 1 } };
-    state.charted = { 1: ["a", "b", "c", "d"], 2: ["e"] };
-    const cartographer = ACHIEVEMENTS.find(({ id }) => id === "cartographer")!;
-    expect(achievementProgress(totals, cartographer.goal, state)).toEqual({ have: 4, need: 5 });
-    expect(unlockAchievements([cartographer], totals, state, newGameState())).toEqual([
-      cartographer,
-    ]);
+  it("keeps the retired one-galaxy badge in a save without unlocking Cartographer", () => {
+    const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
+    old.achievements.unlocked = ["cartographer"];
+    const model = relaunch(CONTENT, old);
+    expect(unlocked(model)).toContain("cartographer");
+    expect(view(model, "Cartographer").unlocked).toBe(false);
   });
 
   it("retains authored unlock order, entry identity and the earned list across repeated evaluation", () => {
@@ -386,7 +381,7 @@ describe("collections and helping", () => {
     state.earnedPaints = ["classic"];
     const totals = { allies: 0, landmarks: {}, paints: 0 };
     const catalog = ACHIEVEMENTS.filter(({ goal }) =>
-      ["allies", "paints", "chartOne", "chartAll"].includes(goal.kind),
+      ["allies", "paints", "chartAll"].includes(goal.kind),
     );
     expect(catalog.length).toBeGreaterThan(0);
     expect(unlockAchievements(catalog, totals, state, newGameState())).toEqual([]);
@@ -468,17 +463,10 @@ describe("collections and helping", () => {
       model.recordAchievement({ galaxy: 2, id: site.id, kind: "landmarkCharted" });
     }
     model.recordAchievement({ id: PROJECTS[1]![0]!.id, kind: "projectFunded" });
-    expect(view(model, "Cartographer").progress).toEqual({
-      have: 3,
-      need: landmarkSites({}, 2).length,
-    });
+    expect(view(model, "Astra's Atlas").progress).toMatchObject({ have: 3 });
     expect(unlocked(model)).toEqual([]);
     expect(view(model, "Sunflower Builder").progress).toEqual({ have: 1, need: 3 });
     expect(view(model, "Cartwheel Builder").progress).toEqual({ have: 0, need: 2 });
-    for (const site of landmarkSites({}, 2).slice(3)) {
-      model.recordAchievement({ galaxy: 2, id: site.id, kind: "landmarkCharted" });
-    }
-    expect(unlocked(model)).toContain(id("Cartographer"));
   });
 
   it("counts only distinct funded ids in the local catalog, including retained lifetime ids", () => {
@@ -507,10 +495,6 @@ describe("collections and helping", () => {
       );
     const { landmarks } = achievementTotals(model.state.progress);
     expect(Object.values(landmarks)).toEqual(totals(model.state.progress));
-    for (let index = 0; index < landmarks[1]!; index++) {
-      model.recordAchievement({ galaxy: 1, id: `landmark:1:${index}`, kind: "landmarkCharted" });
-    }
-    expect(unlocked(model)).toContain(id("Cartographer"));
     const saved = model.saveDocument();
     // A seed whose layout holds a different number of landmarks.
     const seed = [1, 2, 3, 4].find(
@@ -520,7 +504,6 @@ describe("collections and helping", () => {
     expect(achievementTotals(reset.progress).landmarks[1]).toBe(
       landmarkSites({ layoutSeed: seed }, 1).length,
     );
-    expect(unlocked(relaunch(CONTENT, reset))).toContain(id("Cartographer"));
   });
 
   it("counts Astra's Atlas over all six galaxies and exposes the eligible ally total", () => {
@@ -561,14 +544,12 @@ describe("collections and helping", () => {
     recordAchievement(state, { galaxy: 2, id: "a", kind: "landmarkCharted" });
     recordAchievement(state, { galaxy: 2, id: "a", kind: "landmarkCharted" });
     recordAchievement(state, { galaxy: 2, id: "b", kind: "landmarkCharted" });
-    // The galaxy with the most charted counts: two of galaxy two's two, which completes it.
-    expect(achievementProgress(totals, goal("Cartographer"), state)).toEqual({ have: 2, need: 2 });
     expect(achievementProgress(totals, goal("Astra's Atlas"), state)).toEqual({ have: 3, need: 9 });
     game.progress[1].activityCompleted = true;
     recordCampaignAchievementFacts(state, game.progress);
     recordAchievement(state, { id: "greenhouseRing", kind: "projectFunded" });
     const names = (list: readonly { readonly name: string }[]) => list.map(({ name }) => name);
-    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual(["Cartographer"]);
+    expect(names(unlockAchievements(ACHIEVEMENTS, totals, state, game))).toEqual([]);
     game.progress[2].activityCompleted = true;
     recordCampaignAchievementFacts(state, game.progress);
     recordAchievement(state, { id: "courierSchool", kind: "projectFunded" });
