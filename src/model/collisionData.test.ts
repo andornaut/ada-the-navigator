@@ -228,7 +228,7 @@ describe("Art's collision data", () => {
       x: 0,
       y: 0,
     };
-    expect(debrisSilhouette(galaxy, traveling)).not.toBeNull();
+    expect(debrisSilhouette({ galaxy, seed: 1 }, traveling)).not.toBeNull();
   });
 
   it("gives every pickup row of pickups.json a silhouette", () => {

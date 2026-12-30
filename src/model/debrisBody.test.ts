@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { fromScreen } from "../lib/index.ts";
-import { debrisFrameOf, debrisSilhouette } from "./debrisBody.ts";
+import { debrisFrameOf, debrisSilhouette, wearsWheelRim } from "./debrisBody.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -22,29 +22,40 @@ const debris = (id: string, extra: Partial<SpaceObject> = {}): SpaceObject => ({
 describe("traveling debris as drawn", () => {
   it("draws Cartwheel's and Whirlpool's traveling debris with Art's piece silhouettes", () => {
     for (const galaxy of [2, 3] as GalaxyNumber[]) {
-      const drawn = debrisSilhouette(galaxy, debris("river:a:1,2:0"))!;
+      const drawn = debrisSilhouette({ galaxy, seed: 1 }, debris("river:a:1,2:0"))!;
       expect(drawn.frames).toHaveLength(8);
       // A broken station piece's frame may be as few as two convex parts.
       expect(drawn.frames.every((parts) => parts.length > 0)).toBe(true);
     }
     // Sunflower has no debris art, and resting or drifting debris is not traveling debris.
-    expect(debrisSilhouette(1, debris("a"))).toBeNull();
+    expect(debrisSilhouette({ galaxy: 1, seed: 1 }, debris("a"))).toBeNull();
     const resting = debris("a");
     delete resting.velocity;
-    expect(debrisSilhouette(2, resting)).toBeNull();
-    expect(debrisSilhouette(2, debris("a", { asteroid: "asteroid-m1" }))).toBeNull();
-    expect(debrisFrameOf(2, debris("a"), true, 12)).toBe(0);
+    expect(debrisSilhouette({ galaxy: 2, seed: 1 }, resting)).toBeNull();
+    expect(
+      debrisSilhouette({ galaxy: 2, seed: 1 }, debris("a", { asteroid: "asteroid-m1" })),
+    ).toBeNull();
+    expect(debrisFrameOf({ galaxy: 2, seed: 1 }, debris("a"), true, 12)).toBe(0);
     const frames = new Set(
-      Array.from({ length: 60 }, (_, i) => debrisFrameOf(2, debris("a"), false, i / 10)),
+      Array.from({ length: 60 }, (_, i) =>
+        debrisFrameOf({ galaxy: 2, seed: 1 }, debris("a"), false, i / 10),
+      ),
     );
     expect(frames.size).toBe(8);
   });
 
-  it.each([2, 3] as GalaxyNumber[])(
-    "takes a shot at its drawn edge in galaxy %i, not one just past it",
-    (galaxy) => {
-      const object = debris(`river:b:${galaxy}:0`);
-      const parts = debrisSilhouette(galaxy, object)!.frames[0]!;
+  const rimRock = Array.from({ length: 32 }, (_, index) =>
+    debris(`moving:rock:0,0:${index}`, { asteroid: "asteroid-m1", radius: 31 }),
+  ).find((rock) => wearsWheelRim({ galaxy: 2, seed: 1234 }, rock))!;
+
+  it.each([
+    ["Cartwheel debris", 2, debris("river:b:2:0")],
+    ["Whirlpool debris", 3, debris("river:b:3:0")],
+    ["a Cartwheel rock drawn as debris", 2, rimRock],
+  ] as [string, GalaxyNumber, SpaceObject][])(
+    "takes a shot at the drawn edge of %s, not one just past it",
+    (_, galaxy, object) => {
+      const parts = debrisSilhouette({ galaxy, seed: 1234 }, object)!.frames[0]!;
       const right = parts.flat().reduce((best, at) => (at.x > best.x ? at : best));
       const shot = (gap: number) => {
         const flight = createFlight(CONTENT, galaxy, 1234, { known: [] });

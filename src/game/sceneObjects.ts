@@ -88,17 +88,15 @@ import {
   type FlightState,
   hubBay,
   hubWorn,
-  MOVING_ROCK_PREFIX,
-  ORE_FIELD_ROLE,
   oreFieldOfRock,
   orePickupFrameSize,
   rockFrame,
   rockPassing,
   scenerySilhouette,
-  seededRockOre,
   shipTuning,
   type SpaceObject,
   stardustPickupFrameSize,
+  wearsWheelRim,
 } from "../model/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { framePicture } from "./framePixels.ts";
@@ -230,25 +228,6 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
 
 const DEBRIS_STONES = ASTEROID_ART.asteroids.filter(({ size }) => size === "small");
 
-const cartwheelRim = new WeakMap<SpaceObject, boolean>();
-
-/** Loose non-ore movers can wear the rim art while keeping the rock they were placed from. */
-function cartwheelWheelRim(seed: number, object: SpaceObject): boolean {
-  if (
-    !object.id.startsWith(MOVING_ROCK_PREFIX) ||
-    object.crystals !== undefined ||
-    object.role === ORE_FIELD_ROLE
-  ) {
-    return false;
-  }
-  let eligible = cartwheelRim.get(object);
-  if (eligible === undefined) {
-    eligible = seededRockOre(seed, object) === 0;
-    cartwheelRim.set(object, eligible);
-  }
-  return eligible;
-}
-
 /** Traveling debris uses its galaxy's authored pieces, or neutral stone in Sunflower. */
 export function drawTravelingDebris(
   scene: ObjectsContext,
@@ -260,7 +239,7 @@ export function drawTravelingDebris(
   if (!object.velocity || object.orbit) {
     return false;
   }
-  if (object.asteroid && (!art || flight.galaxy !== 2 || !cartwheelWheelRim(flight.seed, object))) {
+  if (object.asteroid && (!art || !wearsWheelRim(flight, object))) {
     return false;
   }
   if (!art) {

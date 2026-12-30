@@ -3,7 +3,12 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONTACT_VIEW_MARGIN, DRAW_MARGIN, WIDEST_VIEW } from "../data/screen.ts";
 import type { RockRicochet, Vec } from "../data/types.ts";
-import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
+import {
+  ASTEROID_SHAPES,
+  type AsteroidShape,
+  scenerySilhouette,
+  silhouetteArea,
+} from "./asteroids.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import {
   MOVING_ROCK_PREFIX,
@@ -18,6 +23,7 @@ import { worldDelta, wrapCoordinate } from "./world/index.ts";
 
 const RULES = CONTENT.tuning.flight.rockRicochet;
 const context: RicochetContext = {
+  drawnOf: scenerySilhouette,
   frameOf: () => 0,
   player: { x: 0, y: 0 },
   world: {},

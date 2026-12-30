@@ -19,8 +19,8 @@ export class SceneryFrames {
 
   frame(context: FrameContext, reducedMotion: boolean, object: SpaceObject): number {
     // The live debris registry is consulted on every read, including metadata replacement.
-    if (debrisSilhouette(context.galaxy, object)) {
-      return debrisFrameOf(context.galaxy, object, reducedMotion, context.time);
+    if (debrisSilhouette(context, object)) {
+      return debrisFrameOf(context, object, reducedMotion, context.time);
     }
     const shape = sceneryShape(object);
     if (!shape) {

@@ -330,6 +330,7 @@ export function moveDebris(
   }
   ricochetRocks(
     {
+      drawnOf: (rock) => motion.drawnOf(flight, rock),
       frameOf: (rock) => motion.frameOf(flight, rock),
       player: flight.player,
       world,

@@ -26,8 +26,8 @@ const rock = (): SpaceObject => ({
 });
 function reference(flight: ReturnType<typeof context>, reduced: boolean, object: SpaceObject) {
   const shape = asteroids.sceneryShape(object);
-  return debrisSilhouette(flight.galaxy, object)
-    ? debrisFrameOf(flight.galaxy, object, reduced, flight.time)
+  return debrisSilhouette(flight, object)
+    ? debrisFrameOf(flight, object, reduced, flight.time)
     : shape
       ? asteroids.rockFrame(shape, flight.seed, reduced, object.id, flight.time, object.spinStart)
       : 0;
@@ -172,7 +172,7 @@ it("never reuses a traveling-debris result across replacement of its live frame 
     y: 0,
   };
   const before = cache.frame(flight, false, object);
-  const replacement = (before + 1) % debrisSilhouette(flight.galaxy, object)!.frames.length;
+  const replacement = (before + 1) % debrisSilhouette(flight, object)!.frames.length;
   const provider = vi.spyOn(debris, "debrisFrameOf").mockReturnValue(replacement);
   expect(cache.frame(flight, false, object)).toBe(replacement);
   expect(cache.frame(flight, false, object)).toBe(replacement);

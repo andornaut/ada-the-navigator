@@ -2766,7 +2766,10 @@ stay muted but carry a light tint of color; asteroids are play objects, not
 background.
 Moving rocks are chosen from placed slot and feature rocks, including rocks in
 ordinary placement clumps, outside moving-rock exclusion zones at the densities
-in [Spawn targets](#spawn-targets). They keep their size and shape. A chosen rock has a seeded chance, in the rock value table below, to lead a
+in [Spawn targets](#spawn-targets). They keep their size and shape, except that in
+Cartwheel one without ore is drawn and hit as a
+[broken hub piece](../art/cartwheel-props.md#traveling-debris) scaled to the rock's radius,
+with the rock's HP and loot. A chosen rock has a seeded chance, in the rock value table below, to lead a
 small cluster. It rolls its follower count with equal weight across the table's
 range and pulls up to that many of the nearest eligible, unassigned slot or
 feature rocks in its own chunk within the cluster pull radius, limited by the remaining moving-rock request. Each member counts

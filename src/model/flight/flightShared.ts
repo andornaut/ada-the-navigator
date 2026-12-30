@@ -32,7 +32,7 @@ export const reducedMotions = new WeakMap<FlightState, boolean>();
  * galaxy, else a rock's; null for a circle obstacle.
  */
 export function drawnOf(flight: FlightState, object: SpaceObject): Silhouette | null {
-  return debrisSilhouette(flight.galaxy, object) ?? scenerySilhouette(object);
+  return debrisSilhouette(flight, object) ?? scenerySilhouette(object);
 }
 
 /**

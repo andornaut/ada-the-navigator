@@ -23,7 +23,7 @@ export {
   worldCurrentsNear,
   worldNearestOnCurrent,
 } from "./currents.ts";
-export { debrisFrameIndex, debrisPieceIndex } from "./debrisBody.ts";
+export { debrisFrameIndex, debrisPieceIndex, wearsWheelRim } from "./debrisBody.ts";
 export {
   carriesStardust,
   isDiscoveryCache,

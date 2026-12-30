@@ -34,7 +34,7 @@ const RADIUS = 2;
 const frames = new SceneryFrames();
 const scenery = {
   drawnOf: (flight: FlightState, object: SpaceObject) =>
-    debrisSilhouette(flight.galaxy, object) ?? scenerySilhouette(object),
+    debrisSilhouette(flight, object) ?? scenerySilhouette(object),
   frameOf: (flight: FlightState, object: SpaceObject) => frames.frame(flight, false, object),
   kinds: ["rock", "debris"],
 };

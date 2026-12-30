@@ -9,7 +9,10 @@ import { byPosition } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { ASTEROID_SHAPES, type Silhouette } from "./asteroids.ts";
 import { partsReach } from "./convex.ts";
-import type { SpaceObject } from "./types.ts";
+import { ORE_FIELD_ROLE } from "./oreFields.ts";
+import { seededRockOre } from "./rockLoot.ts";
+import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
+import type { FlightState, SpaceObject } from "./types.ts";
 
 // Art's traveling debris as drawn (art/cartwheel-props.md, art/whirlpool.md "River debris"):
 // each piece's tumble frames carry their silhouettes as convex parts in the piece's frame px.
@@ -66,6 +69,7 @@ interface DebrisFile {
     frame: { width: number; height: number };
     display: { width: number; height: number };
     pivot: number[];
+    radius: number;
     frames: { collision?: number[][][] }[];
   }[];
 }
@@ -73,6 +77,8 @@ interface DebrisFile {
 interface DebrisOutlines {
   readonly degPerSecond: readonly [number, number];
   readonly pieces: readonly Silhouette[];
+  /** Each piece's farthest drawn point from its pivot in display px. */
+  readonly radii: readonly number[];
 }
 
 /** A galaxy's debris pieces as silhouettes in display px from the pivot, or undefined. */
@@ -95,7 +101,11 @@ function readOutlines(file: DebrisFile): DebrisOutlines | undefined {
   }
   const [slow, fast] = file.tumble.degPerSecond;
   return pieces.length && slow !== undefined && fast !== undefined
-    ? { degPerSecond: [slow, fast], pieces }
+    ? {
+        degPerSecond: [slow, fast],
+        pieces,
+        radii: file.debris.map(({ radius }) => radius * file.displayScale),
+      }
     : undefined;
 }
 
@@ -132,33 +142,80 @@ export const SCENERY_DRAWN_REACH = Math.max(
   ...[...OUTLINES.values()].flatMap(({ pieces }) => pieces.map(({ reach }) => reach)),
 );
 
+type DebrisContext = Pick<FlightState, "galaxy" | "seed">;
+
+const barrenRocks = new WeakMap<SpaceObject, boolean>();
+
+/** Whether a moving rock is drawn as Cartwheel's debris piece: a planned mover without ore. */
+export function wearsWheelRim({ galaxy, seed }: DebrisContext, object: SpaceObject): boolean {
+  if (
+    galaxy !== 2 ||
+    !object.id.startsWith(MOVING_ROCK_PREFIX) ||
+    object.crystals !== undefined ||
+    object.role === ORE_FIELD_ROLE
+  ) {
+    return false;
+  }
+  let barren = barrenRocks.get(object);
+  if (barren === undefined) {
+    barren = seededRockOre(seed, object) === 0;
+    barrenRocks.set(object, barren);
+  }
+  return barren;
+}
+
+const SCALED = new WeakMap<Silhouette, Map<number, Silhouette>>();
+
+/** A piece's silhouette scaled by `scale`, built once per scale. */
+function scaledSilhouette(scale: number, piece: Silhouette): Silhouette {
+  let scales = SCALED.get(piece);
+  if (!scales) {
+    scales = new Map();
+    SCALED.set(piece, scales);
+  }
+  let scaled = scales.get(scale);
+  if (!scaled) {
+    scaled = {
+      frames: piece.frames.map((parts) =>
+        parts.map((part) => part.map(({ x, y }) => ({ x: x * scale, y: y * scale }))),
+      ),
+      reach: piece.reach * scale,
+    };
+    scales.set(scale, scaled);
+  }
+  return scaled;
+}
+
 /**
- * The silhouette a traveling debris object is drawn with in its galaxy, its piece's; null for a
- * galaxy without debris art, which keeps the debris circle.
+ * The silhouette a traveling debris object is drawn with in its galaxy: its piece's, scaled to the
+ * object's radius for a rock that wears it. Null for a rock drawn as itself and for a galaxy
+ * without debris art, which keeps the debris circle.
  */
-export function debrisSilhouette(galaxy: GalaxyNumber, object: SpaceObject): Silhouette | null {
-  const outlines = OUTLINES.get(galaxy);
+export function debrisSilhouette(context: DebrisContext, object: SpaceObject): Silhouette | null {
+  const outlines = OUTLINES.get(context.galaxy);
   if (
     !outlines ||
     object.kind !== "debris" ||
-    object.asteroid ||
     !object.velocity ||
-    object.orbit
+    object.orbit ||
+    (object.asteroid && !wearsWheelRim(context, object))
   ) {
     return null;
   }
-  return outlines.pieces[debrisPieceIndex(outlines.pieces.length, object.id)] ?? null;
+  const index = debrisPieceIndex(outlines.pieces.length, object.id);
+  const piece = outlines.pieces[index]!;
+  return object.asteroid ? scaledSilhouette(object.radius / outlines.radii[index]!, piece) : piece;
 }
 
 /** The tumble frame a traveling debris object shows and collides with now. */
 export function debrisFrameOf(
-  galaxy: GalaxyNumber,
+  context: DebrisContext,
   object: SpaceObject,
   reducedMotion: boolean,
   seconds: number,
 ): number {
-  const outlines = OUTLINES.get(galaxy);
-  const piece = debrisSilhouette(galaxy, object);
+  const outlines = OUTLINES.get(context.galaxy);
+  const piece = debrisSilhouette(context, object);
   return outlines && piece
     ? debrisFrameIndex(
         outlines.degPerSecond,

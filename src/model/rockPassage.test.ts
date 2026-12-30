@@ -7,7 +7,12 @@ import { POI_ART } from "../data/poiArt.ts";
 import type { Vec } from "../data/types.ts";
 import { add, fromScreen } from "../lib/index.ts";
 import { createEnemy } from "./ai/index.ts";
-import { ASTEROID_SHAPES, type AsteroidShape, silhouetteArea } from "./asteroids.ts";
+import {
+  ASTEROID_SHAPES,
+  type AsteroidShape,
+  scenerySilhouette,
+  silhouetteArea,
+} from "./asteroids.ts";
 import { explorationWreckId } from "./explorationWrecks.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { coveredContact, rockPassing, updateRockPassage } from "./rockPassage.ts";
@@ -234,6 +239,7 @@ describe("rocks under points of interest", () => {
     flight.objects = [station, still, moving];
     updateRockPassage(GAP, RANGE, [], flight);
     const context = {
+      drawnOf: scenerySilhouette,
       frameOf: () => 0,
       player: at,
       world: {},
@@ -360,6 +366,7 @@ describe("a rock partly beneath a point of interest", () => {
     flight.objects.push(moving);
     updateRockPassage(GAP, RANGE, [], flight);
     const context = {
+      drawnOf: scenerySilhouette,
       frameOf: () => 0,
       player: at,
       world: {},

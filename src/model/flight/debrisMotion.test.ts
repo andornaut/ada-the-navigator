@@ -50,8 +50,8 @@ function fixture(distance: number, player: Vec) {
     moveDebris(
       {
         bumpAda: bump,
-        drawnOf: (_, object) => debrisSilhouette(3, object),
-        frameOf: (_, object) => debrisFrameOf(3, object, false, flight.time),
+        drawnOf: (_, object) => debrisSilhouette(flight, object),
+        frameOf: (_, object) => debrisFrameOf(flight, object, false, flight.time),
       },
       CONTENT,
       dt,
@@ -65,8 +65,8 @@ function fixture(distance: number, player: Vec) {
 describe("Whirlpool river exits", () => {
   it("continues on the exit tangent at full speed and stays solid", () => {
     const player = along(exit.point, { x: -exit.tangent.y, y: exit.tangent.x }, 85);
-    const { rock, step } = fixture(current.length - 1, player);
-    const original = debrisSilhouette(3, rock);
+    const { flight, rock, step } = fixture(current.length - 1, player);
+    const original = debrisSilhouette(flight, rock);
     // The fading local push adds under a hundredth of a unit this close to the end.
     step(5 / speed);
     const expected = along(exit.point, exit.tangent, 4);
@@ -74,7 +74,7 @@ describe("Whirlpool river exits", () => {
     expect(rock.y).toBeCloseTo(expected.y, 1);
     expect(rock.river?.distance).toBeCloseTo(current.length + 4, 1);
     expect(rock.hp).toBe(3);
-    expect(debrisSilhouette(3, rock)).toBe(original);
+    expect(debrisSilhouette(flight, rock)).toBe(original);
   });
 
   it("keeps the coasting silhouette's swept collision", () => {
@@ -284,7 +284,7 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
         reducedMotion: true,
         use: false,
       };
-      const part = debrisSilhouette(3, rock)!.frames[0]![0]!;
+      const part = debrisSilhouette(flight, rock)!.frames[0]![0]!;
       const offset = fromScreen({
         x: part.reduce((sum, corner) => sum + corner.x, 0) / part.length,
         y: part.reduce((sum, corner) => sum + corner.y, 0) / part.length,

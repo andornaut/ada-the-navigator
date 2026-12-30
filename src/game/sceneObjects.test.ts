@@ -11,18 +11,20 @@ import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { wreckEnemyId } from "../data/enemyIdentity.ts";
+import type { Vec } from "../data/types.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { rockFrame } from "../model/asteroids.ts";
-import { debrisPieceIndex } from "../model/debrisBody.ts";
+import { debrisPieceIndex, wearsWheelRim } from "../model/debrisBody.ts";
 import { carriesStardust } from "../model/drops.ts";
 import { explorationWreckSite } from "../model/explorationWrecks.ts";
+import { drawnOf, frameOf, reducedMotions } from "../model/flight/flightShared.ts";
 import { createFlight } from "../model/flight/index.ts";
 import { ORE_FIELD_ROLE, oreFieldOfRock } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
 import { rockPassing, updateRockPassage } from "../model/rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
-import type { FlightEvent, SpaceObject } from "../model/types.ts";
+import type { FlightEvent, FlightState, SpaceObject } from "../model/types.ts";
 import type { RockBreak } from "./sceneEffects.ts";
 import { passingRockDepth } from "./sceneShared.ts";
 
@@ -33,13 +35,7 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 );
-const names = [
-  "cartwheelWheelRim",
-  "drawObject",
-  "drawTravelingDebris",
-  "drawAsteroidSprite",
-  "drawAsteroid",
-];
+const names = ["drawObject", "drawTravelingDebris", "drawAsteroidSprite", "drawAsteroid"];
 const renderCode = source.statements
   .filter((node) => ts.isFunctionDeclaration(node) && names.includes(node.name?.text ?? ""))
   .map((node) => node.getText(source).replace(/^export /u, ""))
@@ -128,8 +124,6 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
   const drawStardust = vi.fn();
   const context = createContext({
     DEBRIS_STONES: ASTEROID_ART.asteroids.filter(({ size }) => size === "small"),
-    MOVING_ROCK_PREFIX,
-    ORE_FIELD_ROLE,
     PhaserMath: {
       Vector2: class {
         x: number;
@@ -143,7 +137,6 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
     SCREEN: { height: 360, width: 720 },
     acknowledgePointTarget: vi.fn(),
     carriesStardust,
-    cartwheelRim: new WeakMap(),
     debrisFrame,
     debrisMarks,
     debrisPiece,
@@ -164,8 +157,8 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
     rockFrameTexture,
     rockPassing,
     scenerySilhouette: () => undefined,
-    seededRockOre,
     spaceObjectColor: () => 0xe4574e,
+    wearsWheelRim,
     wreckEnemyId,
   });
   runInContext(
@@ -395,6 +388,87 @@ describe("traveling debris rendering", () => {
     f.scene.model.state.flight.galaxy = 4;
     expect(f.context.drawTravelingDebris(f.scene, debris(), { x: 120, y: 140 })).toBe(false);
     expect(f.objectSprite).not.toHaveBeenCalled();
+  });
+});
+
+describe("scenery collision", () => {
+  interface OutlinedFrames {
+    readonly frame: { readonly height: number; readonly width: number };
+    readonly frames: readonly { readonly collision: readonly (readonly Vec[])[] }[];
+  }
+  const debrisFrames = (galaxy: string): [string, OutlinedFrames][] => {
+    const file = JSON.parse(
+      readFileSync(new URL(`../../public/art/${galaxy}/debris.json`, import.meta.url), "utf8"),
+    ) as {
+      debris: {
+        frame: OutlinedFrames["frame"];
+        frames: { collision: [number, number][][] }[];
+        id: string;
+      }[];
+    };
+    return file.debris.map(({ frame, frames, id }) => [
+      id,
+      {
+        frame,
+        frames: frames.map(({ collision }) => ({
+          collision: collision.map((part) => part.map(([x, y]) => ({ x, y }))),
+        })),
+      },
+    ]);
+  };
+  const outlined = new Map<string, OutlinedFrames>([
+    ...[...ASTEROID_ART.asteroids, ...ASTEROID_ART.crystals.rocks].map(
+      (art): [string, OutlinedFrames] => [art.id, art],
+    ),
+    ...debrisFrames("cartwheel"),
+    ...debrisFrames("whirlpool"),
+  ]);
+  const still = (extra: Partial<SpaceObject> = {}): SpaceObject => {
+    const object = { ...debris("rock:0,0:1"), asteroid: "asteroid-m1", ...extra };
+    delete object.velocity;
+    return object;
+  };
+
+  it.each<[string, number, SpaceObject]>([
+    ["a spinning rock", 2, still({ kind: "rock" })],
+    ["a rock with a start frame", 1, still({ kind: "rock", spinStart: 5 })],
+    ["a crystal rock", 1, still({ crystals: "full", kind: "rock" })],
+    ["a whale debris rock", 3, still({ stillFrame: 3 })],
+    ["a moving rock", 1, plannedMover(false)],
+    ["a moving rock with ore in Cartwheel", 2, plannedMover(true)],
+    ["a moving rock without ore in Cartwheel", 2, plannedMover(false)],
+    ["Cartwheel debris", 2, debris()],
+    ...[0, 1].map((piece): [string, number, SpaceObject] => [
+      `Whirlpool debris piece ${piece}`,
+      3,
+      debris(
+        Array.from({ length: 32 }, (_, index) => `river:${index}`).find(
+          (id) => debrisPieceIndex(2, id) === piece,
+        ),
+      ),
+    ]),
+  ])("matches the drawn outline of %s", (_, galaxy, object) => {
+    for (const reducedMotion of [false, true]) {
+      const f = fixture(galaxy, false, reducedMotion);
+      const flight = f.scene.model.state.flight as FlightState;
+      reducedMotions.set(flight, reducedMotion);
+      for (const time of [0, 1.5, 3]) {
+        flight.time = time;
+        f.context.drawObject(f.scene, object);
+        const [, id, frame] = /^(.*)-(\d+)$/u.exec(f.sprite.texture.key)!;
+        const art = outlined.get(id!)!;
+        const drawn = art.frames[Number(frame)]!.collision.flat().map(({ x, y }) => ({
+          x: (x / art.frame.width - f.sprite.originX) * f.sprite.displayWidth,
+          y: (y / art.frame.height - f.sprite.originY) * f.sprite.displayHeight,
+        }));
+        const body = drawnOf(flight, object)!.frames[frameOf(flight, object)]!.flat();
+        expect(body).toHaveLength(drawn.length);
+        body.forEach((at, index) => {
+          expect(at.x).toBeCloseTo(drawn[index]!.x, 6);
+          expect(at.y).toBeCloseTo(drawn[index]!.y, 6);
+        });
+      }
+    }
   });
 });
 

@@ -5,6 +5,7 @@ import {
   cappedAsteroidVelocity,
   type SceneryContact,
   sceneryShape,
+  type Silhouette,
   silhouetteArea,
   silhouetteWorldReach,
   worldSceneryBodyContact,
@@ -30,6 +31,8 @@ const TOUCH_MARGIN =
 
 export interface RicochetContext {
   readonly world: WorldContext;
+  /** The silhouette a rock is drawn with now. */
+  readonly drawnOf: (object: SpaceObject) => Silhouette | null;
   /** The frame a rock shows and collides with now. */
   readonly frameOf: (object: SpaceObject) => number;
   /** Ada's position: rocks ricochet only near her view. */
@@ -68,8 +71,8 @@ export function rocksContact(
   if (worldDistance(context.world, a, b) >= reachOf(a) + reachOf(b)) {
     return null;
   }
-  const own = sceneryShape(a)!.silhouette;
-  const other = sceneryShape(b)!.silhouette;
+  const own = context.drawnOf(a)!;
+  const other = context.drawnOf(b)!;
   const frame = context.frameOf(a);
   return worldSceneryBodyContact(
     context.world,
