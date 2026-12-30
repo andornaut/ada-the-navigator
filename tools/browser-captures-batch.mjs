@@ -138,7 +138,7 @@ const [
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
 
 const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta.url));
-const { CARTWHEEL_CLAIM, CLAIM_ALLY_COPY } = await import(
+const { ANDROMEDA_REDACT, CARTWHEEL_CLAIM, CLAIM_ALLY_COPY } = await import(
   new URL("../src/data/capitalBosses.ts", import.meta.url)
 );
 const { ALLY_VISIT_COPY, PROJECT_FRIENDS } = await import(
@@ -534,6 +534,47 @@ export function batchCaptures(ctx) {
   async function still(name, model, options) {
     await open(canonical(model, name), options);
     await ctx.frames(name);
+  }
+
+  // The boss move warnings (art/heavies.md "Boss move warnings"): the flagship's engine flare into
+  // its charge and Broad Wing's dark flight from its warning to its return, on a running clock.
+  function bossMoves(reducedMotion) {
+    const name = reducedMotion ? "boss-moves-reduced" : "boss-moves";
+    return async () => {
+      const charge = flightModel(6);
+      charge.state.flight.objects = [];
+      const flagship = phantomFlagship(charge, { x: 200, y: -60 });
+      const warning = { draws: 2, left: 1, phase: "warn", spent: 0 };
+      Object.assign(flagship, {
+        engaged: true,
+        move: { ...warning, kind: "charge" },
+        wavesReleased: 1,
+      });
+      await open(canonical(charge, `${name}-charge`), { reducedMotion });
+      await ctx.release();
+      await ctx.frames(`${name}-charge`, { every: 200, shots: 8 });
+
+      const dark = flightModel(5);
+      const { flight } = dark.state;
+      flight.objects = [];
+      const place = at(flight, { x: 200, y: -60 });
+      const boss = spawnChapterEnemy(CONTENT, "capital", ANDROMEDA_REDACT.id, place, flight, {
+        home: place,
+      });
+      assert.ok(boss?.enemy, "Broad Wing spawns");
+      for (const part of boss.enemy.hardpoints) {
+        part.cooldown = 999;
+      }
+      Object.assign(boss.enemy, {
+        engaged: true,
+        move: { ...warning, kind: "goDark", run: 1.8, side: 1 },
+        primaryCooldown: 999,
+        wavesReleased: 9,
+      });
+      await open(canonical(dark, `${name}-dark`), { reducedMotion });
+      await ctx.release();
+      await ctx.frames(`${name}-dark`, { every: 200, shots: 26 });
+    };
   }
 
   // The enemy fleet: each galaxy's frigate and capital intact, then each with every weapon
@@ -11364,6 +11405,8 @@ export function batchCaptures(ctx) {
     "map-repeat": mapRepeat,
     "map-tracked": mapTracked,
     "boss-markers": bossMarkers,
+    "boss-moves": bossMoves(false),
+    "boss-moves-reduced": bossMoves(true),
     markers,
     needle,
     "ore-field-labels": oreFieldLabels,
