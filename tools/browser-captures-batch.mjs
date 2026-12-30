@@ -561,6 +561,7 @@ export function batchCaptures(ctx) {
       const dark = flightModel(5);
       const { flight } = dark.state;
       flight.objects = [];
+      dark.state.progress[5].redact = { phase: "active" };
       const place = at(flight, { x: 200, y: -60 });
       const boss = spawnChapterEnemy(CONTENT, "capital", ANDROMEDA_REDACT.id, place, flight, {
         home: place,

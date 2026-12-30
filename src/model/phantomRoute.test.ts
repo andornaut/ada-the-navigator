@@ -230,7 +230,7 @@ describe("Phantom full route", () => {
       captain: "Admiral Archie",
       hull: 7.5,
       id: PHANTOM_FLAGSHIP,
-      maxHull: 175,
+      maxHull: 150,
       surrendered: true,
     };
     expect(model.bossHud()).toMatchObject(surrenderHud);

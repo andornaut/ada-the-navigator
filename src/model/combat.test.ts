@@ -641,7 +641,8 @@ describe("integrated combat", () => {
       Object.assign(target, { x: 220, y: 0 });
       stepFlight(CONTENT, 0.15, idle, flight);
       expect(beam).toMatchObject({ fired: true, stopped: false });
-      expect(reach(beam!)).toBeCloseTo(WEAPON_REACH.enemy.phaser, 9);
+      // The ship's flight since it fired moves only the near end.
+      expect(Math.abs(reach(beam!) - WEAPON_REACH.enemy.phaser)).toBeLessThan(10);
       expect(beam!.spent).toBe(true);
       expect(beam!.impact === undefined).toBe(protectedAda);
       expect(flight.objects.find(({ id }) => id === "wall")?.hp).toBe(99);
