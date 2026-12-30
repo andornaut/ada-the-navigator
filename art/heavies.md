@@ -394,6 +394,42 @@ Draw a mouth only while that engine is intact.
 | `capital` |      2 | `engine-left`, `engine-right` (one each) |    12 |      6 |
 | `archie`  |      2 | `engine-left`, `engine-right` (one each) |    12 |      6 |
 
+## Boss move warnings
+
+A boss shows its next [move](../gameplay/ships.md#boss-flight-patterns) for the
+warning time before it starts. Both warnings are drawn in code from the shipped
+frames and jets.
+
+### Engine flare
+
+Before a charge, pass, dash or mine line, every mouth in the hull's
+`{a}-jets.json` draws a flare in place of its speed jet, a destroyed engine's
+included, so the warning always shows. It uses the jet geometry at speed
+fraction 1 and takes the jets' keyline on a light field.
+
+| Property       | Value                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------- |
+| Colours        | Outer `#ff9a5c`, core `#fff3dc`, the same on light and dark fields                          |
+| Width          | 1.25 times each jet layer's                                                                 |
+| Length         | A multiple of the full-speed jet's: rises to 1.3 in 150 ms, then swings between 1.3 and 1.8 |
+| Pulses         | 3 smooth swings over the rest of the warning, ending at 1.8                                 |
+| Move starts    | Returns to the ordinary jet over 200 ms                                                     |
+| Reduced motion | Rises to 1.6 in 150 ms and holds, without pulses                                            |
+
+### Going dark
+
+Hull, bases, tops, jets and keyline fade as one composed group, as a salvaged
+heavy is composed ([Salvaged dimming](#salvaged-dimming)) but in its own
+colours, so no layer shows through another. The boss meter does not fade.
+
+| Stage                | Opacity                                                                    | Reduced motion              |
+| -------------------- | -------------------------------------------------------------------------- | --------------------------- |
+| Warning              | 3 smooth dips from 1 to 0.45 and back, evenly spaced                       | One even fall from 1 to 0.6 |
+| Fade out             | To 0 over 300 ms                                                           | The same                    |
+| Dark                 | 0, no jets                                                                 | The same                    |
+| Shimmer, at the exit | Appears at 0.3, then swings 0.3 to 0.6 one and a half times, ending at 0.6 | Holds 0.45                  |
+| Fade in              | To 1 over 300 ms                                                           | The same                    |
+
 ## Archie
 
 Admiral Archie's own capital, Phantom's heavy: the capital class's mounts and
