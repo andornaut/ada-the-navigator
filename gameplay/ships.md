@@ -631,8 +631,9 @@ Phaser aims and fires.
 An enemy Heavy Missile flies slowly. The interceptor's Phaser shows a thin aim
 line along its facing, for the aim line time in the table below, before the beam
 fires along it. The aim line starts at the ship's current muzzle, so it moves with the ship, and keeps
-the heading it started with. The beam fires along the line's last position and stays there for its whole
-[beam time](rules.md#flight-and-combat), whatever the ship does. Neither turns toward Ada, so she can move off
+the heading it started with. The beam fires along the line's last position. For its whole
+[beam time](rules.md#flight-and-combat) its far end stays fixed in the world and its near end stays at the ship's
+current muzzle, as Ada's does. Neither turns toward Ada, so she can move off
 the line. The
 fighter's Multi-Laser fan is centred on its facing.
 
