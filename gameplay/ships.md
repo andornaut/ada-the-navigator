@@ -833,8 +833,9 @@ changes only how the boss flies and when its mounts hold fire. Its weapons keep 
   radar marker, edge marker and name label hide from the start of the fade-out to the start of the
   fade-in, so the shimmer is the cue to where it will be. It never
   fades in off Ada's screen or on top of a ship or rock.
-- **Limits:** obstacle clearance, leashes and exclusion zones come first. A move with no clear
-  path is skipped until the next interval. A wave launch waits for a move to end.
+- **Limits:** obstacle clearance, leashes and exclusion zones come first. A rock on a
+  charge's or mine line's path ends it short. A move with no clear path is skipped until the next
+  interval. A wave launch waits for a move to end.
 
 | Value                    | Setting                                                 |
 | ------------------------ | ------------------------------------------------------- |

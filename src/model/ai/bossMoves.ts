@@ -66,6 +66,8 @@ export function inBossMove(enemy: { move?: BossMoveState }): boolean {
 export interface BossMoveInput {
   /** The unit line from the boss to Ada, and the distance along it. */
   readonly aim: Point;
+  /** Whether Ada is within its preferred range, on her screen: the move interval runs only then. */
+  readonly bearing: boolean;
   /** Whether nothing solid, Ada included, is on the boss's place. */
   readonly clear: boolean;
   readonly distance: number;
@@ -100,21 +102,21 @@ const across = (aim: Point, velocity: Point): number => aim.x * velocity.y - aim
 /** World units between the points a course is checked at. */
 const CHECK_STEP = 40;
 
-/** Whether the whole of a line from `position` is clear of rocks. */
-function lineClear(
+/** How far along a line from `position` is clear of rocks, up to `length`. */
+function clearLength(
   query: NavigationQuery,
   speed: number,
   length: number,
   line: Point,
   position: Point,
-) {
+): number {
   for (let along = CHECK_STEP; along <= length; along += CHECK_STEP) {
     const at = { x: position.x + line.x * along, y: position.y + line.y * along };
     if (query({ position: at, time: along / speed }).gap < 0) {
-      return false;
+      return along - CHECK_STEP;
     }
   }
-  return true;
+  return length;
 }
 
 /** Whether an arc of `turn` radians round Ada on `side` is clear of rocks. */
@@ -252,6 +254,11 @@ export function stepBossMove(
   /** The radians round Ada that this step swept. */
   const swept = (): number =>
     (Math.max(0, across(aim, velocity) * (move.side ?? 1)) * dt) / Math.max(1, distance);
+  /** How far the straight course of a charge or a mine line is clear. */
+  const straight = (of: "charge" | "mineLine", line: Point): number => {
+    const { length, speed } = BOSS_MOVES[of];
+    return query ? clearLength(query, speed * engines, length, line, input.position) : length;
+  };
   /** Picks the side of an arc that rocks leave clear, its present one first. */
   const pickArc = (speed: number, turn: number): boolean => {
     const sides = across(aim, velocity) >= 0 ? ([1, -1] as const) : ([-1, 1] as const);
@@ -269,7 +276,7 @@ export function stepBossMove(
   move.left = Math.max(0, move.left - (move.phase === "wait" ? 0 : dt));
   switch (move.phase) {
     case "wait": {
-      if (input.onScreen && distance <= range.max) {
+      if (input.bearing) {
         move.left = Math.max(0, move.left - dt);
       }
       // A course is judged on a step that reads the rocks.
@@ -283,13 +290,7 @@ export function stepBossMove(
           : kind === "goDark"
             ? pickArc(BOSS_MOVES.goDark.speed, draw(move, ...BOSS_MOVES.goDark.turn))
             : kind === "charge"
-              ? lineClear(
-                  query,
-                  BOSS_MOVES.charge.speed * engines,
-                  BOSS_MOVES.charge.length,
-                  aim,
-                  input.position,
-                )
+              ? straight("charge", aim) > distance + BOSS_MOVES.charge.past
               : true;
       if (!open) {
         return skip();
@@ -330,8 +331,9 @@ export function stepBossMove(
       if (move.kind === "charge" || move.kind === "mineLine") {
         const { length, speed } = BOSS_MOVES[move.kind];
         move.line = move.kind === "charge" ? aim : minesCourse(input, move.side, speed * engines);
-        move.run = length;
-        if (query && !lineClear(query, speed * engines, length, move.line, input.position)) {
+        // A rock on the line ends it short; a charge still passes through Ada's position.
+        move.run = straight(move.kind, move.line);
+        if (move.run < (move.kind === "charge" ? distance + BOSS_MOVES.charge.past : length / 2)) {
           return skip();
         }
         enter("go", (1.5 * length) / (speed * engines * Math.max(0.1, thrust)));

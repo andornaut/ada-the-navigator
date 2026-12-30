@@ -1826,6 +1826,10 @@ export function stepEnemy(
     const stepped = stepBossMove(
       {
         aim,
+        bearing:
+          tracking &&
+          !hullOffScreen(context, state) &&
+          distance <= (definition.preferredRange?.max ?? range.max),
         clear: context.placeClear !== false,
         distance,
         dt: context.dt,

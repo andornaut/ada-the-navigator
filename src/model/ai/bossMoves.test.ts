@@ -47,6 +47,7 @@ function fly(
     const stepped = stepBossMove(
       {
         aim: { x: to.x / distance, y: to.y / distance },
+        bearing: distance <= PREFERRED_RANGES.capital.max,
         clear: true,
         distance,
         dt,

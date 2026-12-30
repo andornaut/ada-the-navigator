@@ -37,7 +37,8 @@ export function bossMoveOf(id: string, waves: number): BossMoveKind | null {
 
 /** The values of the boss moves. Speeds are at engine level 1; distances are in world units. */
 export const BOSS_MOVES = {
-  charge: { length: 500, speed: 220 },
+  /** A rock may end a charge short, but never less than `past` beyond Ada's position. */
+  charge: { length: 500, past: 80, speed: 220 },
   currentPass: { speed: 200 },
   dash: { speed: 240, turn: Math.PI / 2 },
   /** The fade out, and the fade in, of a boss that goes dark. */
