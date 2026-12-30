@@ -94,10 +94,8 @@ import {
 import {
   chunkSpawnReach,
   chunkSpawnRegion,
-  spawnGatherReach,
   spawnRules,
   worldSpawnExclusions,
-  worldSpawnSites,
 } from "../src/model/spawn/targets/index.ts";
 import { stationById, type StationSite, stationsNear } from "../src/model/stations/index.ts";
 
@@ -440,7 +438,6 @@ function planCell(options: WorldOptions, cell: { x: number; y: number }): CellPl
   const region = chunkSpawnRegion(
     rules,
     worldSpawnExclusions({}, galaxy, seed, [FLIGHT_START], reach, centre),
-    worldSpawnSites({}, galaxy, reach + spawnGatherReach(rules), centre),
     cell,
   );
   const key = `${cell.x},${cell.y}`;

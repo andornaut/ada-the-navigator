@@ -808,38 +808,6 @@ describe("planRegion", () => {
     });
   });
 
-  it("gathers a share of groups beside the nearest site in reach", () => {
-    const site = { x: 300, y: 260 };
-    const target = (share: number): EnemyTarget => ({
-      density: 1,
-      gather: { distance: 150, reach: 5000, share, site: "ore-field" },
-      groupSize: [1, 1],
-      kind: "fighter",
-      radius: 10,
-      spacing: 100,
-      tries: TRIES,
-    });
-    const plan = (share: number) =>
-      planRegion(
-        {
-          ...rules,
-          bands: [{ ...band, enemies: [target(share)], moving: [], rocks: [] }],
-          gap: 20,
-        },
-        seeds(1),
-        { ...region, sites: { "ore-field": [site, { x: 5000, y: 5000 }] } },
-      ).placements;
-    const distances = (share: number) =>
-      plan(share).map((placement) => Math.hypot(placement.x - site.x, placement.y - site.y));
-    // The first anchor beside the site is clear, so each placed group sits on its ring.
-    const gathered = distances(1);
-    expect(gathered.length).toBeGreaterThan(5);
-    expect(gathered.filter((distance) => Math.abs(distance - 150) < 1e-9).length).toBeGreaterThan(
-      gathered.length / 2,
-    );
-    expect(distances(0).filter((distance) => Math.abs(distance - 150) < 1e-9)).toEqual([]);
-  });
-
   it("launches each mover clear of moving-rock zones on one velocity draw, whatever its path meets", () => {
     const zone: ExclusionZone = {
       applies: ["moving"],

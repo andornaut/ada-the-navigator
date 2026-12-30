@@ -1,3 +1,4 @@
+import type { EnemyArchetype } from "./enemyCatalog.ts";
 import type { IndustrialBodyKey } from "./enemyIdentity.ts";
 import { ORE_FIELD_LAYOUTS } from "./oreFieldLayouts.ts";
 import type { GalaxyNumber } from "./types.ts";
@@ -20,14 +21,16 @@ export const ORE_FIELDS = {
   clearance: 1500,
   /** Inclusive rock count per field. */
   count: [12, 14] as const,
+  /** Shares of fields a flight defends with a frigate and its escorts, and with a small group. */
+  defence: { frigate: 0.05, group: 0.25 },
+  /** The kinds a defending group is drawn from, by the galaxy's roster weights. */
+  defenders: ["swarm", "fighter", "interceptor"] as readonly EnemyArchetype[],
   /** Field diameter across its rock centres. */
   diameter: 2 * ORE_FIELD_LAYOUTS.radius,
   galaxies: [2] as readonly GalaxyNumber[],
   /** A guard stands this far beyond the field's edge. */
   guardGap: 160,
   jitter: 1500,
-  /** Share of claim-jumper groups moved to an ore field. */
-  jumperShare: 0.5,
   /** Ore fields in one galaxy's own layout, drawn from its seed, both ends included. */
   perGalaxy: { max: 1375, min: 825 },
   /** Mined rocks return once Ada has mined out this many other fields since. */

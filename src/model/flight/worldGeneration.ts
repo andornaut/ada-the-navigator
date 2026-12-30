@@ -43,6 +43,7 @@ import {
   encounterOf,
   escortPackId,
   liveEnemy,
+  oreDefencePackId,
   packMemberId,
   persistentObject,
   PLATFORM_ESCORT_ROLE,
@@ -70,17 +71,13 @@ import {
   worldSpawnerStage,
 } from "../spawn/encounters/index.ts";
 import {
+  excludedBy,
   type ExclusionZone,
   planRegion,
   type SpawnPlacement,
   type SpawnRules,
 } from "../spawn/planner/index.ts";
-import {
-  chunkSpawnReach,
-  spawnGatherReach,
-  worldSpawnExclusions,
-  worldSpawnSites,
-} from "../spawn/targets/index.ts";
+import { chunkSpawnReach, worldSpawnExclusions } from "../spawn/targets/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import { flightStationContext, worldStationsNear } from "../stations/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -104,6 +101,7 @@ import {
   pendingRequiredRoutes,
   questGuardPlacementContext,
 } from "./flightShared.ts";
+import { oreFieldDefence, oreFieldDefencePlaces } from "./oreFieldDefence.ts";
 import {
   actorFootprint,
   canonicalObject,
@@ -214,6 +212,12 @@ export function generateChunks(content: GameContent, point: Vec, flight: FlightS
     placeCaches(content, cell, existing, flight);
     placeOreFields(content, grid, cell, existing, flight);
     placeHoldingRocks(content, grid, cell, existing, flight);
+  }
+  // Defences go last, so they keep clear of the rocks and platforms now loaded.
+  for (const cell of fresh) {
+    for (const field of chunkOreFields(grid, cell, flight)) {
+      placeOreFieldDefence(content, field, exclusions, existing, flight);
+    }
   }
   return existing;
 }
@@ -453,7 +457,6 @@ function rollEncounterCell(
         },
       ],
       rows: last.y - first.y + 1,
-      sites: worldSpawnSites(world, flight.galaxy, radius + spawnGatherReach(rules), centre),
     },
     {
       cell,
@@ -595,6 +598,7 @@ function planAmbientCartwheelPatrol(
     fieldIsClear: (field) =>
       claimedOreFields.get(flight) !== field.id &&
       !oreFieldExhausted(flight, field.id) &&
+      !encounterLoaded(flight, oreDefencePackId(field.id)) &&
       requiredSites.every(
         (site) =>
           worldDistance(world, field, site) >= ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2,
@@ -840,16 +844,106 @@ function placeOreFields(
   existing: Set<string>,
   flight: FlightState,
 ): void {
-  const center = worldCellCenter(grid, cell);
-  const world = flightWorldContext(flight);
-  for (const field of worldOreFieldsNear(world, flight.galaxy, grid.pitch, center)) {
-    const owner = worldCellAt(grid, field);
-    if (owner.x !== cell.x || owner.y !== cell.y) {
-      continue;
-    }
+  for (const field of chunkOreFields(grid, cell, flight)) {
     if (claimedOreFields.get(flight) !== field.id) {
       placeOreField(content, field, existing, flight);
     }
+  }
+}
+
+/** The seeded ore fields whose centres fall in a chunk. */
+function chunkOreFields(grid: WorldGrid, cell: Vec, flight: FlightState): OreField[] {
+  return worldOreFieldsNear(
+    flightWorldContext(flight),
+    flight.galaxy,
+    grid.pitch,
+    worldCellCenter(grid, cell),
+  ).filter((field) => {
+    const owner = worldCellAt(grid, field);
+    return owner.x === cell.x && owner.y === cell.y;
+  });
+}
+
+/** Fields no ambient guard may stand at: the mining patrol's and Captain Claim's. */
+function guardFreeField(flight: FlightState, fieldId: string): boolean {
+  return (
+    flight.cartwheelMiningPatrol?.plan.fieldId === fieldId ||
+    platformFreeFields.get(flight)?.has(fieldId) === true
+  );
+}
+
+/**
+ * Places the flight's defence of an ore field as the field loads (gameplay/ships.md "Ore field
+ * defence"): at the first place out of Ada's generation reach, clear of the platform's site, every
+ * loaded footprint and the zones ambient groups keep out of, and within the population limits. A
+ * destroyed member leaves a casualty record and is not placed again.
+ */
+function placeOreFieldDefence(
+  content: GameContent,
+  field: OreField,
+  exclusions: readonly ExclusionZone[],
+  existing: Set<string>,
+  flight: FlightState,
+): void {
+  const pack = oreDefencePackId(field.id);
+  if (
+    !oreFieldClear(field, flight) ||
+    oreFieldExhausted(flight, field.id) ||
+    guardFreeField(flight, field.id) ||
+    encounterLoaded(flight, pack)
+  ) {
+    return;
+  }
+  const defence = oreFieldDefence(flight, field);
+  if (!defence) {
+    return;
+  }
+  const world = flightWorldContext(flight);
+  const rules = flightSpawnRules(flight);
+  const position = ROUTE_POSITION[flight.galaxy];
+  const generated = GENERATED_CELLS * periodicWorldGrid(world, rules.chunkSize).pitch;
+  // The platform and its worker keep their side of the field whether or not this load drew them.
+  const guard = PLATFORM_GUARDS.escorts[flight.galaxy];
+  const platformReach =
+    spacingRadius(position, { archetype: "platform" }) +
+    escortTuning.stationGap +
+    (guard ? 2 * classSpacingRadius(position, guard.archetype) : 0);
+  const clear = (ship: SpawnPlacement) =>
+    worldDistance(world, ship, flight.player) >= generated + ship.radius &&
+    worldDistance(world, ship, field.platformSite) >= platformReach + ship.radius + rules.gap &&
+    excludedBy(rules, exclusions, "enemy", ship) === undefined &&
+    flight.objects.every(
+      (object) =>
+        !(object.kind === "enemy" || object.kind === "rock") ||
+        worldDistance(world, ship, object) >= ship.radius + actorFootprint(flight, object),
+    );
+  const formation = oreFieldDefencePlaces(flight, field, defence).find((ships) =>
+    ships.every(clear),
+  );
+  if (!formation) {
+    return;
+  }
+  const policy = SPAWNER_POLICIES[flight.galaxy];
+  if (
+    !worldFitsEncounter(
+      hostileStationContext(flight),
+      policy,
+      worldSpawnerStage(world, policy, field),
+      position,
+      requiredWorldPopulation(flight, pendingRequiredRoutes(flight)),
+      field,
+      { archetype: defence.archetype, count: defence.count },
+      Math.max(...formation.map((ship) => worldDistance(world, ship, field) + ship.radius)),
+    )
+  ) {
+    return;
+  }
+  placeGroup(content, pack, formation, existing, flight);
+  const state = combat(flight);
+  // Only a rolled pack, whose id names its encounter cell, is recorded as profiled.
+  delete state.profiledPacks?.[pack];
+  if (encounterLoaded(flight, pack)) {
+    (state.ambientFireAt ??= {})[pack] = null;
   }
 }
 
@@ -884,10 +978,7 @@ export function placeOreField(
   placeFieldRocks(content, field, {}, existing, flight);
   // Each time the field loads, an unseeded draw gives it a platform; the mining patrol's field
   // and Captain Claim's never roll one.
-  if (
-    flight.cartwheelMiningPatrol?.plan.fieldId === field.id ||
-    platformFreeFields.get(flight)?.has(field.id)
-  ) {
+  if (guardFreeField(flight, field.id)) {
     return;
   }
   rollSiteGuard(content, existing, flight, field.id, field, field.platformSite);
