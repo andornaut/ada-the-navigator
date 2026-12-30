@@ -227,9 +227,8 @@ listed here for reference. The line is a vector Tech draws (`line` in
 ## Ore field
 
 An ore field is a cluster of medium and large asteroids and nothing else, each
-drawn as a full [crystal rock](asteroids.md#crystal-rocks): no ore dust or
-other field marks, so the ore alone sets it apart from plain rock clusters, and
-no field speck can read as a nugget or Stardust.
+drawn as a full [crystal rock](asteroids.md#ore-field-rocks), with faint purple
+[dust](#ore-dust) around them.
 
 - Rebuild with `node art/tools/ore-field.ts` after `node art/tools/asteroids.ts`.
   It reads the footprints from
@@ -281,3 +280,26 @@ The loose cluster's seeds and reaches:
 |     8 |   25 |     3 | 442.59 |
 |     9 |   31 |     3 | 446.53 |
 |    10 |   30 |     3 | 436.30 |
+
+### Ore dust
+
+`public/art/cartwheel/ore-dust.json`, version 1, linked as `oreDust` and written by
+`node art/tools/ore-dust.ts`: thin streaks curling round the field and small motes
+that glint. It is field paint: no keyline, above the backdrop and below every play
+object, pickup, marker and effect. Tech draws it as shapes.
+
+Positions are world units from the field's centre, through the view projection. The
+dust takes the field's rotation and ends 590 from the centre, inside the clearance
+ordinary rocks keep.
+
+| Part    | Rule                                                                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Streaks | Each of `veil.outlines` is a closed outline, joined smoothly into one opaque fill of `veil.color`                                                    |
+| Motes   | `[x, y, tone, half, phase]`: a flat diamond `half` logical px to each side and 1.3 `half` up and down, in `tones[tone]`                              |
+| Glint   | Alpha `lo + (hi - lo) (0.5 + 0.5 sin(2 pi (t / seconds + phase)))^2`, with `[lo, hi]` as `glint.alpha` and `t` in seconds                            |
+| Reduced | Every mote holds `glint.still`                                                                                                                       |
+| Cleared | When the field's last rock is destroyed, streaks and motes fade out over `clearSeconds`. A field without rocks has no dust, and it returns with them |
+| Order   | Streaks, then motes                                                                                                                                  |
+
+The dust must not read as a pickup. A mote is at most 6 px wide where the nugget is
+20, and has no outline, no white, no star shape and no motion.

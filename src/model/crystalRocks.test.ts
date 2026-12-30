@@ -9,7 +9,12 @@ import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
-import { ASTEROID_SHAPES, galaxyCrystals, placedRockCrystals } from "./asteroids.ts";
+import {
+  ASTEROID_SHAPES,
+  galaxyCrystals,
+  placedRockCrystals,
+  scenerySilhouette,
+} from "./asteroids.ts";
 import { rollRockAmmoDrop } from "./drops.ts";
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -289,5 +294,22 @@ describe("crystal rocks across Continue", () => {
     expect(restoreSave(saved)?.flight).toBeTruthy();
     rock.crystals = "huge";
     expect(restoreSave(saved)).toBeNull();
+  });
+});
+
+describe("a crystal rock's silhouette", () => {
+  it("takes in an ore-field rock's crystals and keeps the plain outline for other ore", () => {
+    for (const [asteroid, { silhouette }] of ASTEROID_SHAPES) {
+      const flags = ASTEROID_ART.crystals.variants[asteroid]!;
+      expect(scenerySilhouette({ asteroid }), asteroid).toEqual(silhouette);
+      if (flags.full) {
+        const drawn = scenerySilhouette({ asteroid, crystals: "full" })!;
+        expect(drawn.reach, asteroid).toBeGreaterThan(silhouette.reach);
+        expect(drawn.frames).toHaveLength(silhouette.frames.length);
+      }
+      if (flags.small) {
+        expect(scenerySilhouette({ asteroid, crystals: "small" }), asteroid).toEqual(silhouette);
+      }
+    }
   });
 });

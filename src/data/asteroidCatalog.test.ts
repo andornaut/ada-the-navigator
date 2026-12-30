@@ -62,7 +62,7 @@ describe("Art's asteroid catalog, version 1", () => {
     expect(Object.keys(catalog.tints).sort()).toEqual(["base", ...ids].sort());
   });
 
-  it("reads crystal variants that keep their plain rocks' size, frames and geometry", () => {
+  it("reads crystal variants that keep their plain rocks' size, spin and footprints", () => {
     const { crystals } = catalog;
     expect(crystals.ramp).toHaveLength(5);
     expect(crystals.rocks).toHaveLength(17);
@@ -74,15 +74,25 @@ describe("Art's asteroid catalog, version 1", () => {
       expect(Object.keys(variants).sort(), id).toEqual(
         base.size === "small" ? [] : base.size === "huge" ? ["small"] : ["full", "small"],
       );
-      for (const variantId of Object.values(variants)) {
+      for (const [flag, variantId] of Object.entries(variants)) {
         const variant = crystals.rocks.find((rock) => rock.id === variantId)!;
         expect(variant.size).toBe(base.size);
-        expect(variant.pivot).toEqual(base.pivot);
-        expect(variant.frame).toEqual(base.frame);
         expect(variant.spin).toEqual(base.spin);
-        expect(
-          variant.frames.map(({ collision, footprint }) => ({ collision, footprint })),
-        ).toEqual(base.frames.map(({ collision, footprint }) => ({ collision, footprint })));
+        expect(variant.footprintRadius).toBe(base.footprintRadius);
+        expect(variant.frames.map(({ footprint }) => footprint)).toEqual(
+          base.frames.map(({ footprint }) => footprint),
+        );
+        // An ore-field rock's crystals stick out of its plain rock; other ore stays inside it.
+        const drawn = ({ frame, frames, pivot }: typeof base) => ({
+          collision: frames.map(({ collision }) => collision),
+          frame,
+          pivot,
+        });
+        if (flag === "small") {
+          expect(drawn(variant)).toEqual(drawn(base));
+        } else {
+          expect(variant.frame.height).toBeGreaterThan(base.frame.height);
+        }
         expect(existsSync(`${PUBLIC}${variant.svgSheet!}`), variant.svgSheet).toBe(true);
       }
     }

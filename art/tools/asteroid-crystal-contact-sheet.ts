@@ -301,7 +301,8 @@ function alpha(row: Row, k: number): Uint8Array {
 function fits() {
   crystalVariants(catalog.asteroids as never);
   const out: Record<string, { outside: number[]; sizes?: number[]; veinLifts?: number[] }> = {};
-  for (const row of catalog.crystals.rocks) {
+  // An ore-field rock's crystals stick out of its plain rock by design.
+  for (const row of catalog.crystals.rocks.filter(({ id }) => id.endsWith("-small"))) {
     const plain = look(CRYSTAL_VARIANTS.find(({ id }) => id === row.id)!.shape);
     const outside: number[] = [];
     for (let k = 0; k < row.frames.length; k++) {

@@ -109,6 +109,11 @@ export function asteroidShapes(catalog: AsteroidArtCatalog): ReadonlyMap<string,
 
 export const ASTEROID_SHAPES = asteroidShapes(ASTEROID_ART);
 
+/** The crystal rocks' silhouettes by variant id: an ore-field rock's crystals stick out of it. */
+const CRYSTAL_SILHOUETTES: ReadonlyMap<string, Silhouette> = new Map(
+  ASTEROID_ART.crystals.rocks.map((art) => [art.id, silhouette(art)]),
+);
+
 /**
  * Clamp magnitude to the rock's size limit while preserving its heading: its size's top launch
  * speed, scaled by `maximum` over the fastest top.
@@ -203,9 +208,17 @@ export function asteroidSize(object: SpaceObject): AsteroidSize {
   return sceneryShape(object)?.size ?? "small";
 }
 
-/** A scenery object's drawn silhouette, its asteroid shape's; null for a circle obstacle. */
-export function scenerySilhouette(object: Pick<SpaceObject, "asteroid">): Silhouette | null {
-  return sceneryShape(object)?.silhouette ?? null;
+/**
+ * A scenery object's drawn silhouette, its crystal variant's for a crystal rock; null for a circle
+ * obstacle.
+ */
+export function scenerySilhouette(
+  object: Pick<SpaceObject, "asteroid" | "crystals">,
+): Silhouette | null {
+  const shape = sceneryShape(object);
+  const variant =
+    shape && object.crystals && ASTEROID_ART.crystals.variants[shape.id]?.[object.crystals];
+  return (variant ? CRYSTAL_SILHOUETTES.get(variant) : undefined) ?? shape?.silhouette ?? null;
 }
 
 const WORLD_REACH = new WeakMap<Silhouette, number>();

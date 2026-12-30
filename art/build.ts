@@ -144,7 +144,7 @@ const sets = {
   "app-icon": { build: tools("app-icon"), outputs: paths["app-icon"] },
   fleet: { build: buildFleet, outputs: paths.fleet },
   asteroids: {
-    build: tools("asteroids", "ore-field"),
+    build: tools("asteroids", "ore-field", "ore-dust"),
     needs: ["galaxies"],
     outputs: paths.asteroids,
   },

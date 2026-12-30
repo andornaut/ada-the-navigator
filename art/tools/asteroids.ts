@@ -151,20 +151,16 @@ const BACKDROP: readonly { id: string; width: number; seed: number; aspect: numb
   { id: "backdrop-6", width: 270, seed: 239, aspect: 1.05 },
 ];
 
-// Crystal variants of the medium and larger shapes. Each draws its plain shape's stone with ore
-// set into the crown, inside the plain rock's drawn silhouette in every frame, so its frame,
-// pivot, collision and footprints are the plain shape's. A spinning medium rock has room only for
-// a flush vein (VEIN_AREA); a large or huge rock carries standing crystals. `full` is for an
-// ore-field rock (a full vein on a medium rock, five crystals on a large one); ore fields place
-// only medium and large rocks. `small` (a small vein, or two crystals on a
-// large or huge rock) is for the share of other rocks `CRYSTAL_SELECTION` picks. Small rocks have
-// none.
+// Crystal variants of the medium and larger shapes, each on its plain shape's stone and
+// footprints. `full` is for an ore-field rock, of which there are only medium and large ones:
+// large crystals burst out of it on every side (BURSTS), so it has its own frame, pivot and
+// collision. `small` is for the share of other rocks `CRYSTAL_SELECTION` picks: a flush vein on a
+// spinning medium rock (VEIN_AREA), two standing crystals on a large or huge one, all inside the
+// plain rock's drawn silhouette in every frame, so its frame, pivot and collision are the plain
+// shape's. Small rocks have none.
 export type Cluster = "full" | "small";
-// Standing crystals per cluster on a large or huge rock.
-const CLUSTER_CRYSTALS: Readonly<Record<Cluster, Readonly<Record<SizeClass, number>>>> = {
-  full: { small: 0, medium: 0, large: 5, huge: 0 },
-  small: { small: 0, medium: 0, large: 2, huge: 2 },
-};
+// Standing crystals on a `small` large or huge rock.
+const CLUSTER_CRYSTALS = 2;
 const CRYSTAL_FULL_SIZES: readonly SizeClass[] = ["medium", "large"];
 const CRYSTAL_SMALL_SIZES: readonly SizeClass[] = ["medium", "large", "huge"];
 export const crystalId = (shape: string, cluster: Cluster) => `${shape}-crystals-${cluster}`;
@@ -310,7 +306,6 @@ function yawed(faces: readonly Face[], yaw: number, scale: number): Face[] {
 
 // ------------------------------------------------------------------ crystals
 
-// A facet with the ramp its tones come from.
 // A facet with the ramp its tones come from. `on` is the index of the facet it lies on, in the
 // same list: it draws just after that facet.
 type Painted = { face: Face; ramp: readonly string[]; on?: number };
@@ -435,6 +430,104 @@ function crystalParts(
 
 const CRYSTAL_MIN_WIDTH = 0.7;
 
+// An ore-field rock's crystals per class: `sites` clusters, each a main crystal of `length` and
+// `radius` with two smaller ones splayed about it (model units, the rock's radius being about 1).
+const BURSTS: Readonly<
+  Partial<Record<SizeClass, { length: number; radius: number; sites: number }>>
+> = {
+  medium: { length: 0.74, radius: 0.18, sites: 5 },
+  large: { length: 0.62, radius: 0.145, sites: 6 },
+};
+// Each crystal of a cluster: its share of the main one's length and radius, and how far it leans
+// from the cluster's axis.
+const BURST_CRYSTALS = [
+  { length: 1, radius: 1, splay: 0 },
+  { length: 0.66, radius: 0.8, splay: 0.62 },
+  { length: 0.5, radius: 0.7, splay: 0.7 },
+] as const;
+
+// The ore ramp a step lighter, so a crystal's shaded side still reads purple on the stone.
+const BURST_RAMP = [ORE_RAMP[0]!, ORE_RAMP[1]!, ORE_RAMP[1]!, ORE_RAMP[2]!, ORE_RAMP[3]!];
+
+// Large ore crystals bursting out of the stone on every side the rock shows: the first cluster on
+// the facet nearest the yaw axis, each next on the facet farthest from those before it. A still
+// rock keeps them on the side the camera sees. Crystals lean up, so none grows down past the base,
+// and cross the plain rock's silhouette, so the rock has its own frame and collision.
+function burst(
+  faces: readonly Face[],
+  size: SizeClass,
+  seed: number,
+): { clusters: number[][]; drawn: Painted[] } {
+  const { length, radius, sites } = BURSTS[size]!;
+  const still = CLASSES[size].spin === null;
+  const rnd = seededRandom(seed * 17 + 3);
+  const spots = faces
+    .map((face, i) => ({ c: centroid(face), i, n: unit(polygonNormal(face)) }))
+    .filter(({ c, n }) => n[2] > 0.05 && c[2] > CLASSES[size].height * 0.3)
+    .filter(({ n }) => !still || n[0] + n[1] + n[2] > 0.75);
+  const apartFrom = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const chosen = [
+    spots.toSorted((a, b) => Math.hypot(a.c[0], a.c[1]) - Math.hypot(b.c[0], b.c[1]))[0]!,
+  ];
+  while (chosen.length < Math.min(sites, spots.length)) {
+    const gap = (c: Point) => Math.min(...chosen.map((other) => apartFrom(c, other.c)));
+    chosen.push(spots.reduce((best, spot) => (gap(spot.c) > gap(best.c) ? spot : best)));
+  }
+  const seated = new Set(chosen.map(({ i }) => i));
+  const clusters = chosen.map(({ c, n }) => {
+    const axis = unit([n[0], n[1], Math.max(n[2], 0) + 0.55]);
+    const side = unit(cross3(axis, Math.abs(axis[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]));
+    const other = cross3(axis, side);
+    const turn = rnd() * Math.PI * 2;
+    const scale = 0.85 + rnd() * 0.3;
+    return BURST_CRYSTALS.flatMap((crystal, k) => {
+      const angle = turn + k * 2.6;
+      const away = add(add([0, 0, 0], side, Math.cos(angle)), other, Math.sin(angle));
+      const lean = unit(add(axis, away, crystal.splay));
+      return hexCrystal(
+        add(add(c, away, k === 0 ? 0 : radius * 0.7), lean, -0.08),
+        lean,
+        length * crystal.length * scale + 0.08,
+        radius * crystal.radius * scale,
+      );
+    });
+  });
+  let next = faces.length;
+  return {
+    // The indices in `drawn` of each cluster's faces.
+    clusters: clusters.map((own) => own.map(() => next++)),
+    drawn: [
+      ...faces.map((face, i) => ({ face, ramp: seated.has(i) ? seatOf(ORE) : STONE })),
+      ...clusters.flat().map((face): Painted => ({ face, ramp: BURST_RAMP })),
+    ],
+  };
+}
+
+// A hexagonal prism with a pointed tip, from `base` along `lean`, every face wound outward.
+function hexCrystal(base: Point, lean: Point, length: number, radius: number): Face[] {
+  const u = unit(cross3(lean, Math.abs(lean[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]));
+  const v = cross3(lean, u);
+  const ring = (along: number, scale: number) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (i * Math.PI) / 3;
+      return add(
+        add(add(base, lean, along), u, Math.cos(a) * radius * scale),
+        v,
+        Math.sin(a) * radius * scale,
+      );
+    });
+  const foot = ring(0, 0.9);
+  const shoulder = ring(length * 0.7, 1);
+  const tip = add(base, lean, length);
+  return Array.from({ length: 6 }, (_, i): Face[] => {
+    const j = (i + 1) % 6;
+    return [
+      [foot[i]!, foot[j]!, shoulder[j]!, shoulder[i]!],
+      [shoulder[i]!, shoulder[j]!, tip],
+    ];
+  }).flat();
+}
+
 // ------------------------------------------------------------------ silhouette
 
 function projected(faces: readonly Painted[], pivot: V2): (Painted & { pts: V2[] })[] {
@@ -542,6 +635,92 @@ interface Built {
   mask: Mask;
 }
 
+// The polygons that show, bottom to top: one wholly under later ones is left out of the drawing.
+function seen<T extends { pts: V2[] }>(polys: readonly T[], w: number, h: number): T[] {
+  const taken = new Uint8Array(w * SS * h * SS);
+  return polys
+    .toReversed()
+    .filter(({ pts }) => {
+      let shows = false;
+      rasterize([pts], w, h).cells.forEach((cell, i) => {
+        if (!cell || taken[i]) return;
+        taken[i] = 1;
+        shows = true;
+      });
+      return shows;
+    })
+    .toReversed();
+}
+
+// Twice the area, in square frame px, a hull corner must add to stay.
+const HULL_BEND = 25;
+// The convex hull of points on whole frame px, less the corners that barely bend it.
+function hull(points: readonly V2[]): V2[] {
+  const sorted = points
+    .map(([x, y]): V2 => [Math.round(x), Math.round(y)])
+    .toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const chain = (list: readonly V2[]) => {
+    const out: V2[] = [];
+    for (const p of list) {
+      while (out.length > 1 && cross(out.at(-2)!, out.at(-1)!, p) <= 0) out.pop();
+      out.push(p);
+    }
+    return out.slice(0, -1);
+  };
+  const corners = [...chain(sorted), ...chain(sorted.toReversed())];
+  while (corners.length > 3) {
+    const bends = corners.map((p, i) =>
+      Math.abs(cross(corners.at(i - 1)!, p, corners[(i + 1) % corners.length]!)),
+    );
+    const least = Math.min(...bends);
+    if (least >= HULL_BEND) break;
+    corners.splice(bends.indexOf(least), 1);
+  }
+  return corners;
+}
+
+// The least share of a burst rock's drawing and collision that must agree.
+const BURST_IOU = 0.93;
+
+// A burst rock's collision: its stone's traced parts, then one convex part per crystal cluster
+// that shows past the stone. Exact crystal outlines would take several times as many parts.
+function burstCollision(
+  id: string,
+  stone: readonly Painted[],
+  clusters: readonly number[][],
+  faces: readonly Painted[],
+  pivot: V2,
+  drawn: Mask,
+): V2[][] {
+  const [w, h] = [drawn.width / SS, drawn.height / SS];
+  const own = grow(
+    rasterize(
+      projected(stone, pivot).map(({ pts }) => pts),
+      w,
+      h,
+    ),
+    SEAM / 2,
+  );
+  const parts = [
+    ...trace(own).collision,
+    ...clusters
+      .map((cluster) => cluster.flatMap((i) => faces[i]!.face))
+      .map((points) => hull(points.map((p) => projectAt(pivot[0], pivot[1], p))))
+      .filter((part) => rasterize([part], w, h).cells.some((cell, i) => cell && !own.cells[i])),
+  ];
+  if (!parts.every(strictlyConvex)) throw new Error(`${id} collision part is not convex`);
+  const covered = rasterize(parts, w, h).cells;
+  let [both, either] = [0, 0];
+  covered.forEach((cell, i) => {
+    if (cell && drawn.cells[i]) both++;
+    if (cell || drawn.cells[i]) either++;
+  });
+  if (both / either < BURST_IOU) {
+    throw new Error(`${id}: collision agrees with ${(both / either).toFixed(3)} of the drawing`);
+  }
+  return parts;
+}
+
 // `drawn` defaults to the model's facets in `ramp`; a crystal variant passes its stone facets plus
 // its crystals or vein. The scale always comes from the stone model, so a variant keeps its plain
 // shape's size, base ring and footprints.
@@ -552,9 +731,10 @@ function build(
   widthDisplay: number,
   ramp: readonly string[],
   {
+    clusters,
     drawn = model.map((face) => ({ face, ramp })),
     write = writeFrame,
-  }: { drawn?: readonly Painted[]; write?: FrameWriter } = {},
+  }: { clusters?: readonly number[][]; drawn?: readonly Painted[]; write?: FrameWriter } = {},
 ) {
   // Scale so frame 0's silhouette is the target width.
   const e0 = extent(model);
@@ -588,7 +768,7 @@ function build(
   const h = top + Math.ceil(bounds.maxY) + margin;
   const pivot: V2 = [half, top];
   const built: Built[] = posed.map((faces, k) => {
-    const polys = projected(faces, pivot);
+    const polys = clusters ? seen(projected(faces, pivot), w, h) : projected(faces, pivot);
     const file = frames > 1 ? `${id}-${k}.svg` : `${id}.svg`;
     const fills = polys.map(({ face, pts, ramp: own }) => ({ fill: tone(face, own), pts }));
     // The same-colour seam stroke grows the drawing by SEAM / 2.
@@ -600,6 +780,12 @@ function build(
       ),
       SEAM / 2,
     );
+    if (clusters) {
+      const stone = faces.slice(0, model.length);
+      const collision = burstCollision(`${id} ${k}`, stone, clusters, faces, pivot, drawn);
+      write(file, svgText(svgFrame(`${id} ${k}`, w, h, fills)));
+      return { collision, file, footprint: footprint(`${id} ${k}`, bases[k]!), mask: drawn };
+    }
     const { collision, tips } = trace(drawn);
     // A tip takes the colour of the topmost facet over its apex.
     const filled = tips.map((pts) => ({
@@ -690,9 +876,9 @@ const tints = Object.fromEntries(
 // rock releases.
 const ORE = ORE_RAMP;
 
-// A rock's drawing: its crystal cluster, if any. `vein` draws it as a flush ore vein set into the
+// A rock's drawing: its crystal cluster, if any. `burst` draws an ore-field rock's crystals; `vein` draws it as a flush ore vein set into the
 // crown instead of standing crystals.
-export type Look = { cluster?: Cluster; vein?: boolean };
+export type Look = { burst?: boolean; cluster?: Cluster; vein?: boolean };
 const PLAIN: Look = {};
 
 // A fitted crystal stays half a frame px inside the silhouette, so an antialiasing renderer
@@ -797,9 +983,8 @@ function fittedCrystals(
   };
 }
 
-// A vein's share of the rock's upward facet area: a small vein one patch, a full vein about two
-// and a half times as much.
-const VEIN_AREA: Readonly<Record<Cluster, number>> = { small: 0.12, full: 0.3 };
+// A vein's share of the rock's upward facet area.
+const VEIN_AREA = 0.12;
 // Heights a vein facet's crystal point rises to, as a share of the facet's size (the square root
 // of twice its area), highest first.
 const VEIN_LIFTS = [0.35, 0.28, 0.21, 0.14, 0.07];
@@ -808,12 +993,12 @@ const VEIN_INSET = 0.22;
 
 // A flush ore vein: a connected patch of upward crown facets, grown from the one nearest the
 // yaw axis toward the nearest neighbours that are not thin slivers, until it covers
-// VEIN_AREA[cluster] of the upward area. `crystal(i, lift)` is the crystal set on vein facet `i`,
+// VEIN_AREA of the upward area. `crystal(i, lift)` is the crystal set on vein facet `i`,
 // inset by VEIN_INSET of its size: three facets meeting at a point raised `lift` times the facet's
 // size along its normal, drawn just after the facet. The vein's facets and crystals take the ore
 // ramp's shadow tones, as the crown facets under standing crystals do, so a vein shows the same
 // darker purples as a large rock's standing crystals under the same light.
-function vein(faces: readonly Face[], seed: number, cluster: Cluster) {
+function vein(faces: readonly Face[], seed: number) {
   const rnd = seededRandom(seed * 29 + 11);
   const key = (p: Point) => p.map((v) => v.toFixed(6)).join(",");
   const area3 = (f: Face) => Math.hypot(...polygonNormal(f)) / 2;
@@ -838,7 +1023,7 @@ function vein(faces: readonly Face[], seed: number, cluster: Cluster) {
   )[0]!;
   const chosen = [start.i];
   let covered = start.area;
-  while (covered < VEIN_AREA[cluster] * total) {
+  while (covered < VEIN_AREA * total) {
     const edges = new Set(chosen.flatMap((i) => info[i]!.edges));
     const next = upward
       .filter(({ i, edges: own }) => !chosen.includes(i) && own.some((e) => edges.has(e)))
@@ -872,7 +1057,6 @@ export const VEIN_FITS = new Map<string, number[]>();
 function fittedVein(
   shape: (typeof SHAPES)[number],
   model: { base: Point[]; faces: Face[] },
-  cluster: Cluster,
   plain: ReturnType<typeof build>,
 ): Painted[] {
   const frames = plain.built.length;
@@ -886,7 +1070,7 @@ function fittedVein(
   const masks = yaws.map((yaw) => rasterize(front(model.faces, yaw), plain.w, plain.h));
   const inside = (faces: readonly Face[]) =>
     yaws.every((yaw, k) => outside(masks[k]!, front(faces, yaw)) === 0);
-  const { chosen, crystal } = vein(model.faces, shape.seed, cluster);
+  const { chosen, crystal } = vein(model.faces, shape.seed);
   const lifts = chosen.map((i) => VEIN_LIFTS.find((lift) => inside(crystal(i, lift))) ?? 0);
   VEIN_FITS.set(shape.id, lifts);
   const veined = new Set(chosen);
@@ -902,15 +1086,19 @@ function rock(write: FrameWriter, look: Look, shape: (typeof SHAPES)[number]) {
   const spec = CLASSES[shape.size];
   const model = rockModel(spec, shape.seed, shape.aspect);
   const frames = spec.spin?.frames ?? 1;
-  // A crystal variant fits its ore inside the plain rock and must draw no cell outside it.
-  const plain = look.cluster
-    ? build(shape.id, model, frames, shape.width, STONE, { write: () => {} })
-    : undefined;
+  // Any other crystal variant fits its ore inside the plain rock and draws no cell outside it.
+  const plain =
+    look.cluster && !look.burst
+      ? build(shape.id, model, frames, shape.width, STONE, { write: () => {} })
+      : undefined;
   let drawn: Painted[] | undefined;
-  if (look.cluster && plain && look.vein) {
-    drawn = fittedVein(shape, model, look.cluster, plain);
+  let clusters: number[][] | undefined;
+  if (look.burst) {
+    ({ clusters, drawn } = burst(model.faces, shape.size, shape.seed));
+  } else if (look.cluster && plain && look.vein) {
+    drawn = fittedVein(shape, model, plain);
   } else if (look.cluster && plain) {
-    const fit = fittedCrystals(shape, model, CLUSTER_CRYSTALS[look.cluster][shape.size], plain);
+    const fit = fittedCrystals(shape, model, CLUSTER_CRYSTALS, plain);
     CRYSTAL_FITS.set(shape.id, fit.sizes);
     drawn = fit.drawn;
   }
@@ -920,7 +1108,7 @@ function rock(write: FrameWriter, look: Look, shape: (typeof SHAPES)[number]) {
     frames,
     shape.width,
     STONE,
-    drawn ? { drawn, write } : { write },
+    drawn ? { ...(clusters && { clusters }), drawn, write } : { write },
   );
   if (plain) {
     if (w !== plain.w || h !== plain.h || !isDeepStrictEqual(pivot, plain.pivot)) {
@@ -1127,7 +1315,7 @@ async function selectRockSheets(catalog: Catalog, shapes: readonly Shape[], reti
 type Entry = ReturnType<typeof rock>;
 
 // Each crystal variant with its sheet, checked against its plain shape's catalog row: the same
-// frame, pivot, collision and footprints frame for frame.
+// footprints and, but for a burst, the same frame, pivot and collision frame for frame.
 export function crystalVariants(plain: readonly Entry[]) {
   const sheets: { file: string; text: string }[] = [];
   const statics: Record<
@@ -1140,6 +1328,7 @@ export function crystalVariants(plain: readonly Entry[]) {
   const entries = CRYSTAL_VARIANTS.map((variant) => {
     const look: Look = {
       cluster: variant.cluster,
+      ...(variant.cluster === "full" ? { burst: true } : {}),
       ...(variant.size === "medium" ? { vein: true } : {}),
     };
     const base = plain.find(({ id }) => id === variant.shape)!;
@@ -1161,6 +1350,16 @@ export function crystalVariants(plain: readonly Entry[]) {
     }
     const row: Entry & { svgSheet?: string } = { ...base };
     delete row.svgSheet;
+    // Its base on the world plane is its plain rock's, so placement and ship contact are too.
+    if (
+      entry.footprintRadius !== base.footprintRadius ||
+      entry.frames.some(
+        ({ footprint: own }, k) => !isDeepStrictEqual(own, base.frames[k]!.footprint),
+      )
+    ) {
+      throw new Error(`${variant.id} footprints differ from ${variant.shape}`);
+    }
+    if (look.burst) return { ...entry, svgSheet };
     // Everything but the id and the frame files.
     const keep = (e: Entry) => ({
       ...e,

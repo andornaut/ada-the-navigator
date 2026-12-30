@@ -31585,5 +31585,6 @@
     }
   },
   "spentRocks": "/art/cartwheel/spent-rocks.json",
-  "allies": "/art/phantom/allies.json"
+  "allies": "/art/phantom/allies.json",
+  "oreDust": "/art/cartwheel/ore-dust.json"
 }

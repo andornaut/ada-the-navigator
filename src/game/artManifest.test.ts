@@ -47,6 +47,7 @@ describe("split art manifest", () => {
       allies: "/art/phantom/allies.json",
       backdrop: "/art/cartwheel/backdrop-lattice.json",
       cartwheelDebris: "/art/cartwheel/debris.json",
+      oreDust: "/art/cartwheel/ore-dust.json",
       oreField: "/art/cartwheel/ore-field.json",
       spentRocks: "/art/cartwheel/spent-rocks.json",
     });

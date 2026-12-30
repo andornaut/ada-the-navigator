@@ -17,7 +17,7 @@ import type { CommandOptions } from "@andornaut/art-kit/build/build";
 import paths from "./build-paths.json" with { type: "json" };
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 
-const producers = ["art/tools/asteroids.ts", "art/tools/ore-field.ts"];
+const producers = ["art/tools/asteroids.ts", "art/tools/ore-field.ts", "art/tools/ore-dust.ts"];
 const inputs = [
   ".nvmrc",
   ".prettierignore",
@@ -40,12 +40,17 @@ const inputs = [
 const outputs = paths.asteroids;
 const receipt = "art/asteroid-fingerprints.json";
 const manifests = (["core", ...GALAXIES] as const).map((id) => `public${manifestUrl(id)}`);
-const metadata = ["public/art/asteroids.json", "public/art/cartwheel/ore-field.json"];
+const metadata = [
+  "public/art/asteroids.json",
+  "public/art/cartwheel/ore-field.json",
+  "public/art/cartwheel/ore-dust.json",
+];
 const hash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 
 function checkManifestLinks(): void {
   if (
     readManifest("core").asteroids !== "/art/asteroids.json" ||
+    readManifest("cartwheel").oreDust !== "/art/cartwheel/ore-dust.json" ||
     readManifest("cartwheel").oreField !== "/art/cartwheel/ore-field.json"
   ) {
     throw new Error("An Asteroids manifest link is stale. Rebuild the full Art graph.");

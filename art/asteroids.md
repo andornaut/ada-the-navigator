@@ -346,18 +346,16 @@ for medium, 3 to 8 for large and 4 to 8 for huge.
 
 ## Crystal rocks
 
-A crystal rock is a medium, large or huge asteroid with purple ore set into its
-crown, the same ore as the [ore nugget](cartwheel-props.md#ore-nugget). Small
-rocks are never crystal rocks. One per-rock flag, `crystals`, drives both its
-look and its yield: a destroyed crystal rock skips the ammo roll and gives at
-least 1 ore, with any further ore and Stardust rolled as usual
-([Economy](../gameplay/economy.md#earning-stardust)).
+A crystal rock is a medium, large or huge asteroid with purple ore in its stone,
+the same ore as the [ore nugget](cartwheel-props.md#ore-nugget). Small rocks are
+never crystal rocks. One per-rock flag, `crystals`, drives both its look and its
+[yield](../gameplay/economy.md#earning-stardust).
 
-| Size   | `small` (1 in 2 outside Cartwheel) | `full` (every ore-field rock)        |
-| ------ | ---------------------------------- | ------------------------------------ |
-| medium | Flush vein, about 12% of the crown | Flush vein, about 30% of the crown   |
-| large  | Two standing crystals              | Five standing crystals               |
-| huge   | Two standing crystals              | None: ore fields place no huge rocks |
+| Size   | `small` (1 in 2 outside Cartwheel) | `full` (every ore-field rock)               |
+| ------ | ---------------------------------- | ------------------------------------------- |
+| medium | Flush vein, about 12% of the crown | 5 clusters of 3 large crystals, all round   |
+| large  | Two standing crystals              | 6 clusters of 3 large crystals, camera side |
+| huge   | Two standing crystals              | None: ore fields place no huge rocks        |
 
 Selection:
 
@@ -375,32 +373,54 @@ Selection:
   `variants[asteroid][crystals]`.
 
 Each variant (`asteroid-{shape}-crystals-{small|full}`) uses its plain shape's
-model, scale, frames and spin, and its frame, pivot, `collision` and
-`footprint` are its plain shape's exactly: the build fails otherwise. Nothing
-crosses the plain rock's drawn outline in any frame, so collision and the
-light-field keyline are unchanged. Checked per frame against the plain rock's
-shipped SVG at 4 px per frame px: no ore pixel outside it.
+model, scale, frames, spin and `footprint`, so placement and ship contact are the
+plain rock's.
+
+### Ore-field rocks
+
+A `full` rock shows its ore from every side and in every spin frame, so a field
+reads as rich at first sight.
+
+- Its crystals cross the plain rock's outline, so it has its own frame, pivot and
+  `collision`: the stone's parts, then one convex part for each cluster that shows
+  past the stone, at most 12 in all. The build fails when they agree with less than
+  0.93 of the drawing. Shots hit them (`scenerySilhouette`).
+- Facets that nothing of shows are left out of the SVG.
+- A cluster is a main hexagonal crystal with a pointed tip and two smaller ones
+  splayed about it. The first grows from the facet nearest the yaw axis, each next
+  from the facet farthest from those before it. Crystals lean up. Sizes are
+  `BURSTS` in `art/tools/asteroids.ts`.
+- Colour: the ore ramp a step lighter, `#E798CD`, `#D481B9`, `#D481B9`,
+  `#A56490`, `#774667`, so a crystal's shaded side still reads purple on the
+  stone. The facet under a cluster takes the ramp's shadow tones.
+
+### Other crystal rocks
+
+A `small` rock's frame, pivot and `collision` are its plain shape's exactly: the
+build fails otherwise. Nothing crosses the plain rock's drawn outline in any
+frame. Checked per frame against the plain rock's shipped SVG at 4 px per frame
+px: no ore pixel outside it.
 
 - Standing crystals (large and huge) grow from the crown facets nearest the
   rock's vertical axis, each a hexagonal prism with a pointed tip tilted along
   its facet's normal. Each takes the largest of 1 to 0.2 of its design size
   (length, with width held at 0.7 or more) that keeps half a frame px inside the
   silhouette in every frame and clear of the crystals before it; one that fits
-  at no size is left out, with its seat. Static rocks fit them at 0.3 to 1.
+  at no size is left out, with its seat.
 - A spinning medium rock's crown meets its outline in some frames, so it takes
-  a flush vein instead: a connected patch of upward crown facets, grown from the
-  one nearest the vertical axis through neighbours that are not thin slivers,
-  until it covers 12% (small) or 30% (full) of the upward facet area. Each vein
-  facet carries a low crystal point inset by 22% of the facet, three facets
-  meeting at a point raised 0.07 to 0.35 of the facet's size, the highest that
-  keeps half a frame px inside the silhouette in every frame; a facet whose
-  point fits at none stays flat. Small veins cover 2 or 3 facets and full veins
-  6 to 9, so every medium shape shows a visible difference.
+  a flush vein instead: a connected patch of 2 or 3 upward crown facets, grown
+  from the one nearest the vertical axis through neighbours that are not thin
+  slivers. Each vein facet carries a low crystal point inset by 22% of the facet,
+  three facets meeting at a point raised 0.07 to 0.35 of the facet's size, the
+  highest that keeps half a frame px inside the silhouette in every frame; a
+  facet whose point fits at none stays flat.
 - Colour: one ore ramp and the play stone's tone mapping under the world light.
   Standing crystals take the ore ramp (`ramp`) and their seat facets its
   shadow tones (`#A56490`, `#774667`, `#58324C`); vein facets and their points
-  take those shadow tones, so medium veins show the same darker purples as the
-  large rocks' crystals.
+  take those shadow tones.
+
+### Files
+
 - The SVGs declare frame size, as the plain rocks' do.
 
 Sheets in `public/art/asteroids/`:
