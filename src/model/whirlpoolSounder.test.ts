@@ -7,7 +7,7 @@ import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { asLaterFlight } from "../testing/arrivalGrace.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
-import { relaunch } from "../testing/launch.ts";
+import { readStory, relaunch } from "../testing/launch.ts";
 import { worldParts } from "./convex.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { hit } from "./flight/hitResolution.ts";
@@ -210,22 +210,16 @@ it("keeps the family's disk blocked by Sounder and collectible once after resolu
   model.step(0.01, idle);
   expect(progressOf(model).holodisk).toBe(true);
   expect(progressOf(model).known).not.toContain("holodisk");
-  expect(model.screen).toBe("space");
-  expect(model.storyView).toBeNull();
-  expect(model.state.dialogue).toBeNull();
-  expect(model.conversation).toMatchObject({
-    speaker: "astra",
-    text: "Memory restored. I've found new coordinates.",
-  });
-  model.dismissConversation();
+  // The insertion's pages hold the flight until Ada reads past Astra's memory.
+  expect(readStory(model).map(({ id }) => id)).toEqual([
+    "holodisk:0",
+    "holodisk:1",
+    "holodisk:2",
+    "holodisk:memory",
+  ]);
   const pickupTime = flightOf(model).time;
   model.step(0.01, idle);
   expect(flightOf(model).time).toBeGreaterThan(pickupTime);
-  expect(model.screen).toBe("space");
-  expect(model.conversation).toMatchObject({
-    speaker: "astra",
-    text: "I carried that fleet from galaxy to galaxy. But whose fleet?",
-  });
   expect(waypoint(model)).toBeUndefined();
   expect(flightOf(model).objects.some(({ id }) => id === "holodisk")).toBe(false);
 });

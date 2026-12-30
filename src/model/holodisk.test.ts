@@ -572,7 +572,7 @@ describe("galaxy three's holodisk", () => {
     f.player = { x: disk.x + contact - 1, y: disk.y };
     f.velocity = { x: 0, y: 0 };
     model.step(0.01, idle);
-    expect(model.screen).toBe("space");
+    expect(model.screen).toBe("story");
     expect(model.state.progress[3].holodisk).toBe(true);
   });
 
