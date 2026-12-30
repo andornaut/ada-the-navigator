@@ -698,7 +698,7 @@ An ordinary capital's other turrets:
 | 3 to 6   |           2 |     3 |
 
 Named bosses are capitals with a hull HP of their own
-(hull HP column below), in the [boss order](#boss-order). Boss hull HP never falls along the route and does not follow the ordinary `capital` hull. Named bosses use
+(hull HP column below), in the [boss order](#boss-order). Boss hull HP rises with each route position and does not follow the ordinary `capital` hull. Named bosses use
 these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there. Hammer alone arms its claws where its galaxy's
@@ -710,7 +710,7 @@ capitals have none, and its front ports are plain armour.
 | Manta Dreadnought         | 110     | 1 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
 | Crossbow                  | 120     | 1 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
 | Broad Wing                | 130     | 1 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
-| Outrigger Carrier         | 130     | 1 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
+| Outrigger Carrier         | 135     | 1 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
 | Admiral Archie's flagship | 160     | 1 Multi-Laser | 2 Charged Lance         | Heavy Missile, Rapid Missile | 2 Ring burst            |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
