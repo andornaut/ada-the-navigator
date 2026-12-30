@@ -945,6 +945,49 @@ describe("status pill count", () => {
     },
   );
 
+  it.each([false, true])(
+    "holds a visit's cost until it settles, then ticks it once as the count runs down, reduced %s",
+    (reduced) => {
+      const { count, slot, status } = pill(!reduced);
+      const show = (settled: boolean, nowMs: number, id = 1) =>
+        status.setStatus(
+          {
+            aboard: null,
+            capacity: 100,
+            level: 1,
+            lightField: false,
+            ore: 0,
+            oreLabel: "Ore",
+            rechargeDelay: 30,
+            recharging: false,
+            shield: 100,
+            sinceDamage: 30,
+            stardust: 40,
+            stardustLabel: "40 Stardust",
+            visitCost: { id, ore: 60, settled, stardust: 0 },
+          },
+          nowMs,
+        );
+      const ore = () => count("ore").children[0]!.data;
+      const ticks = (kind: "ore" | "stardust") =>
+        slot(kind)
+          .children.filter((node) => node.className === "ada-status-tick")
+          .map((node) => node.textContent);
+      show(false, 0);
+      expect(ore()).toBe("60");
+      expect(slot("ore").hidden).toBe(false);
+      expect(ticks("ore")).toEqual([]);
+      show(true, 1000);
+      expect(ticks("ore")).toEqual(["−60"]);
+      expect(ticks("stardust")).toEqual([]);
+      show(true, 1300);
+      expect(ore()).toBe(reduced ? "0" : "30");
+      show(true, 1600);
+      expect(ore()).toBe("0");
+      expect(ticks("ore")).toEqual(["−60"]);
+    },
+  );
+
   it("sizes each count's slot to the count, at least one digit, in tabular figures", () => {
     const style = (selector: string) =>
       STATUS_PILL_STYLE.split("}").find((part) => part.includes(`${selector}{`));

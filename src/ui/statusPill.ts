@@ -567,12 +567,27 @@ export interface StatusView {
   // Seconds since Ada was last damaged.
   readonly sinceDamage: number;
   readonly stardust: number;
+  /** What Ada gave in her last visit away from flight (gameplay/quests.md "Leaving lines"). */
+  readonly visitCost?: {
+    readonly id: number;
+    readonly ore: number;
+    readonly settled: boolean;
+    readonly stardust: number;
+  };
   // The count's spoken label, such as "260 Stardust".
   readonly stardustLabel: string;
 }
 
+/** What Ada gave of a count in a visit, which the count still holds until flight resumes. */
+interface CountCost {
+  readonly amount: number;
+  readonly id: number;
+  readonly settled: boolean;
+}
+
 // A count that ticks "+N" just below itself on a gain, merging gains while a tick shows; bump
-// scales the count, at most once per STATUS_TIMING.bumpMs.
+// scales the count, at most once per STATUS_TIMING.bumpMs. A settled visit cost ticks "−N" while
+// the count runs down to its value.
 function createCounter(
   kind: "ore" | "stardust",
   reducedMotion: () => boolean,
@@ -583,7 +598,7 @@ function createCounter(
   readonly spend: (amount: number, nowMs: number) => void;
   readonly slot: HTMLSpanElement;
   // The count, its exact accessible label (null: the exact count alone) and the time.
-  readonly set: (value: number, label: string | null, nowMs: number) => void;
+  readonly set: (value: number, label: string | null, nowMs: number, cost?: CountCost) => void;
 } {
   const slot = document.createElement("span");
   slot.className = `ada-status-slot ada-status-${kind}-slot`;
@@ -595,6 +610,27 @@ function createCounter(
   let shown: number | undefined;
   let tick: { amount: number; node: HTMLSpanElement; animation: Animation } | null = null;
   let lastBump = -Infinity;
+  let paidVisit = 0;
+  let countdown: { readonly amount: number; readonly from: number } | null = null;
+  /** The part of a visit's cost the count has yet to drop. */
+  const owed = (nowMs: number, { amount, id, settled }: CountCost): number => {
+    if (!settled) {
+      return amount;
+    }
+    if (id !== paidVisit) {
+      paidVisit = id;
+      if (shown !== undefined && amount > 0) {
+        countdown = { amount, from: nowMs };
+        gain(-amount, nowMs);
+      }
+    }
+    const left = countdown ? 1 - (nowMs - countdown.from) / HUD_SPEND_TICK_TIMING.normal.holdMs : 0;
+    if (!countdown || left <= 0 || reducedMotion()) {
+      countdown = null;
+      return 0;
+    }
+    return Math.ceil(countdown.amount * left);
+  };
   const spendQueue: { amount: number; nowMs: number }[] = [];
   const nextSpend = (): void => {
     const next = spendQueue[0];
@@ -665,8 +701,8 @@ function createCounter(
       }
     },
     count,
-    set(value, label, nowMs) {
-      const next = pillCount(value);
+    set(value, label, nowMs, cost) {
+      const next = pillCount(value + (cost ? owed(nowMs, cost) : 0));
       if (text.data !== next) {
         text.data = next;
         slot.style.width = units(countSlot(next));
@@ -1029,11 +1065,15 @@ export function createStatusPill(
       drawing.update(raster, bar.fill / shieldFillWidth(Number(level)), bar);
       writeAttribute("aria-valuemax", String(view.capacity), meter);
       writeAttribute("aria-valuenow", String(Math.max(0, Math.round(view.shield))), meter);
-      stardust.set(view.stardust, view.stardustLabel, nowMs);
-      ore.set(view.ore, null, nowMs);
+      const cost = view.visitCost;
+      const costOf = (kind: "ore" | "stardust") =>
+        cost && { amount: cost[kind], id: cost.id, settled: cost.settled };
+      stardust.set(view.stardust, view.stardustLabel, nowMs, costOf("stardust"));
+      ore.set(view.ore, null, nowMs, costOf("ore"));
       ore.spend(shieldOre.update(view.shieldOreSpent, view.recharging), nowMs);
       const segments = statusSegments(view);
-      const hasOre = segments.includes("ore") || ore.spending();
+      const hasOre =
+        segments.includes("ore") || ore.spending() || Boolean(cost && !cost.settled && cost.ore);
       writeHidden(!hasOre, oreDivider);
       writeHidden(!hasOre, oreIcon);
       writeHidden(!hasOre, ore.slot);

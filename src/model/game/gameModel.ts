@@ -64,6 +64,7 @@ import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
 import { SETTLER_GREETING, settlerGreetingId } from "../../data/keepers.ts";
 import { isLabelKey, type LabelKey } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
+import { LEAVING_TUNING } from "../../data/leavingLines.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../data/needleCopy.ts";
@@ -466,6 +467,14 @@ import {
 } from "./jobNavigation.ts";
 import { projectJobText } from "./jobText.ts";
 import { launchFlight } from "./launchFlight.ts";
+import {
+  beginVisit,
+  type LeavingLine,
+  leavingLines,
+  type Visit,
+  type VisitCost,
+  visitCost,
+} from "./leavingLines.ts";
 import {
   currentStoryPlace,
   type LocalMapContext,
@@ -919,6 +928,20 @@ export class GameModel {
   private queuedNeedleTalk = false;
   // Use presses refused so far, which the scene plays as the Use disc's refusal cue; never saved.
   private useRefusalCount = 0;
+  /** Ada's visit away from flight, which leaving lines and the counters' minus sum up. */
+  private visit: Visit | null = null;
+  private lastVisitCost: VisitCost = { id: 0, ore: 0, settled: true, stardust: 0 };
+  /**
+   * The last visit's lines until they have played. A save keeps the instructions they replace, so
+   * Continue plays those instead.
+   */
+  private leaving: {
+    readonly at: number;
+    readonly flight: FlightState;
+    readonly id: number;
+    readonly lines: readonly LeavingLine[];
+    queued: boolean;
+  } | null = null;
   // A closed card Use can reopen while Ada stays within Talk range of the place it opened at.
   private suspendedInteraction: {
     readonly dialogue: DialogueState;
@@ -5317,6 +5340,7 @@ export class GameModel {
     ) {
       return false;
     }
+    this.settleVisit(f);
     this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
       // Reopening the card is a Use action that opens it, which danger refuses.
@@ -5497,7 +5521,9 @@ export class GameModel {
     this.offerLowAmmoGuidance(f, armed);
     const ship = shipTuning(ECONOMY, this.content, f.levels);
     this.offerShieldOreGuidance(ship, events, f);
-    this.offerTaskGuidance(f);
+    if (!this.offerLeavingLines(f)) {
+      this.offerTaskGuidance(f);
+    }
     this.offerChartSaleReminder(f, f.time - flightTimeBeforeStep);
     this.cueGoHome(f);
     const heavyInSight = (archetype: "capital" | "frigate", object: SpaceObject) =>
@@ -6315,8 +6341,125 @@ export class GameModel {
     }
   }
 
+  /** Notes the state a visit starts from, before the action that opens it. */
+  private openVisit(): void {
+    const { flight } = this.state;
+    if (flight && this.visit?.flight !== flight) {
+      this.visit = beginVisit(this.lastVisitCost.id + 1, this.state, flight);
+    }
+  }
+
+  /** Flight has resumed: the visit's cost shows on the counters and its lines wait their delay. */
+  private settleVisit(flight: FlightState): void {
+    const { visit } = this;
+    this.visit = null;
+    if (visit?.flight !== flight) {
+      return;
+    }
+    this.lastVisitCost = visitCost(this.state, visit, true);
+    const { galaxy } = flight;
+    const storyStep = () => `${this.state.progress[galaxy].stage}:${this.objectiveIndex(galaxy)}`;
+    const lines = leavingLines(
+      {
+        nextStep: () => this.storyNextStep(flight),
+        oreGoals: this.content.tuning.miningMilestones,
+        route: () => {
+          const viaGrowers = () =>
+            galaxy === 1 && this.state.progress[1].sunflowerViaGrowers === true;
+          return viaGrowers()
+            ? {
+                category: "story",
+                line: { speaker: "astra", text: SUNFLOWER_APPROACH_COPY.growersGuidance },
+                relevant: viaGrowers,
+              }
+            : undefined;
+        },
+        state: this.state,
+        storyStep,
+        taskTitle: (task) =>
+          task.kind === "job" ? this.jobText(task).title : (ACTIVITIES[galaxy]?.name ?? ""),
+      },
+      visit,
+    );
+    if (lines.length) {
+      this.leaving = {
+        at: flight.time + LEAVING_TUNING.delaySeconds,
+        flight,
+        id: visit.id,
+        lines,
+        queued: false,
+      };
+    }
+  }
+
+  /** The waiting instruction of an acknowledged story step, as a leaving line. */
+  private storyNextStep(flight: FlightState): LeavingLine | undefined {
+    const task = `story:${flight.galaxy}`;
+    const receipt = flight.taskGuidance?.pending.find((pending) => pending.task === task);
+    const current = () =>
+      this.currentTaskGuidance(flight).find(
+        (guidance) => guidance.task === task && guidance.key === receipt?.key,
+      );
+    const guidance = receipt && !receipt.confirmation && current();
+    return guidance
+      ? {
+          category: "story",
+          line: { speaker: "astra", text: guidance.text },
+          relevant: () => current() !== undefined,
+          task,
+        }
+      : undefined;
+  }
+
+  /** Queues the visit's lines after their delay; true while any still waits or shows. */
+  private offerLeavingLines(flight: FlightState): boolean {
+    const { leaving } = this;
+    if (!leaving) {
+      return false;
+    }
+    const cue = (index: number) => `leaving:${leaving.id}:${index}`;
+    if (
+      leaving.flight !== flight ||
+      (leaving.queued && !leaving.lines.some((_, index) => this.talk.pending(cue(index))))
+    ) {
+      this.leaving = null;
+      return false;
+    }
+    if (!leaving.queued && flight.time >= leaving.at) {
+      leaving.queued = true;
+      for (const [index, { category, line, relevant, task }] of leaving.lines.entries()) {
+        this.talk.taskGuidanceCue(
+          {
+            category,
+            id: cue(index),
+            onFirstShowing: () => {
+              const { taskGuidance } = flight;
+              if (taskGuidance) {
+                taskGuidance.pending = taskGuidance.pending.filter(
+                  (receipt) => receipt.task !== task,
+                );
+              }
+            },
+            relevant: () => this.state.flight === flight && relevant(),
+          },
+          line,
+        );
+      }
+    }
+    return true;
+  }
+
+  /** What Ada has given in the open visit, else in the last one. */
+  get visitCost(): VisitCost {
+    const { visit } = this;
+    return visit && visit.flight === this.state.flight
+      ? visitCost(this.state, visit, false)
+      : this.lastVisitCost;
+  }
+
   /** Runs a player action between two looks at the quests' steps. */
   private followingQuestSteps(action: () => void): void {
+    this.openVisit();
     this.followQuestSteps();
     action();
     this.followQuestSteps();
@@ -6723,6 +6866,9 @@ export class GameModel {
         if (shipment !== undefined) {
           if (f.cargo >= shipment) {
             f.cargo -= shipment;
+            if (this.visit) {
+              this.visit.shipped += shipment;
+            }
             this.finishActivity(f.galaxy, undefined, "cartwheelMining");
           }
           return;
@@ -7663,7 +7809,7 @@ export class GameModel {
           );
         },
       },
-      text,
+      { speaker: "astra", text },
     );
   }
 
@@ -7738,7 +7884,7 @@ export class GameModel {
           },
           relevant: () => this.state.flight === flight && receipts.pending.includes(next),
         },
-        TASK_GUIDANCE_COPY.confirm,
+        { speaker: "astra", text: TASK_GUIDANCE_COPY.confirm },
       );
     } else {
       this.queueTaskGuidance(flight, guidance, {
@@ -8278,6 +8424,8 @@ export class GameModel {
       return;
     }
     const flight = this.state.flight;
+    // The visit that hands over the tools says the route in its leaving lines.
+    const toldLeaving = this.visit !== null && this.visit.before.stage < 3;
     if (
       dialogue.context === "salvager" &&
       flight?.galaxy === 1 &&
@@ -8286,13 +8434,17 @@ export class GameModel {
     ) {
       if (id === "viaGrowers" && this.current.known.includes("growers")) {
         this.current.sunflowerViaGrowers = true;
-        this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.growersGuidance, true);
+        if (!toldLeaving) {
+          this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.growersGuidance, true);
+        }
       } else if (
         id === "continue" &&
         dialogue.choices.some((choice) => choice.id === "viaGrowers")
       ) {
         delete this.current.sunflowerViaGrowers;
-        this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.directGuidance, false);
+        if (!toldLeaving) {
+          this.sunflowerApproachCue(flight, SUNFLOWER_APPROACH_COPY.directGuidance, false);
+        }
       }
     }
     if (dialogue.context === "activity:courier" && (id === "scout" || id === "escort")) {
@@ -8388,6 +8540,9 @@ export class GameModel {
         }
       }
       this.stationTalkVisit = null;
+      if (this.state.docked || this.state.dialogue) {
+        this.openVisit();
+      }
       const { docked, flight } = this.state;
       if (flight) {
         if (this.state.dialogue) {

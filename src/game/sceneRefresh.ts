@@ -595,6 +595,7 @@ export function renderStatus(scene: UiContext): void {
     stardustLabel: fill(CONTENT.labels.stardustAmount, {
       amount: stardustCount(state.economy.stardust),
     }),
+    visitCost: scene.model.visitCost,
   });
 }
 

@@ -761,7 +761,7 @@ export class ConversationDirector {
       readonly category: DialogueCategory;
       readonly id: string;
     },
-    text: string,
+    line: ConversationLine,
   ): void {
     const galaxy = this.galaxy;
     if (galaxy !== null) {
@@ -769,7 +769,7 @@ export class ConversationDirector {
       this.enqueue({
         conversation: {
           id,
-          lines: [{ speaker: "astra", text }],
+          lines: [line],
           priority: "lore",
           repeat: "always",
           trigger: { galaxy, id, kind: "chapter" },

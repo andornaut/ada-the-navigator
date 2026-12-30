@@ -1033,9 +1033,13 @@ describe("Guide a calf", () => {
       model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
       model.interact();
       model.choose("take");
-      model.step(0.05, idle);
-      const calf = flight.calf!;
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+      for (let step = 0; step < 20 && !model.conversation?.quest; step++) {
+        model.step(0.05, idle);
+      }
+      expect(model.conversation?.text).toBe("We've got a new job: Guide a calf.");
+      model.dismissConversation();
+      const calf = flight.calf!;
       flight.player = { x: calf.x + CALF.follow - 10, y: calf.y };
       model.step(0.05, idle);
 

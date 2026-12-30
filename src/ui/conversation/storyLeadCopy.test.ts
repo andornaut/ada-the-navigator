@@ -33,6 +33,7 @@ import { JOB_POOL } from "../../data/jobs.ts";
 import { SETTLER_GREETING } from "../../data/keepers.ts";
 import { LABELS } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
+import { LEAVING_LINES, LEAVING_STORY_LINES } from "../../data/leavingLines.ts";
 import { NEEDLE_COPY } from "../../data/needleCopy.ts";
 import { PHANTOM_COPY } from "../../data/phantom.ts";
 import { poiAmbientLine, poiApproachPool } from "../../data/poiDiscoveryLore.ts";
@@ -126,6 +127,8 @@ const FLIGHT_LINES: readonly FlightLine[] = [
     ANDROMEDA_SEARCH_LINES,
     CARTWHEEL_CLAIM_CUES,
     CLAIM_ALLY_COPY,
+    LEAVING_LINES,
+    LEAVING_STORY_LINES,
     SUNFLOWER_BOSS_CUES,
     WHIRLPOOL_BOSS_CUES,
   ]),
