@@ -200,7 +200,7 @@ describe("world ammunition odds", () => {
     expect(rollRockAmmoDrop(ECONOMY, ["phaser"], size, () => chance + Number.EPSILON)).toBe(false);
   });
 
-  it("preserves real ownership eligibility, heavy exclusions, weapon weights and upgrade odds", () => {
+  it("preserves real ownership eligibility, heavy exclusions and upgrade odds", () => {
     const unexpectedRoll = () => {
       throw new Error("Ineligible payout consumed an ammo roll");
     };
@@ -211,13 +211,6 @@ describe("world ammunition odds", () => {
     for (const archetype of ["frigate", "platform", "capital", "hostileStation"] as const) {
       expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, unexpectedRoll)).toBe(false);
     }
-    expect(ECONOMY.ammo.dropWeights).toEqual({
-      heavyMissile: 9,
-      multiLaser: 16,
-      phaser: 5,
-      rapidMissile: 12,
-      scattershot: 7,
-    });
     expect(ECONOMY.upgradeDropChance).toEqual({
       capital: 0.05,
       fighter: 0.0025,

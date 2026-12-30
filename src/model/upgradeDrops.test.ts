@@ -227,15 +227,15 @@ describe("upgrade drop selection", () => {
       const weapon = gift?.kind === "ammo" ? gift.weapon : "";
       counts.set(weapon, (counts.get(weapon) ?? 0) + 1);
     }
-    // Multi-Laser 16, Rapid Missile 12, Heavy Missile 9, Scattershot 7 and Phaser 5, of 49.
-    for (const [weapon, weight] of [
-      ["multiLaser", 16],
-      ["rapidMissile", 12],
-      ["heavyMissile", 9],
-      ["scattershot", 7],
-      ["phaser", 5],
+    // The shares of gameplay/economy.md "Ammunition".
+    for (const [weapon, share] of [
+      ["multiLaser", 0.27],
+      ["rapidMissile", 0.27],
+      ["heavyMissile", 0.135],
+      ["scattershot", 0.135],
+      ["phaser", 0.19],
     ] as const) {
-      expect((counts.get(weapon) ?? 0) / draws).toBeCloseTo(weight / 49, 2);
+      expect(Math.abs((counts.get(weapon) ?? 0) / draws - share)).toBeLessThan(0.008);
     }
     // With everything maxed, Sunflower also gives ammunition for weapons it does not unlock.
     const sunflower = new Set(
@@ -301,12 +301,12 @@ describe("ammo pack drops", () => {
       chooseAmmoPack(ECONOMY, owned, randomStream(3, `p:${index}`));
     expect(pick([], 0)).toBeNull();
     expect(pick(["laser"], 0)).toBeNull();
-    // Rapid Missile 12 to Phaser 5 when only those two are owned.
+    // At 25 and 35 Stardust a pack, Rapid Missile to Phaser is 7 to 5.
     const draws = 17000;
     const rapid = Array.from({ length: draws }, (_, index) =>
       pick(["phaser", "rapidMissile"], index),
     ).filter((weapon) => weapon === "rapidMissile").length;
-    expect(rapid / draws).toBeCloseTo(12 / 17, 2);
+    expect(rapid / draws).toBeCloseTo(7 / 12, 2);
   });
 
   it("drops packs for an owned weapon the galaxy does not unlock, which its shop still does not sell", () => {

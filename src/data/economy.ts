@@ -110,15 +110,14 @@ export interface EconomyCatalog {
    * a found duplicate one, and a world pickup a third of one. Eligible
    * destroyed small craft roll at `dropChance`, and non-crystal asteroids at their size's
    * `rockDropChance`. Ada must own a weapon other than Laser. The pack's weapon is selected among
-   * eligible owned weapons by `dropWeights` on collection, including an upgrade pickup that falls
-   * back to ammo.
+   * eligible owned weapons on collection, each weighted by 1 / `packPrice`, including an upgrade
+   * pickup that falls back to ammo.
    */
   ammo: {
     /** Maximum stored shots per finite-ammunition weapon. */
     capacity: number;
     dropChance: number;
     rockDropChance: Readonly<Record<AsteroidSize, number>>;
-    dropWeights: Readonly<Record<UpgradeWeapon, number>>;
     grant: Readonly<Record<UpgradeWeapon, number>>;
     pack: Readonly<Record<UpgradeWeapon, number>>;
     /** Each weapon's shop pack price, in Stardust. */
@@ -295,8 +294,6 @@ export const ECONOMY: EconomyCatalog = {
     capacity: 9999,
     // Separate ammo roll for destroyed small craft.
     dropChance: 0.12,
-    // Each weapon about three quarters as likely as the one before it in weapon order.
-    dropWeights: { heavyMissile: 9, multiLaser: 16, phaser: 5, rapidMissile: 12, scattershot: 7 },
     grant: ammoPickups(SHOP_PACKS_PER_GRANT * PICKUPS_PER_SHOP_PACK),
     pack: ammoPickups(PICKUPS_PER_SHOP_PACK),
     packPrice: { heavyMissile: 50, multiLaser: 25, phaser: 35, rapidMissile: 25, scattershot: 50 },
