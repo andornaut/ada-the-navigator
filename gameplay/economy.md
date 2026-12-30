@@ -91,7 +91,7 @@ Ranges by galaxy:
 
 | Enemy           | Sunflower | Whirlpool | Needle | Andromeda | Cartwheel | Phantom |
 | --------------- | --------: | --------: | -----: | --------: | --------: | ------: |
-| Swarm ship      |       1–4 |       1–4 |    1–5 |       1–5 |       2–6 |     2–6 |
+| Swarm ship      |       1–4 |       1–4 |    1–5 |       1–5 |       1–6 |     2–6 |
 | Fighter         |       4–6 |       4–7 |    5–7 |       5–8 |       6–8 |     6–9 |
 | Interceptor     |         - |         - |      - |      7–11 |      8–12 |    8–13 |
 | Retaliator      |         - |      7–10 |   8–11 |      8–12 |      9–13 |       - |
