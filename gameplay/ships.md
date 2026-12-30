@@ -685,7 +685,8 @@ damage value of its own: it uses the Phaser's at that level, so the two cannot d
   shots destroy mines, and mines vanish after their lifetime.
 - **Charged lance:** a beam as long as the game area is wide. The warning is
   part of the attack cycle. A thin line tracks Ada, then holds still. The beam
-  fires along it and stops at the first obstacle.
+  fires along it and stops at the first obstacle. From the start of the hold, both ends of the line and the
+  beam stay fixed in the world, however the ship moves.
 
 The Charged Lance tell and beam stop at the first obstacle. The enemy
 Phaser's aim line and beam extend through objects to full range. Its beam hits
