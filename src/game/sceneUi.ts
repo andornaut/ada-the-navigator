@@ -135,7 +135,7 @@ import {
   readEnemyArt,
   readSceneryArt,
 } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
+import { bendWorld, coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import {
   aboardShips,
@@ -879,11 +879,16 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => scene.quantum?.dispose());
   // The home half: storybook pages, galaxy selection and Restart's confirm.
   scene.storybook = createStorybook(scene.controls.overlay, {
+    bendWorld: (amount) => bendWorld(scene, amount),
     labels: {
       done: label("done"),
       next: label("next"),
       previous: label("previous"),
       skip: label("skip"),
+    },
+    onBurst: () => {
+      scene.feedbackSound.playCue("upgrade");
+      scene.requestFrame();
     },
     onChoose: (index) => apply(() => scene.model.storyChoose(index)),
     onNext: () => apply(() => scene.model.storyNext()),

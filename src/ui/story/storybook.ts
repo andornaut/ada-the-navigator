@@ -52,6 +52,7 @@ import { BUTTON_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../lay
 import { TEXT_TOKENS } from "../modal.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
 import { bedroomBackground, isBedroom } from "./bedroom.ts";
+import { createMemoryCelebration } from "./memoryCelebration.ts";
 import {
   breathKeyframes,
   loadStoryArt,
@@ -106,6 +107,9 @@ export interface StoryPageView {
   readonly sleep?: boolean;
   /** The holodisk's insertion aboard, where Art's holodisk moment plays over the background. */
   readonly holodisk?: boolean;
+  /** The memory celebration's glow on the page, 0 to 1, and whether leaving it bursts. */
+  readonly memoryGlow?: number;
+  readonly memoryBurst?: true;
   /** The story run the page belongs to: its pages anchor each background for the whole run. */
   readonly run?: { readonly id: string; readonly pages: readonly StoryPage[] };
 }
@@ -139,6 +143,8 @@ export function storyPageView(
     ...(page.id === "room" ? { room: true } : {}),
     ...(page.sleep ? { sleep: true } : {}),
     ...(page.holodisk ? { holodisk: true } : {}),
+    ...(page.memoryGlow ? { memoryGlow: page.memoryGlow } : {}),
+    ...(page.memoryBurst ? { memoryBurst: page.memoryBurst } : {}),
     next: page.showActionWithChoices === true || (!page.choices && choices.length === 0),
     ...(page.questions?.length && page.showActionWithChoices ? { topicList: true } : {}),
   };
@@ -165,7 +171,11 @@ const STORY_PORTRAIT_RULES = Object.entries(STORY_PORTRAITS)
   .join("");
 
 interface StoryOptions {
+  /** Bends the live world behind the pages by a signed amount; 0 restores it. */
+  readonly bendWorld?: (amount: number) => void;
   readonly labels: StoryLabels;
+  /** The memory burst begins. */
+  readonly onBurst?: () => void;
   readonly onChoose: (index: number) => void;
   readonly onNext: () => void;
   readonly onPrevious: () => void;
@@ -487,9 +497,23 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     setButtonRole(primary ? "primary" : "secondary", button);
     return action;
   };
+  const celebration = createMemoryCelebration({
+    bend: (amount) => options.bendWorld?.(amount),
+    host: root,
+    pages: layer,
+    reducedMotion: options.reducedMotion,
+  });
+  const leavePage = (): void => {
+    if (lastPage?.memoryBurst) {
+      options.onBurst?.();
+      celebration.burst(options.onNext);
+    } else {
+      options.onNext();
+    }
+  };
   const skipAction = navigationAction("skip", labels.skip, () => options.onSkip());
   const previousAction = navigationAction("previous", labels.previous, () => options.onPrevious());
-  const nextAction = navigationAction("next", labels.next, () => options.onNext());
+  const nextAction = navigationAction("next", labels.next, () => leavePage());
   const skip = skipAction.element;
   const previous = previousAction.element;
   const next = nextAction.element;
@@ -1002,7 +1026,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const registerSleepAction = (page: StoryPageView) => {
     sleepAction = actionRoot.bind(
       {
-        activate: () => options.onNext(),
+        activate: () => leavePage(),
         available: () =>
           !disposed &&
           rendered === page &&
@@ -1127,6 +1151,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     showing += 1;
     forgetSleep();
     const from = lastPage;
+    celebration.glow(page?.memoryGlow ?? 0, page?.holodisk ? (art.holodisk?.durationMs ?? 0) : 0);
     const exit = from?.holodisk && !page?.holodisk ? holodiskFrame() : null;
     stop();
     stopNight();
@@ -1210,8 +1235,11 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       const unit = readViewUnit(root);
       return { x: (box.x + box.width / 2) / unit, y: (box.y + box.height / 2) / unit };
     },
+    /** Whether the memory burst still covers the game. */
+    bursting: celebration.bursting,
     dispose(): void {
       leaveForeground();
+      celebration.dispose();
       disposed = true;
       forgetSleep();
       forgetChoices();

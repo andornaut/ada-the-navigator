@@ -158,7 +158,7 @@ function setup(bare = false) {
     scale: { gameSize: { height: SCREEN.height, width: SCREEN.width }, zoom: 1 },
     screenShake: true,
     settingsOpen: false,
-    storybook: { sleepSeconds: () => 1 },
+    storybook: { bursting: () => false, sleepSeconds: () => 1 },
     time: { now: 0 },
     warpZoom: null as number | null,
   };

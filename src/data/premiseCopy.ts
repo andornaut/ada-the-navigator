@@ -45,6 +45,14 @@ export const PREMISE: PremiseContent = {
     text: "Think it over on your way home, love. You've got time.",
   },
   holodisk: {
+    growth: [
+      "Oh! My memory's growing. I can see farther than before!",
+      "There's more of me now. Whole stretches of sky are coming back!",
+      "My memory's opening up. I can see so many more routes!",
+      "It keeps getting bigger! I'd forgotten how much I knew.",
+      "I can see almost everything now. There's just one dark corner left.",
+      "There it is, the whole map! I can see all of it again.",
+    ],
     inserted: [
       { text: "Ada slides the holodisk into Astra's drive." },
       { speaker: "Astra", text: "Memory restored. I've found new coordinates." },
@@ -187,14 +195,20 @@ export const PREMISE: PremiseContent = {
   roomRock: "Ada's rock glows softly on her desk.",
 };
 
-/** The final recovery restores Astra without announcing another set of coordinates. */
+/**
+ * The insertion's lines for how many holodisks Astra now holds, ending on her growing memory. The
+ * final recovery restores her without announcing another set of coordinates.
+ */
 export function holodiskInsertion(
   held: number,
-  lines: readonly PremiseLine[],
+  { growth, inserted }: { growth: readonly string[]; inserted: readonly PremiseLine[] },
 ): readonly PremiseLine[] {
-  return held === 6
-    ? lines.map((line, index) =>
-        index === lines.length - 1 ? { ...line, text: "Memory restored." } : line,
-      )
-    : lines;
+  const lines =
+    held === 6
+      ? inserted.map((line, index) =>
+          index === inserted.length - 1 ? { ...line, text: "Memory restored." } : line,
+        )
+      : inserted;
+  const grown = growth[held - 1];
+  return grown ? [...lines, { speaker: "Astra", text: grown }] : lines;
 }

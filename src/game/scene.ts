@@ -952,6 +952,7 @@ export class GameScene extends Scene {
       flightLive: this.flightLive,
       motion:
         this.jumping ||
+        this.storybook.bursting() ||
         this.holdSource ||
         this.emergencyReturn.pending ||
         this.arrivalDraw !== undefined ||
@@ -1007,6 +1008,7 @@ export class GameScene extends Scene {
       flight !== null &&
       flight === state.flight &&
       !this.jumping &&
+      !this.storybook.bursting() &&
       !this.settingsOpen &&
       !document.hidden &&
       state.mode === "space" &&

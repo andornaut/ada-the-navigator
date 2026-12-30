@@ -242,6 +242,15 @@ Holodisk inserted: Narration: "Ada slides the holodisk into Astra's drive."
 For the first five holodisks, Astra: "Memory restored. I've found new coordinates."
 For the sixth holodisk only, Astra: "Memory restored."
 
+Then Astra on her growing memory, for how many holodisks she now holds:
+
+- First holodisk: "Oh! My memory's growing. I can see farther than before!"
+- Second: "There's more of me now. Whole stretches of sky are coming back!"
+- Third: "My memory's opening up. I can see so many more routes!"
+- Fourth: "It keeps getting bigger! I'd forgotten how much I knew."
+- Fifth: "I can see almost everything now. There's just one dark corner left."
+- Sixth: "There it is, the whole map! I can see all of it again."
+
 Then Astra's memory line for how many holodisks she now holds:
 
 - First holodisk: "I remember a fleet... and someone giving orders."

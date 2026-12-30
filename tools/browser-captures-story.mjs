@@ -334,6 +334,41 @@ export function storyCaptures(ctx) {
       save(`aboard-field-${view.name}.json`, report);
     });
   }
+  // The memory celebration on the phone: the glow on each Astra page, then the burst at set times
+  // from leaving the last, as memory-celebration-<step>.png.
+  async function memoryCelebration() {
+    const { edit, reference } = ABOARD_PAGES.holodisk;
+    const page = await ctx.openHome(
+      heldStorySave({ page: "holodisk:0", reference }, selecting(1, edit)),
+      { viewport: views.phone.viewport },
+    );
+    await pauseClock(page);
+    await ctx.phoneInsets();
+    await page.clock.resume();
+    await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+    await page.locator(".ada-story-ship:not([hidden])").waitFor({ state: "attached" });
+    await fieldDrawn(page);
+    await page.waitForTimeout(HOLODISK_SETTLE_MS + 900);
+    const next = page.locator(".ada-story-controls button >> visible=true").last();
+    await inTurn(["insert", "restored", "growth", "memory"], async (step) => {
+      await page.waitForTimeout(1200);
+      await ctx.pageShot(`memory-celebration-${step}.png`);
+      if (step !== "memory") {
+        await next.click();
+      }
+    });
+    await pauseClock(page);
+    await next.evaluate((button) => button.click());
+    await inTurn([500, 900, 1100, 1300, 1550, 1900, 2200, 2700], async (at) => {
+      const from = await page.evaluate(() => Number(document.body.dataset.at ?? 0));
+      await page.clock.runFor(at - from);
+      await page.evaluate((shown) => {
+        document.body.dataset.at = String(shown);
+      }, at);
+      await ctx.pageShot(`memory-celebration-burst-${at}.png`);
+    });
+    assert.equal(await page.locator(".ada-memory-glow").count(), 0, "The burst clears");
+  }
   // The main thread's task and script time and the frames drawn over COST_MS on an ordinary
   // aboard page and in flight in the same galaxy, from Chromium's performance metrics.
   async function aboardFieldCost() {
@@ -849,6 +884,7 @@ export function storyCaptures(ctx) {
   }
   return Object.fromEntries([
     ["aboard-field", () => aboardField([views.phone, views["desktop-1920"]])],
+    ["memory-celebration", () => memoryCelebration()],
     ["aboard-field-phone", () => aboardField([views.phone])],
     ["aboard-field-desktop-1920", () => aboardField([views["desktop-1920"]])],
     ["aboard-field-cost", aboardFieldCost],

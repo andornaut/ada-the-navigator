@@ -42,6 +42,10 @@ export interface StoryPage {
   readonly replay?: true;
   /** The holodisk's insertion into Astra's drive, where Art's holodisk sequence plays. */
   readonly holodisk?: boolean;
+  /** How strongly Astra's growing memory glows round the view, 0 to 1. */
+  readonly memoryGlow?: number;
+  /** Leaving this page plays the memory burst over the change to the game. */
+  readonly memoryBurst?: true;
 }
 export type SceneEffect =
   | { readonly kind: "opened"; readonly galaxy: GalaxyNumber }
@@ -467,7 +471,7 @@ export function prologueScene(content: GameContent, labels: StoryLabels): Scene 
 /**
  * The holodisk moment aboard, paused over the flight (gameplay/rules.md): the insertion lines,
  * Art's holodisk sequence playing on the first, then Astra's memory line for how many holodisks
- * she now holds; the flight resumes after it.
+ * she now holds. The purple glow grows page by page and bursts as the flight resumes.
  */
 export function holodiskScene(
   inserted: readonly { readonly speaker?: string; readonly text: string }[],
@@ -485,6 +489,8 @@ export function holodiskScene(
       background: "aboard",
       ...(index === 0 ? { holodisk: true } : {}),
       id: ids[index]!,
+      ...(index + 1 === lines.length ? { memoryBurst: true } : {}),
+      memoryGlow: (index + 1) / lines.length,
       ...(index + 1 < lines.length ? { next: ids[index + 1] } : {}),
       ...(line.speaker ? { speaker: line.speaker } : {}),
       text: line.text,

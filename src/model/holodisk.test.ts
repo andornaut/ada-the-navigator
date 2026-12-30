@@ -75,6 +75,7 @@ const inserted = [
   "Ada slides the holodisk into Astra's drive.",
   "Memory restored. I've found new coordinates.",
 ];
+const { growth } = CONTENT.premise.holodisk;
 /** Astra's first three memory lines: the Nth holodisk inserted plays the Nth. */
 const memories = [
   "I remember a fleet... and someone giving orders.",
@@ -224,6 +225,7 @@ describe("galaxy one's holodisk", () => {
       ["Workshop", handover],
       ["", inserted[0]],
       ["Astra", inserted[1]],
+      ["Astra", growth[0]],
       ["Astra", memories[0]],
     ]);
     expect(model.state.dialogue).toBeNull();
@@ -292,7 +294,12 @@ describe("galaxy one's handover", () => {
     expect(again.saveDocument().flight).toEqual(beforeReload.flight);
     expect(again.storyView?.terminal).toBeUndefined();
     again.storyNext();
-    expect(again.storyView).toMatchObject({ page: { id: "holodisk:memory" }, terminal: true });
+    expect(again.storyView?.page).toMatchObject({ id: "holodisk:2", text: growth[0] });
+    again.storyNext();
+    expect(again.storyView).toMatchObject({
+      page: { id: "holodisk:memory", memoryBurst: true, memoryGlow: 1 },
+      terminal: true,
+    });
     again.storyNext();
     expect(again.storyView).toBeNull();
     expect(again.state.progress).toEqual(progress);
@@ -339,7 +346,7 @@ describe("new galaxy announcement", () => {
     const disk = f.objects.find((o) => o.id === "holodisk")!;
     f.player = { x: disk.x, y: disk.y };
     model.step(0.01, idle);
-    expect(model.screen).toBe("space");
+    expect(model.screen).toBe("story");
     expect(model.state.progress[3].holodisk).toBe(true);
     expect(model.state.unlocked).toEqual([1, 2, 3, 4]);
     expect(model.state.announceGalaxy).toBe(true);
@@ -441,6 +448,7 @@ describe("galaxy two's holodisk", () => {
     expect(insertion(model)).toEqual([
       ["", inserted[0]],
       ["Astra", inserted[1]],
+      ["Astra", growth[2]],
       ["Astra", memories[2]],
     ]);
     expect(model.state.progress[2].holodisk).toBe(true);
@@ -509,44 +517,25 @@ describe("galaxy three's holodisk", () => {
       expect.objectContaining({ id: "holodisk", type: "collected" }),
     );
     expect(feedback.observe(20, model.state, model.flightEvents)).toContain("pickup");
-    expect(model.screen).toBe("space");
-    expect(model.storyView).toBeNull();
-    expect(model.state.dialogue).toBeNull();
+    expect(model.storyView?.page.id).toBe("holodisk:0");
     expect(model.state.progress[3].holodisk).toBe(true);
     expect(model.state.progress[3].known).not.toContain("holodisk");
     expect(f.objects.some((o) => o.id === "holodisk")).toBe(false);
     expect(model.objective).toBe("Go home to Earth when ready");
-    const collected = model.save();
-    const continued = relaunch(CONTENT, collected);
-    const time = continued.state.flight!.time;
-    continued.step(0.01, idle);
-    expect(continued.state.flight!.time).toBeGreaterThan(time);
-    expect(continued.conversation).toMatchObject({ speaker: "astra", text: inserted[1] });
-
-    // Saving between the two lines keeps the pending memory, without replaying the first line.
-    const afterRestored = relaunch(CONTENT, continued.save());
-    afterRestored.step(0.01, idle);
-    expect(afterRestored.screen).toBe("space");
-    expect(afterRestored.conversation).toMatchObject({ speaker: "astra", text: memories[1] });
-    expect(afterRestored.state.progress[3]).toEqual(model.state.progress[3]);
-    expect(afterRestored.state.flight!.objects.some(({ id }) => id === "holodisk")).toBe(false);
-
-    const afterMemory = relaunch(CONTENT, afterRestored.save());
-    afterMemory.step(0.01, idle);
-    expect(afterMemory.conversation?.text).not.toBe(inserted[1]);
-    expect(afterMemory.conversation?.text).not.toBe(memories[1]);
-
-    // Older saved pickups already in the insertion still resume their held story.
-    const legacySave = JSON.parse(collected);
-    legacySave.seenConversations = [];
-    legacySave.dialogue = { choices: [], context: "holodiskMoment", text: "", title: "" };
-    const legacy = relaunch(CONTENT, legacySave);
-    expect(insertion(legacy)).toEqual([
-      ["", inserted[0]],
-      ["Astra", inserted[1]],
-      ["Astra", memories[1]],
-    ]);
-    model.step(0.01, idle);
+    // Closing the app during the moment shows it again; then flight goes on.
+    const reopened = relaunch(CONTENT, model.save());
+    reopened.continueGame();
+    for (const moment of [reopened, model]) {
+      expect(insertion(moment)).toEqual([
+        ["", inserted[0]],
+        ["Astra", inserted[1]],
+        ["Astra", growth[1]],
+        ["Astra", memories[1]],
+      ]);
+      const { time } = moment.state.flight!;
+      moment.step(0.01, idle);
+      expect(moment.state.flight!.time).toBeGreaterThan(time);
+    }
     expect(f.objects.some((o) => o.id === "holodisk")).toBe(false);
   });
 

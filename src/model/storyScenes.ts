@@ -101,7 +101,7 @@ export function resolveStoryScene(
   if (id === "holodisk") {
     return variant === undefined && holodisks > 0 && holodisks <= GALAXY_NUMBERS.length
       ? holodiskScene(
-          holodiskInsertion(holodisks, content.premise.holodisk.inserted),
+          holodiskInsertion(holodisks, content.premise.holodisk),
           content.premise.holodisk.memories[holodisks - 1] ?? "",
         )
       : null;

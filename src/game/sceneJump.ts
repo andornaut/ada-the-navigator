@@ -90,6 +90,22 @@ export function endJump(scene: JumpContext): void {
   scene.warpCover = false;
 }
 
+/** Bends the live world by a signed amount, or restores it at 0. */
+export function bendWorld(scene: Pick<GameScene, "controls" | "game">, amount: number): void {
+  const canvas = scene.game.canvas;
+  setWarpBend(scene.controls.overlay, canvas, amount);
+  markBend(canvas, amount);
+}
+
+function markBend(canvas: HTMLCanvasElement, amount: number): void {
+  canvas.toggleAttribute("data-route-warp-distorted", amount !== 0);
+  if (amount) {
+    canvas.style.setProperty("--ada-warp-distortion", String(Math.abs(amount)));
+  } else {
+    canvas.style.removeProperty("--ada-warp-distortion");
+  }
+}
+
 /** Direct the warp view to the visible live layer. The overlay is a separate canvas. */
 export function setJumpView(
   scene: Pick<
@@ -113,10 +129,5 @@ export function setJumpView(
   setWarpBend(scene.controls.overlay, canvas, amount);
   scene.galaxies.setWarpView(map ? factor : 1, map ? amount : 0);
   scene.warpZoom = flight && (factor !== 1 || amount !== 0) ? factor : null;
-  canvas.toggleAttribute("data-route-warp-distorted", flight && amount > 0);
-  if (flight && amount) {
-    canvas.style.setProperty("--ada-warp-distortion", String(amount));
-  } else {
-    canvas.style.removeProperty("--ada-warp-distortion");
-  }
+  markBend(canvas, flight ? amount : 0);
 }

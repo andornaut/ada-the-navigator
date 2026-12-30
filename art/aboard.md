@@ -108,6 +108,25 @@ at the frame's scale (237 / 96): no glow, gradient or blur. Ink rims are
 - The sequence starts when the narration page shows; frame 3 holds until the
   next page, Astra's "Memory restored.", then fades out over `exitFadeMs` 200.
 
+## Memory celebration
+
+Astra's memory grows as each holodisk goes in. A soft purple glow with a
+wavering inner rim reaches in from the view's edges, and grows with each page
+of the moment, starting once the disk is in. While it shows, the pages shake
+slightly and the live field bends to and fro. Leaving Astra's memory line plays
+the burst, and play stays held until it ends.
+
+| Stage of the burst | Shows                                                           |  Length |
+| ------------------ | --------------------------------------------------------------- | ------: |
+| Flood              | The purple closes in to cover the view; the shake and bend peak | 1100 ms |
+| White              | The purple turns white; the page changes to the game beneath it |  450 ms |
+| Clear              | The white fades to the game as the shake and bend settle        |  900 ms |
+
+- Colours: `#5c20b2` at the edges, `#be70ff` at the inner rim.
+- The upgrade cue plays as the burst starts.
+- Reduced motion: a still glow; the purple covers in 500 ms and clears in 500,
+  with no white, shake or bend.
+
 ## Rock glow
 
 Boarding from Ada's room is the rock's glow, then a cut to the aboard page

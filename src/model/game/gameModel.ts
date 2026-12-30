@@ -531,8 +531,6 @@ import {
   floatingHolodisk,
   holodiskTouched,
   holodiskWaypoint,
-  whirlpoolDiskPickupCues,
-  whirlpoolDiskPickupId,
   whirlpoolDiskWaypoint,
 } from "./whirlpoolHolodisk.ts";
 
@@ -2551,12 +2549,6 @@ export class GameModel {
         if (!revealed) {
           this.talk.thank(project);
         }
-      }
-    }
-    if (flight?.galaxy === 3 && this.current.holodisk) {
-      const pickup = whirlpoolDiskPickupId(flight);
-      if (this.state.seenConversations.includes(pickup)) {
-        this.queueWhirlpoolDiskLines(pickup);
       }
     }
     const courier = ANDROMEDA_LANE_COURIER;
@@ -5263,30 +5255,19 @@ export class GameModel {
       return;
     }
     this.flightEvents.push({ id: disk.id, type: "collected", x: disk.x, y: disk.y });
-    const pickup = whirlpoolDiskPickupId(flight);
-    // Resume unheard lines on Continue in the pickup flight. Older saves already have a story.
-    this.state.seenConversations.push(pickup);
-    this.queueWhirlpoolDiskLines(pickup);
-  }
-  private queueWhirlpoolDiskLines(pickup: string): void {
-    const held = holodisksHeld(this.state.progress);
-    for (const { id, line } of whirlpoolDiskPickupCues(
-      this.content.premise.holodisk,
-      held,
-      pickup,
-    )) {
-      this.talk.authoredCue(id, line);
-    }
+    this.holodiskMoment();
   }
   /**
    * The holodisk moment's story pages over the paused flight. Its dialogue marker holds the
    * flight and keeps the moment in the save, so a reload shows it again from its first page.
    */
   private holodiskMoment(): void {
-    const { inserted, memories } = this.content.premise.holodisk;
+    const { holodisk } = this.content.premise;
     this.state.dialogue = { choices: [], context: HOLODISK_MOMENT, text: "", title: "" };
     const held = holodisksHeld(this.state.progress);
-    this.showScene(holodiskScene(holodiskInsertion(held, inserted), memories[held - 1] ?? ""));
+    this.showScene(
+      holodiskScene(holodiskInsertion(held, holodisk), holodisk.memories[held - 1] ?? ""),
+    );
   }
 
   /** Advances flight and reports whether the simulation took health from Ada's shield. */

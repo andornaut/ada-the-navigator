@@ -131,6 +131,8 @@ export interface PremiseContent {
   holodisk: {
     /** Plays as each recovered holodisk is inserted into Astra's drive. */
     inserted: readonly PremiseLine[];
+    /** Astra's lines as her memory grows, in the same order as `memories`. */
+    growth: readonly string[];
     /** Astra's memory lines in the order holodisks are inserted: the Nth plays the Nth. */
     memories: readonly string[];
     /** The holodisk's name in the hub's purchase confirm. */
