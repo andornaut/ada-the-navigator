@@ -19,6 +19,7 @@ import {
   type Point,
   type RetreatPolicy,
   RING_BOLTS,
+  type TurretArc,
   volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
@@ -67,6 +68,7 @@ import {
   stepShipMotion,
   turnToward,
 } from "../shipPhysics.ts";
+import { inTurretArc, waitingAim } from "../turretArc.ts";
 import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../world/index.ts";
 import { type BossMoveState, cloaked, stepBossMove } from "./bossMoves.ts";
 import { seeded } from "./course.ts";
@@ -2318,8 +2320,9 @@ export function stepEnemy(
   const layout = muzzleLayout(definition, art);
   /**
    * Each weapon hardpoint, its muzzle on the hull as it faced at the start of the step (a fixed
-   * front gun's drawn shot origin), and whether it may fire: once its reach covers Ada, and a
-   * fixed front weapon only while its aim point is in the nose arc, the hull never turning to it.
+   * front gun's drawn shot origin), and whether it may fire: once its reach covers Ada, a turret
+   * only while she is in its arc, and a fixed front weapon only while its aim point is in the nose
+   * arc, the hull never turning to it. `ready` leaves the turret's arc out: its clock runs on.
    */
   const mounts = definition.hardpoints.flatMap((part) => {
     if (part.kind !== "weapon") {
@@ -2331,13 +2334,14 @@ export function stepEnemy(
     const origin = { x: state.position.x + offset.x, y: state.position.y + offset.y };
     const cooldown = state.hardpoints.find((value) => value.id === part.id)?.cooldown ?? 0;
     const line = part.fixed ? lineOfFire(origin, part.fire, nextVolley(part.id, cooldown)) : null;
-    const armed =
+    const ready =
       (part.fixed
         ? engagedFire &&
           line !== null &&
           withinNoseArc(ENEMY_FORWARD_GUNS.arcRadians, next.facing, line)
         : canFire) && covers(origin, part.fire);
-    return [{ armed, origin, part }];
+    const inArc = inTurretArc(part.arc, next.facing, aim);
+    return [{ armed: ready && inArc, inArc, origin, part, ready }];
   });
   const primaryCovers = engagedFire && covers(state.position, definition.fire);
   const primaryArmed = canFire && primaryCovers;
@@ -2351,7 +2355,7 @@ export function stepEnemy(
   // Phases start at the first step any gun of a ship with several may fire.
   if (
     !state.firePhasesInitialized &&
-    (mounts.some(({ armed }) => armed) || (second && (primaryArmed || secondArmed)))
+    (mounts.some(({ ready }) => ready) || (second && (primaryArmed || secondArmed)))
   ) {
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed =
@@ -2387,6 +2391,11 @@ export function stepEnemy(
     if (!wanted) {
       return current;
     }
+    return current ? turnToward(context.dt, physics.aimTurnSeconds, wanted, current) : wanted;
+  };
+  /** A turret whose arc Ada is outside waits at the edge nearest her. */
+  const wait = (arc: TurretArc, current: Point | null): Point => {
+    const wanted = waitingAim(arc, next.facing, aim, current);
     return current ? turnToward(context.dt, physics.aimTurnSeconds, wanted, current) : wanted;
   };
   let volleys = 0;
@@ -2528,24 +2537,27 @@ export function stepEnemy(
     ).cooldown;
   }
   /**
-   * Whether any gun with this interval may fire. Such guns share a clock that runs while one of
-   * them can, so they stay evenly apart.
+   * Whether any gun with this interval may fire, or could but for its arc. Such guns share a clock
+   * that runs while one of them can, so they stay evenly apart and one outside its arc skips its
+   * turns.
    */
   const clockRuns = (interval: number): boolean => {
-    for (const { armed, part } of mounts) {
-      if (armed && firingInterval(part.fire) === interval) {
+    for (const { part, ready } of mounts) {
+      if (ready && firingInterval(part.fire) === interval) {
         return true;
       }
     }
     return false;
   };
-  for (const { armed, origin, part } of mounts) {
+  for (const { armed, inArc, origin, part } of mounts) {
     const value = next.hardpoints.find((entry) => entry.id === part.id);
     if (value) {
       // A fixed front weapon aims along the facing.
       value.aim = part.fixed
         ? { ...next.facing }
-        : track(origin, value.aim, part.fire, nextVolley(part.id, value.cooldown));
+        : part.arc && !inArc
+          ? wait(part.arc, value.aim)
+          : track(origin, value.aim, part.fire, nextVolley(part.id, value.cooldown));
       const fired = cycle(
         armed,
         part.fire,

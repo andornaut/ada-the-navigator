@@ -1,4 +1,4 @@
-import { LANCE_TELL } from "../../../data/enemyCatalog.ts";
+import { LANCE_TELL, type TurretArc } from "../../../data/enemyCatalog.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { BEAM, LANCE_HIT_RADIUS } from "../../../data/weaponCatalog.ts";
 import { magnitude } from "../../../lib/index.ts";
@@ -6,6 +6,7 @@ import { enemyFireLine, type FireIntent } from "../../ai/index.ts";
 import { BEAM_TIMING, type EnemyBeam } from "../../enemyBeamState.ts";
 import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
 import { shipBody } from "../../shipBody.ts";
+import { inTurretArc } from "../../turretArc.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
 import { shownBeam } from "../impactFeedback.ts";
@@ -164,11 +165,20 @@ function lanceHolds(flight: FlightState, beam: EnemyBeam): SpaceObject | undefin
     : undefined;
 }
 
+/** The arc of the turret a lance's line comes from. */
+function lanceArc(flight: FlightState, owner: SpaceObject, beam: EnemyBeam): TurretArc | undefined {
+  const part = enemyEquipmentDefinition(flight.galaxy, owner.enemy!).hardpoints.find(
+    ({ id }) => id === beam.hardpointId,
+  );
+  return part?.kind === "weapon" ? part.arc : undefined;
+}
+
 /**
- * Ages each enemy Phaser and lance shot. A lance's line follows its ship and aims at Ada while
- * it tracks, then holds still, and runs as far as the game area is wide on screen; it goes out
- * if its ship or mount can no longer fire. Only the lance stops at an obstacle, and it checks Ada
- * once, when the tell ends. A Phaser's beam checks her for as long as it shows.
+ * Ages each enemy Phaser and lance shot. A lance's line follows its ship and, while it tracks, aims
+ * at Ada when she is in its turret's arc, then holds still, and runs as far as the game area is wide
+ * on screen; it goes out if its ship or mount can no longer fire. Only the lance stops at an
+ * obstacle, and it checks Ada once, when the tell ends. A Phaser's beam checks her for as long as it
+ * shows.
  */
 export function stepEnemyBeams(
   contact: EnemyBeamContact,
@@ -202,9 +212,16 @@ export function stepEnemyBeams(
     }
     if (beam.age < LANCE_TELL.trackSeconds) {
       beam.muzzle = { x: owner.x + beam.offset.x, y: owner.y + beam.offset.y };
-      const toward = worldDelta(flightWorldContext(flight), beam.muzzle, flight.player);
+      const world = flightWorldContext(flight);
+      const toward = worldDelta(world, beam.muzzle, flight.player);
       const span = magnitude(toward);
-      if (span) {
+      // Outside its turret's arc the line stays where she left it.
+      const covered = inTurretArc(
+        lanceArc(flight, owner, beam),
+        owner.enemy!.facing,
+        worldDelta(world, owner, flight.player),
+      );
+      if (span && covered) {
         beam.direction = { x: toward.x / span, y: toward.y / span };
       }
     }
