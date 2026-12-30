@@ -782,11 +782,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
 
   goTo("hub");
   flight.cargo = 2;
-  expect(model.contextAction).toBe("deposit");
-  model.interact();
-  expect(model.state.dialogue?.context).toBe("deposit");
-  model.choose("continue");
-  expect(model.state.progress[2].deposited).toBe(finalDeposit + 2);
+  expect(model.state.progress[2].deposited).toBe(finalDeposit);
   expect(model.contextAction).toBe("talk");
 
   model = relaunch(CONTENT, model.save());
@@ -876,7 +872,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(flight.storyScene?.talkPage).toBeUndefined();
   expect(model.state.economy.stardust).toBe(money);
   expect(model.state.progress[2]).toMatchObject({
-    deposited: finalDeposit + 2,
+    deposited: finalDeposit,
     questComplete: true,
     stage: 5,
   });

@@ -223,7 +223,7 @@ describe("owned upgrade weapons", () => {
   });
 });
 
-it("collects every nearby cargo piece above the former limit and preserves large deposits", () => {
+it("collects every nearby cargo piece and keeps what the hub does not need", () => {
   const model = launched();
   const flight = model.state.flight!;
   flight.cargo = 1000;
@@ -252,8 +252,9 @@ it("collects every nearby cargo piece above the former limit and preserves large
   expect(flight.cargo).toBe(1025);
   expect(model.contextAction).toBe("deposit");
   model.interact();
-  expect(model.state.progress[2].deposited).toBe(1025);
-  expect(flight.cargo).toBe(0);
+  const needed = CONTENT.tuning.miningMilestones[2];
+  expect(model.state.progress[2].deposited).toBe(needed);
+  expect(flight.cargo).toBe(1025 - needed);
 });
 
 describe("ammunition", () => {
