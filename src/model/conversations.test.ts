@@ -18,6 +18,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { closeConversation, closeTalk } from "../testing/closeConversation.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { topicConversationVisits } from "../testing/topicConversations.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -337,7 +338,7 @@ describe("Phantom flight chatter", () => {
       text: "It can't be over. Without Astra, I'm lost.",
     });
     expect(restored).toEqual([]);
-    continued.talk.skip();
+    closeTalk(continued.talk);
     continued.talk.queuePhantomChatter(restored);
     continued.talk.step(0.01, null, calm);
     expect(continued.talk.pending("chapter:phantom:flagshipSurrender")).toBe(false);
@@ -378,7 +379,7 @@ describe("Phantom flight chatter", () => {
           talk.advance();
           expect(talk.showing?.lineIndex).toBe(1);
         }
-        talk.skip();
+        closeTalk(talk);
       }
       expect(pending).toEqual([]);
     },
@@ -400,7 +401,7 @@ describe("Phantom flight chatter", () => {
       talk.queuePhantomChatter(["flagshipAttack"]);
       run(talk, 0.05, low);
       expect(showing(talk)).toBe("warning:shieldLow:0");
-      talk.skip();
+      closeTalk(talk);
       run(talk, 0.05, low);
       expect(showing(talk)).toBe(`${id}:1`);
       expect(talk.showing!.elapsed).toBeCloseTo(elapsed + 0.05);
@@ -421,7 +422,7 @@ describe("Phantom flight chatter", () => {
     talk.queuePhantomChatter(["battleAlone"]);
     run(talk, 0.1, low);
     expect(showing(talk)).toBe("warning:shieldLow:0");
-    talk.skip();
+    closeTalk(talk);
     run(talk, 0.05, low);
     expect(showing(talk)).toBe("chapter:phantom:battleAlone:0");
   });
@@ -492,16 +493,16 @@ describe("conversation schedule", () => {
     expect(talk.showing?.line.text).toBe("Fighters ahead.");
     expect(talk.warningShowing).toBe(true);
     expect(heard).not.toContain(onceId);
-    talk.skip();
+    closeTalk(talk);
     run(talk, 0.05);
     expect(talk.showing).toMatchObject({ elapsed: receipt!.elapsed + 0.05, line: receipt!.line });
 
-    talk.skip();
+    closeTalk(talk);
     run(talk, 0.05);
     expect(talk.showing?.line).toEqual(arrival);
     expect(talk.warningShowing).toBe(false);
     expect(heard.filter((id) => id === onceId)).toHaveLength(1);
-    talk.skip();
+    closeTalk(talk);
     run(talk, 0.05);
     expect(talk.showing?.line).toEqual(line);
   });
@@ -522,7 +523,7 @@ describe("conversation schedule", () => {
     expect(talk.warningShowing).toBe(true);
     expect(talk.achievementName).toBeUndefined();
     expect(finished).not.toHaveBeenCalled();
-    talk.skip();
+    closeTalk(talk);
     run(talk, 0.05);
     expect(talk.showing).toMatchObject({ achievement: true, line: { text } });
     expect(talk.showing!.elapsed).toBeCloseTo(0.5);
@@ -1518,7 +1519,7 @@ describe("conversations in the game", () => {
       model.step(0.05, idle);
     }
     void model.conversation;
-    model.dismissConversation();
+    closeConversation(model);
     expect(model.warningShowing).toBe(false);
     expect(model.conversation).toBeNull();
     // The warning held the notice at its initial opacity.
@@ -1599,7 +1600,7 @@ describe("conversations in the game", () => {
     expect(model.conversation?.key).not.toBe(key);
   });
 
-  it("dismiss the whole conversation on a tap, so its skipped lines never replay", () => {
+  it("close only the line on show on a tap, giving the next its full time, and never replay", () => {
     const model = flying(["lesson:move", "lesson:aim"]);
     const { player } = model.state.flight!;
     model.state.flight!.objects.push({
@@ -1613,6 +1614,12 @@ describe("conversations in the game", () => {
     });
     model.step(0.05, idle);
     expect(model.conversation?.key).toBe("lesson:stardust:0");
+    model.dismissConversation();
+    expect(model.conversation).toMatchObject({ elapsed: 0, key: "lesson:stardust:1" });
+    for (let i = 1; i < lineSteps(lineDuration(model.conversation!.text)); i++) {
+      model.step(0.05, idle);
+    }
+    expect(model.conversation?.key).toBe("lesson:stardust:1");
     model.dismissConversation();
     expect(model.conversation).toBeNull();
     expect(model.state.seenConversations).toContain("lesson:stardust");

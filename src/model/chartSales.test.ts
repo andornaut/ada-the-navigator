@@ -12,6 +12,7 @@ import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -125,7 +126,7 @@ function listen(model: GameModel, seconds: number, terminal: string): string[] {
       if (!heard.includes(instance)) {
         heard.push(instance);
       }
-      model.dismissConversation();
+      closeConversation(model);
       if (instance === terminal) {
         break;
       }
@@ -432,7 +433,7 @@ describe("chart sales", () => {
       text: `We’ve already scanned this spot. Let’s dock at ${stationDisplayName(station.id)} to sell our charts.`,
     });
 
-    resumed.dismissConversation();
+    closeConversation(resumed);
     dock(resumed);
     resumed.undock();
     resumed.dismissNotice();
@@ -443,7 +444,7 @@ describe("chart sales", () => {
       text: "We’ve already scanned this spot. Let’s keep exploring.",
     });
     expect(resumed.drainScanOutcomes()).toEqual([]);
-    resumed.dismissConversation();
+    closeConversation(resumed);
     Object.assign(resumed.state.progress[1], { introduced: true, stage: 1 });
     scanOffer().run();
     expect(resumed.conversation).toMatchObject({
@@ -483,7 +484,7 @@ describe("chart sales", () => {
       expect(resumed.conversation?.text).toBe(`We’ve already scanned this spot. ${expected}`);
       expect(resumed.save()).toBe(before);
       expect(resumed.drainScanOutcomes()).toEqual([]);
-      resumed.dismissConversation();
+      closeConversation(resumed);
     };
 
     expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);

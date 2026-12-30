@@ -1441,7 +1441,7 @@ accessible names only. The arrow between the endpoints shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
-objective line use `questExploreDetail` with no route. Sunflower's step "Beat
+objective line use the galaxy's [opening clue](#opening-clues) with no route. Sunflower's step "Beat
 Hammer" uses `questHammerDetail`. Cartwheel's step "Beat
 the Outrigger Carrier" uses `questCarrierDetail`, and "Ask the regulars to
 approach together" uses `questRegularsDetail`. The last step in
@@ -1450,7 +1450,6 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 
 | Key                     | Text                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------ |
-| `questExploreDetail`    | Fly out and look around. Someone in this galaxy needs help.                          |
 | `questFoodDetail`       | The growers need repairs. Take their food to the workshop and ask for help.          |
 | `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help. |
 | `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop for the repairs.       |
@@ -1459,6 +1458,21 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |
 | `questHomeUnlockDetail` | Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.  |
+
+### Opening clues
+
+`questExploreDetail` has one text per galaxy. Each tells Ada what to look for in space, and what
+she sees there leads to the galaxy's [first story place](rules.md#first-story-place) without
+naming it. A change to what leads there changes its clue too.
+
+| Galaxy    | Opening clue                                                                      | What Ada sees                                                                       |
+| --------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Sunflower | Golden seeds drift through space here. Follow them to where they're thickest.     | The [seed drift](rules.md#features-at-story-places)                                 |
+| Whirlpool | Someone's stuck in a ring of rocks, out in a current. Ride the currents to look.  | [Marlo](rules.md#galaxy-two-whirlpool-whale-family) in a current                    |
+| Needle    | An old pilot gives flying lessons here. Look for a ship beside two rings.         | Elder Loom by the [practice run](rules.md#galaxy-three-needle-threading-the-needle) |
+| Andromeda | Beacons light the way between settlements. Follow them to one that's gone dark.   | The [guide beacons](rules.md#galaxy-four-andromeda-the-dark-beacon)                 |
+| Cartwheel | Miners leave drilled rocks behind them. Follow the rubble to where it's thickest. | The [spent rocks](rules.md#features-at-story-places)                                |
+| Phantom   | Someone's trapped behind violet smoke. Follow the smoke to where it's thickest.   | The [smoke bank](rules.md#features-at-story-places) and its trail                   |
 
 ## Achievements
 

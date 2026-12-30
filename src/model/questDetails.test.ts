@@ -56,6 +56,7 @@ const context = (galaxy: GalaxyNumber = 1): QuestDetailContext => ({
   label,
   miningMilestones: CONTENT.tuning.miningMilestones,
   nextGalaxyLocked: false,
+  openingClue: CONTENT.chapters[galaxy]!.openingClue,
   placeLabel: (id) => `known:${id}`,
 });
 function flight() {
@@ -151,11 +152,11 @@ describe("story quest facts", () => {
     );
   });
 
-  it("describes every galaxy's Explore the galaxy step with no route", () => {
+  it("describes every galaxy's Explore the galaxy step by its opening clue, with no route", () => {
     const model = flight();
     expect(model.objective).toBe("Explore the galaxy");
     expect(questDetails(context(), snapshot(model)).storyDetails).toEqual({
-      description: CONTENT.labels.questExploreDetail,
+      description: CONTENT.chapters[1]!.openingClue,
     });
     for (const galaxy of GALAXY_NUMBERS) {
       expect(CONTENT.chapters[galaxy]!.objectives[0]).toBe("Explore the galaxy");
@@ -164,7 +165,7 @@ describe("story quest facts", () => {
         objectiveIndex: 0,
         progress: newProgress(),
       }).storyDetails;
-      expect(details).toEqual({ description: CONTENT.labels.questExploreDetail });
+      expect(details).toEqual({ description: CONTENT.chapters[galaxy]!.openingClue });
     }
   });
 

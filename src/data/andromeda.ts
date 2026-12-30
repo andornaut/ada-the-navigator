@@ -52,6 +52,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
       "sad. Ada could tell her now. She still doesn't.",
   ],
   openingChoices: ["Hope nobody notices.", "Tell herself it was an accident."],
+  openingClue: "Beacons light the way between settlements. Follow them to one that's gone dark.",
   resolution:
     "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a " +
     "breath. This time she tells Grandma what happened.",

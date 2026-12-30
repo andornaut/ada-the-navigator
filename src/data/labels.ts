@@ -376,7 +376,6 @@ export const LABELS = {
   questDetails: "Quest details",
   questDockRepairDetail: "Carry {item} to another freed settlement.",
   questExplore: "Explore to locate",
-  questExploreDetail: "Fly out and look around. Someone in this galaxy needs help.",
   questFoodAboard: "Food aboard",
   questFoodDelivered: "Food delivered",
   questFoodDetail: "The growers need repairs. Take their food to the workshop and ask for help.",

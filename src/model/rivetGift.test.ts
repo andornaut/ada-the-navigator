@@ -5,6 +5,7 @@ import { CONVERSATIONS, rivetCallLines, type RivetGift } from "../data/conversat
 import { ECONOMY } from "../data/economy.ts";
 import { enemyPerception, radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
@@ -131,7 +132,7 @@ it("keeps the gift when the call is skipped, and never repeats either", () => {
   const resumed = relaunch(CONTENT, model.save());
   resumed.step(0.01, IDLE);
   expect(resumed.conversation?.text).toBe(texts("multiLaser", true)[0]);
-  resumed.dismissConversation();
+  closeConversation(resumed);
   expect(ammo(resumed)).toBe(grant.multiLaser);
   expect(call(resumed)).toEqual([]);
 

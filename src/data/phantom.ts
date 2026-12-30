@@ -113,6 +113,7 @@ export const PHANTOM_CHAPTER: ChapterContent = {
     "Ada asks everyone to bring one thing. Then she writes it all down anyway, just to be sure nothing goes wrong.",
   ],
   openingChoices: ["Plan every last detail.", "Ask everyone to bring something."],
+  openingClue: "Someone's trapped behind violet smoke. Follow the smoke to where it's thickest.",
   resolution:
     "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run.",
   resolutionBranches: [

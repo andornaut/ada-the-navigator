@@ -31,6 +31,7 @@ import {
   shootHull,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { friendlyTrace } from "../testing/friendlyTrace.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection } from "../testing/markdownTable.ts";
@@ -139,7 +140,7 @@ function fieldRocks(flight: FlightState, fieldId: string): SpaceObject[] {
 
 function hearCue(model: GameModel, cue: ConversationLine): void {
   for (let beat = 0; beat < 8 && model.conversation?.text !== cue.text; beat++) {
-    model.dismissConversation();
+    closeConversation(model);
     model.step(0.001, idle);
   }
   expect(model.conversation).toMatchObject(cue);
@@ -241,7 +242,7 @@ function hearAllies(model: GameModel): string[] {
     if (allyCopy.some((line) => line.text === text)) {
       heard.push(text!);
     }
-    model.dismissConversation();
+    closeConversation(model);
     model.step(0.001, idle);
   }
   return heard;
@@ -342,7 +343,7 @@ it("flies the allies in, out and in again without a jump on screen", () => {
       Object.assign(carrier.enemy!, { engaged: true, returning: false });
     }
     model.step(1 / 60, { ...idle, move: { x: Math.cos(angle), y: Math.sin(angle) } });
-    model.dismissConversation();
+    closeConversation(model);
     const { allies = [], departures = [] } = flight.claimAllies ?? {};
     if (allies.length > flying) {
       joins.push(frame);
@@ -535,7 +536,7 @@ function finishBlockedReaction(model: GameModel): void {
   // Read the earlier blocked-approach reaction before asserting ordinary Dock readiness.
   for (let step = 0; step < 40 && scene.lineDue; step++) {
     if (model.conversation) {
-      model.dismissConversation();
+      closeConversation(model);
     }
     model.step(0.05, idle);
   }

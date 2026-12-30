@@ -1067,21 +1067,14 @@ export class ConversationDirector {
     }
   }
 
-  /** Moves the active conversation to its next line early; after the last, the box closes. */
+  /**
+   * Moves the active conversation to its next line early, as a tap on the box does; after the
+   * last, the box closes. Waiting conversations keep their turn.
+   */
   advance(): void {
     if (this.active) {
       this.nextLine();
     }
-  }
-
-  /** A tap on the box dismisses the active exchange, preserving queued warnings and reactions. */
-  skip(): void {
-    this.revalidate();
-    if (!this.active) {
-      return;
-    }
-    this.active.line = this.active.conversation.lines.length - 1;
-    this.nextLine();
   }
 
   /**

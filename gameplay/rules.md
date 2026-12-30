@@ -1365,7 +1365,7 @@ before the welcome. The first time Ada comes within Talk range of a settlement, 
 settler's two-line greeting plays in the conversation box. It is approach lore
 ([Conversation gap](#astra-and-penny-in-flight)): it waits behind warnings, story lines and the meeting with
 the Munix, and counts as that visit's approach line. It counts as seen when its
-first line shows, so leaving, docking or a tap before the second line does not
+first line shows, so leaving or docking before the second line does not
 replay it. Greetings seen are
 saved per place, and Restart clears them. Every friendly station has a keeper
 who greets Ada on every docking, so a Station welcome is never empty.
@@ -2609,8 +2609,10 @@ and weapon icons stay live while it shows; Talk conversations and cards do
 pause play. The shared in-flight speech and notice panel uses the ink and alpha in the
 table. Text, tabs and portraits stay opaque. Each speech line shows for
 the display time in the table, or
-until the box (tab included) is tapped. Tapping the box dismisses the whole
-conversation and skips its remaining lines, for every in-flight line: Ada's,
+until the box (tab included) is tapped. Tapping the box closes only the
+line on show. The conversation's next line then shows at once for its full display
+time, and a tap on the last line ends the conversation. Conversations still waiting
+keep their turn. This holds for every in-flight line: Ada's,
 Astra's and Penny's lines, drone warnings and the Admiral's broadcasts. The box
 takes the press even where it overlaps the Use disc. Use one reading-time
 calculation for all timed dialogue, including first-flight lessons, discovery

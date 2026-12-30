@@ -983,7 +983,7 @@ it("locates the revealed story objective from the current map when the quest has
 
 it("shows the Explore the galaxy description alone, with no route or repeated title row", () => {
   const { root, screen } = screenFixture();
-  const description = CONTENT.labels.questExploreDetail;
+  const description = CONTENT.chapters[1]!.openingClue;
   const story: QuestEntry = {
     galaxy: 1,
     id: "story:1:0",

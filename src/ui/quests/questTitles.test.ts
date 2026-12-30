@@ -150,7 +150,6 @@ const AUTHORED: readonly (readonly [string, string])[] = [
 /** Story quest descriptions, each in the left column. */
 const DESCRIPTIONS = [
   "questCarrierDetail",
-  "questExploreDetail",
   "questFoodDetail",
   "questHammerDetail",
   "questHomeDetail",
@@ -168,6 +167,15 @@ describe("Quest details titles", () => {
   it.each(DESCRIPTIONS)("%s fits two lines of the description column", (key) => {
     expect(
       lineCount(label(key), TYPE.body.size, "regular", () => DESCRIPTION_COLUMN),
+    ).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("Opening clues", () => {
+  it.each(GALAXY_NUMBERS)("galaxy %i's fits two lines of the description column", (galaxy) => {
+    const { openingClue } = CONTENT.chapters[galaxy]!;
+    expect(
+      lineCount(openingClue, TYPE.body.size, "regular", () => DESCRIPTION_COLUMN),
     ).toBeLessThanOrEqual(2);
   });
 });

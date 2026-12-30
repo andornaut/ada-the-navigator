@@ -6,6 +6,7 @@ import { GALAXY_NUMBERS, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { closeConversation } from "../testing/closeConversation.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { clearPhantomTraffic } from "../testing/phantomTraffic.ts";
 import { outlinesContact } from "./convex.ts";
@@ -169,7 +170,7 @@ it("loads a save made while a low shield interrupts the opening chatter", () => 
   expect(step(model, 1)).toBe("chapter:phantom:battleAlone:0");
   expect(step(model)).toBe("warning:shieldLow:0");
   const during = model.save();
-  model.dismissConversation();
+  closeConversation(model);
   expect(step(model)).toBe("chapter:phantom:battleAlone:0");
 
   // Like any chatter that has shown, the rest of the interrupted lines is not saved.
@@ -177,7 +178,7 @@ it("loads a save made while a low shield interrupts the opening chatter", () => 
   expect(saved.state.flight!.phantom).toMatchObject({ chatter: [], phase: "waves", wave: 1 });
   for (let count = 0; count < 20; count++) {
     expect(step(saved) ?? "").not.toContain("battleAlone");
-    saved.dismissConversation();
+    closeConversation(saved);
   }
 });
 

@@ -38,6 +38,7 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Ada's music teacher plays so smoothly. Ada wonders if she ever squeaked too.",
   ],
   openingChoices: ["Think about quitting.", "Wonder how anyone gets good at it."],
+  openingClue: "An old pilot gives flying lessons here. Look for a ship beside two rings.",
   resolution:
     "Back in her room, Ada is still holding the recorder. One gate at a time, Elder " +
     "Loom said. Ada tries just the tricky bit, slowly.",

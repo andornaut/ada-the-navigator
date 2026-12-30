@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { closeTalk } from "../testing/closeConversation.ts";
 import {
   ConversationDirector,
   type ConversationEligibilityFacts,
@@ -133,7 +134,7 @@ describe("live eligibility at every director boundary", () => {
     } else if (boundary === "advance") {
       f.talk.advance();
     } else if (boundary === "skip") {
-      f.talk.skip();
+      closeTalk(f.talk);
     } else if (boundary === "pending") {
       expect(f.talk.pending(id)).toBe(false);
     } else if (boundary === "beforeInteraction") {
@@ -199,7 +200,7 @@ describe("live eligibility at every director boundary", () => {
     expect(f.talk.showing?.instance).toBe("warning:drones");
     expect(f.talk.beforeInteraction(["arrival:4"])).toBe(true);
     expect(f.talk.showing?.instance).toBe("arrival:4");
-    f.talk.skip();
+    closeTalk(f.talk);
     f.step(0.01, drones);
     expect(f.talk.showing?.instance).toBe("warning:drones");
   });

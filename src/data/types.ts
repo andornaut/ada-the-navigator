@@ -48,6 +48,8 @@ export interface ChapterContent {
   resolutionBranches: readonly [string, string];
   resolutionChoices: readonly [string, string];
   closing: string;
+  /** Quest details' text for the first objective, "Explore the galaxy": what to look for in space. */
+  openingClue: string;
   objectives: readonly string[];
   /** Each objective as a short button label, for leaving a finished story conversation. */
   nextSteps: readonly string[];
