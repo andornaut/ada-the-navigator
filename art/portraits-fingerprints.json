@@ -47,7 +47,7 @@
     "public/art/whirlpool/manifest.json": "2882dac31bb2afd28ebc5f5af999c604257193ef2b3cb51ee81332b653c99c79",
     "src/data/achievements.ts": "69998101dbc03372683c91abefbb4c48c8fbb41c075bf3c559226ab8333da43e",
     "src/data/activities.ts": "2c3516764706d762d04f2f31331642229946f4f3f20c61c5b210e50095d4b571",
-    "src/data/andromeda.ts": "aaa1f0e7d3150b130d9eeaa3f21c9da133292da0ca764f3c85f8d07c3510ff7a",
+    "src/data/andromeda.ts": "f02bbab3113e4da159f211fe37959057474747480843fdf7dd8adbad9ba8333f",
     "src/data/asteroidCatalog.test.ts": "5002e2d2a3a3e4002814a7e60732235aa70a03bdcb95ac053e7b1840a234e5fa",
     "src/data/asteroidCatalog.ts": "d9bfd8618a8ea17e2d654d3ecd37521f8537c8ec9dd2d96f2ea525d4619065e0",
     "src/data/asteroidLoot.ts": "6317534bffd05c08cc0bc78f1a06ca298e4a950975cd342e58d49a73e55dd524",
