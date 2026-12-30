@@ -1,14 +1,11 @@
-import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   enemyJetTriangles,
   finaleAllyCraft,
-  jumpStepAt,
   partKey,
   PHANTOM_ALLIES_ART,
   type PhantomAllyArt,
   playDepth,
   readPhantomAllyArt,
-  readQuantumJump,
   selectEnemyFrame,
 } from "../../art/index.ts";
 import { CONTENT } from "../../data/content.ts";
@@ -35,16 +32,8 @@ import { drawCraftJets, keylineSprite } from "../sceneHud.ts";
 import { drawOutpost, drawWhale, type ObjectsContext } from "../sceneObjects.ts";
 import type { Asset } from "../sceneShared.ts";
 import { objectSprite } from "../sceneSprites.ts";
-import {
-  allyJumpDuration,
-  type AllyPresentation,
-  allyPresentation,
-  drawStretchedAlly,
-  paintAllyJump,
-} from "./allyJump.ts";
 import { drawPhantomBlockades } from "./blockades.ts";
 import { drawPhantomSong } from "./song.ts";
-const jump = readQuantumJump(jumpData)!;
 const allyArt = new WeakMap<object, PhantomAllyArt | undefined>();
 function readAllyArt(scene: ObjectsContext): PhantomAllyArt | undefined {
   const value: unknown = scene.cache.json.get(PHANTOM_ALLIES_ART);
@@ -201,31 +190,6 @@ function rim(scene: ObjectsContext, center: Vec, radius: number): void {
     );
   }
 }
-/** Local arrivals reuse the published jump timeline's glow and star sheets. */
-function drawAllyJump(scene: ObjectsContext, id: string, age: number, point: Vec): void {
-  const phase = jumpStepAt(jump, age * 1000);
-  if (!phase) {
-    return;
-  }
-  const glow = scene.reducedMotion ? "low" : phase.step.glow;
-  for (const [texture, name] of [
-    ["quantum-jump-glow", glow],
-    ["quantum-jump-star", !scene.reducedMotion && phase.step.star ? "jump" : undefined],
-  ] as const) {
-    if (!name || !scene.textures.exists(texture)) {
-      continue;
-    }
-    const asset = scene.manifest.assets.find((asset) => asset.id === texture);
-    const frame = asset?.frames?.[name];
-    if (frame === undefined) {
-      continue;
-    }
-    objectSprite(scene, partKey(id, `jump:${texture}`), texture, frame)
-      .setPosition(point.x, point.y)
-      .setDisplaySize(asset!.displayWidth!, asset!.displayHeight!)
-      .setDepth(playDepth(point.y) + 0.00001);
-  }
-}
 const questAllies = { clover: 1, marlo: 3, mica: 2, pip: 5, reed: 4 } as const;
 function departureGalaxy(id: string): PhantomAllySpec["galaxy"] | undefined {
   if (id.startsWith("project:")) {
@@ -235,87 +199,34 @@ function departureGalaxy(id: string): PhantomAllySpec["galaxy"] | undefined {
   return Object.hasOwn(questAllies, id) ? questAllies[id as keyof typeof questAllies] : undefined;
 }
 
-function drawAuthoredDeparture(
-  scene: ObjectsContext,
-  art: PhantomAllyArt & { jump: NonNullable<PhantomAllyArt["jump"]> },
-  depthLimit: number,
-  ally: PhantomDeparture,
-): void {
-  const id = partKey(`phantomAlly:${ally.id}`, "departure");
-  const at = scene.project(ally);
-  const facing = ally.facing;
-  if (!facing) {
-    // Older snapshots retain the existing local cue without guessing an absent body heading.
-    if (!scene.reducedMotion) {
-      drawAllyJump(scene, id, ally.age, at);
-    }
-    return;
-  }
-  const view = allyPresentation(scene.reducedMotion, "out", ally.age * 1000, art.jump);
-  if (!view) {
-    return;
-  }
-  const depth = Math.min(playDepth(at.y), depthLimit);
-  const present = (frame: Asset): boolean => {
-    paintAllyJump(scene, art.jump, frame, depth, id, at, view);
-    if (view.step?.stretch) {
-      drawStretchedAlly(scene, frame, view, { at, depth, facing, id });
-    } else {
-      objectSprite(scene, id, frame.id)
-        .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
-        .setOrigin(frame.pivot.x, frame.pivot.y)
-        .setPosition(at.x, at.y)
-        .setDepth(depth)
-        .setAlpha(view.opacity);
-    }
-    return true;
-  };
-  if (whaleAlly(ally.id)) {
-    drawWhale(scene, phantomWhaleKind(ally), id, ally, {
-      heading: headingIndex(16, facing),
-      moving: false,
-      present,
-    });
-    return;
-  }
-  const galaxy = departureGalaxy(ally.id);
-  const craft = galaxy === undefined ? undefined : finaleAllyCraft(art, { galaxy, id: ally.id });
-  const frames = craft ? scene.craftArt.get(craft) : undefined;
-  if (frames) {
-    present(selectEnemyFrame(frames, facing));
-  }
+type DrawnAlly = Pick<PhantomAlly, "facing" | "galaxy" | "id" | "velocity" | "x" | "y">;
+
+/** An ally flying out as it is drawn; an older save's, without a flight of its own, is gone. */
+function leavingAlly({ facing, id, velocity, x, y }: PhantomDeparture): DrawnAlly[] {
+  const galaxy = departureGalaxy(id);
+  return facing && velocity && galaxy !== undefined ? [{ facing, galaxy, id, velocity, x, y }] : [];
 }
 
-function drawAllyBody(
+function drawAlly(
   scene: ObjectsContext,
   authored: PhantomAllyArt | undefined,
-  visual: AllyPresentation,
   depthLimit: number,
-  ally: PhantomAlly,
+  ally: DrawnAlly,
 ): void {
   const id = `phantomAlly:${ally.id}`;
   const point = scene.project(ally);
   const speed = Math.hypot(ally.velocity.x, ally.velocity.y);
   const depth = Math.min(playDepth(point.y), depthLimit);
+  const whale = whaleAlly(ally.id);
   const spriteFor = (key: string, frame: Asset): void => {
     const sprite = objectSprite(scene, key, frame.id)
-      .setDisplaySize(frame.displayWidth! * visual.zoom, frame.displayHeight! * visual.zoom)
+      .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
       .setOrigin(frame.pivot.x, frame.pivot.y)
       .setPosition(point.x, point.y)
-      .setDepth(depth)
-      .setAlpha(visual.opacity);
-    keylineSprite(
-      scene,
-      ally.behavior === "whale" ? "whale" : "storyCraft",
-      key,
-      sprite,
-      depth - 2e-6,
-    );
-    if (authored?.jump) {
-      paintAllyJump(scene, authored.jump, frame, depth, key, point, visual);
-    }
+      .setDepth(depth);
+    keylineSprite(scene, whale ? "whale" : "storyCraft", key, sprite, depth - 2e-6);
   };
-  if (ally.behavior === "whale") {
+  if (whale) {
     const key = partKey(id, "whale");
     drawWhale(scene, phantomWhaleKind(ally), key, ally, {
       heading: headingIndex(16, ally.facing),
@@ -325,24 +236,21 @@ function drawAllyBody(
         return true;
       },
     });
-  } else {
-    const craft = finaleAllyCraft(authored, ally) ?? phantomAllyCraft(ally);
-    const art = craft ? scene.craftArt.get(craft) : undefined;
-    if (art) {
-      const frame = selectEnemyFrame(art, ally.facing);
-      spriteFor(id, frame);
-      drawCraftJets(
-        scene,
-        "storyCraft",
-        id,
-        point,
-        depth,
-        enemyJetTriangles(art, frame, Math.min(1, speed / CONTENT.tuning.physics.maxSpeed)),
-      );
-    }
+    return;
   }
-  if (!authored?.jump) {
-    drawAllyJump(scene, id, ally.jumpAge, point);
+  const craft = finaleAllyCraft(authored, ally) ?? phantomAllyCraft(ally);
+  const art = craft ? scene.craftArt.get(craft) : undefined;
+  if (art) {
+    const frame = selectEnemyFrame(art, ally.facing);
+    spriteFor(id, frame);
+    drawCraftJets(
+      scene,
+      "storyCraft",
+      id,
+      point,
+      depth,
+      enemyJetTriangles(art, frame, Math.min(1, speed / CONTENT.tuning.physics.maxSpeed)),
+    );
   }
 }
 
@@ -362,31 +270,12 @@ export function drawPhantomAllies(scene: ObjectsContext): void {
   }
   const authored = readAllyArt(scene);
   const depthLimit = playDepth(scene.project(flight.player).y) - 0.00001;
-  const jump = authored?.jump;
-  for (const ally of wing.departures ?? []) {
-    if (jump && authored) {
-      drawAuthoredDeparture(scene, { ...authored, jump }, depthLimit, ally);
-    } else {
-      drawAllyJump(
-        scene,
-        partKey(`phantomAlly:${ally.id}`, "departure"),
-        ally.age,
-        scene.project(ally),
-      );
-    }
+  for (const ally of (wing.departures ?? []).flatMap(leavingAlly)) {
+    drawAlly(scene, authored, depthLimit, ally);
   }
-  const delay =
-    jump && flight.phantom?.allyTurn && wing.departures?.length
-      ? allyJumpDuration(scene.reducedMotion, jump)
-      : 0;
   const song = activePhantomSong(wing.allies);
   for (const ally of wing.allies) {
-    const visual = jump
-      ? allyPresentation(scene.reducedMotion, "in", ally.jumpAge * 1000 - delay, jump)
-      : { opacity: 1, zoom: 1 };
-    if (visual) {
-      drawAllyBody(scene, authored, visual, depthLimit, ally);
-    }
+    drawAlly(scene, authored, depthLimit, ally);
     if (song?.center === ally) {
       if (authored?.song) {
         drawPhantomSong(scene, authored.song, flight, song);

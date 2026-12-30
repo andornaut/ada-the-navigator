@@ -1,8 +1,8 @@
-import { isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
+import { hasFiniteFields, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import { PROJECT_FRIENDS, projectAllyId } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
-import type { GalaxyNumber } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import type { AllyWing } from "./phantom/allies/index.ts";
 import { validAllyWing } from "./phantom/state/index.ts";
 import { fundedProjects } from "./projects.ts";
@@ -16,8 +16,9 @@ export interface AllyVisit extends AllyWing {
   readonly since: number;
   /** Seconds a first meeting has left once its lines end; absent on a later visit. */
   meeting?: number;
-  /** The ally still waits where it met Ada. */
+  /** The ally still waits where it meets Ada, at `place`. */
   waiting?: true;
+  place?: Vec;
   /** The draw in [0, 1) for its arrival line, until the line shows; absent at a first meeting. */
   arrival?: number;
   /** The draw in [0, 1) for its farewell. */
@@ -40,7 +41,9 @@ export function validAllyVisit(galaxy: GalaxyNumber, value: unknown): value is A
   const drawn = (draw: unknown) => isNonnegative(draw) && draw < 1;
   return (
     visit.allies.length <= 1 &&
-    [...visit.allies, ...(visit.departures ?? [])].every((ally) => ally.id === id) &&
+    visit.allies.every((ally) => ally.id === id) &&
+    (visit.departures ?? []).every((ally) => ally.id.startsWith(`project:${galaxy}:`)) &&
+    (visit.place === undefined || hasFiniteFields(["x", "y"], visit.place)) &&
     isNonnegative(visit.since) &&
     drawn(visit.farewell) &&
     (visit.arrival === undefined || drawn(visit.arrival)) &&

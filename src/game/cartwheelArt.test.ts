@@ -16,10 +16,9 @@ import {
   readHubArt,
   readSidecars,
   storyCraftSets,
-  storyNoses,
 } from "../art/index.ts";
 import { PROJECTS } from "../data/projects.ts";
-import { STORY_SHIP_CRAFT } from "../data/storyShips.ts";
+import { STORY_NOSES, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { ART_MANIFEST, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
 
@@ -244,10 +243,13 @@ describe("Cartwheel art", () => {
         expect(Number.isFinite(tip.x) && Number.isFinite(tip.y)).toBe(true);
       });
     }
-    const noses = storyNoses((craft) => json(cartwheelJets(craft)));
-    // Each visitor reads its own craft's file.
-    expect(noses["visitor-1"]![0]).toBeCloseTo(14.851, 3);
-    expect(noses["visitor-2"]![0]).toBeCloseTo(13.797, 3);
+    // The regulars dock by the distances their own craft's files give.
+    for (const [id, distances] of Object.entries(STORY_NOSES)) {
+      const craft = STORY_SHIP_CRAFT[id as keyof typeof STORY_NOSES];
+      expect(distances).toEqual(
+        readCraftNose(json(cartwheelJets(craft)))!.map(({ distance }) => distance),
+      );
+    }
     // A file without a full, well-formed nose array reads as none.
     const jets = json(cartwheelJets("miner")) as { nose: unknown[] };
     expect(readCraftNose({ ...jets, nose: jets.nose.slice(1) })).toBeUndefined();
@@ -255,6 +257,5 @@ describe("Cartwheel art", () => {
       readCraftNose({ ...jets, nose: [{ distance: -1, tip: [0, 0] }, ...jets.nose.slice(1)] }),
     ).toBeUndefined();
     expect(readCraftNose({})).toBeUndefined();
-    expect(storyNoses(() => undefined)).toEqual({});
   });
 });

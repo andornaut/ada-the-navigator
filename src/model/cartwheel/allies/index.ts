@@ -2,14 +2,27 @@ import { CARTWHEEL_CLAIM, CLAIM_ALLY_COPY } from "../../../data/capitalBosses.ts
 import type { ConversationLine } from "../../../data/conversations.ts";
 import { bossFights } from "../../bossPursuit.ts";
 import { capitalBossActor, type CartwheelClaimProgress } from "../../capitalBossEncounter.ts";
-import { ageDepartures, departAllies, rotatePhantomAllies } from "../../phantom/allies/index.ts";
+import {
+  changeAllies,
+  type PhantomDeparture,
+  rotatePhantomAllies,
+  stepDepartures,
+} from "../../phantom/allies/index.ts";
 import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
+import { storyCraftAt } from "../../storyShips.ts";
 import type { FlightState } from "../../types.ts";
+
+/** Mica's ship as Ada sees it at the hub, from where it sets out to join her. */
+function micaAtHub(flight: FlightState): PhantomDeparture[] {
+  const ship = storyCraftAt(flight, "miner");
+  return ship ? [{ age: 0, id: "mica", ...ship }] : [];
+}
 
 /**
  * Brings the allies in while Captain Claim's carrier fights Ada, and sends them out when it gives
  * up or, once it is destroyed, when the farewell has ended (gameplay/ships.md "Cartwheel allies").
- * Allies still jumping out, a visiting one included, finish before they come.
+ * Allies still flying out turn back, a visiting one leaves first, and Mica's ship comes from the
+ * hub when Ada can see it there.
  */
 export function stepClaimAllies(
   {
@@ -26,18 +39,20 @@ export function stepClaimAllies(
 ): void {
   const wing = flight.claimAllies;
   if (wing) {
-    ageDepartures(dt, wing);
+    stepDepartures(dt, flight, wing);
   }
   const carrier =
     claim?.phase === "active" ? capitalBossActor(flight, CARTWHEEL_CLAIM.id) : undefined;
   if (carrier?.enemy && bossFights(carrier)) {
-    if (!wing?.allies.length && !wing?.departures?.length && !flight.allyVisit) {
-      flight.claimAllies = { allies: rotatePhantomAllies(roster(), 0, flight) };
+    if (!wing?.allies.length && !flight.allyVisit) {
+      const next = wing ?? { allies: [], departures: micaAtHub(flight) };
+      changeAllies(flight, next, rotatePhantomAllies(roster(), 0, flight, next));
+      flight.claimAllies = next;
     }
     return;
   }
   if (wing?.allies.length && (claim?.phase !== "resolved" || farewellOver())) {
-    departAllies(wing);
+    changeAllies(flight, wing);
   }
   if (wing && !wing.allies.length && !wing.departures?.length) {
     delete flight.claimAllies;

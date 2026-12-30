@@ -1,4 +1,3 @@
-import jumpData from "../../public/art/quantum-jump.json" with { type: "json" };
 import { AMBIENT_PACK_PREFIX } from "../data/enemyIdentity.ts";
 import {
   ALLY_VISITS,
@@ -16,11 +15,12 @@ import type { ConversationDirector } from "./conversations/flight/index.ts";
 import { attacksAda } from "./flight/index.ts";
 import { encounterOf, escortPackId, liveEnemy } from "./geography.ts";
 import {
-  ageDepartures,
-  departAllies,
+  arrivingAlly,
+  changeAllies,
   phantomWhaleKind,
   phantomWhaleReach,
   rotatePhantomAllies,
+  stepDepartures,
   whaleAlly,
 } from "./phantom/allies/index.ts";
 import { type PhantomAllySpec, projectAllySpec } from "./phantomAllyRoster.ts";
@@ -63,9 +63,16 @@ function startInterval(state: VisitState): void {
   state.allyVisitWait = ALLY_VISITS.intervalSeconds;
 }
 
-/**
- * Ends the visit without a farewell or a jump out, as Ada docks, jumps or ends the flight.
- */
+/** Sends the ally off without a farewell as Ada docks; it flies out once she undocks. */
+export function endVisitAtDock(state: VisitState): void {
+  const visit = state.flight?.allyVisit;
+  if (visit?.allies.length) {
+    startInterval(state);
+    changeAllies(state.flight!, visit);
+  }
+}
+
+/** Ends the visit at once, as Ada jumps or ends the flight. */
 export function dropAllyVisit(state: VisitState): void {
   if (state.flight?.allyVisit?.allies.length) {
     startInterval(state);
@@ -96,7 +103,7 @@ function waitingPlace(reach: number, station: string, flight: FlightState): Vec 
   );
 }
 
-/** As Ada undocks, the first funded project's ally she has not met waits beside her. */
+/** As Ada undocks, the first funded project's ally she has not met flies in to wait beside her. */
 export function awaitAda(
   { draw, radius, state }: Pick<AllyVisitHost, "draw" | "radius" | "state">,
   station: string,
@@ -110,25 +117,20 @@ export function awaitAda(
   if (!project || flight.phantom || flight.claimAllies || bossEngaged(flight)) {
     return;
   }
-  const [ally] = rotatePhantomAllies([visitorSpec(radius, galaxy, project)], 0, flight);
-  const reach = whaleAlly(ally!.id) ? phantomWhaleReach(phantomWhaleKind(ally!)) : radius;
-  Object.assign(ally!, waitingPlace(reach, station, flight));
-  ally!.facing = facing(ally!, flight.player);
-  // It is there already, with no jump in.
-  ally!.jumpAge = jumpData.durationMs / 1000;
+  const spec = visitorSpec(radius, galaxy, project);
+  const reach = whaleAlly(spec.id) ? phantomWhaleReach(phantomWhaleKind(spec)) : radius;
+  const place = waitingPlace(reach, station, flight);
+  const departures = flight.allyVisit?.departures ?? [];
   flight.allyVisit = {
-    allies: [ally!],
+    allies: [arrivingAlly(flight, spec, place, departures)],
+    departures: departures.filter(({ id }) => id !== spec.id),
     farewell: draw(),
     meeting: ALLY_VISITS.meetingSeconds,
+    place,
     project: project.id,
     since: flight.time,
     waiting: true,
   };
-}
-
-function facing(from: Vec, to: Vec): Vec {
-  const length = Math.hypot(to.x - from.x, to.y - from.y);
-  return length ? { x: (to.x - from.x) / length, y: (to.y - from.y) / length } : { x: 0, y: -1 };
 }
 
 /** The group an enemy fights in: its encounter, else its leader's, else itself. */
@@ -269,7 +271,7 @@ export function stepAllyVisits(host: AllyVisitHost, dt: number, flight: FlightSt
     return;
   }
   if (flight.allyVisit) {
-    ageDepartures(dt, flight.allyVisit);
+    stepDepartures(dt, flight, flight.allyVisit);
     if (!flight.allyVisit.allies.length && !flight.allyVisit.departures?.length) {
       delete flight.allyVisit;
     }
@@ -284,7 +286,7 @@ export function stepAllyVisits(host: AllyVisitHost, dt: number, flight: FlightSt
   }
   const speaking = speak(host, !engaged(flight), flight, visit);
   if (bossEngaged(flight) || (visit.leaving && !speaking)) {
-    departAllies(visit);
+    changeAllies(flight, visit);
     startInterval(state);
     return;
   }
@@ -292,9 +294,11 @@ export function stepAllyVisits(host: AllyVisitHost, dt: number, flight: FlightSt
     visit.waiting &&
     (!speaking ||
       engaged(flight) ||
-      worldDistance(flightWorldContext(flight), ally, flight.player) > ALLY_VISITS.waitRange)
+      worldDistance(flightWorldContext(flight), visit.place ?? ally, flight.player) >
+        ALLY_VISITS.waitRange)
   ) {
     delete visit.waiting;
+    delete visit.place;
   }
   if (visit.meeting !== undefined && !speaking) {
     visit.meeting = Math.max(0, visit.meeting - dt);

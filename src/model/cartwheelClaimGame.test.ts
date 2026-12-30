@@ -29,6 +29,7 @@ import {
   giveHubOreFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
+import { friendlyTrace } from "../testing/friendlyTrace.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection } from "../testing/markdownTable.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
@@ -39,6 +40,7 @@ import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { ensureStation, openCartwheelClaimField } from "./flight/index.ts";
+import type { FlyingShip } from "./friendlyFlight.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { liveEnemy, worldRecordObjectRemoval, worldSyncFlightRegion } from "./geography.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
@@ -303,6 +305,7 @@ it.each([true, false])(
     model.step(0.001, idle);
     expect(allyIds(model)).toEqual([]);
     expect(flight.claimAllies?.departures).toHaveLength(friends.length);
+    expect(restoreSave(model.save())?.flight?.claimAllies).toEqual(flight.claimAllies);
     flight.claimAllies!.departures = [];
     Object.assign(carrier.enemy!, { engaged: true, returning: false });
     model.step(0.001, idle);
@@ -316,6 +319,11 @@ it.each([true, false])(
     const malformed = JSON.parse(saved);
     malformed.flight.claimAllies.allies[0].radius = -1;
     expect(restoreSave(malformed)).toBeNull();
+    const older = JSON.parse(saved);
+    delete older.flight.storyCraft;
+    expect(restoreSave(older)?.flight?.claimAllies?.allies).toHaveLength(friends.length);
+    older.flight.storyCraft = { miner: { x: 1, y: 1 } };
+    expect(restoreSave(older)).toBeNull();
     expect(model.state.achievements.allies).toEqual([]);
 
     carrier = capitalBossActor(flight, id)!;
@@ -345,6 +353,49 @@ it.each([true, false])(
     expect(flight.claimAllies).toBeUndefined();
   },
 );
+
+it("flies the allies in, out and in again without a jump on screen", () => {
+  const model = beginClaim();
+  model.state.progress[5].stage = 3;
+  const flight = model.state.flight!;
+  const carrier = capitalBossActor(flight, id)!;
+  flyTo(model, { x: carrier.x + 300, y: carrier.y });
+  endArrivalGrace(flight);
+  const trace = friendlyTrace(flightWorldContext(flight));
+  trace.note(1 / 60, flight.player, new Map());
+  const fired = new Set<string>();
+  const joins: number[] = [];
+  let flying = 0;
+  for (let frame = 0; frame < 13 * 60; frame++) {
+    // Ada circles in the fight. The carrier gives up for a moment, then for three seconds.
+    const angle = frame / 100;
+    flight.shield = 10;
+    if (frame === 5 * 60 || frame === 7 * 60) {
+      carrier.enemy!.returning = true;
+    } else if (frame === 5 * 60 + 20 || frame === 10 * 60) {
+      Object.assign(carrier.enemy!, { engaged: true, returning: false });
+    }
+    model.step(1 / 60, { ...idle, move: { x: Math.cos(angle), y: Math.sin(angle) } });
+    model.dismissConversation();
+    const { allies = [], departures = [] } = flight.claimAllies ?? {};
+    if (allies.length > flying) {
+      joins.push(frame);
+    }
+    flying = allies.length;
+    const ships = [...allies, ...departures].map((ship) => [ship.id, ship as FlyingShip] as const);
+    trace.note(1 / 60, flight.player, new Map(ships));
+    for (const shot of flight.shots) {
+      if (!shot.enemy && frame < 5 * 60) {
+        fired.add(shot.id);
+      }
+    }
+  }
+  expect(joins.length).toBeGreaterThanOrEqual(3);
+  expect(trace.faults).toEqual([]);
+  expect(trace.peaks.acceleration).toBeLessThanOrEqual(850);
+  expect(trace.peaks.turn).toBeLessThanOrEqual(3.5 + 1e-6);
+  expect(fired.size).toBeGreaterThan(5);
+});
 
 it("says Gameplay's lines for the allies and for the talk that charts the carrier", () => {
   const flat = (text: string) => text.replace(/\s+/gu, " ");

@@ -133,6 +133,21 @@ const DOCKS = {
   right: dock(333.408, 168, [1, 0]),
 } as const;
 
+/** Values by heading that are the same for opposite headings. */
+function bothWays(half: readonly number[]): readonly number[] {
+  return [...half, ...half];
+}
+
+/**
+ * Each regular's nose distance in world units by drawn heading, from its craft's jets file
+ * (art/cartwheel.md "Nose").
+ */
+export const STORY_NOSES: Readonly<Record<Exclude<StoryShipId, "blocker">, readonly number[]>> = {
+  miner: bothWays([13.564, 14.232, 14.5, 14.232, 13.564, 12.86, 12.557, 12.86]),
+  "visitor-1": bothWays([14.851, 15.583, 15.876, 15.583, 14.851, 14.081, 13.749, 14.081]),
+  "visitor-2": bothWays([13.797, 14.477, 14.75, 14.477, 13.797, 13.082, 12.774, 13.082]),
+};
+
 /** Without the second bay the second visitor has no berth and waits at its buoy. */
 const VISITOR_2_MOORED: StoryDock = {
   at: VISITOR_2,

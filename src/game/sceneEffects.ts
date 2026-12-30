@@ -88,7 +88,6 @@ type EffectsContext = Scene &
     | "shell"
     | "shipAssets"
     | "silhouettes"
-    | "storyNoses"
     | "strandedCraft"
     | "streakSpec"
     | "textures"

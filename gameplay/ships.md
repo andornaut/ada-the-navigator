@@ -1309,6 +1309,29 @@ his fleet.
 | Waypoint leash       | 1000 world units                     |
 | Stardust on handover | 100                                  |
 
+## Friendly flight
+
+Every ship that flies with Ada and Cartwheel's story ships follow these rules,
+in every galaxy.
+
+- **Movement:** it flies the way it faces, with limited acceleration and turn rate. It slows
+  for sharp turns and as it nears its place, and never changes position at once.
+- **Coming:** it flies in at speed from beyond the edge of the widest supported view, or from
+  where it is if it is still on screen.
+- **Going:** it flies out past that edge and is removed only once its hull and jets are off
+  screen. It speeds up until it is, so Ada cannot keep up with it.
+- **Catching up:** a ship far behind its place may fly faster than Ada.
+
+| Value               | Setting                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Edge margin         | 60 logical pixels beyond the ship's drawn reach                                                                         |
+| Ally acceleration   | Ada's top speed in 0.36, 0.324 or 0.288 seconds at engine levels 1, 2 and 3 or more                                     |
+| Story ship flight   | 260 world units per second at most, acceleration 400 world units per second squared                                     |
+| Acceleration shares | At most 60% to change speed and 80% to turn                                                                             |
+| Turn rate           | At most 3.5 radians per second                                                                                          |
+| Catching up         | Up to 1.6 times top speed, rising from 100 to 400 world units from its place                                            |
+| Leaving             | 1.5 times Ada's fastest engine's top speed, and as much again after each second, at twice that speed per second squared |
+
 ## Finale allies
 
 These allies join the Phantom fleet battle and flagship fight. Project allies also
@@ -1329,14 +1352,12 @@ Needle or Cartwheel at least once makes its quest ally:
 | Andromeda | Pip's courier ship | Always             | `escort`                |
 | Cartwheel | Mica's mining ship | After its activity | `chase` against turrets |
 
-- **Arrival:** Ada's allies, Marlo and Pip always among the first, jump in beside her with the usual jump
-  effect when the battle begins. Incoming craft start in their existing escort
-  ring slots, including chasers. Incoming whales start at their follow positions.
-  These positions apply to the first arrival and each rotation, in normal and
-  reduced motion. Allies jump out when the flagship surrenders or the flight
-  ends. At most the ally cap below are on screen at once. The rest rotate in: at
+- **Arrival:** Ada's allies, Marlo and Pip always among the first, [fly in](#friendly-flight)
+  when the battle begins, each from the side of its slot. Allies fly out when the
+  flagship surrenders. At most the ally cap below fly with her at once, not counting
+  those on their way out. The rest rotate in: at
   the start of each later wave and of the flagship fight, allies that have not
-  yet flown jump in and replace ones that have, so every ally takes part. Those
+  yet flown fly in and replace ones that have, so every ally takes part. Those
   that have flown longest leave first; Marlo never rotates out, so the song
   never stops.
 - **Look:** allies show thrust jets like every ship and get no edge markers,
@@ -1353,7 +1374,9 @@ Needle or Cartwheel at least once makes its quest ally:
   galaxy's.
 - **Roaming:** allies stay around Ada. An ally that fights never flies beyond the
   roaming distance below from her: it drops a target that leaves it and returns to
-  its slot. It fires once its reach covers its target.
+  its slot. It fires once its reach covers its target, also while it flies in.
+- **Passes:** an ally that fights flies at its target, on past it and round again. It closes at
+  Ada's top speed and keeps the fight speed below while the target is in reach.
 - **Targets:** an ally never targets a capital, the flagship included, so Ada
   fights those herself. Nor does it target a `retaliator` that nothing has provoked.
   A stray ally shot that meets either still does its damage, but never provokes a
@@ -1385,6 +1408,8 @@ Needle or Cartwheel at least once makes its quest ally:
 | Escort ring margin     | At least 120 world units beyond Ada's drawn ship                       |
 | Escort gap             | At least 16 world units between neighbouring escorts' drawn ships      |
 | Ally roaming distance  | 700 world units from Ada, just under a screen width                    |
+| Fight speed            | 0.8 of Ada's top speed                                                 |
+| Pass distance          | 60 world units from the target, where it flies straight on             |
 | Whale follow distance  | 250 world units behind Ada                                             |
 | Whale gap              | At least 16 world units between drawn whales                           |
 | Song reach             | 300 world units; 450 (half again as far) while the nursery whale flies |
@@ -1404,17 +1429,19 @@ Cartwheel's weapon level. The differences are below.
 
 - **Free:** they need no project and no repeatable activity. They count for no
   achievement. This fight does not make Mica a finale ally; Pip is one in any case.
-- **Arrival:** they jump in beside Ada when the carrier first engages her, into
-  their escort slots.
+- **Arrival:** they fly in when the carrier first engages Ada. If Mica's ship at the hub is
+  on screen, Mica sets out from there.
 - **Farewell:** once the carrier is destroyed, they stay beside Ada, in their escort
-  slots when no drone is near, until the farewell lines end, then jump out. The lines
+  slots when no drone is near, until the farewell lines end, then fly out. The lines
   wait while an enemy is engaged, as other in-flight talk does.
-- **Leaving early:** they jump out without a farewell when the carrier gives up and
-  turns home, or when the flight ends. The boss hull meter hiding during a chase does not
-  send them away. They jump in again whenever the carrier engages her again.
+- **Leaving early:** they fly out without a farewell when the carrier gives up and
+  turns home. The boss hull meter hiding during a chase does not
+  send them away. They come back whenever the carrier engages her again, turning round if
+  they are still on screen.
 - **Continue:** a save made during the fight keeps them in it. After a save made during
-  the farewell, its lines count as heard and they jump out at once.
-- **Mica's ship at the hub:** it is not drawn there while it flies with Ada.
+  the farewell, its lines count as heard and they fly out at once.
+- **Mica's ship at the hub:** it is not there while it flies with Ada or away from her. If its
+  holding point is on screen when it comes back, it flies in.
 - **Lines:** the [arrival and farewell lines](player-copy.md#captain-claim-and-outrigger-carrier)
   play once per save.
 
@@ -1427,14 +1454,14 @@ meet, then on rare visits during fights. It follows every rule in
 [Finale allies](#finale-allies) for behaviour, safety, look, fire, targets and roaming,
 with its galaxy's weapon level. The differences are below.
 
-- **First meeting:** when Ada undocks after funding a project, its ally waits beside
+- **First meeting:** when Ada undocks after funding a project, its ally flies in and waits beside
   her, on the side away from the station and clear of the speech box, and its [first conversation](player-copy.md#project-ally-first-meetings) plays,
   once per save. The ally then flies with her for the meeting time below and helps in any
   fight. With several allies to meet, one meets her at each undocking in that galaxy, in
   project table order. An ally whose project was funded on an older save meets her the
   same way.
 - **Visits:** when an ordinary enemy group engages Ada, one ally she has met in that
-  galaxy may jump in, by the visit chance below. The chance is rolled once per group and
+  galaxy may fly in, by the visit chance below. The chance is rolled once per group and
   does not grow with the number of allies.
 - **Which ally:** the one she has not flown with for longest, in project table order
   between equals.
@@ -1442,10 +1469,11 @@ with its galaxy's weapon level. The differences are below.
   below has passed since the last one left. A first meeting counts as a visit. The
   interval counts running flight time in any galaxy and carries across flights and saves.
 - **No visits:** in a boss fight, the Phantom finale or a galaxy other than the ally's.
-  An ally already with her jumps out when a boss engages.
+  An ally already with her flies out when a boss engages.
 - **Leaving:** a visiting ally stays until no enemy is engaged. An ally at its first
   meeting stays for the meeting time, then until no enemy is engaged. It then says its
-  farewell and jumps out. It leaves without one when Ada docks, jumps or ends the flight.
+  farewell and flies out. It leaves without one when Ada docks, jumps or ends the flight; after
+  she docks, it flies out as she undocks.
 - **Whale:** the nursery whale never fires. On a visit she sings alone, with the song
   reach and song slow in [Finale allies](#finale-allies), without Marlo's extra half.
 - **Lines:** [visit lines](player-copy.md#project-ally-visit-lines) are one line each way

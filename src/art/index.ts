@@ -64,7 +64,6 @@ export {
   readCraftNose,
   readHubArt,
   storyCraftSets,
-  storyNoses,
 } from "./cartwheelArt.ts";
 export { readStreakSpec, streakMarks, type StreakSpec } from "./currentStreaks.ts";
 export {
@@ -238,9 +237,6 @@ export {
   readOreDust,
 } from "./oreDust.ts";
 export {
-  type AllyJump,
-  type AllyJumpStep,
-  allyJumpStep,
   finaleAllyCraft,
   PHANTOM_ALLIES_ART,
   type PhantomAllyArt,

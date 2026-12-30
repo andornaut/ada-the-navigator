@@ -1,8 +1,6 @@
 import { isFiniteNumber, isFinitePair } from "@andornaut/game-kit/runtime/json";
 
-import { STORY_SHIP_CRAFT, type StoryShipId } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import type { StoryNoses } from "../model/index.ts";
 import { ENEMY_HEADINGS, type EnemyArt, type EnemyFrame } from "./enemyArt.ts";
 import { readShipJets } from "./shipJets.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
@@ -174,21 +172,6 @@ export function readCraftNose(jets: unknown): CraftNose[] | undefined {
     entries.push({ distance, tip: { x: tip[0], y: tip[1] } });
   }
   return entries;
-}
-
-/**
- * Each story ship's nose distance by heading, from its craft's jets file (STORY_SHIP_CRAFT);
- * a ship whose file has no readable `nose` is left out.
- */
-export function storyNoses(jets: (craft: string) => unknown): StoryNoses {
-  const noses: Partial<Record<StoryShipId, readonly number[]>> = {};
-  for (const [id, craft] of Object.entries(STORY_SHIP_CRAFT) as [StoryShipId, string][]) {
-    const nose = readCraftNose(jets(craft));
-    if (nose) {
-      noses[id] = nose.map(({ distance }) => distance);
-    }
-  }
-  return noses;
 }
 
 /** A craft's frames and speed jets, in the enemy heading convention and jets schema. */

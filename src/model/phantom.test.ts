@@ -9,6 +9,7 @@ import {
   PHANTOM_FINALE_CHATTER,
   PHANTOM_TUNING,
 } from "../data/phantom.ts";
+import { WIDEST_VIEW } from "../data/screen.ts";
 import { gameplayDoc } from "../testing/markdownTable.ts";
 import * as enemyAi from "./ai/index.ts";
 import { createEnemy, damageEnemy } from "./ai/index.ts";
@@ -52,6 +53,7 @@ import {
 import { readPendingPhantomEncounter } from "./phantom/pending/index.ts";
 import { stationFormationClear } from "./stations/formation/index.ts";
 import type { FlightEvent, FlightState, GalaxyProgress } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 function fixture(): PhantomContext {
   const progress: GalaxyProgress = {
     charted: [],
@@ -443,7 +445,7 @@ describe("Phantom chapter", () => {
   });
 });
 describe("Phantom allies", () => {
-  it("arrives in the resting role slots on the first wave and after rotation", () => {
+  it("flies in from beyond the view to its slots on the first wave and after rotation", () => {
     const context = fixture();
     const roster = phantomAllyRoster(
       [1, 2, 3, 4, 5].map((galaxy) => ({
@@ -467,24 +469,22 @@ describe("Phantom allies", () => {
       const allies = state(context).allies;
       const escorts = allies.filter(({ behavior }) => behavior !== "whale");
       const { facing, player } = context.flight;
-      const positions = allies.map(({ x, y }) => ({ x, y }));
-      expect(new Set(positions.map((point) => JSON.stringify(point))).size).toBe(allies.length);
-      for (const [index, { radius, x, y }] of escorts.entries()) {
-        expect({ x, y }).toEqual(phantomEscortSlot(player, facing, radius, escorts, index));
+      const arrived = allies.filter(({ jumpAge }) => jumpAge === 0);
+      for (const { id, x, y } of arrived) {
+        expect(onScreen(WIDEST_VIEW, player, { radius: 60, x, y }), id).toBe(false);
+      }
+      const calm = { ...context.flight, objects: [], velocity: { x: 0, y: 0 } };
+      for (let step = 0; step < 8 * 60; step++) {
+        expect(stepPhantomAllies(CONTENT.tuning.physics, 1 / 60, calm, allies)).toEqual([]);
+      }
+      for (const [index, ally] of escorts.entries()) {
+        const slot = phantomEscortSlot(player, facing, ally.radius, escorts, index);
+        expect(Math.hypot(ally.x - slot.x, ally.y - slot.y)).toBeLessThan(2);
       }
       const marlo = allies.find(({ id }) => id === "marlo")!;
-      expect({ x: marlo.x, y: marlo.y }).toEqual({
-        x: player.x - PHANTOM_TUNING.whaleFollow,
-        y: player.y,
-      });
-      expect(allies.every(({ velocity }) => !velocity.x && !velocity.y)).toBe(true);
-      const arrived = allies.filter(({ jumpAge }) => jumpAge === 0).map(({ id }) => id);
-      // Hold a separate target-free flight to compare the existing idle step against the entry.
-      expect(
-        stepPhantomAllies(CONTENT.tuning.physics, 0.1, { ...context.flight, objects: [] }, allies),
-      ).toEqual([]);
-      expect(allies.map(({ x, y }) => ({ x, y }))).toEqual(positions);
-      return arrived;
+      expect(marlo.x).toBeCloseTo(player.x - PHANTOM_TUNING.whaleFollow, 0);
+      expect(marlo.y).toBeCloseTo(player.y, 0);
+      return arrived.map(({ id }) => id);
     }
 
     const first = checkEntry();
@@ -493,7 +493,7 @@ describe("Phantom allies", () => {
     disable(context, state(context).enemyIds);
     afterStepPhantom(withAllies);
     expect(state(context).wave).toBe(2);
-    // Marlo flies on without a jump, and seven who have not flown yet replace the others.
+    // Marlo flies on, and seven who have not flown yet replace the others.
     const second = checkEntry();
     expect(second).toHaveLength(7);
     expect(second.filter((id) => first.includes(id))).toEqual([]);
@@ -501,9 +501,9 @@ describe("Phantom allies", () => {
       first.filter((id) => id !== "marlo"),
     );
   });
-  it("retains only bounded departure effects through the published jump duration, including after completion", () => {
+  it("flies the replaced allies out past the view, also after completion", () => {
     const context = fixture();
-    // Two full groups, so that every ally of the first jumps out.
+    // Two full groups, so that every ally of the first leaves.
     const roster = Array.from({ length: 16 }, (_, index) => ({
       behavior: "escort" as const,
       galaxy: 1 as const,
@@ -514,27 +514,34 @@ describe("Phantom allies", () => {
     freeSettlements(withAllies);
     context.flight.player = { ...state(context).waypoint };
     beforeStepPhantom(withAllies);
-    const ally = state(context).allies[0]!;
-    ally.facing = { x: 0.6, y: -0.8 };
-    const departure = { age: 0, id: "clover", x: ally.x, y: ally.y };
+    const { player } = context.flight;
+    for (const [index, ally] of state(context).allies.entries()) {
+      Object.assign(ally, { velocity: { x: 0, y: 0 }, x: player.x + 20 * index, y: player.y });
+    }
+    const flying = structuredClone(state(context).allies);
     disable(context, state(context).enemyIds);
     afterStepPhantom(withAllies);
-    expect(state(context).departures).toHaveLength(8);
-    expect(state(context).departures![0]).toEqual({ ...departure, facing: { x: 0.6, y: -0.8 } });
-    expect(state(context).departures?.[0]?.facing).not.toBe(ally.facing);
+    const leaving = state(context).departures!;
+    expect(leaving).toMatchObject(flying.map(({ facing, id, x, y }) => ({ facing, id, x, y })));
     expect(validPhantomFlight(state(context))).toBe(true);
-    expect(validPhantomFlight({ ...state(context), departures: [departure] })).toBe(true);
+    const old = { age: 0, id: "clover", x: player.x, y: player.y };
+    expect(validPhantomFlight({ ...state(context), departures: [old] })).toBe(true);
     expect(
       validPhantomFlight({
         ...state(context),
-        departures: [{ ...departure, facing: { x: Infinity, y: -0.8 } }],
+        departures: [{ ...leaving[0]!, velocity: { x: Infinity, y: 0 } }],
       }),
     ).toBe(false);
     context.progress.questComplete = true;
-    beforeStepPhantom(withAllies, 0.5);
-    expect(state(context).departures).toHaveLength(8);
-    beforeStepPhantom(withAllies, 0.5);
+    // Ada follows the first as fast as she can.
+    const [chased] = leaving;
+    for (let step = 0; step < 5 * 60 && state(context).departures!.length; step++) {
+      player.x += chased!.heading!.x * (175 / 60);
+      player.y += chased!.heading!.y * (175 / 60);
+      beforeStepPhantom(withAllies, 1 / 60);
+    }
     expect(state(context).departures).toEqual([]);
+    expect(onScreen(WIDEST_VIEW, player, { ...chased!, radius: 60 })).toBe(false);
     expect(state(context).allies).toHaveLength(8);
   });
   it("uses only explicit completed activities and funded projects, and rotates every eligible ally", () => {

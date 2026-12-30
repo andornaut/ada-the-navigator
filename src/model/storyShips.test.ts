@@ -1,30 +1,32 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
-import { enemyJetsPath, readSidecars, storyNoses } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { PROJECTS } from "../data/projects.ts";
 import { SCREEN } from "../data/screen.ts";
 import {
   CARTWHEEL_STORY_SHIPS,
   MOORING_BUOY,
+  STORY_NOSES,
   STORY_SHIP_CRAFT,
   STORY_VIEW,
 } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
-import { ART_MANIFEST, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
-import { dockedSpot, drawnHeading, hubBay, hubWorn, storyShips } from "./storyShips.ts";
+import { friendlyTrace } from "../testing/friendlyTrace.fixture.ts";
+import { ART_MANIFEST } from "../testing/publicArt.ts";
+import type { FlyingShip } from "./friendlyFlight.ts";
+import {
+  dockedSpot,
+  drawnHeading,
+  hubBay,
+  hubWorn,
+  stepStoryCraft,
+  storyCraftHome,
+  storyShips,
+} from "./storyShips.ts";
+import type { FlightState } from "./types.ts";
+import { flightWorldContext } from "./world/index.ts";
 
-// Each craft's nose by heading, from the jets file Cartwheel's sidecars map names, or the core
-// map (the miner's).
-const jetsPath = (craft: string) =>
-  (enemyJetsPath(GALAXY_MANIFESTS.get(2)!.sidecars, craft) ??
-    enemyJetsPath(readSidecars(CORE_MANIFEST.sidecars)!, craft))!;
-const NOSES = storyNoses((craft) =>
-  JSON.parse(readFileSync(new URL(`../../public${jetsPath(craft)}`, import.meta.url), "utf8")),
-);
 // No bay and no nose data: each pivot on its dock point.
 const UNDOCKED = { bay: false, noses: {} };
 
@@ -125,14 +127,57 @@ describe("Cartwheel story ships", () => {
     expect(storyShips(hub, { stage: 5 }, UNDOCKED, undefined, 0)).toEqual(docked);
   });
 
+  it.each([
+    { ada: { x: 0, y: 0 }, id: "blocked" as const },
+    { ada: { x: -250, y: 60 }, id: "blocked" as const },
+    { ada: { x: 0, y: 0 }, id: "docking" as const },
+    { ada: { x: 200, y: -200 }, id: "docking" as const },
+  ])("fly the $id scene without a jump, watched from $ada", ({ ada, id }) => {
+    const progress = {
+      donated: {},
+      resolved: false,
+      revealed: [],
+      stage: id === "blocked" ? 2 : 4,
+    };
+    const flight = {
+      galaxy: 2,
+      objects: [{ hp: 1, id: "hub", kind: "destination", radius: 40, ...hub }],
+      player: { x: hub.x + ada.x, y: hub.y + ada.y },
+      time: 0,
+      velocity: { x: 0, y: 0 },
+    } as unknown as FlightState;
+    const trace = friendlyTrace(flightWorldContext(flight));
+    const crew = new Set<string>();
+    for (let frame = 0; frame < 25 * 60; frame++) {
+      flight.time = frame / 60;
+      if (frame === 60) {
+        flight.storyScene = { at: 1, id, lineDue: true };
+        progress.stage = id === "blocked" ? 2 : 5;
+      }
+      stepStoryCraft(progress, 1 / 60, flight);
+      const ships = new Map<string, FlyingShip>();
+      for (const [name, craft] of Object.entries(flight.storyCraft!)) {
+        crew.add(name);
+        ships.set(name, { ...craft, x: hub.x + craft.x, y: hub.y + craft.y });
+      }
+      trace.note(1 / 60, flight.player, ships);
+    }
+    expect(trace.faults).toEqual([]);
+    expect(trace.peaks.acceleration).toBeLessThanOrEqual(420);
+    expect(trace.peaks.turn).toBeLessThanOrEqual(3.5 + 1e-6);
+    expect([...crew].sort()).toEqual(["blocker", "miner", "visitor-1", "visitor-2"]);
+    // The blocker is gone, and the regulars have docked or hold again.
+    expect(Object.keys(flight.storyCraft!)).toHaveLength(3);
+    expect(storyCraftHome(progress, flight)).toBe(true);
+  });
+
   it("docks the regulars facing their berths with the required nose clearance", () => {
     const { docked } = CARTWHEEL_STORY_SHIPS;
-    expect(Object.keys(NOSES).sort()).toEqual(["blocker", "miner", "visitor-1", "visitor-2"]);
     for (const [bay, docks] of [
       [false, docked.hub],
       [true, docked.bay],
     ] as const) {
-      const docking = { bay, noses: NOSES };
+      const docking = { bay, noses: STORY_NOSES };
       const ships = storyShips(hub, { stage: 5 }, docking, undefined, 100);
       expect(ships.map(({ id }) => id)).toEqual(["miner", "visitor-1", "visitor-2"]);
       for (const entry of ships) {
@@ -148,8 +193,8 @@ describe("Cartwheel story ships", () => {
           continue;
         }
         expect(Math.hypot(entry.heading.x, entry.heading.y)).toBeCloseTo(1, 9);
-        // The nose distance at the heading the scene draws, from the craft's jets file.
-        const distance = NOSES[id]![headingIndex(16, dock.heading)]!;
+        // The nose distance at the heading the scene draws, from its jets file.
+        const distance = STORY_NOSES[id][headingIndex(16, dock.heading)]!;
         expect(distance).toBeGreaterThan(0);
         // The funded central berth keeps the measured visitor clearance. The two side berths
         // still bring their noses to the berth point.

@@ -49,10 +49,9 @@ import { COLOURS } from "../data/uiColours.ts";
 import {
   chartingDashesNear,
   drawnHeading,
+  drawnStoryShips,
   type FlightState,
   flowFraction,
-  hubBay,
-  storyShips,
   worldCurrentsNear,
 } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
@@ -149,7 +148,6 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "shell"
     | "shipAssets"
     | "silhouettes"
-    | "storyNoses"
     | "strandedCraft"
     | "streakSpec"
     | "textures"
@@ -197,22 +195,12 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
     }
   }
   const progress = scene.model.state.progress[flight.galaxy];
-  for (const ship of storyShips(
-    hub,
-    progress,
-    { bay: hubBay(progress), noses: scene.storyNoses },
-    flight.storyScene,
-    flight.time,
-  )) {
-    // Mica's ship is with Ada while it flies as her ally.
-    if (ship.id === "miner" && flight.claimAllies?.allies.some(({ id }) => id === "mica")) {
-      continue;
-    }
-    const point = scene.project(ship);
-    const art = scene.craftArt.get(STORY_SHIP_CRAFT[ship.id]);
+  for (const { at: place, heading: facing, id, thrust } of drawnStoryShips(hub, progress, flight)) {
+    const point = scene.project(place);
+    const art = scene.craftArt.get(STORY_SHIP_CRAFT[id]);
     if (art) {
-      const frame = selectEnemyFrame(art, ship.heading);
-      const key = hubStoryKey(hub.id, ship.id);
+      const frame = selectEnemyFrame(art, facing);
+      const key = hubStoryKey(hub.id, id);
       const depth = playDepth(point.y);
       const sprite = objectSprite(scene, key, frame.id)
         .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
@@ -220,26 +208,19 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
         .setPosition(point.x, point.y)
         .setDepth(depth);
       keylineSprite(scene, "storyCraft", key, sprite, depth - 2e-6, null);
-      drawCraftJets(
-        scene,
-        "storyCraft",
-        key,
-        point,
-        depth,
-        enemyJetTriangles(art, frame, ship.thrust ? 1 : 0),
-      );
+      drawCraftJets(scene, "storyCraft", key, point, depth, enemyJetTriangles(art, frame, thrust));
       continue;
     }
-    const heading = drawnHeading(ship.heading);
+    const heading = drawnHeading(facing);
     const at = (along: number, across: number) =>
       scene.project({
-        x: ship.x + heading.x * along - heading.y * across,
-        y: ship.y + heading.y * along + heading.x * across,
+        x: place.x + heading.x * along - heading.y * across,
+        y: place.y + heading.y * along + heading.x * across,
       });
     const nose = at(10, 0);
     const left = at(-8, 7);
     const right = at(-8, -7);
-    scene.ink.fillStyle(ship.id === "blocker" ? STORY_SHIP.blocker : STORY_SHIP.hull);
+    scene.ink.fillStyle(id === "blocker" ? STORY_SHIP.blocker : STORY_SHIP.hull);
     scene.ink.fillTriangle(nose.x, nose.y, left.x, left.y, right.x, right.y);
     scene.ink.lineStyle(1, scene.palette.environmentDetail);
     scene.ink.strokeTriangle(nose.x, nose.y, left.x, left.y, right.x, right.y);

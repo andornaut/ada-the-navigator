@@ -1013,7 +1013,8 @@ near the hub that plays without Ada steering it. At the first deposit milestone
 the blocking pilot cuts across the miner's approach and the miner turns
 away. After the second the miner talks with Ada. At the final milestone
 the miner and the visitors fly in together and the
-blocking pilot flies off. The hub has two berths: the miner docks at the left
+blocking pilot flies off. The ships move by the [friendly flight rules](ships.md#friendly-flight):
+the blocking pilot comes from off screen and leaves past its edge. The hub has two berths: the miner docks at the left
 and the first visitor at the right, while the second visitor holds at its
 holding point beside the hub. Once the Second docking bay project is funded,
 that visitor docks at the new bay. Between scenes the miner and visitors wait at
@@ -1021,8 +1022,8 @@ holding points at the holding distance in the table, on different sides of the h
 their story destinations. Each waits among [dressing rocks](#dressing-rocks), as if resting at an ore field. Each scene starts as its ships fly into view of the hub; these have no
 route guards, since Cartwheel's danger is at the ore fields. The hub withholds
 Dock while a story scene plays. After the first blocked approach, Ada's reaction
-appears as passive flight dialogue and clears the scene's Dock gate. After the
-final docking animation, flight continues and the hub offers Dock. Independent
+appears as passive flight dialogue and clears the scene's Dock gate. Once the
+three have reached their places, flight continues and the hub offers Dock. Independent
 flight lore can still play while the exchange is due. Docking
 opens the exchange in the normal station shell with its services available.
 Advance through Jasper's line, the docking narration, Mica's thanks and Quartz's gift, in that
@@ -1356,7 +1357,7 @@ space story runs in three acts:
    and reload; revisiting must not reorder it. A settlement reached early must
    never expose Dollop's third-liberation lead.
 2. **Fleet battle.** When Ada comes within the battle trigger distance in the table of the
-   waypoint, the battle begins: her allies jump in beside her (see
+   waypoint, the battle begins: her allies fly in beside her (see
    [Ships](ships.md#finale-allies)), and three waves of drones come, each two
    encounters drawn from the ambient roster. The next wave arrives when all
    ships in the previous wave have been destroyed or have fled. The flagship

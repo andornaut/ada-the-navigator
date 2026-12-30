@@ -118,6 +118,7 @@ import {
   validGalaxyGeography,
   validMarkerActors,
   validMetAllies,
+  validStoryCraft,
   validTargetKnowledge,
   validVisitedPages,
   worldOreFieldsNear,
@@ -1854,6 +1855,9 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
       return false;
     }
     if (f.ownedWeapons !== undefined && !weaponOwnership(f.ownedWeapons, f.weapon)) {
+      return false;
+    }
+    if (f.storyCraft !== undefined && (f.galaxy !== 2 || !validStoryCraft(f.storyCraft))) {
       return false;
     }
     if (

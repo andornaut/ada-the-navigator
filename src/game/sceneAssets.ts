@@ -77,7 +77,6 @@ import {
   ShipMaterialSources,
   type Sidecars,
   storyCraftSets,
-  storyNoses,
   type SvgRequest,
   TextureAlpha,
   type TextureFilter,
@@ -361,7 +360,6 @@ type AssetsContext = Pick<
   | "scale"
   | "shell"
   | "shipAssets"
-  | "storyNoses"
   | "strandedCraft"
   | "streakSpec"
   | "textures"
@@ -1261,7 +1259,6 @@ export function readStoryArt(scene: AssetsContext): void {
       loaded.filter(({ id }) => core.has(id)),
     ),
   );
-  scene.storyNoses = storyNoses((craft) => scene.cache.json.get(`craft-jets-${craft}`));
   const whaleData: unknown = scene.cache.json.get("whales");
   const whaleFrames = scene.manifest.assets.filter(whaleFrameAsset);
   const linkedPhantom = scene.galaxyManifests.get(6)?.links.whales;

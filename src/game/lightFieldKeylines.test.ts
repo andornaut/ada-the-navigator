@@ -279,8 +279,8 @@ describe("light-field keyline kinds", () => {
         "whale and storyCraft",
         "./phantom/render.ts",
         new RegExp(
-          String.raw`keylineSprite\(\s*scene,\s*ally\.behavior === "whale" \? "whale" : "storyCraft",` +
-            String.raw`\s*key,\s*sprite,\s*depth - 2e-6,\s*\)`,
+          String.raw`keylineSprite\(\s*scene,\s*whale \? "whale" : "storyCraft",` +
+            String.raw`\s*key,\s*sprite,\s*depth - 2e-6,?\s*\)`,
           "u",
         ),
       ],

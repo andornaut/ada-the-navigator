@@ -24,6 +24,7 @@ import {
   type StationSite,
   worldStationById,
 } from "../stations/index.ts";
+import { storyCraftHome } from "../storyShips.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 
@@ -51,7 +52,7 @@ export function readyHubDockingScene(state: GameState): FlightState["storyScene"
     scene?.id === "docking" &&
     scene.lineDue &&
     (scene.approach
-      ? scene.approach.phase === "arrived"
+      ? scene.approach.phase === "arrived" && storyCraftHome(state.progress[2], flight)
       : flight.time >= scene.at + CARTWHEEL_STORY_SHIPS.scenes.docking.duration)
     ? scene
     : undefined;

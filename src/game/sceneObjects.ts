@@ -212,7 +212,6 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
     | "spaceBackground"
     | "stardustArt"
     | "stationArt"
-    | "storyNoses"
     | "strandedCraft"
     | "streakSpec"
     | "textures"

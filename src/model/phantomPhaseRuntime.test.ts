@@ -94,7 +94,7 @@ it("prepares one full next batch before optional generation and retains it uncha
   expect(resumed.state.flight).toEqual(flight);
 });
 
-it("saves the actual departing ally heading and restores older departures without it", () => {
+it("saves a leaving ally in flight and restores older departures without a heading", () => {
   const model = launched(true);
   const flight = model.state.flight!;
   freeSettlements(model);
@@ -111,7 +111,8 @@ it("saves the actual departing ally heading and restores older departures withou
   if (!current) {
     throw new Error("Clover did not depart at the wave boundary");
   }
-  expect(current.facing).toEqual({ x: 0.6, y: -0.8 });
+  expect(current.facing!.x).toBeCloseTo(0.6, 3);
+  expect(current.facing!.y).toBeCloseTo(-0.8, 3);
   expect(restoreSave(model.save())?.flight?.phantom?.departures).toEqual(state.departures);
   delete current.facing;
   expect(restoreSave(model.save())?.flight?.phantom?.departures).toEqual(state.departures);

@@ -44,10 +44,10 @@ import type {
 } from "../types.ts";
 import { flightWorldContext, worldDelta, worldPoint, wrapPoint } from "../world/index.ts";
 import {
-  ageDepartures,
-  departAllies,
+  changeAllies,
   type PhantomAllySpec,
   rotatePhantomAllies,
+  stepDepartures,
 } from "./allies/index.ts";
 import { phantomSettlementCopy } from "./authored/index.ts";
 import {
@@ -123,7 +123,7 @@ export function settlePhantomSurrender(context: ChapterContext): boolean {
   ) {
     return false;
   }
-  departAllies(state);
+  changeAllies(context.flight, state);
   state.phase = "salvaged";
   if (!context.progress.holodisk) {
     progressOf(context).surrenderAftermathDue = true;
@@ -645,12 +645,7 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
   }
   state.enemyIds = [...batch.enemyIds];
   const { allies: roster = [], flight } = context;
-  const allies = rotatePhantomAllies(roster, state.allyTurn, flight, state.allies);
-  departAllies(
-    state,
-    allies.filter((ally) => state.allies.includes(ally)),
-  );
-  state.allies = allies;
+  changeAllies(flight, state, rotatePhantomAllies(roster, state.allyTurn, flight, state));
   syncFlightRegion(context.content, context.flight);
   prepareNextPhantomEncounter(context);
   return true;
@@ -658,7 +653,7 @@ function activateNextPhantomEncounter(context: PhantomContext): boolean {
 export function beforeStepPhantom(context: PhantomContext, seconds = 0): void {
   const state = stateOf(context);
   if (state) {
-    ageDepartures(seconds, state);
+    stepDepartures(seconds, context.flight, state);
   }
   prepareNextPhantomEncounter(context);
   if (!state || context.progress.questComplete || !progressOf(context).flagshipKnown) {
@@ -872,7 +867,7 @@ export function choosePhantom(
     salvage(context.content, context.flight)
   ) {
     const state = stateOf(context)!;
-    departAllies(state);
+    changeAllies(context.flight, state);
     state.phase = "salvaged";
     return { complete: true, holodisk: {} };
   }

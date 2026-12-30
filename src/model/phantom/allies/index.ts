@@ -1,6 +1,6 @@
 import WHALES from "../../../../public/art/friendly-whales.json" with { type: "json" };
-import jumpData from "../../../../public/art/quantum-jump.json" with { type: "json" };
 import { CALF } from "../../../data/activities.ts";
+import { CONTENT } from "../../../data/content.ts";
 import { ENEMY_AIM, enemyDefinition } from "../../../data/enemyCatalog.ts";
 import { enemyWeaponLevel } from "../../../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
@@ -12,7 +12,7 @@ import {
   WEAPON_REACH,
   type WeaponDefinition,
 } from "../../../data/weaponCatalog.ts";
-import { distance, rotate, subtract } from "../../../lib/index.ts";
+import { distance, rotate, scale, subtract } from "../../../lib/index.ts";
 import {
   aimDrift,
   aimSkill,
@@ -24,10 +24,20 @@ import {
   volleyRound,
   windowVelocity,
 } from "../../ai/index.ts";
+import {
+  enterFlight,
+  exitHeading,
+  flyAlong,
+  type FlyingShip,
+  flyOut,
+  flyTo,
+  shipInView,
+} from "../../friendlyFlight.ts";
 import type { PhantomAllySpec } from "../../phantomAllyRoster.ts";
+import { SHIP_REACH } from "../../shipBody.ts";
 import { direction } from "../../shipPhysics.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
-import { flightWorldContext, worldCoordinate } from "../../world/index.ts";
+import { flightWorldContext, worldPoint } from "../../world/index.ts";
 
 export {
   type AllyEligibility,
@@ -36,20 +46,22 @@ export {
   type PhantomAllySpec,
 } from "../../phantomAllyRoster.ts";
 
-export interface PhantomAlly extends PhantomAllySpec, Vec {
-  velocity: Vec;
-  facing: Vec;
+export interface PhantomAlly extends PhantomAllySpec, FlyingShip {
   fireIn: number;
-  /** Transition age for the existing jump presentation. */
+  /** Seconds since it joined. */
   jumpAge: number;
 }
-/** An ally playing its jump out where it left. */
+/** An ally flying out. One without a velocity is of an older save, and is gone. */
 export interface PhantomDeparture extends Vec {
   id: string;
+  /** Seconds since it left. */
   age: number;
   facing?: Vec;
+  velocity?: Vec;
+  /** The way it leaves. */
+  heading?: Vec;
 }
-/** The allies of the flight's fight and those jumping out of it. */
+/** The allies of the flight's fight and those flying out of it. */
 export interface AllyWing {
   allies: PhantomAlly[];
   departures?: PhantomDeparture[];
@@ -62,30 +74,74 @@ export const allyWing = (
   flight: Pick<FlightState, "allyVisit" | "claimAllies" | "phantom">,
 ): AllyWing | undefined => flight.phantom ?? flight.claimAllies ?? flight.allyVisit;
 
-/** Every ally, except those of `staying`, jumps out from where it flies. */
-export function departAllies(wing: AllyWing, staying: readonly PhantomAlly[] = []): void {
-  const going = wing.allies.filter((ally) => !staying.includes(ally));
+type AdaFlight = Pick<FlightState, "player" | "topology" | "velocity">;
+
+/** How far an ally's drawn craft reaches: a whale's is wider than the ships'. */
+const allyDrawnReach = (id: string): number =>
+  whaleAlly(id) ? phantomWhaleReach(phantomWhaleKind({ id })) : SHIP_REACH;
+
+/** The wing's next allies. Every other ally flies out from where it is. */
+export function changeAllies(
+  flight: AdaFlight,
+  wing: AllyWing,
+  next: readonly PhantomAlly[] = [],
+): void {
+  const flying = new Set(next.map((ally) => ally.id));
+  const going = wing.allies.filter((ally) => !flying.has(ally.id));
   const leaving = new Set(going.map((ally) => ally.id));
   wing.departures = [
-    ...(wing.departures ?? []).filter((ally) => !leaving.has(ally.id)),
-    ...going.map((ally) => ({
+    ...(wing.departures ?? []).filter((ally) => !leaving.has(ally.id) && !flying.has(ally.id)),
+    ...going.map(({ facing, id, velocity, x, y }) => ({
       age: 0,
-      facing: { ...ally.facing },
-      id: ally.id,
-      x: ally.x,
-      y: ally.y,
+      facing: { ...facing },
+      heading: exitHeading(
+        { at: flight.player, velocity: flight.velocity },
+        { facing, velocity, x, y },
+      ),
+      id,
+      velocity: { ...velocity },
+      x,
+      y,
     })),
   ].slice(-T.allies * 4);
-  wing.allies = [...staying];
+  wing.allies = [...next];
 }
-/** Ages the jumps out and drops the finished ones. */
-export function ageDepartures(seconds: number, wing: AllyWing): void {
-  if (wing.departures) {
-    for (const ally of wing.departures) {
-      ally.age += Math.max(0, seconds);
-    }
-    wing.departures = wing.departures.filter((ally) => ally.age * 1000 < jumpData.durationMs);
+/** Flies the leaving allies out and drops each once none of it can show. */
+export function stepDepartures(seconds: number, flight: AdaFlight, wing: AllyWing): void {
+  const world = flightWorldContext(flight);
+  if (!wing.departures) {
+    return;
   }
+  wing.departures = wing.departures.filter((ally) => {
+    const { facing, heading, velocity } = ally;
+    if (!facing || !heading || !velocity) {
+      return false;
+    }
+    Object.assign(ally, worldPoint(world, flight.player, ally));
+    ally.age += Math.max(0, seconds);
+    const ship = { facing, velocity, x: ally.x, y: ally.y };
+    flyOut(Math.max(0, seconds), { age: ally.age, heading }, ship);
+    Object.assign(ally, ship);
+    return shipInView(flight.player, allyDrawnReach(ally.id), ally);
+  });
+}
+/** The ally of `spec` on its way in: turned back if it was leaving, else from beyond the view. */
+export function arrivingAlly(
+  flight: Pick<FlightState, "player">,
+  spec: PhantomAllySpec,
+  place: Vec,
+  leaving: readonly PhantomDeparture[] = [],
+): PhantomAlly {
+  const { facing, velocity, x, y } = leaving.find(({ id }) => id === spec.id) ?? {};
+  const ship =
+    facing && velocity && x !== undefined && y !== undefined
+      ? { facing: { ...facing }, velocity: { ...velocity }, x, y }
+      : enterFlight(
+          flight.player,
+          { reach: allyDrawnReach(spec.id), speed: CONTENT.tuning.physics.maxSpeed },
+          place,
+        );
+  return { ...spec, ...ship, fireIn: 0, jumpAge: 0 };
 }
 export interface AllyFire {
   from: Vec;
@@ -161,13 +217,14 @@ function allyAim(
 }
 /**
  * The allies of a turn: Marlo in every one, so that his song never stops, and the other slots
- * advancing through the rest of the roster. An ally of `flying` that stays keeps its flight.
+ * advancing through the rest of the roster. An ally that flies keeps its flight, and the others fly
+ * in towards their slots.
  */
 export function rotatePhantomAllies(
   roster: readonly PhantomAllySpec[],
   turn: number,
   flight: Pick<FlightState, "player" | "facing">,
-  flying: readonly PhantomAlly[] = [],
+  { allies: flying, departures }: AllyWing = { allies: [] },
 ): PhantomAlly[] {
   const constant = roster.filter(({ id }) => id === "marlo");
   const rotating = roster.filter(({ id }) => id !== "marlo");
@@ -176,31 +233,19 @@ export function rotatePhantomAllies(
     { length: Math.min(slots, rotating.length) },
     (_, index) => rotating[(turn * slots + index) % rotating.length]!,
   );
-  const allies = [...constant, ...turnSpecs].map(
-    (spec): PhantomAlly =>
-      flying.find(({ id }) => id === spec.id) ?? {
-        ...spec,
-        ...flight.player,
-        facing: { x: 0, y: -1 },
-        fireIn: 0,
-        jumpAge: 0,
-        velocity: { x: 0, y: 0 },
-      },
+  const specs = [...constant, ...turnSpecs];
+  const slot = phantomAllyFormation(flight, specs);
+  return specs.map(
+    (spec) =>
+      flying.find(({ id }) => id === spec.id) ?? arrivingAlly(flight, spec, slot(spec), departures),
   );
-  const restingSlot = phantomAllyFormation(flight, allies);
-  for (const ally of allies) {
-    if (!flying.includes(ally)) {
-      Object.assign(ally, restingSlot(ally));
-    }
-  }
-  return allies;
 }
 /** Equal slots start behind Ada and expand for actual drawn neighbour footprints. */
 export function phantomEscortSlot(
   player: Vec,
   heading: Vec,
   hullRadius: number,
-  allies: readonly PhantomAlly[],
+  allies: readonly PhantomAllySpec[],
   index: number,
 ): Vec {
   const radius = Math.max(...allies.map((ally) => ally.radius), 0);
@@ -246,8 +291,8 @@ export function phantomWhaleOffsets(whales: readonly Pick<PhantomAllySpec, "id">
 /** The same role slots place arriving allies and receive them when they have no target. */
 function phantomAllyFormation(
   flight: Pick<FlightState, "player" | "facing">,
-  allies: readonly PhantomAlly[],
-): (ally: PhantomAlly) => Vec {
+  allies: readonly PhantomAllySpec[],
+): (ally: PhantomAllySpec) => Vec {
   const escorts = allies.filter((ally) => ally.behavior !== "whale");
   const whales = allies.filter((ally) => ally.behavior === "whale");
   const heading = Math.hypot(flight.facing.x, flight.facing.y) ? flight.facing : { x: 0, y: -1 };
@@ -312,6 +357,44 @@ function targetFor(ally: PhantomAlly, flight: FlightState): AllyTarget | undefin
   const nearest = enemies[0];
   return nearest && { object: nearest, point: nearest };
 }
+/** How close an ally flies past its target before it turns to come back, world units. */
+const PASS_DISTANCE = 60;
+/** The share of Ada's top speed an ally keeps with its target in reach; it closes at all of it. */
+const FIGHT_SPEED = 0.8;
+/** An ally this far from Ada, as after a jump, flies in again from beyond the view. */
+const LOST_DISTANCE = 1500;
+
+/**
+ * Flies an ally: past its target and round again while it fights within its roaming distance, else
+ * to its place beside Ada, or to the one where it waits for her.
+ */
+function flyAlly(
+  ship: { readonly accelerationSeconds: number; readonly maxSpeed: number },
+  dt: number,
+  flight: FlightState,
+  { place, target }: { readonly place: Vec; readonly target: Vec | undefined },
+  ally: PhantomAlly,
+): void {
+  const acceleration = ship.maxSpeed / ship.accelerationSeconds;
+  const waiting = flight.allyVisit?.waiting;
+  if (target && !waiting && distance(ally, flight.player) <= T.allyRoam) {
+    const gap = distance(ally, target);
+    const run = gap > PASS_DISTANCE ? subtract(target, ally) : ally.facing;
+    const speed = ship.maxSpeed * (gap > allyReach("laser") ? 1 : FIGHT_SPEED);
+    flyAlong(acceleration, dt, scale(speed, direction(run)), ally);
+    return;
+  }
+  const maxSpeed = ship.maxSpeed * (ally.behavior === "whale" ? CALF.speedFraction : 1);
+  flyTo(
+    { acceleration, maxSpeed },
+    dt,
+    waiting
+      ? { at: place, facing: direction(subtract(flight.player, ally)) }
+      : { at: place, velocity: flight.velocity },
+    ally,
+  );
+}
+
 /** Allies live outside collision and targeting object lists; the engine owns their projectiles. */
 export function stepPhantomAllies(
   ship: {
@@ -324,40 +407,24 @@ export function stepPhantomAllies(
 ): AllyFire[] {
   const shots: AllyFire[] = [];
   const world = flightWorldContext(flight);
+  const restingSlot = phantomAllyFormation(flight, allies);
+  const visit = flight.allyVisit;
   for (const ally of allies) {
     // Beside Ada as she crosses the world's seam.
-    ally.x = worldCoordinate(world, flight.player.x, ally.x);
-    ally.y = worldCoordinate(world, flight.player.y, ally.y);
-  }
-  const restingSlot = phantomAllyFormation(flight, allies);
-  for (const ally of allies) {
+    Object.assign(ally, worldPoint(world, flight.player, { x: ally.x, y: ally.y }));
+    const place = visit?.waiting
+      ? worldPoint(world, flight.player, visit.place ?? { x: ally.x, y: ally.y })
+      : restingSlot(ally);
+    if (distance(ally, flight.player) > LOST_DISTANCE) {
+      const { facing, velocity, x, y } = arrivingAlly(flight, ally, place);
+      Object.assign(ally, { facing, velocity, x, y });
+    }
     ally.jumpAge += dt;
     ally.fireIn = Math.max(0, ally.fireIn - dt);
-    const target = ally.behavior === "whale" ? undefined : targetFor(ally, flight);
+    const target =
+      ally.behavior === "whale" || visit?.waiting ? undefined : targetFor(ally, flight);
     const history = target && targetHistory(dt, ally, target.object);
-    const destination = target?.point ?? restingSlot(ally);
-    const separation = distance(ally, destination);
-    const cap = ship.maxSpeed * (ally.behavior === "whale" ? CALF.speedFraction : 1);
-    const speed = Math.min(cap, separation);
-    const desired = separation
-      ? {
-          x: ((destination.x - ally.x) * speed) / separation,
-          y: ((destination.y - ally.y) * speed) / separation,
-        }
-      : { x: 0, y: 0 };
-    const change = { x: desired.x - ally.velocity.x, y: desired.y - ally.velocity.y };
-    const size = Math.hypot(change.x, change.y);
-    const scale = size ? Math.min(1, (cap * dt) / ship.accelerationSeconds / size) : 0;
-    ally.velocity.x += change.x * scale;
-    ally.velocity.y += change.y * scale;
-    ally.x += ally.velocity.x * dt;
-    ally.y += ally.velocity.y * dt;
-    if (Math.hypot(ally.velocity.x, ally.velocity.y) > 0.01) {
-      ally.facing = {
-        x: ally.velocity.x / Math.hypot(ally.velocity.x, ally.velocity.y),
-        y: ally.velocity.y / Math.hypot(ally.velocity.x, ally.velocity.y),
-      };
-    }
+    flyAlly(ship, dt, flight, { place, target: target?.point }, ally);
     if (target && history && !ally.fireIn && distance(ally, target.point) <= allyReach("laser")) {
       const weapon = { level: enemyWeaponLevel(flight.galaxy), weapon: "laser" } as const;
       shots.push({

@@ -14,6 +14,7 @@ import {
   WHALE_VISIT_COPY,
 } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
+import { WIDEST_VIEW } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -27,6 +28,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { activePhantomSong, allyWing, stepPhantomAllies } from "./phantom/allies/index.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const VISIT = ALLY_VISITS.chance / 2;
@@ -255,10 +257,12 @@ describe("a project ally's first meeting", () => {
     const visit = () => model.state.flight!.allyVisit;
     undock(model);
     expect(visit()).toMatchObject({ project: first, waiting: true });
-    const berth = { ...visit()!.allies[0]! };
+    const place = { ...visit()!.place! };
+    const { player } = model.state.flight!;
+    expect(onScreen(WIDEST_VIEW, player, { ...visit()!.allies[0]!, radius: 60 })).toBe(false);
     const meeting = PROJECT_FRIENDS[first!]!.meeting[0]!.text;
     expect(fly(model, 5, () => Boolean(model.state.progress[1].metAllies))).toEqual([meeting]);
-    expect(visit()!.allies[0]).toMatchObject({ x: berth.x, y: berth.y });
+    expect(visit()?.place).toEqual(place);
     fly(model, 1, () => false);
     expect(visit()!.waiting).toBeUndefined();
 
@@ -275,9 +279,13 @@ describe("a project ally's first meeting", () => {
 
     undock(model);
     expect(visit()?.project).toBe(second);
-    // Docking before the lines leaves the meeting for the next undocking.
+    // Docking before the lines leaves the meeting for the next undocking. The ally, seen on its
+    // way, turns back to her from where it was.
+    const [ally] = visit()!.allies;
+    Object.assign(ally!, { ...visit()!.place, velocity: { x: 0, y: 0 } });
+    const seen = { x: ally!.x, y: ally!.y };
     undock(model);
-    expect(visit()?.project).toBe(second);
+    expect(visit()).toMatchObject({ allies: [seen], departures: [], project: second });
   });
 
   it.each([
@@ -295,7 +303,7 @@ describe("a project ally's first meeting", () => {
       const wait = () => {
         delete flight.allyVisit;
         awaitAda({ draw: () => 0, radius: 21, state: model.state }, id, flight);
-        const ally = flight.allyVisit!.allies[0]!;
+        const ally = flight.allyVisit!.place!;
         const { player } = flight;
         return { ally, screen: toScreen({ x: ally.x - player.x, y: ally.y - player.y }) };
       };

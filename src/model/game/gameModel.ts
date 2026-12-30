@@ -118,7 +118,13 @@ import {
   repairSettlementAvailable,
   resetCourier,
 } from "../activities.ts";
-import { type AllyVisitHost, awaitAda, dropAllyVisit, stepAllyVisits } from "../allyVisits.ts";
+import {
+  type AllyVisitHost,
+  awaitAda,
+  dropAllyVisit,
+  endVisitAtDock,
+  stepAllyVisits,
+} from "../allyVisits.ts";
 import {
   ANDROMEDA_REDACT,
   andromedaPanel,
@@ -360,7 +366,7 @@ import {
   visitRoomScene,
   waitingEarthScene,
 } from "../storyScenes.ts";
-import { isCartwheelDockingTalkPage } from "../storyShips.ts";
+import { isCartwheelDockingTalkPage, stepStoryCraft } from "../storyShips.ts";
 import {
   loadedObjectsById,
   resolveIndexedTarget,
@@ -4542,7 +4548,7 @@ export class GameModel {
     if (!dockFlight(this.content, id, f)) {
       return;
     }
-    dropAllyVisit(this.state);
+    endVisitAtDock(this.state);
     this.state.docked = id;
     this.droppedStationJob = null;
     this.recordAchievement({ galaxy: f.galaxy, id, kind: "dockedStation" });
@@ -5549,8 +5555,9 @@ export class GameModel {
     stepAllyVisits(this.allyVisitHost(f), f.time - flightTimeBeforeStep, f);
     if (f.galaxy === 2) {
       this.cueCapitalBoss(2);
-      this.stepClaimAllies(dt, f);
+      this.stepClaimAllies(f.time - flightTimeBeforeStep, f);
       stepCartwheelApproach(f);
+      stepStoryCraft(this.current, f.time - flightTimeBeforeStep, f);
       const scene = f.storyScene;
       const blocked = CARTWHEEL_STORY_SHIPS.scenes.blocked;
       if (

@@ -145,7 +145,6 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "shipAssets"
     | "silhouettes"
     | "spaceBackground"
-    | "storyNoses"
     | "strandedCraft"
     | "streakSpec"
     | "textures"

@@ -29,7 +29,7 @@ import type { PhantomFlight, PhantomProgress } from "./phantom/state/index.ts";
 import type { ProjectileFade } from "./playerProjectiles.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
 import type { StoryCursor } from "./storyCursor.ts";
-import type { StorySceneState } from "./storyShips.ts";
+import type { StoryCraft, StorySceneState } from "./storyShips.ts";
 import type { TargetKnowledgeRecord } from "./targetMarkers.ts";
 import type { FlightTopology } from "./world/index.ts";
 
@@ -288,6 +288,8 @@ export interface FlightState {
   time: number;
   /** Cartwheel's story ship scene started this flight, if any. */
   storyScene?: StorySceneState;
+  /** Cartwheel's story ships as they fly round the hub (storyShips.ts). */
+  storyCraft?: StoryCraft;
   player: Vec;
   velocity: Vec;
   /**

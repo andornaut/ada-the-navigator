@@ -198,7 +198,6 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
     | "startShown"
     | "station"
     | "stationArt"
-    | "storyNoses"
     | "storybook"
     | "strandedCraft"
     | "streakSpec"

@@ -193,7 +193,6 @@ it("leaves Mica's ship out of the hub's while it flies with Ada", () => {
         model: { state: { progress: { 2: { donated: {}, revealed: [], stage: 3 } } } },
         palette: {},
         project: (at: Vec) => at,
-        storyNoses: {},
       } as unknown as WorldContext,
       {
         claimAllies,

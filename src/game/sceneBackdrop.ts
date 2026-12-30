@@ -94,7 +94,6 @@ type BackdropContext = Pick<
   | "shipAssets"
   | "skyImage"
   | "starImages"
-  | "storyNoses"
   | "strandedCraft"
   | "streakInk"
   | "streakSpec"

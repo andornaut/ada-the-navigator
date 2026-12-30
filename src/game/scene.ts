@@ -156,7 +156,6 @@ import {
   shipHeading,
   shipSilhouette,
   shipTuning,
-  type StoryNoses,
 } from "../model/index.ts";
 import { allyWing } from "../model/phantom/allies/index.ts";
 import { FeedbackSound } from "../platform/index.ts";
@@ -186,7 +185,6 @@ import { createControls } from "./controls/index.ts";
 import { idleFrame } from "./frameDemand.ts";
 import { JumpSignal } from "./heldOffer.ts";
 import {
-  clearPhantomJump,
   clearPhantomSong,
   drawPhantomAllies,
   drawPhantomFlagship,
@@ -434,7 +432,6 @@ export class GameScene extends Scene {
   buoyArt: StationArt<Asset> | undefined;
   craftArt: ReadonlyMap<string, EnemyArt<Asset>> = new Map();
   /** Each story craft's nose distance by heading, for its docked spot (art/cartwheel.md). */
-  storyNoses: StoryNoses = {};
   // Every galaxy's tow line, and each galaxy's stranded craft by id; a rescue keeps its
   // placeholder craft or line until its art loads.
   towLine: TowLine | undefined;
@@ -1521,7 +1518,6 @@ export class GameScene extends Scene {
     beginPoiArtFrame(this, flight);
     this.destinationPlaceholderTops.clear();
     clearPhantomSong(this);
-    clearPhantomJump(this);
     this.jets.clear();
     this.forwardJetComposition?.hide();
     this.occludedHull?.image.setVisible(false);

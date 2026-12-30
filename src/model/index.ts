@@ -165,11 +165,11 @@ export { storyLeadPlaces } from "./storyLead.ts";
 export { canReplayEarthChapter, resolveStoryScene } from "./storyScenes.ts";
 export {
   drawnHeading,
+  drawnStoryShips,
   hubBay,
   hubWorn,
   isCartwheelDockingTalkPage,
-  type StoryNoses,
-  storyShips,
+  validStoryCraft,
 } from "./storyShips.ts";
 export { type TargetMarker } from "./targetMarkers.ts";
 export { fillDialogueSlot } from "./taskDialogue.ts";

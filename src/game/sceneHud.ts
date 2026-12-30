@@ -93,7 +93,6 @@ type HudContext = Partial<Pick<GameScene, "fieldLight">> &
     | "shell"
     | "shipAssets"
     | "silhouettes"
-    | "storyNoses"
     | "strandedCraft"
     | "streakSpec"
     | "textures"

@@ -139,9 +139,10 @@ view.
 
 ## Ally jump
 
-Allies jump in and out with the [quantum jump](quantum-jump.md)'s parts at
-ally scale, centred on the ally's pivot, with no tunnel, field, streaks or turn.
-`allies.json` `jump` lists the steps; each holds for its `ms`, and nothing tweens
+The game draws no ally jump: allies
+[fly in and out](../gameplay/ships.md#friendly-flight). `allies.json` keeps this design, which
+uses the [quantum jump](quantum-jump.md)'s parts at ally scale, centred on the ally's pivot, with no tunnel, field, streaks or turn.
+Its `jump` lists the steps; each holds for its `ms`, and nothing tweens
 between steps.
 
 - Glow: the `quantum-jump-glow` frame a step names, 112 logical px times the
@@ -167,8 +168,7 @@ between steps.
 
 Mica and Pip fly with Ada in the Captain Claim fight
 ([Cartwheel allies](../gameplay/ships.md#cartwheel-allies)) in the art they have
-in Phantom: `miner` and `pip` with their jets, both in the core manifest, and the
-[ally jump](#ally-jump) from the same `allies.json`. No whale or song is drawn
+in Phantom: `miner` and `pip` with their jets, both in the core manifest. No whale or song is drawn
 there.
 
 - Cartwheel's field `#BC9D90` is light, so both craft take the 1 px `storyCraft`
@@ -183,8 +183,8 @@ there.
 ## Project ally visits
 
 A project ally flies with Ada in its project's galaxy
-([Project ally visits](../gameplay/ships.md#project-ally-visits)) in the art and
-with the [ally jump](#ally-jump) it has in Phantom. Its frames stay in
+([Project ally visits](../gameplay/ships.md#project-ally-visits)) in the art it has in
+Phantom. Its frames stay in
 Phantom's manifest, and the nursery whale's in core's.
 
 - Every home field is light, so each craft and the whale take the 1 px ink

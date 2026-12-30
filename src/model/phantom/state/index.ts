@@ -1,6 +1,5 @@
 import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
-import jumpData from "../../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FINALE_CHATTER,
@@ -152,13 +151,14 @@ export function validAllyWing(value: unknown): value is AllyWing {
         wing.departures.every(
           (ally) =>
             point(ally) &&
-            (ally.facing === undefined || point(ally.facing)) &&
+            [ally.facing, ally.heading, ally.velocity].every(
+              (value) => value === undefined || point(value),
+            ) &&
             typeof ally.id === "string" &&
             ally.id.length > 0 &&
             ally.id.length <= 100 &&
             Number.isFinite(ally.age) &&
-            ally.age >= 0 &&
-            ally.age * 1000 < jumpData.durationMs,
+            ally.age >= 0,
         ))) &&
     Array.isArray(wing.allies) &&
     wing.allies.length <= T.allies &&

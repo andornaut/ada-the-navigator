@@ -196,9 +196,6 @@ it("draws the Captain Claim fight's allies in Cartwheel, each in its own craft",
   const roster = claimAllyRoster(true, 21);
   const player = { x: 0, y: 0 };
   const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
-  for (const ally of allies) {
-    ally.jumpAge = 10;
-  }
   const craftArt = { get: vi.fn() };
   drawPhantomAllies({
     cache: { json: { get: () => phantomAllies } },
@@ -231,9 +228,17 @@ describe("project ally visits", () => {
       ...extra,
     }) as unknown as ObjectsContext;
 
-  it("draws the nursery whale's jump out as a whale", () => {
+  it("draws the nursery whale on her way out as a whale", () => {
     const departures = [
-      { age: 0, facing: { x: 1, y: 0 }, id: "project:3:nurseryBeacon", x: 0, y: 0 },
+      {
+        age: 0,
+        facing: { x: 1, y: 0 },
+        heading: { x: 1, y: 0 },
+        id: "project:3:nurseryBeacon",
+        velocity: { x: 100, y: 0 },
+        x: 0,
+        y: 0,
+      },
     ];
     drawPhantomAllies(visitScene(3, { allies: [], departures }));
     expect(calls.whale.mock.lastCall![1]).toBe("adult");
@@ -303,9 +308,6 @@ describe("Phantom song rendering", () => {
       const allies = rotatePhantomAllies(roster, 0, { facing: { x: 0, y: -1 }, player });
       const marlo = allies.find(({ id }) => id === "marlo")!;
       const nursery = allies.find(({ id }) => id === "project:3:nurseryBeacon")!;
-      for (const ally of allies) {
-        ally.jumpAge = 10;
-      }
       const drone = (distance: number, disabled = false): SpaceObject => {
         const id = `song-drone:${distance}`;
         const point = { x: marlo.x + distance, y: marlo.y };

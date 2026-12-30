@@ -2,6 +2,7 @@ import type { GameContent } from "../data/types.ts";
 import { cartwheelApproachWaypoint } from "../model/cartwheel/approach/index.ts";
 import { hit } from "../model/flight/hitResolution.ts";
 import type { GameModel } from "../model/game/gameModel.ts";
+import { readyHubDockingScene } from "../model/game/stationVisits.ts";
 import { stationPopulationObjects } from "../model/hostileStations/index.ts";
 import { HUB_STATION } from "../model/stations/index.ts";
 import type { SpaceObject } from "../model/types.ts";
@@ -71,13 +72,20 @@ export function giveHubOreFixture(model: GameModel): void {
   model.chooseStationTalk(panel, "giveOre");
 }
 
-/** Test support: fly to the current approach waypoint using ordinary movement inputs. */
+/**
+ * Test support: fly to the current approach waypoint using ordinary movement inputs, and at the
+ * hub wait for the ships that fly along to dock.
+ */
 export function flyCartwheelApproachFixture(model: GameModel): void {
   const flight = model.state.flight!;
   const phase = flight.storyScene?.approach?.phase;
   const world = flightWorldContext(flight);
-  for (let frame = 0; frame < 360; frame++) {
+  for (let frame = 0; frame < 900; frame++) {
     const target = cartwheelApproachWaypoint(flight);
+    if (flight.storyScene?.approach?.phase === "arrived" && !readyHubDockingScene(model.state)) {
+      model.step(1 / 60, idle);
+      continue;
+    }
     if (!target || flight.storyScene?.approach?.phase !== phase) {
       return;
     }
