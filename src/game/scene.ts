@@ -390,7 +390,7 @@ export class GameScene extends Scene {
   revealGroups = new Map<string, GameObjects.RenderTexture>();
   /** Art's enemy-only weapon effects, once enemy-weapons.json loads and validates. */
   enemyWeaponsArt: EnemyWeaponsArt | undefined;
-  /** Each mine's graphics, sorted with the play objects by its centre's screen y, by mine id. */
+  /** Each mine's graphics by mine id and its glow's by `glow:` and that id, sorted with the play objects. */
   mineInk = new Map<string, Phaser.GameObjects.Graphics>();
   /** Each salvaged heavy composed into one texture, dimmed as a group, by enemy id. */
   salvagedGroups = new Map<string, GameObjects.RenderTexture>();

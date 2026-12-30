@@ -12,6 +12,7 @@ import { enemyDefinition, heavyLoadout } from "../data/enemyCatalog.ts";
 import { muzzleArtForDefinition, muzzleLayout } from "../data/enemyMuzzles.ts";
 import { ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { allRound } from "../testing/allRound.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
@@ -23,7 +24,7 @@ import { muzzleOffset } from "./muzzles.ts";
 const { id } = SUNFLOWER_CAPITAL_BOSS;
 const FULL = ["weapon-left", "weapon-right", "weapon-rear-left", "weapon-rear-right"];
 const CLAWS = ["claw-left", "claw-right"];
-const PROWS = ["prow-left", "prow-right"];
+const OLD_PROWS = ["prow-left", "prow-right"];
 
 const hammer = (): EnemyState =>
   createEnemy(
@@ -40,7 +41,7 @@ describe("Hammer's claw guns", () => {
   });
 
   it("fire from their drawn barrels at Ada abeam", () => {
-    const definition = enemyDefinition(1, "capital", id);
+    const definition = allRound(enemyDefinition(1, "capital", id));
     const player = { x: 0, y: 220 };
     let state: EnemyState = {
       ...hammer(),
@@ -94,11 +95,9 @@ describe("Hammer's claw guns", () => {
     }
   });
 
-  it("leave no collision at the front ports, and a stump where one is destroyed", () => {
+  it("leave no collision at the front port, and a stump where one is destroyed", () => {
     const state = hammer();
-    for (const port of PROWS) {
-      expect(enemyPartOutline(1, state, port)).toBeNull();
-    }
+    expect(enemyPartOutline(1, state, "prow")).toBeNull();
     for (const gun of guns(enemyDefinition(1, "capital", id))) {
       const whole = enemyPartOutline(1, state, gun)!;
       state.hardpoints.find((part) => part.id === gun)!.hp = 0;
@@ -145,10 +144,8 @@ describe("Hammer's claw guns", () => {
         id: claw,
       });
     }
-    // A front gun keeps its old record, which draws, blocks and fires nothing.
-    for (const port of PROWS) {
-      expect(enemyPartOutline(1, loaded.enemy!, port)).toBeNull();
-    }
+    // Its front guns' one record left draws, blocks and fires nothing.
+    expect(enemyPartOutline(1, loaded.enemy!, "prow")).toBeNull();
   });
 });
 
@@ -159,7 +156,7 @@ it("changes no other capital's guns", () => {
       const definition = enemyDefinition(galaxy, "capital", ship);
       const armed = guns(definition);
       const early = armed.filter((gun) => gun.startsWith("claw-")).length === 0;
-      expect(armed, `${galaxy} ${ship}`).toEqual([...FULL, ...(early ? [] : CLAWS), ...PROWS]);
+      expect(armed, `${galaxy} ${ship}`).toEqual([...FULL, ...(early ? [] : CLAWS), "prow"]);
       if (ROUTE_POSITION[galaxy] <= 2) {
         expect(early).toBe(true);
       }
@@ -173,5 +170,25 @@ it("changes no other capital's guns", () => {
   expect(claws(4, NEEDLE_CADENCE.id)).toEqual([]);
   expect(claws(5, ANDROMEDA_REDACT.id)).toHaveLength(2);
   expect(claws(2, CARTWHEEL_CLAIM.id)).toHaveLength(2);
-  expect(guns(enemyDefinition(3, "capital", WHIRLPOOL_CAPITAL_BOSS.id))).toHaveLength(6);
+  expect(guns(enemyDefinition(3, "capital", WHIRLPOOL_CAPITAL_BOSS.id))).toHaveLength(5);
+});
+
+it("gives a capital saved with two front guns its one, whole if either was", () => {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.startGalaxy(1);
+  const flight = model.state.flight!;
+  const at = { x: flight.player.x + 1500, y: flight.player.y };
+  const ship = spawnEnemy(CONTENT, flight, "capital", "capital:old", at);
+  flight.objects.push(ship);
+  ship.enemy!.hardpoints = ship.enemy!.hardpoints.flatMap((part) =>
+    part.id === "prow"
+      ? OLD_PROWS.map((id, index) => ({ ...part, hp: index ? part.hp : 0, id }))
+      : [part],
+  );
+  const loaded = restoreSave(model.save())!.flight!.objects.find(
+    (object) => object.id === "capital:old",
+  )!;
+  const parts = loaded.enemy!.hardpoints.filter(({ id }) => id.startsWith("prow"));
+  expect(parts.map(({ id }) => id)).toEqual(["prow"]);
+  expect(parts[0]!.hp).toBeGreaterThan(0);
 });

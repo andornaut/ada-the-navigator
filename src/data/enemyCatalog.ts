@@ -83,11 +83,15 @@ export interface MountTier {
   mounts: Readonly<Record<string, MountedWeapon | null>>;
   positions: readonly [RoutePosition, RoutePosition];
 }
+/** The half of its hull a capital's turret covers (gameplay/ships.md "Turret arcs"). */
+export type TurretArc = "left" | "rear" | "right";
 /**
  * A heavy's weapon mounts (art/heavies.md "Mounts"): weapons fill them pairs first in `fill`
  * order, so the loadout stays symmetric, and an odd count adds a centreline mount.
  */
 export interface WeaponMounts {
+  /** The arc each turret fires over; a ship's turrets fire all round without them. */
+  arcs?: Readonly<Record<string, TurretArc>>;
   fill: readonly string[];
   /** Art's offsets, in the hardpoint offset frame. */
   offsets: Readonly<Record<string, Point>>;
@@ -101,10 +105,14 @@ interface HardpointBase {
 }
 /**
  * A weapon hardpoint is a turret that tracks Ada unless `fixed`: a fixed front weapon fires only
- * along the hull facing, while its aim point is within the forward guns' nose arc.
+ * along the hull facing, while its aim point is within the forward guns' nose arc. A turret with an
+ * `arc` fires only while Ada is inside it.
  */
 export type HardpointDefinition = HardpointBase &
-  ({ kind: "engine" | "command" } | { fire: FireProfile; fixed?: true; kind: "weapon" });
+  (
+    | { kind: "engine" | "command" }
+    | { arc?: TurretArc; fire: FireProfile; fixed?: true; kind: "weapon" }
+  );
 /**
  * Movement behaviours an engaged enemy uses. An engaged mobile enemy closes on Ada until she is
  * within its `preferredRange`, then holds there. Small craft fight with their weapons, not their
@@ -378,6 +386,14 @@ const sixTurrets = {
  * because its mines drop behind the ship.
  */
 const capitalMounts = {
+  arcs: {
+    "claw-left": "left",
+    "claw-right": "right",
+    "weapon-left": "left",
+    "weapon-rear-left": "rear",
+    "weapon-rear-right": "rear",
+    "weapon-right": "right",
+  },
   fill: [
     "weapon-left",
     "weapon-right",
@@ -440,6 +456,9 @@ const platformMounts = {
   })),
 } as const satisfies WeaponMounts;
 
+/** The weapons that fire all round from any mount. */
+const ALL_ROUND: ReadonlySet<EnemyWeapon> = new Set(["mineLayer", "ringBurst"]);
+
 /** The mount tier for a route position. */
 function mountTier(mounts: WeaponMounts, position: RoutePosition): MountTier {
   const first = mounts.tiers[0]!;
@@ -464,9 +483,11 @@ function mountedHardpoints(
   return mounts.fill.flatMap((id): HardpointDefinition[] => {
     const weapon = loadout?.get(id);
     const mounted = loadout ? weapon && armed(weapon) : tier.mounts[id];
+    const arc = mounted && !ALL_ROUND.has(mounted.weapon) ? mounts.arcs?.[id] : undefined;
     return mounted
       ? [
           {
+            ...(arc ? { arc } : {}),
             fire: enemyFire({ ...mounted, level: weaponLevel }),
             hp,
             id,
@@ -531,10 +552,10 @@ const SMALL_CRAFT_WEAPONS = {
 
 /**
  * Fixed front guns each moving heavy carries in addition to its mounts (gameplay/ships.md
- * "Difficulty"): a frigate one and a capital two, but for a boss without them (frontGunWeapon).
+ * "Difficulty"): one, but for a boss without it (frontGunWeapon).
  * Platforms and hostile stations carry none. Each fires the ship's frontGunWeapon.
  */
-export const FRONT_GUN_COUNT = { capital: 2, frigate: 1 } as const;
+export const FRONT_GUN_COUNT = { capital: 1, frigate: 1 } as const;
 /** One fixed front gun's mount on a hull design: Art's prow position. */
 export interface FrontGunMount {
   id: string;

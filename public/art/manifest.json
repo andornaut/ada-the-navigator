@@ -19059,6 +19059,582 @@
       "archetype": "capital"
     },
     {
+      "id": "enemy-capital-prow-intact-0",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-1",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-2",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-3",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-4",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-5",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-6",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-7",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-8",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-9",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-10",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-11",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-12",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-13",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-14",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-intact-15",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "intact",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-0",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-1",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-2",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-3",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-4",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-5",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-6",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-7",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-8",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-9",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-10",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-11",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-12",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-13",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-14",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
+      "id": "enemy-capital-prow-destroyed-15",
+      "path": "/art/enemies/fleetCapital-parts-32-sheet.svg",
+      "svgSheet": true,
+      "width": 32,
+      "height": 32,
+      "displayWidth": 14,
+      "displayHeight": 14,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "hardpoint": "prow",
+      "state": "destroyed",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "archetype": "capital"
+    },
+    {
       "id": "enemy-capital-spread-top-0",
       "path": "/art/enemies/fleetCapital-parts-56-sheet.svg",
       "svgSheet": true,
@@ -43528,7 +44104,7 @@
       "projectile": "enemyHeavyMissile"
     },
     {
-      "id": "weapon-mine-0",
+      "id": "weapon-mine-0-0",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43541,11 +44117,11 @@
       },
       "facing": "fixed",
       "spinIndex": 0,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-1",
+      "id": "weapon-mine-0-1",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43558,11 +44134,11 @@
       },
       "facing": "fixed",
       "spinIndex": 1,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-2",
+      "id": "weapon-mine-0-2",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43575,11 +44151,11 @@
       },
       "facing": "fixed",
       "spinIndex": 2,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-3",
+      "id": "weapon-mine-0-3",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43592,11 +44168,11 @@
       },
       "facing": "fixed",
       "spinIndex": 3,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-4",
+      "id": "weapon-mine-0-4",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43609,11 +44185,11 @@
       },
       "facing": "fixed",
       "spinIndex": 4,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-5",
+      "id": "weapon-mine-0-5",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43626,11 +44202,11 @@
       },
       "facing": "fixed",
       "spinIndex": 5,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-6",
+      "id": "weapon-mine-0-6",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43643,11 +44219,11 @@
       },
       "facing": "fixed",
       "spinIndex": 6,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-7",
+      "id": "weapon-mine-0-7",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43660,11 +44236,11 @@
       },
       "facing": "fixed",
       "spinIndex": 7,
-      "blink": false,
+      "pulseIndex": 0,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-0",
+      "id": "weapon-mine-1-0",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43677,11 +44253,11 @@
       },
       "facing": "fixed",
       "spinIndex": 0,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-1",
+      "id": "weapon-mine-1-1",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43694,11 +44270,11 @@
       },
       "facing": "fixed",
       "spinIndex": 1,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-2",
+      "id": "weapon-mine-1-2",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43711,11 +44287,11 @@
       },
       "facing": "fixed",
       "spinIndex": 2,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-3",
+      "id": "weapon-mine-1-3",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43728,11 +44304,11 @@
       },
       "facing": "fixed",
       "spinIndex": 3,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-4",
+      "id": "weapon-mine-1-4",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43745,11 +44321,11 @@
       },
       "facing": "fixed",
       "spinIndex": 4,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-5",
+      "id": "weapon-mine-1-5",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43762,11 +44338,11 @@
       },
       "facing": "fixed",
       "spinIndex": 5,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-6",
+      "id": "weapon-mine-1-6",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43779,11 +44355,11 @@
       },
       "facing": "fixed",
       "spinIndex": 6,
-      "blink": true,
+      "pulseIndex": 1,
       "projectile": "mine"
     },
     {
-      "id": "weapon-mine-blink-7",
+      "id": "weapon-mine-1-7",
       "path": "/art/weapons/mine-sheet.svg",
       "svgSheet": true,
       "width": 48,
@@ -43796,7 +44372,279 @@
       },
       "facing": "fixed",
       "spinIndex": 7,
-      "blink": true,
+      "pulseIndex": 1,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-0",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 0,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-1",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 1,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-2",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 2,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-3",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 3,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-4",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 4,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-5",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 5,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-6",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 6,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-2-7",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 7,
+      "pulseIndex": 2,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-0",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 0,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-1",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 1,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-2",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 2,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-3",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 3,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-4",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 4,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-5",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 5,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-6",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 6,
+      "pulseIndex": 3,
+      "projectile": "mine"
+    },
+    {
+      "id": "weapon-mine-3-7",
+      "path": "/art/weapons/mine-sheet.svg",
+      "svgSheet": true,
+      "width": 48,
+      "height": 48,
+      "displayWidth": 21,
+      "displayHeight": 21,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "fixed",
+      "spinIndex": 7,
+      "pulseIndex": 3,
       "projectile": "mine"
     },
     {
@@ -44376,1159 +45224,7 @@
       "archetype": "frigate"
     },
     {
-      "id": "enemy-capital-prow-left-intact-0",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-1",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-2",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-3",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-4",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-5",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-6",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-7",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-8",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-9",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-10",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-11",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-12",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-13",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-14",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-intact-15",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-left",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-0",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-1",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-2",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-3",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-4",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-5",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-6",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-7",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-8",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-9",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-10",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-11",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-12",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-13",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-14",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-left-destroyed-15",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-0",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-1",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-2",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-3",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-4",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-5",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-6",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-7",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-8",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-9",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-10",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-11",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-12",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-13",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-14",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-intact-15",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-0",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-1",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-2",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-3",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-4",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-5",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-6",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-7",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-8",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-9",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-10",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-11",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-12",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-13",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-14",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-capital-prow-right-destroyed-15",
-      "path": "/art/enemies/fleetCapital-parts-48-sheet.svg",
-      "svgSheet": true,
-      "width": 48,
-      "height": 48,
-      "displayWidth": 21,
-      "displayHeight": 21,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "capital"
-    },
-    {
-      "id": "enemy-archie-prow-left-intact-0",
+      "id": "enemy-archie-prow-intact-0",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45536,7 +45232,7 @@
       "displayHeight": 10.5,
       "facing": "world-0",
       "directionIndex": 0,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45546,7 +45242,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-1",
+      "id": "enemy-archie-prow-intact-1",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45554,7 +45250,7 @@
       "displayHeight": 10.5,
       "facing": "world-1",
       "directionIndex": 1,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45564,7 +45260,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-2",
+      "id": "enemy-archie-prow-intact-2",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45572,7 +45268,7 @@
       "displayHeight": 10.5,
       "facing": "world-2",
       "directionIndex": 2,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45582,7 +45278,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-3",
+      "id": "enemy-archie-prow-intact-3",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45590,7 +45286,7 @@
       "displayHeight": 10.5,
       "facing": "world-3",
       "directionIndex": 3,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45600,7 +45296,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-4",
+      "id": "enemy-archie-prow-intact-4",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45608,7 +45304,7 @@
       "displayHeight": 10.5,
       "facing": "world-4",
       "directionIndex": 4,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45618,7 +45314,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-5",
+      "id": "enemy-archie-prow-intact-5",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45626,7 +45322,7 @@
       "displayHeight": 10.5,
       "facing": "world-5",
       "directionIndex": 5,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45636,7 +45332,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-6",
+      "id": "enemy-archie-prow-intact-6",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45644,7 +45340,7 @@
       "displayHeight": 10.5,
       "facing": "world-6",
       "directionIndex": 6,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45654,7 +45350,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-7",
+      "id": "enemy-archie-prow-intact-7",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45662,7 +45358,7 @@
       "displayHeight": 10.5,
       "facing": "world-7",
       "directionIndex": 7,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45672,7 +45368,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-8",
+      "id": "enemy-archie-prow-intact-8",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45680,7 +45376,7 @@
       "displayHeight": 10.5,
       "facing": "world-8",
       "directionIndex": 8,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45690,7 +45386,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-9",
+      "id": "enemy-archie-prow-intact-9",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45698,7 +45394,7 @@
       "displayHeight": 10.5,
       "facing": "world-9",
       "directionIndex": 9,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45708,7 +45404,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-10",
+      "id": "enemy-archie-prow-intact-10",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45716,7 +45412,7 @@
       "displayHeight": 10.5,
       "facing": "world-10",
       "directionIndex": 10,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45726,7 +45422,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-11",
+      "id": "enemy-archie-prow-intact-11",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45734,7 +45430,7 @@
       "displayHeight": 10.5,
       "facing": "world-11",
       "directionIndex": 11,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45744,7 +45440,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-12",
+      "id": "enemy-archie-prow-intact-12",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45752,7 +45448,7 @@
       "displayHeight": 10.5,
       "facing": "world-12",
       "directionIndex": 12,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45762,7 +45458,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-13",
+      "id": "enemy-archie-prow-intact-13",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45770,7 +45466,7 @@
       "displayHeight": 10.5,
       "facing": "world-13",
       "directionIndex": 13,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45780,7 +45476,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-14",
+      "id": "enemy-archie-prow-intact-14",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45788,7 +45484,7 @@
       "displayHeight": 10.5,
       "facing": "world-14",
       "directionIndex": 14,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45798,7 +45494,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-intact-15",
+      "id": "enemy-archie-prow-intact-15",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45806,7 +45502,7 @@
       "displayHeight": 10.5,
       "facing": "world-15",
       "directionIndex": 15,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "intact",
       "pivot": {
         "x": 0.5,
@@ -45816,7 +45512,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-0",
+      "id": "enemy-archie-prow-destroyed-0",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45824,7 +45520,7 @@
       "displayHeight": 10.5,
       "facing": "world-0",
       "directionIndex": 0,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45834,7 +45530,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-1",
+      "id": "enemy-archie-prow-destroyed-1",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45842,7 +45538,7 @@
       "displayHeight": 10.5,
       "facing": "world-1",
       "directionIndex": 1,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45852,7 +45548,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-2",
+      "id": "enemy-archie-prow-destroyed-2",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45860,7 +45556,7 @@
       "displayHeight": 10.5,
       "facing": "world-2",
       "directionIndex": 2,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45870,7 +45566,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-3",
+      "id": "enemy-archie-prow-destroyed-3",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45878,7 +45574,7 @@
       "displayHeight": 10.5,
       "facing": "world-3",
       "directionIndex": 3,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45888,7 +45584,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-4",
+      "id": "enemy-archie-prow-destroyed-4",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45896,7 +45592,7 @@
       "displayHeight": 10.5,
       "facing": "world-4",
       "directionIndex": 4,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45906,7 +45602,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-5",
+      "id": "enemy-archie-prow-destroyed-5",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45914,7 +45610,7 @@
       "displayHeight": 10.5,
       "facing": "world-5",
       "directionIndex": 5,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45924,7 +45620,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-6",
+      "id": "enemy-archie-prow-destroyed-6",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45932,7 +45628,7 @@
       "displayHeight": 10.5,
       "facing": "world-6",
       "directionIndex": 6,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45942,7 +45638,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-7",
+      "id": "enemy-archie-prow-destroyed-7",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45950,7 +45646,7 @@
       "displayHeight": 10.5,
       "facing": "world-7",
       "directionIndex": 7,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45960,7 +45656,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-8",
+      "id": "enemy-archie-prow-destroyed-8",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45968,7 +45664,7 @@
       "displayHeight": 10.5,
       "facing": "world-8",
       "directionIndex": 8,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45978,7 +45674,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-9",
+      "id": "enemy-archie-prow-destroyed-9",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -45986,7 +45682,7 @@
       "displayHeight": 10.5,
       "facing": "world-9",
       "directionIndex": 9,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -45996,7 +45692,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-10",
+      "id": "enemy-archie-prow-destroyed-10",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46004,7 +45700,7 @@
       "displayHeight": 10.5,
       "facing": "world-10",
       "directionIndex": 10,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -46014,7 +45710,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-11",
+      "id": "enemy-archie-prow-destroyed-11",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46022,7 +45718,7 @@
       "displayHeight": 10.5,
       "facing": "world-11",
       "directionIndex": 11,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -46032,7 +45728,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-12",
+      "id": "enemy-archie-prow-destroyed-12",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46040,7 +45736,7 @@
       "displayHeight": 10.5,
       "facing": "world-12",
       "directionIndex": 12,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -46050,7 +45746,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-13",
+      "id": "enemy-archie-prow-destroyed-13",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46058,7 +45754,7 @@
       "displayHeight": 10.5,
       "facing": "world-13",
       "directionIndex": 13,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -46068,7 +45764,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-14",
+      "id": "enemy-archie-prow-destroyed-14",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46076,7 +45772,7 @@
       "displayHeight": 10.5,
       "facing": "world-14",
       "directionIndex": 14,
-      "hardpoint": "prow-left",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,
@@ -46086,7 +45782,7 @@
       "svgSheet": true
     },
     {
-      "id": "enemy-archie-prow-left-destroyed-15",
+      "id": "enemy-archie-prow-destroyed-15",
       "path": "/art/enemies/archie-parts-batch-24-1.svg",
       "width": 24,
       "height": 24,
@@ -46094,583 +45790,7 @@
       "displayHeight": 10.5,
       "facing": "world-15",
       "directionIndex": 15,
-      "hardpoint": "prow-left",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-0",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-1",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-2",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-3",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-4",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-5",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-6",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-7",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-8",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-9",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-10",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-11",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-12",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-13",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-14",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-intact-15",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-right",
-      "state": "intact",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-0",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-0",
-      "directionIndex": 0,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-1",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-1",
-      "directionIndex": 1,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-2",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-2",
-      "directionIndex": 2,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-3",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-3",
-      "directionIndex": 3,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-4",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-4",
-      "directionIndex": 4,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-5",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-5",
-      "directionIndex": 5,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-6",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-6",
-      "directionIndex": 6,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-7",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-7",
-      "directionIndex": 7,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-8",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-8",
-      "directionIndex": 8,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-9",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-9",
-      "directionIndex": 9,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-10",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-10",
-      "directionIndex": 10,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-11",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-11",
-      "directionIndex": 11,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-12",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-12",
-      "directionIndex": 12,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-13",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-13",
-      "directionIndex": 13,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-14",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-14",
-      "directionIndex": 14,
-      "hardpoint": "prow-right",
-      "state": "destroyed",
-      "pivot": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "archetype": "archie",
-      "svgSheet": true
-    },
-    {
-      "id": "enemy-archie-prow-right-destroyed-15",
-      "path": "/art/enemies/archie-parts-batch-24-1.svg",
-      "width": 24,
-      "height": 24,
-      "displayWidth": 10.5,
-      "displayHeight": 10.5,
-      "facing": "world-15",
-      "directionIndex": 15,
-      "hardpoint": "prow-right",
+      "hardpoint": "prow",
       "state": "destroyed",
       "pivot": {
         "x": 0.5,

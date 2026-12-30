@@ -61,12 +61,13 @@ depends on how a ship mounts its weapons:
   slides do not snap, and keep their last facing when stopped. Because the
   heading starts from the hull and turns with `turnSeconds`, velocity and hull
   swing round together, so a turret ship turns around to leave. Its turrets
-  track Ada independently of the hull with `aimTurnSeconds` and fire in any
-  direction, astern included. The turrets of the six bosses turn faster, with their
+  track Ada independently of the hull with `aimTurnSeconds`. A frigate's fire in any
+  direction, astern included; a capital's or boss's fire only within their
+  [turret arcs](#turret-arcs). The turrets of the six bosses turn faster, with their
   own value (table above) instead of the `capital` one, and no engine level scales it. Their fixed front guns fire only along the
   facing, while their aim point is within the front-gun nose arc (table above),
   so they never turn the hull toward Ada. Platforms and hostile stations never
-  move and keep a fixed facing; their turrets track the same way.
+  move and keep a fixed facing; their turrets track the same way, in any direction.
 
 Most mobile enemies patrol when unengaged, investigate a fixed last-seen position
 after losing actual line of sight, and resume patrol there. Returning craft
@@ -343,16 +344,16 @@ Within its preferred range it changes manoeuvre so that circling it at one speed
 working. It opens with Face. Each manoeuvre lasts a time drawn from the range below; the next is
 drawn with equal odds from the other three, by the ship's own seed.
 
-A heavy whose fixed front guns reach less than its preferred maximum has to close to use them, so
-it flies Face after each of its other manoeuvres. Only the Outrigger Carrier has such guns, its
-front Scattershots.
+A heavy whose fixed front gun reaches less than its preferred maximum has to close to use it, so
+it flies Face after each of its other manoeuvres. Only the Outrigger Carrier has such a gun, its
+front Scattershot.
 
 | Manoeuvre  | Movement                                                                        |
 | ---------- | ------------------------------------------------------------------------------- |
 | Reverse    | Circles Ada on the other side                                                   |
 | Cut across | Heads for a point on Ada's path ahead of her, at its preferred minimum from her |
 | Back off   | Opens to the far edge of its preferred range                                    |
-| Face       | Turns toward Ada and closes to its preferred minimum, so its front guns bear    |
+| Face       | Turns toward Ada and closes to its preferred minimum, so its front gun bears    |
 
 | Value           | Setting                       |
 | --------------- | ----------------------------- |
@@ -502,12 +503,12 @@ Heavies:
   [Enemy weapons](#enemy-weapons); shared weapons use the equipped-level rate
   shares below. Enemy group densities are in
   [Spawn targets](rules.md#spawn-targets).
-- Frigates carry one fixed front Multi-Laser, and capitals, named bosses and
-  the flagship included, carry two, in addition to the weapon counts above. Hammer has its two on
-  its claws instead. The [boss table](#enemy-weapons) lists the bosses whose front guns fire another weapon. Each
+- Frigates and capitals, named bosses and the flagship included, carry one fixed front
+  Multi-Laser, in addition to the weapon counts above. Hammer has none, and carries two
+  Multi-Lasers on its claws instead. The [boss table](#enemy-weapons) lists the bosses whose front gun fires another weapon. Each
   fires at the equipped level, shot speed and fire rate of other enemy mounts
   ([Enemy weapons](#enemy-weapons)), only along the facing within the front-gun
-  nose arc ([Physics](#physics)). Art places these weapons on each hull's prow.
+  nose arc ([Physics](#physics)). Art places this weapon on each hull's prow.
 - Roster weights choose the kinds of boss and capital escorts. Ambient groups use the
   [group shares](rules.md#spawn-targets) instead. Placed platforms have no
   weight.
@@ -625,9 +626,9 @@ retaliator and interceptor with their two hull weapons.
 - **Offsets:** groups start at different times. Gun j of k in group g of G, both counted
   from 0, first fires (j + g / G) / k of its interval after the ship's first eligible
   firing step.
-- **Pauses:** a group's clocks and burst positions run while any of its guns can fire, and
-  pause together when none can. A gun that cannot fire on its turn skips that turn, so
-  the spacing holds for the whole fight.
+- **Pauses:** a group's clocks and burst positions run while any of its guns can fire,
+  or could but for its [turret arc](#turret-arcs), and pause together when none can. A gun
+  that cannot fire on its turn skips that turn, so the spacing holds for the whole fight.
 - **Two hull weapons:** the retaliator's and interceptor's two guns share one clock,
   which runs while Ada is in reach of either and pauses otherwise. The second gun first
   fires half the shorter interval after the first. A gun due while the
@@ -668,16 +669,16 @@ Archie's flagship, with six weapon types, is the one exception to the type limit
 
 Weapon signature by archetype:
 
-| Archetype       | Weapon signature                                                                                            |
-| --------------- | ----------------------------------------------------------------------------------------------------------- |
-| `swarm`         | Laser                                                                                                       |
-| `fighter`       | Multi-Laser                                                                                                 |
-| `interceptor`   | Laser and Phaser, both along the facing                                                                     |
-| `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                        |
-| `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                         |
-| `capital`       | One Charged Lance or Mine Layer, other turrets by position in the table below; two fixed front Multi-Lasers |
-| `platform`      | Multi-Laser or Rapid Missile variant on `port`, Scattershot on every other active mount                     |
-| Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                              |
+| Archetype       | Weapon signature                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `swarm`         | Laser                                                                                                      |
+| `fighter`       | Multi-Laser                                                                                                |
+| `interceptor`   | Laser and Phaser, both along the facing                                                                    |
+| `retaliator`    | Rapid Missile and Multi-Laser, both along the facing                                                       |
+| `frigate`       | One Heavy Missile on `port`, other active mounts Laser; one fixed front Multi-Laser                        |
+| `capital`       | One Charged Lance or Mine Layer, other turrets by position in the table below; one fixed front Multi-Laser |
+| `platform`      | Multi-Laser or Rapid Missile variant on `port`, Scattershot on every other active mount                    |
+| Hostile station | Eight turrets: two each of Ring burst, Heavy Missile, Phaser and Rapid Missile                             |
 
 An ordinary capital uses Charged Lance on `weapon-left` at route positions 1–4.
 In Cartwheel and Phantom, an independent stable per-ship draw chooses Charged
@@ -698,20 +699,20 @@ Named bosses are capitals with a hull HP of their own
 these fixed loadouts. Where the table shows a capped mount, the boss has fewer turrets
 than its galaxy's capital weapon count, and the unused mount is a capped plate. A dash
 means that the galaxy's capitals have no turrets there. Hammer alone arms its claws where its galaxy's
-capitals have none: the two guns come from its front ports, which are left as plain armour.
+capitals have none, and its front ports are plain armour.
 
-| Boss                      | Hull HP | Front guns    | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
+| Boss                      | Hull HP | Front gun     | Claw pair (left, right) | Weapon pair (left, right)    | Rear pair (left, right) |
 | ------------------------- | ------- | ------------- | ----------------------- | ---------------------------- | ----------------------- |
 | Hammer                    | 100     | None          | 2 Multi-Laser           | 2 Laser                      | 2 Scattershot           |
-| Manta Dreadnought         | 110     | 2 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
-| Crossbow                  | 120     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
-| Broad Wing                | 130     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
-| Outrigger Carrier         | 140     | 2 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
-| Admiral Archie's flagship | 160     | 2 Multi-Laser | 2 Charged Lance         | Heavy Missile, Rapid Missile | 2 Ring burst            |
+| Manta Dreadnought         | 110     | 1 Laser       | -                       | 2 Heavy Missile              | 2 Rapid Missile         |
+| Crossbow                  | 120     | 1 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
+| Broad Wing                | 130     | 1 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
+| Outrigger Carrier         | 140     | 1 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
+| Admiral Archie's flagship | 160     | 1 Multi-Laser | 2 Charged Lance         | Heavy Missile, Rapid Missile | 2 Ring burst            |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
-Turrets and front mounts take turns by the [firing order](#enemy-weapons) above.
+Turrets and the front gun take turns by the [firing order](#enemy-weapons) above.
 A ship's active mines across all its Mine Layers never exceed the mine limit in
 the enemy-only weapon table below.
 
@@ -762,6 +763,30 @@ these values:
 | Charged lance     | Fixed hold    | 0.3 seconds                                                              |
 | Charged lance     | Beam shows    | 0.15 seconds; it hits only at the instant it fires                       |
 | Charged lance     | Hit width     | 20 world units, full                                                     |
+
+#### Turret arcs
+
+Each turret of a capital covers one side of its hull, so where Ada flies decides how many guns
+can fire at her. The arcs are the same on every capital, the six bosses included, and turn with
+the hull.
+
+| Turret mounts                | Arc, from the hull's facing        |
+| ---------------------------- | ---------------------------------- |
+| Left claw and left weapon    | The left half, 0 to 180 degrees    |
+| Right claw and right weapon  | The right half, 0 to 180 degrees   |
+| Rear pair                    | The back half, 90 degrees and more |
+| Any Ring burst or Mine Layer | All round                          |
+| Fixed front gun              | Its [nose arc](#physics)           |
+
+- **Measure:** the arc is judged by the bearing from the hull's centre to Ada, not by the aim
+  point, so a shot that leads her can pass its edge.
+- **Outside the arc:** the turret holds its fire, turns to the edge of its arc nearest Ada and
+  waits there. Its turns in the [firing order](#enemy-weapons) are skipped, and no other gun
+  fires faster for it.
+- **Warnings under way:** a Charged Lance or Phaser starts its line only while Ada is inside the
+  arc. A lance's tracking line stops at the arc's edge if she leaves, then holds and fires there.
+  A Phaser's line never moves, so it fires as usual.
+- **Not covered:** the turrets of frigates, platforms and hostile stations fire all round.
 
 #### Enemy-only damage
 
@@ -1353,7 +1378,7 @@ included.
 Admiral Archie's flagship is a `capital` in his own design, the only crewed ship in
 his fleet.
 
-- **Hull and mounts:** command, two engines, two fixed front Multi-Lasers, and the
+- **Hull and mounts:** command, two engines, one fixed front Multi-Laser, and the
   hull HP and turret mounts in the table below. Keep its
   [position 6 loadout](#enemy-weapons).
 - **Surrender:** after the existing story gates and three waves, any damage
@@ -1643,7 +1668,7 @@ wait for Crossbow.
 ### Needle: Crossbow
 
 Crossbow has its own [flight pattern](#boss-flight-patterns). It and its [escorts](#boss-escorts) use
-their usual attacks from every side, with no scripted opening. Its site is beyond the Eye's exit,
+their usual attacks, with no scripted opening. Its site is beyond the Eye's exit,
 outside the channel.
 
 ### Andromeda: Pip's courier route
@@ -2275,7 +2300,9 @@ actual intents and adapter commands in the following scenarios:
   speed within its sideways and backing-off limits.
 - A provoked retaliator comes straight at Ada, stops clear of her, backs off and comes again with
   its nose on her, out of step with its group.
-- A turret ship's turret fires at Ada astern while its hull faces its travel.
+- A frigate's turret fires at Ada astern while its hull faces its travel.
+- A capital's or boss's turret fires only while Ada is inside its [turret arc](#turret-arcs), and
+  ahead of the hull, outside the front gun's nose arc, only the turrets of her side can hit.
 - Quiet encounter placement, exclusion zones, state protection, collision
   routing, offscreen fire eligibility, danger tracking and once-only defeat events
   must pass the integrated flight loop.

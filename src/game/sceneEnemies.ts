@@ -680,26 +680,29 @@ export function drawEnemyWeapons(
     for (const tell of view.phasers) {
       draw(enemyPhaser(art, screen(tell), motion));
     }
-    // Each mine's frame sorts with the play objects by its centre, under its own hint arc,
-    // flecks or pop; on a light field the frame takes the ink keyline.
+    // Each mine's frame sorts with the play objects by its centre, over its glow and under its own
+    // hint arc, flecks or pop; on a light field the frame takes the ink keyline.
     for (const dropped of view.mines) {
       const centre = scene.project(dropped.at);
       const depth = playDepth(centre.y);
-      let graphics = scene.mineInk.get(dropped.id);
-      if (!graphics) {
-        graphics = scene.add.graphics();
-        scene.mineInk.set(dropped.id, graphics);
-      }
-      graphics
-        .clear()
-        .setDepth(depth + 1e-7)
-        .setVisible(true);
+      const layer = (key: string, at: number) => {
+        let graphics = scene.mineInk.get(key);
+        if (!graphics) {
+          graphics = scene.add.graphics();
+          scene.mineInk.set(key, graphics);
+        }
+        used.add(key);
+        return graphics.clear().setDepth(at).setVisible(true);
+      };
       const effect = mine(art, centre, dropped, motion);
-      draw(effect, graphics);
-      used.add(dropped.id);
+      if (effect.glow) {
+        // Below the frame's keyline, which draws 2e-6 under the frame.
+        drawEffect(scene, effect.glow, [], layer(`glow:${dropped.id}`, depth - 3e-6));
+      }
+      draw(effect, layer(dropped.id, depth + 1e-7));
       const solids = scene.weaponSolids;
       const solid = effect.solid;
-      const texture = solid && solids && mineSolid(solids, solid.step, solid.blink);
+      const texture = solid && solids && mineSolid(solids, solid.step, solid.pulse);
       if (!solid || !solids || !texture || !scene.textures.exists(texture)) {
         continue;
       }

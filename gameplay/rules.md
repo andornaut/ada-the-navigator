@@ -2018,9 +2018,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   current aim frame wherever the art defines muzzles, and from the model's fire
   origin otherwise; shot direction always follows the continuous aim. A
   forward-gun ship's aim (swarm, fighter, interceptor and retaliator) is its hull
-  facing, so its shots leave along the facing; turret ships' turrets (frigate,
-  capital, platform and station) aim in any direction
-  ([Physics](ships.md#physics)).
+  facing, so its shots leave along the facing; turrets on a frigate,
+  platform or station aim in any direction, and a capital's within their
+  [turret arcs](ships.md#turret-arcs).
 - At launch, a traveling projectile's world velocity, for the shared weapons of Ada,
   her allies and enemies alike, is its weapon heading times weapon speed plus the firing
   ship's current flight velocity. This velocity is captured once per shot,

@@ -25,7 +25,6 @@
       "enemy-archie-claw-right-capped",
       "enemy-archie-pod-top",
       "enemy-archie-rail-top",
-      "enemy-archie-dish-top",
       "enemy-archie-dome-top"
     ]
   },
@@ -35,11 +34,6 @@
   },
   {
     "before": null,
-    "groups": [
-      "enemy-archie-prow-left-intact",
-      "enemy-archie-prow-left-destroyed",
-      "enemy-archie-prow-right-intact",
-      "enemy-archie-prow-right-destroyed"
-    ]
+    "groups": ["enemy-archie-prow-intact", "enemy-archie-prow-destroyed"]
   }
 ]

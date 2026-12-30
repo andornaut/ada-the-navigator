@@ -2546,7 +2546,7 @@ export function batchCaptures(ctx) {
       await page.keyboard.up("Space");
     });
   // Ada's weapons in their flat look, each fired once at a held retaliator, with the missiles'
-  // frames and blasts; then the Phantom capital's mines held in their spin frames.
+  // frames and blasts.
   async function weapons() {
     const cases = [
       ["laser", 1],
@@ -2565,21 +2565,29 @@ export function batchCaptures(ctx) {
       await tapFire(page);
       await ctx.frames(name, { after: 40, every: 110, shots: 8 });
     });
-    const model = flightModel(6);
-    const flight = model.state.flight;
-    flight.objects = [];
-    const owner = addEnemy(model, { archetype: "capital", screen: { x: 160, y: -60 } });
-    [-150, -60, 30].forEach((x, index) =>
-      flight.mines.push({
-        age: 1 + index * 0.4,
-        damage: 1,
-        id: `browser-art:mine:${index}`,
-        ownerId: owner.id,
-        ...at(flight, { x, y: 90 }),
-      }),
-    );
-    await open(canonical(model, "weapons-mines"));
-    await ctx.frames("weapons-mines", { every: 120, shots: 3 });
+  }
+
+  // Mines beside their ship on Cartwheel and Phantom, through a pulse.
+  async function mines() {
+    await inTurn([2, 6], async (galaxy) => {
+      const model = flightModel(galaxy);
+      const flight = model.state.flight;
+      flight.objects = [];
+      const owner = addEnemy(model, { archetype: "capital", screen: { x: 160, y: -60 } });
+      [-150, -60, 30].forEach((x, index) =>
+        flight.mines.push({
+          age: 1 + index * 0.4,
+          damage: 1,
+          id: `browser-art:mine:${index}`,
+          ownerId: owner.id,
+          ...at(flight, { x, y: 90 }),
+        }),
+      );
+      const name = `mines-${GALAXY_ID[galaxy]}`;
+      await open(canonical(model, name));
+      await ctx.release();
+      await ctx.frames(name, { every: 120, shots: 8 });
+    });
   }
 
   /**
@@ -4316,7 +4324,7 @@ export function batchCaptures(ctx) {
       enemy.velocity = { x: nose.x * 20, y: nose.y * 20 };
       enemy.firePhasesInitialized = true;
       const ports = enemy.hardpoints.filter(({ id }) => id.startsWith("prow"));
-      assert.equal(ports.length, name === "frigate" ? 1 : 2, `The ${name} carries front Lasers`);
+      assert.equal(ports.length, 1, `The ${name} carries a front gun`);
       for (const part of ports) {
         part.cooldown = 0.2;
       }
@@ -11458,6 +11466,7 @@ export function batchCaptures(ctx) {
     "map-tracked": mapTracked,
     "boss-markers": bossMarkers,
     "boss-moves": bossMoves(false),
+    mines,
     "boss-moves-reduced": bossMoves(true),
     markers,
     needle,

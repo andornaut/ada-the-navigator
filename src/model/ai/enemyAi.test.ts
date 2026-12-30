@@ -27,6 +27,7 @@ import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../../data/weaponCatalog.ts";
 import { fromScreen } from "../../lib/index.ts";
+import { allRound } from "../../testing/allRound.ts";
 import { fanHeading } from "../playerProjectiles.ts";
 import { stepShipMotion } from "../shipPhysics.ts";
 import {
@@ -61,7 +62,7 @@ const rotate = (vector: { x: number; y: number }, angle: number) => ({
 
 /** Controlled mixed-profile unit fixture, not an ambient capital roster or spawn claim. */
 function mixedMechanismDefinition(): EnemyDefinition {
-  const base = enemyDefinition(5, "capital", "mechanism:mixed-capital");
+  const base = allRound(enemyDefinition(5, "capital", "mechanism:mixed-capital"));
   const weapons = ["laser", "multiLaser", "heavyMissile"] as const;
   let index = 0;
   // Its turrets only: the front Lasers' fixed fire has its own tests.
@@ -833,7 +834,7 @@ describe("enemy rules", () => {
   });
 
   it("fires each hardpoint's projectiles at its profile's speed", () => {
-    const definition = enemyCatalog.capital;
+    const definition = allRound(enemyCatalog.capital);
     const state = spawn("capital");
     const speeds = new Map(
       definition.hardpoints.flatMap((part) =>
@@ -973,7 +974,7 @@ describe("enemy rules", () => {
   });
 
   it("fires every turret from a live heavy with a legacy disabled flag and zero mount HP", () => {
-    const definition = enemyCatalog.capital;
+    const definition = allRound(enemyCatalog.capital);
     const original = {
       ...spawn("capital"),
       firePhasesInitialized: true as const,
@@ -1113,23 +1114,13 @@ describe("enemy ship physics and hull rotation", () => {
     expect(Object.keys(enemyCatalog)).not.toContain("oversizedCapital");
   });
 
-  it("gives the capital a command part, two engines, four turrets and two front Lasers", () => {
+  it("gives the capital a command part, two engines, four turrets and a front gun", () => {
     const parts = enemyCatalog.capital.hardpoints;
     expect(
       parts.map((part) => (part.kind === "weapon" && part.fixed ? "front" : part.kind)),
-    ).toEqual([
-      "command",
-      "engine",
-      "engine",
-      "weapon",
-      "weapon",
-      "weapon",
-      "weapon",
-      "front",
-      "front",
-    ]);
+    ).toEqual(["command", "engine", "engine", "weapon", "weapon", "weapon", "weapon", "front"]);
     // Hit areas of radius shipRadius + 6 (16 units) stay apart on the 100-unit hull; the front
-    // Lasers sit out on the prow.
+    // gun sits out on the prow.
     const width = enemyCatalog.capital.sizeRatio * 20;
     for (const [index, part] of parts.entries()) {
       if (!(part.kind === "weapon" && part.fixed)) {
@@ -1603,7 +1594,7 @@ describe("enemy aim", () => {
   it("brackets Ada: a heavy's mounts on one clock take different modes within each volley", () => {
     for (const archetype of ["frigate", "capital"] as const) {
       // Every turret a Laser, so the mounts share one clock; the front guns keep their own.
-      const drawn = enemyDefinition(3, archetype, `bracket:${archetype}`);
+      const drawn = allRound(enemyDefinition(3, archetype, `bracket:${archetype}`));
       const laser = drawn.hardpoints.find(
         (part) => part.kind === "weapon" && !part.fixed && part.fire.weapon === "laser",
       );

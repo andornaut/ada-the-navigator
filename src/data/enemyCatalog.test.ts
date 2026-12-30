@@ -129,16 +129,13 @@ describe("enemy fire profiles", () => {
     expect(heavyLoadout("fighter", 3, "ship:0")).toBeNull();
   });
 
-  it("gives frigates one and capitals two fixed front Multi-Lasers", () => {
+  it("gives frigates and capitals one fixed front Multi-Laser", () => {
     for (const galaxy of GALAXY_NUMBERS) {
-      for (const [archetype, count] of [
-        ["frigate", 1],
-        ["capital", 2],
-      ] as const) {
+      for (const archetype of ["frigate", "capital"] as const) {
         const front = enemyDefinition(galaxy, archetype).hardpoints.filter(
           (part) => part.kind === "weapon" && part.fixed,
         );
-        expect(front, `${archetype} ${galaxy}`).toHaveLength(count);
+        expect(front, `${archetype} ${galaxy}`).toHaveLength(1);
         for (const part of front) {
           expect(part.kind === "weapon" && part.fire.weapon).toBe(HEAVY_SIGNATURES.frontGun);
         }

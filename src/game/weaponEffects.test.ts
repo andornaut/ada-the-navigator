@@ -239,8 +239,9 @@ describe("missiles", () => {
     expect(solids.mine).toMatchObject({ height: 21, width: 21 });
     expect(rapid.ids).toEqual(Array.from({ length: 32 }, (_, k) => `weapon-rapidMissile-${k}`));
     expect(solids.missiles.get("enemyRapidMissile")!.ids[31]).toBe("weapon-enemyRapidMissile-31");
-    expect(solids.mine.ids).toEqual(Array.from({ length: 8 }, (_, j) => `weapon-mine-${j}`));
-    expect(solids.mine.blink[7]).toBe("weapon-mine-blink-7");
+    expect(solids.mine.levels).toEqual(
+      [0, 1, 2, 3].map((level) => Array.from({ length: 8 }, (_, j) => `weapon-mine-${level}-${j}`)),
+    );
   });
 
   it("reads no frames when any heading or spin step is missing", () => {
@@ -251,13 +252,9 @@ describe("missiles", () => {
     expect(
       readWeaponSolids(assets.filter(({ id }) => id !== "weapon-enemyHeavyMissile-0")),
     ).toBeUndefined();
-    expect(readWeaponSolids(assets.filter(({ id }) => id !== "weapon-mine-blink-3"))).toBe(
-      undefined,
-    );
-    // The last frame alone may go: the count follows the rows, but the blink set must match.
-    expect(readWeaponSolids(assets.filter(({ id }) => id !== "weapon-mine-blink-7"))).toBe(
-      undefined,
-    );
+    expect(readWeaponSolids(assets.filter(({ id }) => id !== "weapon-mine-1-3"))).toBe(undefined);
+    // The last frame alone may go: the count follows the rows, but every pulse level must match.
+    expect(readWeaponSolids(assets.filter(({ id }) => id !== "weapon-mine-3-7"))).toBe(undefined);
     const resized = assets.map((asset) =>
       asset.id === "weapon-rapidMissile-4" ? { ...asset, displayWidth: 30 } : asset,
     );
@@ -287,12 +284,14 @@ describe("missiles", () => {
     expect(missileSolid(solids, "plasma", at(3))).toBeUndefined();
   });
 
-  it("wraps the mine's spin step by its frame count, from the blink set while it blinks", () => {
+  it("wraps the mine's spin step by its frame count, at its nearest pulse level", () => {
     const solids = readWeaponSolids(CORE_MANIFEST.assets)!;
-    expect([0, 1, 7, 8, 9, 32].map((step) => mineSolid(solids, step, false))).toEqual(
-      [0, 1, 7, 0, 1, 0].map((j) => `weapon-mine-${j}`),
+    expect([0, 1, 7, 8, 9, 32].map((step) => mineSolid(solids, step, 0))).toEqual(
+      [0, 1, 7, 0, 1, 0].map((j) => `weapon-mine-0-${j}`),
     );
-    expect(mineSolid(solids, 10, true)).toBe("weapon-mine-blink-2");
+    expect([0.1, 0.4, 0.6, 1].map((pulse) => mineSolid(solids, 10, pulse))).toEqual(
+      [0, 1, 2, 3].map((level) => `weapon-mine-${level}-2`),
+    );
   });
 });
 

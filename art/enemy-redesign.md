@@ -352,35 +352,35 @@ dreadnought and the Forked fortress are the new frame keys `capitalManta` and
 
 ### Fixed front guns
 
-Each frigate and retaliator carries one fixed front gun and each capital two,
-all firing the Multi-Laser but Manta dreadnought's and Crossbow's boss pairs, which
-fire the Laser, and Outrigger carrier's, which fires the Scattershot
+Each frigate, retaliator and capital carries one fixed front gun, firing the
+Multi-Laser but on Manta dreadnought's and Crossbow's bosses, which fire the
+Laser, and Outrigger carrier's, which fires the Scattershot
 (`src/data/enemySignatures.ts`). Each is a
 weapon hardpoint at the prow that fires along the facing only: a flush port, a
 bright emitter panel in a thin dark rim let into the prow deck and following
 its slope, with no barrel. It looks the same for every weapon. As with the fighter's nose port, the Multi-Laser's
 fan leaves from the port's one shot origin, so the port draws as before.
 Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
-a retaliator's port is never destroyed. One port sits on the centreline
-(`prow`); a pair sits either side of it (`prow-left` at negative x,
-`prow-right`). A retaliator's `prow` stands ahead of its launcher. A gun the
+a retaliator's port is never destroyed. The port, `prow`, sits on the
+centreline: Hammer's on its raised centre block, Forked fortress's at the front
+of the hull between its prongs. A retaliator's `prow` stands ahead of its launcher. A gun the
 ship does not carry draws nothing and has no collision: the hull's deck is whole
 under every port, so the bow is plain armour there, unlike the stump of a
 destroyed gun.
 
-| Craft             | Hardpoints            | Offset              | Base frame |
-| ----------------- | --------------------- | ------------------- | ---------: |
-| Manta gunship     | `prow`                | `[0, -33.7]`        |         32 |
-| Cargo Hauler      | `prow`                | `[0, -82.29]`       |         32 |
-| Mining Freighter  | `prow`                | `[0, -14.28]`       |         24 |
-| Shoulder frigate  | `prow`                | `[0, -130.29]`      |         32 |
-| Twin hull         | `prow`                | `[0, -72]`          |         32 |
-| Hammer            | `prow-left`, `-right` | `[∓38.84, -185.08]` |         48 |
-| Manta dreadnought | `prow-left`, `-right` | `[∓5.94, -130.24]`  |         32 |
-| Outrigger carrier | `prow-left`, `-right` | `[∓9.6, -189.65]`   |         40 |
-| Broad wing        | `prow-left`, `-right` | `[∓5.03, -157.66]`  |         32 |
-| Crossbow          | `prow-left`, `-right` | `[∓4.8, -166.8]`    |         32 |
-| Forked fortress   | `prow-left`, `-right` | `[∓35.42, -185.08]` |         40 |
+| Craft             | Hardpoints | Offset          | Base frame |
+| ----------------- | ---------- | --------------- | ---------: |
+| Manta gunship     | `prow`     | `[0, -33.7]`    |         32 |
+| Cargo Hauler      | `prow`     | `[0, -82.29]`   |         32 |
+| Mining Freighter  | `prow`     | `[0, -14.28]`   |         24 |
+| Shoulder frigate  | `prow`     | `[0, -130.29]`  |         32 |
+| Twin hull         | `prow`     | `[0, -72]`      |         32 |
+| Hammer            | `prow`     | `[0, -175.937]` |         32 |
+| Manta dreadnought | `prow`     | `[0, -130.239]` |         40 |
+| Outrigger carrier | `prow`     | `[0, -189.647]` |         40 |
+| Broad wing        | `prow`     | `[0, -157.658]` |         32 |
+| Crossbow          | `prow`     | `[0, -166.798]` |         32 |
+| Forked fortress   | `prow`     | `[0, -125.213]` |         32 |
 
 - `{key}-hardpoints.json` lists the guns after the mounts (after `turret` on a
   retaliator) and in each heading's layer order. Each gun has `role` `turret`,

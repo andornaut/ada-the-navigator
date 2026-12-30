@@ -392,11 +392,6 @@ describe("integrated combat", () => {
     const flight = empty();
     const target = ship("capital", { x: 400, y: 0 });
     target.enemy!.hardpoints.forEach((part) => (part.cooldown = 999));
-    // Legacy zero-HP prow ports still belong to the drawn contact geometry.
-    const stumps = ["prow-left", "prow-right"];
-    for (const part of target.enemy!.hardpoints.filter(({ id }) => stumps.includes(id))) {
-      part.hp = 0;
-    }
     const parts = target.enemy!.hardpoints.map((part) => part.hp);
     flight.objects.push(target);
     flight.shots.push({
@@ -406,8 +401,7 @@ describe("integrated combat", () => {
       id: "travel",
       life: 5,
       piercing: false,
-      // Down the hull's centreline, past the prow stumps and clear of the turrets and engines
-      // either side.
+      // Down the hull's centreline, clear of the turrets and engines either side.
       velocity: { x: 0, y: 300 },
       x: 400,
       y: -150,

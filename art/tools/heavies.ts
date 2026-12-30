@@ -1223,7 +1223,7 @@ const archieCommand: Model = (() => {
   };
 })();
 
-// A fixed front Laser's flush port on a prong: a bright emitter panel in a thin dark rim on the
+// The fixed front Laser's flush port: a bright emitter panel in a thin dark rim on the
 // deck, its forward face the emitter. Destroyed: a scorched stump with a breach and one ember, as
 // a destroyed mount.
 const archiePort: Model = (() => {
@@ -1334,9 +1334,8 @@ export const archie: HeavyCraft = normalizeHeavy({
       [-0.44, 0.1],
       [-0.16, -0.48],
     ]),
-    // The fixed front Lasers: one port on each prong, behind its tip.
-    { id: "prow-left", offset: [-0.13, -0.6], model: archiePort },
-    { id: "prow-right", offset: [0.13, -0.6], model: archiePort },
+    // The fixed front Laser: one port on the centreline, where the prongs meet.
+    { id: "prow", offset: [0, -0.195], model: archiePort },
   ],
   mounts: {
     fill: CAPITAL_FILL,

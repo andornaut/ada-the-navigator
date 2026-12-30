@@ -118,12 +118,31 @@ export interface EnemyWeaponsArt {
     readonly rapid: string;
   };
   readonly mine: {
-    readonly blink: readonly { aboveRemainingMs: number; onMs: number; periodMs: number }[];
     readonly fizzleMs: number;
-    readonly hint: { ms: number; radius: number; startDeg: number; stroke: number };
+    readonly fleckColour: number;
+    /** The glow's discs, its radius and each disc's alpha at pulse 0 and 1. */
+    readonly glow: {
+      readonly alpha: readonly [number, number];
+      readonly colour: number;
+      readonly discs: number;
+      readonly inner: number;
+      readonly radius: readonly [number, number];
+    };
+    readonly hint: {
+      readonly colour: number;
+      readonly ms: number;
+      readonly radius: number;
+      readonly startDeg: number;
+      readonly stroke: number;
+    };
     /** The pop's shape parts that take an ink edge on a light field. */
     readonly popEdged: readonly string[];
     readonly reducedFizzleMs: number;
+    /** The pulse's periods by remaining life, and the brightness reduced motion holds. */
+    readonly pulse: {
+      readonly bands: readonly { aboveRemainingMs: number; periodMs: number }[];
+      readonly still: number;
+    };
     readonly reducedPopMs: number;
     /** Degrees a second, and degrees per frame of the mine's spin. */
     readonly spin: { readonly degPerSecond: number; readonly stepDeg: number };
@@ -326,13 +345,17 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
       },
       lightField: { dash: pair(value, "lightField.dash"), edge: num(value, "lightField.edge") },
       mine: {
-        blink: list(mine, "blink", (entry) => ({
-          aboveRemainingMs: num(entry, "aboveRemainingMs"),
-          onMs: num(entry, "onMs"),
-          periodMs: num(entry, "periodMs"),
-        })),
         fizzleMs: num(mine, "fizzle.ms"),
+        fleckColour: colour(mine, "fleck.colour"),
+        glow: {
+          alpha: pair(mine, "glow.alpha"),
+          colour: colour(mine, "glow.colour"),
+          discs: num(mine, "glow.discs"),
+          inner: num(mine, "glow.inner"),
+          radius: pair(mine, "glow.radius"),
+        },
         hint: {
+          colour: colour(mine, "hint.colour"),
           ms: num(mine, "hint.ms"),
           radius: num(mine, "hint.radius"),
           startDeg: num(mine, "hint.startDeg"),
@@ -344,6 +367,13 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
           }
           return entry;
         }),
+        pulse: {
+          bands: list(mine, "pulse.bands", (entry) => ({
+            aboveRemainingMs: num(entry, "aboveRemainingMs"),
+            periodMs: num(entry, "periodMs"),
+          })),
+          still: num(mine, "pulse.still"),
+        },
         reducedFizzleMs: num(mine, "reducedMotion.fizzleMs"),
         reducedPopMs: num(mine, "reducedMotion.pop.ms"),
         spin: { degPerSecond: num(mine, "spin.degPerSecond"), stepDeg: num(mine, "spin.stepDeg") },
@@ -669,29 +699,51 @@ export interface MineView {
   readonly lifeMs: number;
 }
 
-/** Whether the mine blinks white: its blink period by remaining life, counted from the drop. */
-export function mineBlink(art: EnemyWeaponsArt, ageMs: number, remainingMs: number): boolean {
-  const rule =
-    art.mine.blink.find(({ aboveRemainingMs }) => remainingMs > aboveRemainingMs) ??
-    art.mine.blink[art.mine.blink.length - 1]!;
-  return ageMs % rule.periodMs < rule.onMs;
+/**
+ * The mine's brightness from 0 to 1: its pulse's period by remaining life, dark at the drop and
+ * counted from it.
+ */
+export function minePulse(art: EnemyWeaponsArt, ageMs: number, remainingMs: number): number {
+  const { bands } = art.mine.pulse;
+  const band =
+    bands.find(({ aboveRemainingMs }) => remainingMs > aboveRemainingMs) ??
+    bands[bands.length - 1]!;
+  return (1 - Math.cos((2 * Math.PI * ageMs) / band.periodMs)) / 2;
 }
 
 /**
  * The mine's frame (art/weapons.md "Missile and mine frames"): its spin step, `floor(th /
- * stepDeg)`, which the frame count wraps, from the blink set while its lamp shows white, scaled
- * about its centre and at its alpha.
+ * stepDeg)`, which the frame count wraps, and its brightness from 0 to 1, scaled about its centre
+ * and at its alpha.
  */
 export interface MineSolid {
   readonly alpha: number;
-  readonly blink: boolean;
+  readonly pulse: number;
   readonly scale: number;
   readonly step: number;
 }
 
-/** A mine's shapes and the frame drawn under them; a popped mine shows no frame. */
+/** A mine's glow, the frame drawn over it and the shapes over both; a popped mine shows no frame. */
 export interface MineEffect extends EnemyEffect {
+  readonly glow?: readonly EffectShape[];
   readonly solid?: MineSolid;
+}
+
+/** The mine's red glow at brightness `pulse`: discs that add up toward its centre. */
+function mineGlow(
+  { alpha, colour, discs, inner, radius }: EnemyWeaponsArt["mine"]["glow"],
+  centre: Vec,
+  pulse: number,
+  fade: number,
+): EffectShape[] {
+  const reach = lerp(radius[0], radius[1], pulse);
+  return Array.from({ length: discs }, (_, index) => ({
+    alpha: lerp(alpha[0], alpha[1], pulse) * fade,
+    at: centre,
+    colour,
+    kind: "disc" as const,
+    radius: lerp(reach, inner, index / discs),
+  }));
 }
 
 /** Four flecks of `radius` at `startDeg + 90 i` degrees, `distance` out, y times `yScale`. */
@@ -743,9 +795,10 @@ function arc(
 
 /**
  * A mine at screen point `centre` (art/weapons.md "Mine"): its frame at the spin step for
- * `60 x age` degrees, from the blink set while it blinks, and the vanish hint over its last 4 s;
- * then its fizzle, the frame shrinking on a white lamp with four flecks, or its pop. Reduced
- * motion holds spin step 0 without a blink, fades the fizzle and draws a static pop.
+ * `60 x age` degrees, that frame and its glow at its pulse's brightness, and the vanish hint over
+ * its last 4 s; then its fizzle, the frame shrinking at full brightness as its glow fades among
+ * four flecks, or its pop. Reduced motion holds spin step 0 and one brightness, fades the fizzle
+ * and draws a static pop.
  */
 export function mine(
   art: EnemyWeaponsArt,
@@ -754,7 +807,7 @@ export function mine(
   reducedMotion: boolean,
 ): MineEffect {
   const spec = art.mine;
-  const { obstacle } = art.colours;
+  const { still } = spec.pulse;
   const spin = reducedMotion ? 0 : (spec.spin.degPerSecond * view.ageMs) / 1000;
   const step = Math.floor(spin / spec.spin.stepDeg);
   if (view.end?.kind === "pop") {
@@ -767,27 +820,38 @@ export function mine(
       return NONE;
     }
     const p = t / duration;
+    const fade = heldFade(1 - p, art.fade);
     if (reducedMotion) {
-      return { ...NONE, solid: { alpha: heldFade(1 - p, art.fade), blink: false, scale: 1, step } };
+      return {
+        ...NONE,
+        glow: mineGlow(spec.glow, centre, still, fade),
+        solid: { alpha: fade, pulse: still, scale: 1, step },
+      };
     }
-    const sparks = flecks(centre, obstacle, 45, 1, 5 + 6 * p, 0.75, heldFade(1 - p, art.fade));
+    const sparks = flecks(centre, spec.fleckColour, 45, 1, 5 + 6 * p, 0.75, fade);
     return {
       edged: sparks,
+      glow: mineGlow(spec.glow, centre, 1, 1 - p),
       shapes: sparks,
-      solid: { alpha: 1, blink: true, scale: 1 - p * p, step },
+      solid: { alpha: 1, pulse: 1, scale: 1 - p * p, step },
     };
   }
   const remaining = view.lifeMs - view.ageMs;
-  const blink = !reducedMotion && mineBlink(art, view.ageMs, remaining);
+  const pulse = reducedMotion ? still : minePulse(art, view.ageMs, remaining);
   const hint =
     remaining > 0 && remaining < spec.hint.ms
       ? arc(centre, spec.hint.radius, spec.hint.startDeg, (360 * remaining) / spec.hint.ms, {
           alpha: 1,
-          colour: obstacle,
+          colour: spec.hint.colour,
           width: spec.hint.stroke,
         })
       : [];
-  return { edged: hint, shapes: hint, solid: { alpha: 1, blink, scale: 1, step } };
+  return {
+    edged: hint,
+    glow: mineGlow(spec.glow, centre, pulse, 1),
+    shapes: hint,
+    solid: { alpha: 1, pulse, scale: 1, step },
+  };
 }
 
 /** How long a mine's pop draws; reduced motion uses Art's `reducedMotion.pop.ms`. */

@@ -318,7 +318,7 @@ function weapons(): string {
     ["weapons/heavy-missile-sheet.svg", "Heavy Missile, headings 0 to 31"],
     ["weapons/enemy-rapid-missile-sheet.svg", "Enemy Rapid Missile, headings 0 to 31"],
     ["weapons/enemy-heavy-missile-sheet.svg", "Enemy Heavy Missile, headings 0 to 31"],
-    ["weapons/mine-sheet.svg", "Mine, spin frames 0 to 7 lit, then on a blink"],
+    ["weapons/mine-sheet.svg", "Mine, spin frames 0 to 7 at pulse levels 0 to 3"],
   ] as const) {
     const frames = [...roots(sheet).values()];
     for (const [field, light] of [

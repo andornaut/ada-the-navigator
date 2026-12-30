@@ -449,13 +449,13 @@ tiers on a more threatening hull, in the coral family palette.
   tower stump with the ears' stumps, a broken visor, a breach and one ember.
 - `engine-left`, `engine-right`: the capital's nacelles 1.1 times larger at
   `[∓0.27, 0.44]`.
-- `prow-left`, `prow-right`: the two fixed front guns, one flush port on
-  each prong behind its tip at `[∓0.13, -0.6]` (`[∓0.1124, -0.5187]` once
-  normalized): a bright amber emitter panel in a dark rim on the deck, firing
-  along the facing. Destroyed: a scorched stump with a breach and one ember, as
-  a destroyed mount. They follow the mounts in `archie-hardpoints.json`, each
-  with `aim` `facing` and per heading `muzzles`, its shot origin in hull frame
-  px, and their base frames are part rows of `archie-parts-batch-24-1.svg`.
+- `prow`: the fixed front gun, one flush port on the centreline where the
+  prongs meet at `[0, -0.195]` (`[0, -0.1686]` once normalized): a bright amber
+  emitter panel in a dark rim on the deck, firing along the facing. Destroyed:
+  a scorched stump with a breach and one ember, as a destroyed mount. It
+  follows the mounts in `archie-hardpoints.json`, with `aim` `facing` and per
+  heading `muzzles`, its shot origin in hull frame px, and its base frames are
+  part rows of `archie-parts-batch-24-1.svg`.
 
 Mouth width and height are model units.
 

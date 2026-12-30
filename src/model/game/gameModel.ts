@@ -3144,7 +3144,10 @@ export class GameModel {
   private cueCapitalBoss(galaxy: BossCueGalaxy): void {
     const cue = projectBossCue(this.current, galaxy);
     if (cue && (!cue.needsVisibleBoss || this.bossHud())) {
-      this.talk.authoredCue(cue.id, cue.lines);
+      this.talk.authoredCue(cue.id, cue.lines, {
+        // An approach goes unsaid once its boss is beaten.
+        relevant: () => projectBossCue(this.current, galaxy)?.id === cue.id,
+      });
     }
   }
 

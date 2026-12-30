@@ -39,20 +39,20 @@ export const HEAVY_SIGNATURES = {
     remaining: "laser",
   },
   frigate: { mount: "port", remaining: "laser", weapon: "heavyMissile" },
-  /** Every frigate's and capital's fixed front guns, but for a boss's own (BOSS_WEAPONS). */
+  /** Every frigate's and capital's fixed front gun, but for a boss's own (BOSS_WEAPONS). */
   frontGun: "multiLaser",
 } as const;
 
 /** The weapons of a named capital or the flagship. */
 interface BossWeapons {
-  /** Its fixed front guns' weapon, null for no front guns; HEAVY_SIGNATURES.frontGun when absent. */
+  /** Its fixed front gun's weapon, null for none; HEAVY_SIGNATURES.frontGun when absent. */
   readonly frontGun?: null | Weapon;
   /** Its turrets by mount. A mount left out stays unarmed under Art's capped plate. */
   readonly turrets: Readonly<Partial<Record<string, EnemyWeapon>>>;
 }
 
 /**
- * Boss weapons in route order. Every ship, its fixed front guns included, carries at most eight
+ * Boss weapons in route order. Every ship, its fixed front gun included, carries at most eight
  * weapon mounts, four of one weapon and, but for the flagship, four weapons (gameplay/ships.md
  * "Enemy weapons").
  */
@@ -119,7 +119,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
 };
 
-/** The weapon a ship's fixed front guns fire, null for a boss without them. */
+/** The weapon a ship's fixed front gun fires, null for a boss without one. */
 export function frontGunWeapon(
   archetype: string,
   position: RoutePosition,
@@ -129,14 +129,14 @@ export function frontGunWeapon(
   return own === undefined ? HEAVY_SIGNATURES.frontGun : own;
 }
 
-/** Whether a hardpoint is a front gun port of a ship without front guns: no gun and no stump. */
+/** Whether a hardpoint is the front gun port of a ship without a front gun: no gun and no stump. */
 export function emptyFrontPort(
   archetype: string,
   position: RoutePosition,
   shipId: string,
   hardpoint: string,
 ): boolean {
-  return hardpoint.startsWith("prow-") && frontGunWeapon(archetype, position, shipId) === null;
+  return hardpoint === "prow" && frontGunWeapon(archetype, position, shipId) === null;
 }
 
 function bossWeapons(

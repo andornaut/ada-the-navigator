@@ -698,11 +698,9 @@ describe("composed heavies", () => {
         { ...pose(destroyed), empty: (hardpoint) => empty.includes(hardpoint) },
         capital.frames[3]!,
       ).flatMap(({ frame, hardpoint }) => (hardpoint?.startsWith("prow") ? [frame.id] : []));
-    const left = (state: string) => `enemy-capital-prow-left-${state}-3`;
-    const right = (state: string) => `enemy-capital-prow-right-${state}-3`;
-    expect(parts([], []).sort()).toEqual([left("intact"), right("intact")]);
-    expect(parts(["prow-left"], ["prow-right"])).toEqual([right("destroyed")]);
-    expect(parts(["prow-left", "prow-right"], [])).toEqual([]);
+    expect(parts([], [])).toEqual(["enemy-capital-prow-intact-3"]);
+    expect(parts([], ["prow"])).toEqual(["enemy-capital-prow-destroyed-3"]);
+    expect(parts(["prow"], [])).toEqual([]);
   });
 
   it("draws a destroyed hardpoint's stump with no turret top", () => {

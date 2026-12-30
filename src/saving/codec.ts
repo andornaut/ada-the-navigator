@@ -1516,6 +1516,30 @@ function fitNeedleRings(value: Record<string, unknown>): void {
   }
 }
 
+/** Gives every capital saved with a pair of front guns its one, whole if either was. */
+function fitFrontGun(value: unknown): void {
+  if (Array.isArray(value)) {
+    value.forEach(fitFrontGun);
+    return;
+  }
+  if (!isRecord(value)) {
+    return;
+  }
+  if (value.archetype === "capital" && Array.isArray(value.hardpoints)) {
+    const parts: unknown[] = value.hardpoints;
+    const pair = parts.filter(
+      (part): part is Record<string, unknown> =>
+        isRecord(part) && (part.id === "prow-left" || part.id === "prow-right"),
+    );
+    if (pair.length) {
+      const kept = pair.find((part) => Number(part.hp) > 0) ?? pair[0]!;
+      value.hardpoints = [...parts.filter((part) => !pair.some((gun) => gun === part)), kept];
+      kept.id = "prow";
+    }
+  }
+  Object.values(value).forEach(fitFrontGun);
+}
+
 /** Gives a Hammer saved before it had claw guns those guns, whole and ready to fire. */
 function fitHammerMounts(value: Record<string, unknown>): void {
   const { id } = SUNFLOWER_CAPITAL_BOSS;
@@ -2417,6 +2441,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     normalizeSearchJobs(value);
     defaultRadarLevel(value);
     fitNeedleRings(value);
+    fitFrontGun(value);
     fitHammerMounts(value);
     if (
       !Array.isArray(value.unlocked) ||

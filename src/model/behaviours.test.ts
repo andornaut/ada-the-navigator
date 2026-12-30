@@ -31,6 +31,7 @@ import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
+import { allRound } from "../testing/allRound.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import {
@@ -1079,7 +1080,7 @@ describe("independent weapon aim", () => {
   it.each(["frigate", "capital"] as const)(
     "turns each %s turret toward its own target line with aimTurnSeconds, whatever the hull faces",
     (archetype) => {
-      const definition = enemyCatalog[archetype];
+      const definition = allRound(enemyCatalog[archetype]);
       const base = spawn(archetype, { x: 0, y: 0 }, true);
       for (const facing of [
         { x: 0, y: -1 },

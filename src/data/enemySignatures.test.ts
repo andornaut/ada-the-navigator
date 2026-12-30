@@ -70,7 +70,7 @@ it.each(heavyRoster())(
     }
     const hammer = id === SUNFLOWER_CAPITAL_BOSS.id;
     expect(guns.filter((part) => part.fixed)).toHaveLength(
-      archetype === "capital" ? (hammer ? 0 : 2) : archetype === "frigate" ? 1 : 0,
+      !hammer && (archetype === "capital" || archetype === "frigate") ? 1 : 0,
     );
   },
 );

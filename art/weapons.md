@@ -350,9 +350,9 @@ their damage, intervals, speeds, counts and lifetimes
 - Colours by key in `colours`: `obstacle` coral `#D68B72` and `weapon` amber
   `#F0BD68` (space palette), `coralSide` `#A8654F` and `plate` pale coral
   `#E6A890` (the [coral family](enemies.md#family-style)), white and ink
-  `#181425`. Coral marks every enemy shot but the charged lance, which is
-  `lance` red `#E4574E` (the space palette's `threat`) with `lancePale`
-  `#F6B0A6`. The enemy Phaser is coral where Ada's is amber and cream.
+  `#181425`. Coral marks every enemy shot but the charged lance and the mine,
+  which are `lance` red `#E4574E` (the space palette's `threat`) with
+  `lancePale` `#F6B0A6`. The enemy Phaser is coral where Ada's is amber and cream.
 - Every shape that has to be seen draws at alpha 1 in `obstacle`, `plate`,
   `weapon` or white, over the ink edge. Fades hold steps, and a
   fill inside an edged stroke, such as the shockwave's cream ellipse, carries
@@ -393,31 +393,47 @@ ring is unchanged.
 
 `mine`. One solid model, drawn at its projected centre from the
 [mine frames](#missile-and-mine-frames) and sorted with the play objects by
-that centre's screen y: a coral ball of radii 4.7 by 4.7 by 4.5, a dark belt
-of radius 5 and height 2.2, four coral studs from 4.6 to 7.4 out tapering from
-radius 1.9 to 1, a dark collar of radius 2.3 from 4.2 to 5 up and an amber lamp
-dome of radius 1.6. Its coral tones are `#d68b72`, `#a8654f` and `#7f4b3d`.
+that centre's screen y, over a red glow: a red ball of radii 4.7 by 4.7 by 4.5, a dark belt
+of radius 5 and height 2.2, four red studs from 4.6 to 7.4 out tapering from
+radius 1.9 to 1, a dark collar of radius 2.3 from 4.2 to 5 up and a yellow lamp
+dome of radius 1.6.
 
 The mine spins at 60 degrees a second (`spin.degPerSecond`), so its spin angle
 is `th = 60 x age` for its age in seconds since the drop, and it shows frame
-`floor(th / 11.25) mod 8` (`spin.stepDeg`). A blink shows the same step from
-the blink set, its lamp white `#ffffff` with a `#e8e8f0` shade.
+`floor(th / 11.25) mod 8` (`spin.stepDeg`).
 
-| Remaining life | Blink period | White for |
-| -------------- | ------------ | --------- |
-| Over 4 s       | 1000 ms      | 120 ms    |
-| 1.5 to 4 s     | 500 ms       | 100 ms    |
-| Under 1.5 s    | 250 ms       | 80 ms     |
+Pulse (`pulse`): its brightness runs from 0 to 1 and back each period,
+`(1 - cos(360 x age / period)) / 2`, counted from the drop. The frame comes from
+the nearest of four levels, 0 the darkest.
 
-The blink phase counts from the drop.
+| Remaining life | Pulse period |
+| -------------- | ------------ |
+| Over 4 s       | 1000 ms      |
+| 1.5 to 4 s     | 500 ms       |
+| Under 1.5 s    | 370 ms       |
 
-Vanish hint: over the last 4 s a 1.2 px coral arc of radius 11 runs clockwise
+Each period divides its band's start, so the pulse never jumps, and none passes
+three flashes a second.
+
+| Level | Body tones                      | Lamp tones                      |
+| ----: | ------------------------------- | ------------------------------- |
+|     0 | `#c23a36`, `#96272b`, `#6b1b24` | `#c98a2e`, `#a86c22`, `#86521a` |
+|     1 | `#d8433c`, `#ad2e2f`, `#7d2027` | `#e8b03a`, `#cc9029`, `#a56f1e` |
+|     2 | `#ec5044`, `#c83833`, `#94272b` | `#ffd045`, `#eab233`, `#c48c26` |
+|     3 | `#ff6552`, `#e4463c`, `#b43230` | `#ffee6e`, `#ffdc4a`, `#f0bc34` |
+
+Glow (`glow`): five `lance` red discs under the frame and its keyline, evenly
+from the glow's radius down toward 6 px. The radius runs from 9 to 16 px and
+each disc's alpha from 0.1 to 0.22 with the brightness. It takes no edge and has
+no collision.
+
+Vanish hint: over the last 4 s a 1.2 px `lancePale` arc of radius 11 runs clockwise
 from 12 o'clock through `360 x remaining / 4 s` degrees, so it shortens to
 nothing as the mine vanishes.
 
 Vanish: a 200 ms fizzle that deals no damage. With `p = t / 200` the mine's
-frame scales by `1 - p^2` about its centre on its blink lamp, and four coral
-flecks of radius 1 at 45, 135, 225 and 315 degrees sit at distance `5 + 6 p`,
+frame scales by `1 - p^2` about its centre at level 3, its full glow fades by
+`1 - p`, and four `lance` red flecks of radius 1 at 45, 135, 225 and 315 degrees sit at distance `5 + 6 p`,
 their y times 0.75, at the held fade of `1 - p`.
 
 Pop, when a shot destroys the mine or it touches Ada, uses the shared
@@ -443,8 +459,8 @@ fizzle flecks and the pop's ring take edges. The pop's cream ellipse takes
 none (`pop.edged`): an edge on it would merge with the ring's edge across its
 narrow axis while the pop is small and band the pop in stripes on Phantom.
 
-Reduced motion: `th` stays 0 with no blink; the hint arc is unchanged. The
-fizzle is the still frame at the held fade of `1 - p` over 200 ms. The pop
+Reduced motion: `th` stays 0 and the brightness holds 0.6 (`pulse.still`); the
+hint arc is unchanged. The fizzle is the still frame and glow at the held fade of `1 - p` over 200 ms. The pop
 holds the ring and ellipse at the shared radius while fading, without
 expansion, over its 200 ms (`reducedMotion.pop.ms`).
 
@@ -490,13 +506,13 @@ contact uses the shared reduced-motion ring over the existing lance hit window.
 frames and their core manifest rows. Frame px times 0.4375 is logical px;
 every pivot is the frame's centre.
 
-| Sheet                                        | Ids                                                    | Frame | Frames                                                                                  |
-| -------------------------------------------- | ------------------------------------------------------ | ----: | --------------------------------------------------------------------------------------- |
-| `/art/weapons/rapid-missile-sheet.svg`       | `weapon-rapidMissile-{k}`, `k` 0 to 31                 |    56 | Heading `k` of 32, `facing` `world-{k}`; the nose at the pivot                          |
-| `/art/weapons/heavy-missile-sheet.svg`       | `weapon-heavyMissile-{k}`, `k` 0 to 31                 |    96 | The same                                                                                |
-| `/art/weapons/enemy-rapid-missile-sheet.svg` | `weapon-enemyRapidMissile-{k}`, `k` 0 to 31            |    56 | The same, `projectile` `enemyRapidMissile`                                              |
-| `/art/weapons/enemy-heavy-missile-sheet.svg` | `weapon-enemyHeavyMissile-{k}`, `k` 0 to 31            |    96 | The same, `projectile` `enemyHeavyMissile`                                              |
-| `/art/weapons/mine-sheet.svg`                | `weapon-mine-{j}`, `weapon-mine-blink-{j}`, `j` 0 to 7 |    48 | Spin step `j` of 11.25 degrees, a quarter turn in eight; the mine's centre at the pivot |
+| Sheet                                        | Ids                                           | Frame | Frames                                                                                                   |
+| -------------------------------------------- | --------------------------------------------- | ----: | -------------------------------------------------------------------------------------------------------- |
+| `/art/weapons/rapid-missile-sheet.svg`       | `weapon-rapidMissile-{k}`, `k` 0 to 31        |    56 | Heading `k` of 32, `facing` `world-{k}`; the nose at the pivot                                           |
+| `/art/weapons/heavy-missile-sheet.svg`       | `weapon-heavyMissile-{k}`, `k` 0 to 31        |    96 | The same                                                                                                 |
+| `/art/weapons/enemy-rapid-missile-sheet.svg` | `weapon-enemyRapidMissile-{k}`, `k` 0 to 31   |    56 | The same, `projectile` `enemyRapidMissile`                                                               |
+| `/art/weapons/enemy-heavy-missile-sheet.svg` | `weapon-enemyHeavyMissile-{k}`, `k` 0 to 31   |    96 | The same, `projectile` `enemyHeavyMissile`                                                               |
+| `/art/weapons/mine-sheet.svg`                | `weapon-mine-{l}-{j}`, `l` 0 to 3, `j` 0 to 7 |    48 | Pulse level `l`, spin step `j` of 11.25 degrees, a quarter turn in eight; the mine's centre at the pivot |
 
 The missile frames hold the body and fins; the game draws the flat flame
 behind the tail, 7 px (Rapid) or 13.2 px (Heavy) behind the nose along the
