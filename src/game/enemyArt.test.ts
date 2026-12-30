@@ -661,7 +661,7 @@ describe("composed heavies", () => {
       const top = (id: string) =>
         sprites.find((part) => part.hardpoint === id && part.layer === "top")?.frame.id;
       expect(Object.fromEntries(archieHardpoints.fill.map((id) => [id, top(id)]))).toEqual({
-        "claw-left": "enemy-archie-dish-top-9",
+        "claw-left": "enemy-archie-lance-top-9",
         "claw-right": "enemy-archie-lance-top-9",
         "weapon-left": "enemy-archie-rail-top-9",
         "weapon-rear-left": `enemy-archie-pod-top-${(heading + 8) % 16}`,

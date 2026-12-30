@@ -124,7 +124,7 @@ draws the tops of the weapons it can hold.
 | `laser`        | `gun`    |   yes   |        yes        |        |
 | `heavyMissile` | `rail`   |   yes   | Manta, Broad wing |  yes   |
 | `multiLaser`   | `triple` |   yes   |     Outrigger     |        |
-| `phaser`       | `dish`   |         |     Crossbow      |  yes   |
+| `phaser`       | `dish`   |         |     Crossbow      |        |
 | `rapidMissile` | `pod`    |         | Manta, Outrigger  |  yes   |
 | `ringBurst`    | `dome`   |         |    Broad wing     |  yes   |
 | `scattershot`  | `spread` |         |        yes        |        |
@@ -132,8 +132,7 @@ draws the tops of the weapons it can hold.
 | `mineLayer`    | `hopper` |         | positions 5 and 6 |        |
 
 Archie's `weaponTops` lists the weapons his Phantom loadout puts on his mounts:
-one Charged Lance, one Heavy Missile, one Phaser, one Rapid Missile and two
-Ring bursts.
+two Charged Lances, one Heavy Missile, one Rapid Missile and two Ring bursts.
 
 The Heavy Missile pairs a dark housing with a broad plate face. The Charged
 Lance has continuous bright rails and a dark centre. The Mine Layer has two
