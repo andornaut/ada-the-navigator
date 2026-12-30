@@ -56,6 +56,7 @@ const [
     sitePlatformId,
     spawnChapterEnemy,
     stepFlight,
+    syncFlightRegion,
     useEncounterRandom,
   },
   { flightStationContext, stationsNear, worldStationsNear },
@@ -166,6 +167,14 @@ const { FINAL_UPGRADE_LEVEL } = await import(
 );
 const { recordFlownPath } = await import(new URL("../src/model/explored.ts", import.meta.url));
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
+
+const { ANDROMEDA_LOST_SHIPS } = await import(new URL("../src/data/andromeda.ts", import.meta.url));
+const { laneLamps, nextLamp } = await import(
+  new URL("../src/model/andromeda/index.ts", import.meta.url)
+);
+const { besideLostShip, besideNextLamp, searching } = await import(
+  new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url)
+);
 
 const ALL = [1, 2, 3, 4, 5, 6];
 /** A selected ring's teal band and the ink inside it: the Map chip's. */
@@ -8037,6 +8046,67 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // Andromeda's lamp lanes (gameplay/rules.md "Lamp lanes"): the first lamp dark beside its ship
+  // with the Use callout over it, a lit lamp with Ada in its light, and the middle lamp with its
+  // drones.
+  async function lampLanes() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const lane = (lit) => {
+      const model = searching();
+      const [ship] = ANDROMEDA_LOST_SHIPS;
+      besideLostShip(model, ship);
+      model.interact();
+      model.choose("continue");
+      while (nextLamp(model.state.flight).index < lit) {
+        besideNextLamp(model);
+        model.interact();
+      }
+      return model;
+    };
+    const place = (model, lamp, offset) => {
+      const { flight } = model.state;
+      flight.player = { x: lamp.x + offset.x, y: lamp.y + offset.y };
+      flight.velocity = { x: 0, y: 0 };
+      syncFlightRegion(CONTENT, flight);
+    };
+    const scenes = {
+      dark: () => {
+        const model = lane(0);
+        place(model, nextLamp(model.state.flight), { x: 90, y: 20 });
+        withoutEnemies(model.state.flight);
+        return model;
+      },
+      drones: () => {
+        const { length } = laneLamps(lane(0).state.flight).filter(
+          ({ ship }) => ship === ANDROMEDA_LOST_SHIPS[0],
+        );
+        const model = lane(Math.floor(length / 2));
+        place(model, nextLamp(model.state.flight), { x: 130, y: 60 });
+        return model;
+      },
+      lit: () => {
+        const model = lane(1);
+        const [lamp] = laneLamps(model.state.flight);
+        place(model, lamp, { x: 120, y: 40 });
+        withoutEnemies(model.state.flight);
+        return model;
+      },
+    };
+    await inTurn(
+      Object.entries(scenes).flatMap(([name, scene]) =>
+        views.map((view) => ({ ...view, name, scene })),
+      ),
+      async ({ insets, name, scene, viewport }) => {
+        const file = `lamp-lanes-${name}-${sizeName(insets, viewport)}`;
+        await open(canonical(scene(), file), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.frames(file);
+      },
+    );
+  }
+
   // The charting line, with Ada crossing it in each galaxy.
   async function chartingLine() {
     await inTurn(ALL, async (galaxy) => {
@@ -11460,6 +11530,7 @@ export function batchCaptures(ctx) {
     "boss-moves": bossMoves(false),
     mines,
     "boss-moves-reduced": bossMoves(true),
+    "lamp-lanes": lampLanes,
     markers,
     needle,
     "ore-field-dust": oreFieldDust,
