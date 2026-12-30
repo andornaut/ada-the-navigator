@@ -520,7 +520,7 @@
     "src/model/game/flightIndicators.ts": "ff0e6d2ffa7314c205df5c6ef90018902934e09c5d3fddba2889e2ae43195147",
     "src/model/game/flightLog.ts": "55448212be3b73eb56c3fcc20c061a3a574a53703105311aa646c6c383071a7f",
     "src/model/game/flightStepInputs.ts": "1dbc1eaeba54af505496cb3ab2a26477615b390bb772112b6a0debe325ecd727",
-    "src/model/game/galaxyReset.test.ts": "56052fb367b960b3c153bbc1b01dfaf5a9b090e3379450034294376e2edb3cdc",
+    "src/model/game/galaxyReset.test.ts": "3a38448897b01d9596634d8e7277c0067ff5b95267ca2ff59af5bca21d0dcb2d",
     "src/model/game/galaxyReset.ts": "60c7b7010222c910237856523b377e2615e9c52251f98061c237b4c86bcb5201",
     "src/model/game/gameModel.ts": "58fdd44eeb18cd01e760a75b645a50842aa8d0b70b5cf7b37a8c19c42aa3fb5b",
     "src/model/game/index.ts": "4ea40af05e6581a8c2d98a36e0ce68ad34adfaa95452e7ddcbdad6061b3f9312",
