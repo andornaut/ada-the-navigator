@@ -2,17 +2,16 @@
 
 The allies of the Phantom fleet battle and flagship fight
 ([Finale allies](../gameplay/ships.md#finale-allies)): twelve new craft, the
-reused story craft and whales that draw the rest, the whales' song and the ally
-jump. Mica and Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)), and
-each project ally visits Ada in its own galaxy
-([Project ally visits](#project-ally-visits)).
+reused story craft and whales that draw the rest, and the whales' song. Mica and
+Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)), and each project
+ally visits Ada in its own galaxy ([Project ally visits](#project-ally-visits)).
 
 - `node art/tools/friendly.ts` draws the ally craft into
   [Phantom's manifest](../public/art/phantom/manifest.json) with their jets in
   `friendly-craft-jets.json` ([Friendly object redesign](friendly-redesign.md)).
 - `node art/tools/allies.ts` writes `public/art/phantom/allies.json` (the
-  roster, the whales' song and the ally jump) and links it from every galaxy's
-  manifest as `allies`. Reruns are byte-identical.
+  roster and the whales' song) and links it from every galaxy's manifest as
+  `allies`. Reruns are byte-identical.
 - Nothing is labelled: no text, signs or letters are drawn on or beside any
   craft.
 - Phantom is a dark field, `#514955`, with the ink foreground edge
@@ -136,33 +135,6 @@ view.
   violet stays apart from the green current darts.
 - The drone ring stays in the song's glow, apart from the ink foreground edge
   on the drone inside it.
-
-## Ally jump
-
-The game draws no ally jump: allies
-[fly in and out](../gameplay/ships.md#friendly-flight). `allies.json` keeps this design, which
-uses the [quantum jump](quantum-jump.md)'s parts at ally scale, centred on the ally's pivot, with no tunnel, field, streaks or turn.
-Its `jump` lists the steps; each holds for its `ms`, and nothing tweens
-between steps.
-
-- Glow: the `quantum-jump-glow` frame a step names, 112 logical px times the
-  ally's display size over `glowReference` 42 (Ada's), centred under the ally.
-- Out, 230 ms: three 50 ms steps over glow `full`, then one 80 ms bright step:
-  the ally stretched `stretch` 3.2 times along its heading about its pivot, a
-  white silhouette of it at `white` 0.7, and `quantum-jump-star` at 37 logical
-  px over it. The ally is gone after the last step.
-- In, 300 ms: six 50 ms steps. Each draws the ally at `scale` (1.2, 1.1, 1.05,
-  then 1) over its glow (`mid`, `mid`, `low`, `low`, then none) and the iris
-  round it at `iris` times its display size (0.5 to 1.75): the
-  `quantum-jump.json` `iris` rim, 5 px `#dcc3f2` from that radius outward, and
-  its 3 px ink `#181425` ring round the rim. The ally then shows as usual.
-- In a rotation, an arriving ally starts its first step when the leaving
-  ally's last step ends, 230 ms after the wave starts.
-- Allies leaving together share one bright step, so a rotation adds one flash
-  ([Flashing](quantum-jump.md#flashing)). On `#514955` the iris rim is 5.39:1.
-- Reduced motion: no glow, stretch, whitening, star or iris. A leaving ally
-  fades out linearly over `reducedMotion.fadeMs` 200 and an arriving one fades
-  in over the same 200, at its usual size.
 
 ## Cartwheel
 

@@ -1,6 +1,5 @@
 // The Phantom finale allies' data: allies.json, with the roster (which art draws each ally),
-// the whales' song and the ally jump, linked from every galaxy's manifest: project allies visit Ada
-// in their own. The ally craft are friendly craft (art/tools/friendly.ts). Contract: art/allies.md.
+// and the whales' song, linked from every galaxy's manifest: project allies visit Ada in their own. The ally craft are friendly craft (art/tools/friendly.ts). Contract: art/allies.md.
 // Usage: node art/tools/allies.ts
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -67,33 +66,11 @@ const SONG = {
   droneRing: { alpha: 1, width: 2, margin: 4 },
 };
 
-// The ally jump: the shipped quantum jump's parts (public/art/quantum-jump.json) at ally scale.
-// Glow frames display at `glowReference` scale (112 times the ally's display size over Ada's
-// 42); iris radii are in ally display sizes; `scale` and `stretch` are about the pivot.
-const JUMP = {
-  glowReference: 42,
-  out: [
-    { ms: 50, glow: "full" },
-    { ms: 50, glow: "full" },
-    { ms: 50, glow: "full" },
-    { ms: 80, glow: "full", stretch: 3.2, white: 0.7, star: true },
-  ],
-  in: [
-    { ms: 50, glow: "mid", scale: 1.2, iris: 0.5 },
-    { ms: 50, glow: "mid", scale: 1.1, iris: 0.75 },
-    { ms: 50, glow: "low", scale: 1.05, iris: 1 },
-    { ms: 50, glow: "low", scale: 1, iris: 1.25 },
-    { ms: 50, scale: 1, iris: 1.5 },
-    { ms: 50, scale: 1, iris: 1.75 },
-  ],
-  reducedMotion: { fadeMs: 200 },
-};
-
 // ---------------------------------------------------------------- export
 
 const ratio = (x: string, y: string) => contrast(x.slice(1), y.slice(1));
 
-writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG, jump: JUMP }));
+writeFileSync(`${OUT}allies.json`, json({ version: 1, roster: ROSTER, song: SONG }));
 
 for (const galaxy of ["sunflower", "cartwheel", "whirlpool", "andromeda", "needle"] as const) {
   linkData(galaxy, { allies: `${PUBLIC}allies.json` });

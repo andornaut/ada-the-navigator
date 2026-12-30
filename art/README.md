@@ -69,8 +69,7 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
   stations and their producers.
 - [Whirlpool whales](friendly-redesign.md#stage-4-output-whales), [portrait provenance](portraits.md) and
   [conversation portraits](conversation.md) cover the cast.
-- [Finale allies](allies.md) covers the Phantom battle's allies, the whales' song
-  and the ally jump.
+- [Finale allies](allies.md) covers the Phantom battle's allies and the whales' song.
 
 ## Effects
 
