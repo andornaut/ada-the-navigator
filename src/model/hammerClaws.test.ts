@@ -12,6 +12,7 @@ import { enemyDefinition, heavyLoadout } from "../data/enemyCatalog.ts";
 import { muzzleArtForDefinition, muzzleLayout } from "../data/enemyMuzzles.ts";
 import { ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { allRound } from "../testing/allRound.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyState, stepEnemy } from "./ai/index.ts";
 import { enemyPartOutline } from "./enemyBody.ts";
@@ -40,7 +41,7 @@ describe("Hammer's claw guns", () => {
   });
 
   it("fire from their drawn barrels at Ada abeam", () => {
-    const definition = enemyDefinition(1, "capital", id);
+    const definition = allRound(enemyDefinition(1, "capital", id));
     const player = { x: 0, y: 220 };
     let state: EnemyState = {
       ...hammer(),

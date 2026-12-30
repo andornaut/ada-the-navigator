@@ -14,6 +14,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { Weapon } from "../data/types.ts";
 import { weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { allRound } from "../testing/allRound.ts";
 import { heavyRoster } from "../testing/heavyRoster.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
@@ -22,7 +23,7 @@ import { GameModel } from "./game/gameModel.ts";
 function fixture(archetype: "capital" | "frigate" = "frigate", flagship = false) {
   const galaxy = flagship ? 6 : 1;
   const id = flagship ? PHANTOM_FLAGSHIP_ID : `phase:${archetype}`;
-  const definition = enemyDefinition(galaxy, archetype, id);
+  const definition = allRound(enemyDefinition(galaxy, archetype, id));
   const state = createEnemy(
     definition,
     { archetype, id, packId: null, phase: 0 },
@@ -315,7 +316,8 @@ describe("heavy fire clocks", () => {
 
   it.each(heavyRoster())(
     "spaces the guns of $name evenly, also after some could not fire",
-    ({ archetype, definition, id }) => {
+    ({ archetype, definition: armed, id }) => {
+      const definition = allRound(armed);
       let state = createEnemy(
         definition,
         { archetype, id, packId: null, phase: 0 },
