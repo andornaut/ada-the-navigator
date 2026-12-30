@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "0f84d33482b858c71290a14d1f8bc744e368c21edb23df827bc5d0cede0baab3",
+    "art/build-paths.json": "fdfc5703dcedd95e55d5551f6264804abcafb314d81fd0a7b36c8842cc892d2a",
     "art/tools/capital-tops.ts": "e53e8d150dc3e3c9e1990cf3f7bb01d8a3d1c4eb133131f0a145271ce0032583",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
     "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",
@@ -39,7 +39,7 @@
     "art/weapons-check.ts": "1887fc0b50242b730f716ea64a00a30bf58ecdef75d93795afb8c63e94e290cc",
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
-    "public/art/andromeda/manifest.json": "e8ae881bfe1ab42cff7f977f6b38ded4f184f3c6f82ca5242d1928744b5580e0",
+    "public/art/andromeda/manifest.json": "3e4f355f7b1f51db1fec37273ba9aa166958dbaf0f9236b77dd9ccdfd06f875d",
     "public/art/cartwheel/manifest.json": "1f2aaa0d6021dfaee5871f6edb88b09027ae3164a175934a1ab8dbf27c5ed923",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
     "public/art/manifest.json": "36d304ee3595d895525efc87a39073efdc22fab20008d825a6b58b011381c0ac",

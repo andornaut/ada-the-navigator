@@ -1,12 +1,12 @@
 {
-  "contract": "c1b9374365b6d621f3f46aa2ddc6cec5d3f8076fe983951a1fc4e90f9134e7c7",
+  "contract": "bc64a225b8e72a8ce6c38104e3516aee2a663fff1229ee2366acfb10ab6bdb6b",
   "derivedInputs": {
     "ui": "5020759b5dbc74bac3726142ba78439460f91ac7c0cf761143d979420a7dacaf"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "0f84d33482b858c71290a14d1f8bc744e368c21edb23df827bc5d0cede0baab3",
+    "art/build-paths.json": "fdfc5703dcedd95e55d5551f6264804abcafb314d81fd0a7b36c8842cc892d2a",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/ui-manifest-seed.json": "69730e23c9f2944cd014ae0065cfcd91d8b3fae7d0ae3eca34a9d42544f511b9",
     "art/tools/close-glyph.ts": "00aba9ea99c26aed6f9a3be7f454a81a46f97de32c6e6ab52af9ccab5bf4b250",
@@ -130,18 +130,18 @@
     "src/ui/layout/stationCard.ts": "2fca1b9a4ab9a17109da002d34cac1bf9814b8b536c83d91bc3a2c73aa57c590",
     "src/ui/layout/stationStyle.ts": "615b30416484bb415f450d9e7a63489d654531da0c1486cdafca9cfa5d519e98",
     "src/ui/layout/storyCamera.test.ts": "9d0aa8801a4babebf8424371aee22a198fa1f25126d1cc467eebf601ec02faf6",
-    "src/ui/layout/storyPage.test.ts": "1f49d92b57ffbf4e68b1f422b6560424db52362dd5dc2b237ac3ca4c4c201e64",
+    "src/ui/layout/storyPage.test.ts": "086c1450ee30b0de09a5a0d03f83a609bbf8a7b1fc64a0302d4e087b11ca3dbd",
     "src/ui/layout/storyPage.ts": "227e72f3c7e61a465f6e56fd1daee04e48c708c20fa192d534cbaafec84e258b",
     "src/ui/layout/storyViewport.test.ts": "98df58458967e8aa6c3394c487399b81dd7fee033a45f67a5c81f7916ee253c4",
     "src/ui/layout/styles/index.ts": "2325e2bf91a5629a8810e7278f7f8b9ec8d9659c60156495f63aec8d52b5b8a6",
     "src/ui/layout/targetMarkers.test.ts": "dae36d1997b0c966387dd56f38d6f75bac02845519918cb81235aa039b6696fe",
     "src/ui/layout/targetMarkers.ts": "119b050229daa99deb1712719ee9e9b781b35c96dc2a27190743f12c3aff1d0f",
     "src/ui/layout/touchControls.ts": "a90d7c83d6ee54e2391c478e5fc50a71c116edd28289cbfbe7e3c1705b2065e9",
-    "src/ui/touchChrome.ts": "20cb9b0eccc2ca1e65d07c4a2704e2587e98c90013ab2b3facf915a5822870b7"
+    "src/ui/touchChrome.ts": "815406daad6fadf5099b4150809d4e7c52e9ca9fd1054cdcb7ff5da2fa05aa02"
   },
   "outputs": {
     "art/polish-rows.json": "1ca758cc3b4abfe4414bafb8a1190a6512d56411e43a010546ef7ca1508caa3a",
-    "public/art/ui/hud-discs.json": "a4691c9e660ada29d94ef095114bdf351c4c4c8e3dc9c686023e86963413a7aa",
+    "public/art/ui/hud-discs.json": "3e5b2e917f2114b876168dbadee54f705f22ebd7f12d97ba9d81f21c0ae7d7da",
     "public/art/ui/hud-discs/exit-pressed-strip.svg": "fa519fa0358eefe32745deb390876cc31e919322fca100a2a4901f1bd6eb7499",
     "public/art/ui/hud-discs/exit-rest.svg": "83e4a83e1910000a22a76ee63836926f28e431b845495b46522a6226fd738522",
     "public/art/ui/hud-discs/menu-disabled.svg": "4169d07e64a19721e6ae04e6c2cec264acd030fb6d678c6b2616b9f2b997c4e9",
@@ -159,6 +159,9 @@
     "public/art/ui/hud-discs/use-home-pressed-strip.svg": "d00c55b58e57fa431bb59affb45527c135713d47525b2001f5f90c5e994401fb",
     "public/art/ui/hud-discs/use-home-refused.svg": "7315f75b72b05dc287105ba9df92e8d968239505b8fd9d0a4e10c341c21461f1",
     "public/art/ui/hud-discs/use-home-rest.svg": "4c10a4a62911d3bee918a0cc19f84da8770ac2e076b9b97ffd80d4b2654ffe94",
+    "public/art/ui/hud-discs/use-light-pressed-strip.svg": "19b869363901fd5877ab6bbaad3a84a33031f891f979286b8d878383e2757f84",
+    "public/art/ui/hud-discs/use-light-refused.svg": "5a980bcd69db222f2487ef9946bc444d58621d1ed9155dad232d1be59b4f7902",
+    "public/art/ui/hud-discs/use-light-rest.svg": "cbc70492577dff3758da4d7b049a694946403fcd5f9b27f212d553bf282a6390",
     "public/art/ui/hud-discs/use-salvage-pressed-strip.svg": "403d8ac03ff57761ed9818651961fbc04d6b56d7b78fc891773ffef8eb641a2d",
     "public/art/ui/hud-discs/use-salvage-refused.svg": "11f3ccdfdbe3e3b5e6d597f209e1f42e991713ebff23f5c538165f7ed0c324cd",
     "public/art/ui/hud-discs/use-salvage-rest.svg": "b67b50289bc057696f57c937dd9d7d5c94296dbac5986f950db8386c6ef9e706",
@@ -203,6 +206,6 @@
   },
   "schema": 1,
   "sets": {
-    "ui": "2e06b72517f602ee1b545fc314c0c5ceb88597781b20c719173d00e64f5cba2a"
+    "ui": "6d5744963ad5cb6b6a47b30e573aa1137713b42beed6b788303a10b213315d73"
   }
 }

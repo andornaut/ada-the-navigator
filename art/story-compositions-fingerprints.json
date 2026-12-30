@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
-    "art/build-paths.json": "0f84d33482b858c71290a14d1f8bc744e368c21edb23df827bc5d0cede0baab3",
+    "art/build-paths.json": "fdfc5703dcedd95e55d5551f6264804abcafb314d81fd0a7b36c8842cc892d2a",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/archie/backdrop-cabbagetown.png": "7227c371511c147f09599893a4d3a82ce957ef8a0bbb315f2008890ad5eca219",
     "art/sources/archie/backdrop-high-park.png": "cf1ce9461d5de99fd77a8f05b3ea03e657735bdbdadae7771c1231bde51857f5",
