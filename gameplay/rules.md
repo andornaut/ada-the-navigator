@@ -1069,11 +1069,12 @@ of dark lamps from its place to the nearest settlement or settlers' station.
 - **Home:** lighting the last lamp counts the ship as helped. It flies on to the settlement and out of view.
 - **Kept:** lit lamps stay lit for good, across flights, reloads and an emergency jump. The ship then waits at
   the newest one. Restart puts them out.
-- **Placement:** the lane follows from the ship's saved position, so it needs no draw of its own. Its
+- **Placement:** the lane follows from the ship's saved position, so it needs no draw of its own. On a
+  short way home the lamps stand closer and their lights can overlap. Its
   lamps bend to either side of the straight line in turn. A lamp takes the nearest clear place, away
   from rocks, stations, other story places and the second ship's guard. The first
   lamp is in view from the ship.
-- **Look:** a lamp is a small guide beacon, plainly dark or lit. Small solid marks on the
+- **Look:** a small round lamp, plainly dark or lit. Its marker reads "Lamp". Small solid marks on the
   ground show the edge of its light, behind every play object. Nothing about it is see-through. It has no
   Map entry of its own, no Scan and no hits.
 - **Earlier saves:** a ship already helped stays helped and has no lane. One still due gets its lane.
