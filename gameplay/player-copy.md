@@ -103,7 +103,7 @@ availability and play verification are separate:
 - Needle's arrival, practice and practice-complete exchanges have runtime steps.
   Andromeda and Phantom have authored runtime source, including their essential
   exchanges and Phantom's map-and-docks exchange. Surrender awards the final
-  holodisk. Phantom's in-flight surrender lines precede the aftermath card.
+  holodisk. The surrender pages and the holodisk scene precede the aftermath card.
 - Rivet's "Spare parts really help!", Quartz's "There's docking space for
   everyone." and Mica's "I'd like some company next time. That would help."
   responses are present in runtime copy.
@@ -311,7 +311,7 @@ Branch pages, then the story rejoins:
 
 Space dialogue, in story order:
 
-### 1.rivetCall: in-flight box, as Ada first nears an outpost
+### 1.rivetCall: [story call](rules.md#story-calls), as Ada first nears an outpost
 
 - Rivet, near the growers before Ada has met them: "Hello, it's Rivet from the workshop! There
   are drones by the growers' outpost."
@@ -1049,8 +1049,8 @@ conversation box.
   "That carrier's still in the ore field. Let's clear it out before Mica flies in."
 - Resolved, Astra: "The carrier’s gone. The miners can get back to work." Then: "The field's open again.
   Those purple rocks are full of ore!"
-- Farewell, after Astra's line and before the allies leave. Without Pip, leave out
-  Pip's lines and Ada's answer to Pip:
+- Farewell, a [story call](rules.md#story-calls) after Astra's lines and before the allies leave.
+  Without Pip, leave out Pip's lines and Ada's answer to Pip:
   - Ada: "We did it! Thanks for coming with me."
   - Mica: "I'm glad we could fly together."
   - Pip: "And I didn't bump into anything! Not even once!"
@@ -1118,27 +1118,32 @@ Optional topics:
 - "Where should I look?" Dollop: "Just past the dark nebula. You'll find his flagship there."
 - "Who will you tell?" Dollop: "Everyone you've helped."
 
-Battle chatter stays in the small box:
+The fleet battle has two [story calls](rules.md#story-calls) of its own:
 
-- Allies arrive, as the fleet battle begins. A low-shield warning interrupts these lines
-  at once, and the rest resume after it:
+- Allies arrive, before the first wave:
   - Astra: "That's his flagship. And Ada, look."
   - Ada, with any optional ally: "Everyone came!" (happy) With only Marlo and Pip:
     "Marlo! Pip! You came!" (happy)
   - Pip: "We came as fast as we could! Well, as fast as was safe."
   - Marlo: "You cleared the way for me, Ada. Now let us help you."
-- Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "Then call off your drones. I'm staying with Ada."
+- Archie calls Astra home, before the flagship attacks:
+  - Admiral Archie: "Astra. Come home, and bring my disks. No one needs to get hurt."
+  - Astra: "Then call off your drones. I'm staying with Ada."
+
+One line stays in the small box:
+
 - Wave launch, Admiral Archie: "Release the drones! Defend your Admiral!"
 
-On surrender, play these lines in order in the in-flight overlay.
+On surrender, these lines open as a [story call](rules.md#story-calls), one to a page.
 
 1. Ada: "Archie, stop. It's over."
 2. Admiral Archie: "It can't be over. Without Astra, I'm lost."
 3. Astra: "You never once asked me to help. You only gave orders."
-4. Admiral Archie: "...Take the disk."
+4. Admiral Archie: "...Take the disk." Action, in place of Next: "Take the holodisk"
 
-Award the last holodisk and the Stardust in the table once. Keep the existing
-holodisk outcome and sixth memory line, then play the map-and-docks exchange.
+The action opens the holodisk scene with its sixth memory line ([Prologue](#prologue)), then the
+map-and-docks exchange. Skip stops at the action. The holodisk and the Stardust in the table are
+Ada's from the moment the flagship surrenders.
 
 | Surrender award | Value                    |
 | --------------- | ------------------------ |

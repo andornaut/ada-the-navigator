@@ -1335,7 +1335,7 @@ his fleet.
   of the waypoint.
 - **Escorts:** its [Boss escorts](#boss-escorts). The opening group holds back with
   it until the finale's third wave is gone.
-- **Handover:** surrender triggers the [finale sequence](rules.md#galaxy-six-phantom-the-finale)
+- **Handover:** surrender opens the [finale sequence](rules.md#galaxy-six-phantom-the-finale)
   and awards the last holodisk and the handover Stardust exactly once. Until
   then the flagship [recovers its hull](rules.md#flight-and-combat)
   like every enemy, and never after.
@@ -1428,7 +1428,7 @@ Needle or Cartwheel at least once makes its quest ally:
   with a lag.
 - **Spacing:** an ally on its path steers away from Ada and from any other ally that is nearer
   than the ally spacing below.
-- **Talking:** during a first meeting, a visit's lines or a farewell, an ally with no target
+- **Talking:** during a first meeting, a visit's lines or the wait for a farewell, an ally with no target
   keeps to the talking distance below and follows Ada without the lag, so it stays on screen.
 - **Continue:** a path follows from the ally's place in the group and from flight time, so
   a restored ally flies on along it.
@@ -1487,14 +1487,14 @@ Cartwheel's weapon level. The differences are below.
 - **Arrival:** they fly in when the carrier first engages Ada. If Mica's ship at the hub is
   on screen, Mica sets out from there.
 - **Farewell:** once the carrier is destroyed, they stay close to Ada, at the
-  [talking distance](#finale-allies) when no drone is near, until the farewell lines end, then fly out. The lines
-  wait while an enemy is engaged, as other in-flight talk does.
+  [talking distance](#finale-allies) when no drone is near, until their farewell
+  [story call](rules.md#story-calls) ends, then fly out.
 - **Leaving early:** they fly out without a farewell when the carrier gives up and
   turns home. The boss hull meter hiding during a chase does not
   send them away. They come back whenever the carrier engages her again, turning round if
   they are still on screen.
 - **Continue:** a save made during the fight keeps them in it. After a save made during
-  the farewell, its lines count as heard and they fly out at once.
+  the farewell, Continue returns to its page and they fly out when it ends.
 - **Mica's ship at the hub:** it is not there while it flies with Ada or away from her. If its
   holding point is on screen when it comes back, it flies in.
 - **Lines:** the [arrival and farewell lines](player-copy.md#captain-claim-and-outrigger-carrier)

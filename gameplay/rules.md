@@ -405,6 +405,41 @@ saves included: docking shows the keeper's welcome, as at any other station. Whi
 does not take focus on docking, tint the tab or offer Talk in flight. A standalone
 conversation in space ends when Ada closes it.
 
+### Story calls
+
+A story call is a quest conversation that comes to Ada in flight, with people answering
+one another. It opens by itself on the same pages as Talk, and flight pauses until it ends.
+
+| Galaxy    | Story call                                                                    | Opens                                                   | Once it ends                                    |
+| --------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| Sunflower | [Rivet's call](#rivets-gift)                                                  | As Ada first nears an outpost                           | Flight goes on                                  |
+| Cartwheel | [Mica and Pip's farewell](player-copy.md#captain-claim-and-outrigger-carrier) | After Astra's lines on the destroyed carrier            | They fly out                                    |
+| Phantom   | [The allies arrive](player-copy.md#chapter-six-the-garden-party)              | Once the first allies have flown in to the fleet battle | The first wave comes                            |
+| Phantom   | [Archie calls Astra home](player-copy.md#chapter-six-the-garden-party)        | Once the third wave is gone                             | The flagship attacks                            |
+| Phantom   | [Archie surrenders](player-copy.md#chapter-six-the-garden-party)              | Once the flagship surrenders                            | The holodisk scene, then the map and docks talk |
+
+- **Waits for calm:** a call opens once Ada has been out of [danger](#flight-and-combat) for the
+  calm time below, with no other page open. What comes after it waits too.
+- **No stray taps:** its first page takes no press until the guard time below has passed and every
+  stick, button and key held when it opened has been let go.
+- **Pages:** one line to a page, with [Dialogue navigation](#dialogue-navigation)'s Next, Previous,
+  Skip and Done. It has no X: Skip goes to its last page. It has no topic list.
+- **Once:** each call plays once per save, and again after a galaxy reset. A later try at the
+  fleet battle goes straight to its waves and its flagship. The surrender plays at every
+  completed surrender.
+- **Interrupted:** Continue returns to the page Ada was on. If the flight ends before a call has
+  opened or ended, it opens from its first page at its next chance; the surrender opens on the
+  next flight in Phantom. The farewell is lost, because its speakers have gone.
+
+| Value       | Setting                                        | Used by          |
+| ----------- | ---------------------------------------------- | ---------------- |
+| 1 second    | Calm time, out of danger, before a call opens  | Every story call |
+| 0.5 seconds | Guard time before the first page takes a press | Every story call |
+
+Every other line in flight keeps to the [in-flight box](#astra-and-penny-in-flight), so it never
+stops the ship: captains' and the Admiral's broadcasts, warnings, guidance, lessons, calls from
+someone Ada is flying to, lore, and single lines and reactions.
+
 ### Earth scenes
 
 Earth scenes are storybook pages. Each page has a full background of a place,
@@ -642,9 +677,7 @@ already owns one, she gets one shop pack of its ammo instead, as for any weapon 
 twice. The gift comes once per save, so a galaxy reset does not repeat it.
 
 The gift does not wait for Rivet's call ([`1.rivetCall`](player-copy.md)), and skipping the
-call loses nothing. The call is a chapter story cue in the
-[in-flight box](#astra-and-penny-in-flight), so flight continues. One that has not shown
-when the flight ends plays on the next flight in Sunflower.
+call loses nothing. The call is a [story call](#story-calls).
 
 ### Galaxy two, Whirlpool: whale family
 
@@ -1413,21 +1446,22 @@ space story runs in three acts:
    never expose Dollop's third-liberation lead.
 2. **Fleet battle.** When Ada comes within the battle trigger distance in the table of the
    waypoint, the battle begins: her allies fly in beside her (see
-   [Ships](ships.md#finale-allies)), and three waves of drones come, each two
+   [Ships](ships.md#finale-allies)) and greet her in a [story call](#story-calls). Then three waves of drones come, each two
    encounters drawn from the ambient roster. The next wave arrives when all
    ships in the previous wave have been destroyed or have fled. The flagship
    and its escorts hold back until the third wave is gone.
 3. **The flagship.** Archie's own capital ([Ships](ships.md#archies-flagship))
-   then attacks. While engaged, the boss hull meter carries the "Admiral Archie"
+   then attacks, after Archie's [story call](#story-calls) to Astra. While engaged, the boss hull meter carries the "Admiral Archie"
    badge. It clears on disengagement and shows the recovered hull on re-entry.
    Any damage, including a closing ram, that would leave the active
    flagship at or below the surrender threshold in the table pins it at that
    threshold. It surrenders,
    stops firing and stays damage-immune and noncombat. The large HUD reads
    "Surrendered". The [surrender exchange](player-copy.md#chapter-six-the-garden-party)
-   plays in order in the nonblocking flight overlay. Surrender awards the last
+   opens as a [story call](#story-calls). It leads straight into the holodisk scene, as in
+   every galaxy, and then the map and docks conversation. Surrender awards the last
    holodisk and exactly the table's Stardust reward once per completed
-   surrender, without a Use action or pickup modal. A fresh finale after
+   surrender, at the moment the flagship surrenders, so nothing Ada does on the pages can lose them. A fresh finale after
    a galaxy reset can pay again.
    At Ada's request, the restored Astra shows him her whole map, with galaxies
    past galaxies, without end. He relents and stays in Phantom to help the Blurbs
@@ -2059,7 +2093,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   conversation card: Dock, Talk, Deliver, hand-offs and the other
   station, outpost and settlement actions, and Talk with friendly ships.
   Conversations with the attackers themselves (a captain or the flagship) and
-  story beats are exempt. Tow attach, Scan and pickups stay available, because
+  story beats are exempt, except [story calls](#story-calls), which wait for danger to end. Tow attach, Scan and pickups stay available, because
   they do not pause the fight. The [offer at a found
   rescue](quests.md#posted-leads) is refused like Talk. Back to title
   stays available. Ada must break contact before she stops to talk.
@@ -2620,14 +2654,14 @@ time includes any fade. Talk and story pages advance through their own controls.
 Tapping a notice dismisses it. A conversation has the line count in the table, and only one shows at
 a time, with a cooldown between ordinary conversations. Hints are always on.
 
-| Value                              | Setting                                                   | Used by                         |
-| ---------------------------------- | --------------------------------------------------------- | ------------------------------- |
-| 24 logical pixels                  | Minimum clear space above Ada's ship                      | Speech box position             |
-| #181425 at 0.65 alpha              | Panel ink and alpha                                       | Speech and notice panel         |
-| 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped         | All timed dialogue              |
-| 2                                  | Maximum wrapped lines per speech line                     | Speech lines                    |
-| 1 to 4                             | Lines per conversation, authored story exchanges excepted | Conversations                   |
-| 60 seconds                         | Ordinary narration interval, provisional                  | Penny's "Woof! Woof!" narration |
+| Value                              | Setting                                           | Used by                         |
+| ---------------------------------- | ------------------------------------------------- | ------------------------------- |
+| 24 logical pixels                  | Minimum clear space above Ada's ship              | Speech box position             |
+| #181425 at 0.65 alpha              | Panel ink and alpha                               | Speech and notice panel         |
+| 3 seconds plus 50 ms per character | Display time of each speech line, or until tapped | All timed dialogue              |
+| 2                                  | Maximum wrapped lines per speech line             | Speech lines                    |
+| 1 to 4                             | Lines per conversation                            | Conversations                   |
+| 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration |
 
 Conversations come from data, each with a trigger and a priority: warnings
 (including the Admiral's broadcasts), then game-state notices, then actionable guidance
