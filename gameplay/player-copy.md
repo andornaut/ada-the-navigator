@@ -1952,10 +1952,32 @@ else the cheapest one left, in lower case. Quartz uses them too.
 3. "Help with the {project}, and you'll make a friend."
 4. "If you're staying a while, come see what we're funding."
 
-### Project ally names
+### Project friends
 
-An unfunded project's details show "New friend: {ally}", with the name in lower case
-except for "Avi".
+A project's details show the portrait of its speaker below, who is also the speaker of
+the [first meeting](#project-ally-first-meetings). Beside it stand "New friend:
+{ally}", with the name in lower case except for "Avi", and the speaker's line: the
+promise until the project is funded, the thanks from then on. The lines never mention
+the finale.
+
+| Project            | Speaker      | Promise                                                         | Thanks                                                   |
+| ------------------ | ------------ | --------------------------------------------------------------- | -------------------------------------------------------- |
+| Greenhouse ring    | Grower       | "Help us build it, and we'll fly with you when you need us!"    | "Thanks, Ada! We'll be there when you need us."          |
+| Workshop crane     | Workshop     | "Build it with us, and our crane ship will fly at your side."   | "Thanks, Ada! Our crane ship is ready to help you."      |
+| Salvage beacons    | Salvager     | "Help us light these, and we'll find you when there's trouble." | "Thanks, Ada! If there's trouble, we'll find you."       |
+| Nursery beacon     | Marlo        | "My aunt can't fight, but she'll sing to help you."             | "Thank you, Ada. My aunt will sing when you need her."   |
+| Current-map buoys  | Whale family | "Help us, and our buoy ship will look out for you, too."        | "Thank you, Ada. Our buoy ship is looking out for you."  |
+| Quiet crossing     | Whale family | "Help keep our calves safe, and our friends will help you."     | "Thank you, Ada. Our friends will be there for you."     |
+| Channel lights     | Avi          | "Once I can practice in the dark, I'll come fly with you!"      | "Thanks, Ada! I'll be there when you need me."           |
+| Loom hall          | Avi          | "We'll weave a ship in there. It can help you in a fight!"      | "Thanks, Ada! Our ship is ready to help you."            |
+| Practice berth     | Avi          | "When I get that first turn right, I'll fly with you!"          | "Thanks, Ada! I can't wait to fly with you."             |
+| Courier school     | Pip          | "Our new couriers will learn to help. They'll help you, too!"   | "Thanks, Ada! Our newest courier will be there for you." |
+| Spare beacon       | Settler      | "Help us keep the lights on, and we'll stand by you."           | "Thanks, Ada! We'll bring a light when you need one."    |
+| Route exchange     | Pip          | "With good notes, our runner can always find you and help!"     | "Thanks, Ada! Our runner knows how to find you now."     |
+| Second docking bay | Miner        | "Make room for us, and we'll keep you company in a fight."      | "Thanks, Ada! You won't have to fight alone."            |
+| Hub repairs        | Station      | "Help fix the hub, and our tug will push back for you!"         | "Thanks, Ada! Our tug is ready when you need it."        |
+
+### Project ally names
 
 | Project            | Ally               |
 | ------------------ | ------------------ |

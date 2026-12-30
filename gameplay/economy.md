@@ -737,9 +737,10 @@ held-task access follow their existing rules. A funded project visibly changes
 the galaxy, plays its thank-you line, counts toward achievements and makes one
 ally, who meets Ada at once, sometimes helps her in that galaxy
 ([Project ally visits](ships.md#project-ally-visits)) and joins the Phantom finale
-([Finale allies](ships.md#finale-allies)). Projects give no other combat power. An
-unfunded project's details name the ally on a line of their own, such as "New friend:
-grower ship" ([names](player-copy.md#project-ally-names)). Each galaxy's combined cost adds
+([Finale allies](ships.md#finale-allies)). Projects give no other combat power. Every project makes
+one ally, and its details say so with a portrait, the ally's name and a line of
+speech ([Project friends](player-copy.md#project-friends)). A funded project's row opens its
+details too, with Back alone. Each galaxy's combined cost adds
 100 Stardust to the galaxy before it. The table holds the exact prices.
 
 | Galaxy    | Projects | Total Stardust |
@@ -769,8 +770,8 @@ grower ship" ([names](player-copy.md#project-ally-names)). Each galaxy's combine
 | Hub repairs        | Cartwheel |   325 | Station      | "The hub's as good as new. Now you can see there's room for everyone."            | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
 The Jobs heading shows “Earn Stardust” and the Community projects heading
-shows “Donate Stardust,” each beside the Stardust icon. The accessible
-headings are “Jobs, earn Stardust” and “Community projects, donate Stardust.”
+shows “Donate Stardust, make a friend,” each beside the Stardust icon. The accessible
+headings are “Jobs, earn Stardust” and “Community projects, donate Stardust and make a friend.”
 The icon is decorative. Prefix Jobs reward pills with a visible plus sign
 and use “Reward” on named job detail amounts, with the same plus sign. Speak
 job rewards without the sign. Speak an unpaid project's board price as
@@ -890,8 +891,8 @@ The shield shop row reuses the existing `shield` label.
 | `questReward`                | Reward                                                                    |
 | `jobsEarnStardustHint`       | Earn Stardust                                                             |
 | `jobsEarnStardust`           | Jobs, earn Stardust                                                       |
-| `projectsDonateStardustHint` | Donate Stardust                                                           |
-| `projectsDonateStardust`     | Community projects, donate Stardust                                       |
+| `projectsDonateStardustHint` | Donate Stardust, make a friend                                            |
+| `projectsDonateStardust`     | Community projects, donate Stardust and make a friend                     |
 | `donateAmount`               | Donate {amount} Stardust                                                  |
 | `projectFunded`              | Funded                                                                    |
 | `ammoPack`                   | {weapon} ammo                                                             |
