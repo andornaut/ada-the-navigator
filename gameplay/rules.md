@@ -1480,7 +1480,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Cargo, Equipment and Weapons content columns are equal width, excluding shared
   divider/gap tracks; content does not size a column. A sole visible footer
   button is centered. Each column lists its rows in alphabetical order. Equipment lists Engine, Radar, Shield, Tractor beam and the current paint by name;
-  Weapons lists owned weapons and their actual ammunition. Preserve current
+  Weapons lists owned weapons, without ammunition counts. Preserve current
   compact upgraded-level names and accessible full level descriptions.
   Cargo always includes Carrying and Towing independently: all actual story,
   job and activity items appear, or "Carrying: Nothing"; towing shows the craft
