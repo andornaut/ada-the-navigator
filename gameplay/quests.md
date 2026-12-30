@@ -1515,7 +1515,7 @@ rules.
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
-| Friends Everywhere  | Make every optional ally: quest and project allies.           |
+| Friends Everywhere  | Earn every ally by funding projects and finishing activities. |
 | Full Palette        | Own every ship paint.                                         |
 | Fully Armed         | Upgrade one weapon to its final level.                        |
 | Complete Arsenal    | Upgrade every weapon to its final level.                      |
