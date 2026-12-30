@@ -325,7 +325,7 @@
     "src/model/cartwheel/patrol/index.ts": "aec5aee19c3a202b3b2c09b04bbcd146a99f9b22899e0ca154f6a354efedd80b",
     "src/model/cartwheel/sites/index.ts": "6afff08eccabbd87fe3a73fa0f8f2c62c35179037b1747fd964a3c3c0be98eae",
     "src/model/cartwheelClaimField.test.ts": "0172cfd7d127739dff83f6a703778c772986020430dbdc025a2a3950779d0469",
-    "src/model/cartwheelClaimGame.test.ts": "952c713a8e9934737469911e4b3cf56c6c1f80ec3095f7c906f2b827c0692ab5",
+    "src/model/cartwheelClaimGame.test.ts": "aa105698bdcdeb2ce2c4786a7ecad016256cf438bf2182cc337ffff19cfae7b8",
     "src/model/cartwheelHolding.test.ts": "babdaff95c7f75acae5e7b861aee8b128688d3dd2419b9070ade15d83e10718a",
     "src/model/cartwheelHubLifecycle.test.ts": "c53761481ee7234c1c1355713b20c92b317de1d5dcb15f1ea04cc538205fdf9e",
     "src/model/cartwheelMiningChoices.test.ts": "ed9c0627140d459f6d571834cdff2219874f18db03245d25a5d5ad07f54bc764",
