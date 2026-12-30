@@ -49,13 +49,12 @@ export function projectsOffered(progress: ProjectProgress): boolean {
   return progress.resolved;
 }
 
-/**
- * Whether the paid amount covers the cost, or a lower one it had before. A donation pays the whole
- * remaining cost, so any amount that reaches the earlier cost paid for the project.
- */
-export function projectFunded(project: CommunityProject, progress: ProjectFunding): boolean {
-  const { cost, id, previousCost } = project;
-  return (progress.donated[id] ?? 0) >= Math.min(cost, previousCost);
+/** Whether the paid amount covers the cost; a save may have paid more before the cost fell. */
+export function projectFunded(
+  { cost, id }: Pick<CommunityProject, "cost" | "id">,
+  progress: ProjectFunding,
+): boolean {
+  return (progress.donated[id] ?? 0) >= cost;
 }
 
 /** Each of a galaxy's projects with its progress. */

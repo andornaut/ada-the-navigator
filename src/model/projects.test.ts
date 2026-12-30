@@ -317,9 +317,9 @@ describe("Cartwheel's earliest project prices", () => {
   });
 });
 
-/** A galaxy's projects as a save from before the current costs holds them, all funded. */
+/** A galaxy's projects as a save from before the costs fell holds them, all funded. */
 const previouslyFunded = (galaxy: GalaxyNumber) =>
-  Object.fromEntries(galaxyProjects(galaxy).map(({ id, previousCost }) => [id, previousCost]));
+  Object.fromEntries(galaxyProjects(galaxy).map(({ cost, id }) => [id, cost + 100]));
 
 describe("a save from before the price and pay changes", () => {
   it("keeps its projects, purchases, offers, job and activity at the amounts they had", () => {
@@ -334,7 +334,7 @@ describe("a save from before the price and pay changes", () => {
       offer.reward = 25;
     }
     Object.assign(old.state.progress[1], {
-      donated: { greenhouseRing: project("greenhouseRing").previousCost, workshopCrane: 1 },
+      donated: { greenhouseRing: cost("greenhouseRing") + 100, workshopCrane: 1 },
       holodisk: true,
       questComplete: true,
       resolved: true,
