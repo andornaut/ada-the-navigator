@@ -222,10 +222,16 @@ describe("every movable enemy keeps moving", () => {
     const ada = { x: 300, y: 0 };
     const held = enemyCatalog.frigate.preferredRange;
     let far = 0;
+    let moving = 0;
     let near = Infinity;
-    const run = slowest(
+    let samples = 0;
+    slowest(
       enemyCatalog.frigate,
       (state) => {
+        if (state.age > 5) {
+          samples++;
+          moving += Number(speed(state) >= floor * enemyCatalog.frigate.physics.maxSpeed);
+        }
         if (state.age > 15) {
           far = Math.max(far, gap(state.position, ada));
           near = Math.min(near, gap(state.position, ada));
@@ -236,8 +242,8 @@ describe("every movable enemy keeps moving", () => {
       5,
       ship,
     );
-    // Its speed dips as a manoeuvre turns it about.
-    expect(run.share).toBeGreaterThanOrEqual(floor * 0.5);
+    // Its speed dips only as a manoeuvre turns it about.
+    expect(moving / samples).toBeGreaterThan(0.95);
     expect(near).toBeGreaterThan(held.min);
     expect(far).toBeLessThan(held.max);
   });

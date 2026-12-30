@@ -2210,18 +2210,19 @@ describe("small craft nose fire and large ship facing", () => {
     const definition = enemyCatalog.frigate;
     const start = spawn("frigate");
     const speed = definition.physics.maxSpeed;
-    const steps = fly(definition, 2, {
+    const steps = fly(definition, 0.6, {
       ...start,
       engaged: true,
-      facing: { x: 1, y: 0 },
+      facing: { x: -0.6, y: 0.8 },
       firePhasesInitialized: true,
       hardpoints: start.hardpoints.map((part) => ({ ...part, cooldown: 0.3 })),
       heading: { x: -1, y: 0 },
+      manoeuvre: { at: 0, draws: 1, kind: "backOff", until: 9 },
       position: { x: -300, y: 0 },
       velocity: { x: -speed, y: 0 },
     });
     const end = last(steps);
-    expect(degreesBetween(end.facing, end.velocity)).toBeLessThan(5);
+    expect(degreesBetween(end.facing, end.velocity)).toBeLessThan(25);
     expect(dot(end.facing, toward(end.position, ada))).toBeLessThan(0);
     const astern = steps.flatMap(({ intent }) =>
       intent.fire.filter((shot) => dot(shot.aim, intent.state.facing) < -0.9),

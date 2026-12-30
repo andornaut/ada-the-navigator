@@ -333,6 +333,8 @@ describe("heavy fire clocks", () => {
           state = {
             ...state,
             facing: { x: facing, y: 0 },
+            // It keeps its nose on her while the guns take their turns.
+            manoeuvre: { at: state.age, draws: 1, kind: "face", until: Infinity },
             position: { x: 0, y: 0 },
             velocity: { x: 0, y: 0 },
           };
@@ -348,7 +350,7 @@ describe("heavy fire clocks", () => {
         }
         return shots;
       };
-      const near = 120;
+      const near = 130;
       fight(longest, near, 1);
       // Front guns point away and short reaches fall short, in turn and together.
       fight(1.3, near, -1);

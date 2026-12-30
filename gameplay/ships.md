@@ -320,8 +320,8 @@ and scaled by the engine level like `maxSpeed` ([Values](#values)):
 | Archie's flagship |                                   50 |
 
 Within its preferred range it changes manoeuvre so that circling it at one speed stops
-working. Each manoeuvre lasts a time drawn from the range below; the next is drawn with equal
-odds from the other three, by the ship's own seed.
+working. It opens with Face. Each manoeuvre lasts a time drawn from the range below; the next is
+drawn with equal odds from the other three, by the ship's own seed.
 
 | Manoeuvre  | Movement                                                                        |
 | ---------- | ------------------------------------------------------------------------------- |

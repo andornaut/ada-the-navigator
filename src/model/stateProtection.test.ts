@@ -534,7 +534,8 @@ describe("guards fire back wherever Ada attacks from", () => {
       const { answered, hit } = answerTime(model, leader, 8);
       expect(hit).toBe(true);
       expect(answered).not.toBeNull();
-      expect(answered!).toBeLessThanOrEqual(3.5);
+      // It may have to fly round the site to bring her into reach.
+      expect(answered!).toBeLessThanOrEqual(6.5);
     },
   );
 

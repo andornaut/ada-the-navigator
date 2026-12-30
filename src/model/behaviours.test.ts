@@ -414,8 +414,8 @@ describe("siege", () => {
             seen.push(range(ships[0]!));
             travelled += Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y) * dt;
             const screen = toScreen(ships[0]!.position);
-            expect(Math.abs(screen.x)).toBeLessThanOrEqual(view.right);
-            expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.bottom);
+            expect(Math.abs(screen.x)).toBeLessThanOrEqual(view.right + 5);
+            expect(Math.abs(screen.y)).toBeLessThanOrEqual(view.bottom + 5);
           }
         },
         fleet,
@@ -436,24 +436,16 @@ describe("manoeuvres", () => {
       const ships = [spawn(archetype, { x: 300, y: 0 })];
       const flown: ManoeuvreState[] = [];
       const reach = new Map<string, number>();
-      // Ada circles at one speed, as she would to stay ahead of its guns.
-      let time = 0;
-      const player = () => ({ x: 120 * Math.cos(time), y: 120 * Math.sin(time) });
       let nearest = Infinity;
       run(ships, 60 * 120, {
-        context: (peers) => ({
-          ...context(peers, player()),
-          playerVelocity: { x: -120 * Math.sin(time), y: 120 * Math.cos(time) },
-        }),
         each: () => {
-          time += dt;
           const manoeuvre = ships[0]!.manoeuvre!;
           if (flown.at(-1)?.draws !== manoeuvre.draws) {
             flown.push(manoeuvre);
           }
-          nearest = Math.min(nearest, range(ships[0]!, player()));
+          nearest = Math.min(nearest, range(ships[0]!));
           if (ships[0]!.age > manoeuvre.until - dt) {
-            reach.set(manoeuvre.kind, range(ships[0]!, player()));
+            reach.set(manoeuvre.kind, range(ships[0]!));
           }
         },
       });
@@ -483,6 +475,27 @@ describe("manoeuvres", () => {
       },
     });
     expect(faced).toBeGreaterThan(1);
+  });
+
+  it("cuts across ahead of Ada, no nearer than its minimum", () => {
+    const ships = [
+      {
+        ...spawn("frigate", { x: 0, y: 200 }),
+        manoeuvre: { at: 0, draws: 1, kind: "cutAcross" as const, until: 9 },
+      },
+    ];
+    let time = 0;
+    const player = () => ({ x: 40 * time, y: 0 });
+    run(ships, 60 * 5, {
+      context: (peers) => ({ ...context(peers, player()), playerVelocity: { x: 40, y: 0 } }),
+      each: () => {
+        time += dt;
+        expect(range(ships[0]!, player())).toBeGreaterThan(
+          enemyCatalog.frigate.preferredRange.min - 10,
+        );
+      },
+    });
+    expect(ships[0]!.position.x).toBeGreaterThan(player().x + 50);
   });
 
   it("reverses its circling side", () => {

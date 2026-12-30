@@ -335,6 +335,9 @@ export function stepBossMove(
           return skip();
         }
         enter("go", (1.5 * length) / (speed * engines * Math.max(0.1, thrust)));
+        if (move.kind === "charge") {
+          return { flight: flown(speed, move.line), move };
+        }
       } else {
         enter("go", 4);
       }

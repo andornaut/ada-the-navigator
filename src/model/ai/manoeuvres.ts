@@ -40,11 +40,10 @@ export function drawManoeuvre(
   last?: ManoeuvreState,
 ): ManoeuvreState {
   const draws = (last?.draws ?? 0) + 1;
-  // A fighter's fight opens with its hold.
-  const choices =
-    !last && kinds === FIGHTER_MANOEUVRES
-      ? ["hold" as const]
-      : kinds.filter((k) => k !== last?.kind);
+  // A fight opens with a fighter's hold, or with a heavy's nose and front guns on Ada.
+  const choices = last
+    ? kinds.filter((kind) => kind !== last.kind)
+    : [kinds === FIGHTER_MANOEUVRES ? ("hold" as const) : ("face" as const)];
   const seed = `${id}:manoeuvre`;
   const [least, most] = ENEMY_MANOEUVRES.seconds;
   return {

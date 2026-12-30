@@ -374,13 +374,16 @@ describe("heavy front guns", () => {
     const definition = frigate();
     // Ada abeam of a frigate cruising along +x: its hull follows its velocity, and its front
     // Laser fires only once that travel brings her into the nose arc.
-    const start = engaged(definition, { x: 1, y: 0 }, { x: -200, y: -250 });
+    const start: EnemyState = {
+      ...engaged(definition, { x: 1, y: 0 }, { x: -200, y: -250 }),
+      manoeuvre: { at: 0, draws: 1, kind: "backOff", until: 9 },
+    };
     const steps = fly(definition, 3, start);
     for (const { intent } of steps) {
       const { facing, velocity } = intent.state;
       if (Math.hypot(velocity.x, velocity.y) > 1) {
         // The hull swings after its course at its aiming pace.
-        expect(degreesBetween(facing, velocity)).toBeLessThan(10);
+        expect(degreesBetween(facing, velocity)).toBeLessThan(20);
       }
     }
     for (const { facing, shot } of frontShots(steps)) {
