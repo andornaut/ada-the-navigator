@@ -628,6 +628,9 @@ describe("integrated combat", () => {
         "ally",
       );
       const friendlyHp = friendly.hp;
+      // Only the beam can reach Ada while it aims and fires.
+      target.enemy!.primaryCooldown = 999;
+      Object.assign(friendly.enemy!, { primaryCooldown: 999, secondCooldown: 999 });
       flight.objects.push(friendly);
       flight.mines = [{ age: 1, damage: 2, id: "beam-mine", ownerId: "layer", x: 50, y: 0 }];
       stepFlight(CONTENT, 0.6, idle, flight);

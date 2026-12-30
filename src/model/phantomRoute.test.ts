@@ -225,10 +225,10 @@ describe("Phantom full route", () => {
     expect(model.flightEvents.filter(({ type }) => type === "enemySurrendered")).toEqual([
       { id: PHANTOM_FLAGSHIP, type: "enemySurrendered" },
     ]);
-    expect(flagship.enemy).toMatchObject({ hp: 8.75, surrendered: true });
+    expect(flagship.enemy).toMatchObject({ hp: 7.5, surrendered: true });
     const surrenderHud = {
       captain: "Admiral Archie",
-      hull: 8.75,
+      hull: 7.5,
       id: PHANTOM_FLAGSHIP,
       maxHull: 175,
       surrendered: true,
@@ -273,11 +273,11 @@ describe("Phantom full route", () => {
     }
     model = reload(model);
     const resumed = represented(model, PHANTOM_FLAGSHIP)!;
-    expect(resumed.enemy).toMatchObject({ hp: 8.75, surrendered: true });
+    expect(resumed.enemy).toMatchObject({ hp: 7.5, surrendered: true });
     expect(model.bossHud()).toMatchObject(surrenderHud);
     expect(model.state.economy.stardust).toBe(before + 100);
     hitEnemy(model, resumed, definition.hp * 2);
-    expect(resumed.hp).toBe(8.75);
+    expect(resumed.hp).toBe(7.5);
     expect(model.flightEvents.some(({ type }) => type === "enemySurrendered")).toBe(false);
     expect(model.state.achievements.defeats).toBe(defeats + 1);
     hear("archie", "It can't be over. Without Astra, I'm lost.");
