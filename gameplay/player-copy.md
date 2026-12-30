@@ -1196,11 +1196,11 @@ At the party, by opening answer:
 
 Closing in Ada's room, by resolution answer:
 
-| Answer              | Line                                                                                                                                                            |
-| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Race Sam.           | "That night, Ada tells Astra, 'We jumped in every puddle in the garden. We went back and did the big one twice because Mom wanted a turn. I had the best day.'" |
-| Dance with Grandma. | "That night, Ada tells Astra, 'Grandma spun me right off my feet. Then it was my turn. We nearly knocked Dad over. I had the best day.'"                        |
-| Plain               | "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells Astra, 'Not one thing went the way I planned. I had the best day.'"          |
+| Answer              | Line                                                                                                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Race Sam.           | "That night, Ada tells Astra, 'Not one thing went the way I planned. We did the biggest puddle twice, because Mom wanted a turn. I had the best day.'"        |
+| Dance with Grandma. | "That night, Ada tells Astra, 'Not one thing went the way I planned. Grandma spun me right off my feet, and we nearly knocked Dad over. I had the best day.'" |
+| Plain               | "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells Astra, 'Not one thing went the way I planned. I had the best day.'"        |
 
 Then, for every answer:
 
