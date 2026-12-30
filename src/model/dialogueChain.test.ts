@@ -48,7 +48,7 @@ describe("space dialogue panels", () => {
     ]);
   });
 
-  it("shows the regular visitor, the narration of the docking, then the miner's thanks", () => {
+  it("shows the regular visitor, the narration of the docking, then the miner's thanks and the gift", () => {
     expect(walk(2, "approach")).toEqual([
       [
         "Regular visitor",
@@ -59,6 +59,10 @@ describe("space dialogue panels", () => {
         "With the others alongside, the miner flies in, docks and unloads.",
       ],
       ["Miner", "Thank you for staying. See you next trip."],
+      [
+        "Station",
+        "This came in with a load of ore, Ada. None of us can read it. Take it. You made this a better place to dock.",
+      ],
     ]);
   });
 

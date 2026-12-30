@@ -186,7 +186,7 @@ describe("story quest facts", () => {
         description: CONTENT.labels.questHomeUnlockDetail,
       });
       expect(details(true)).not.toHaveProperty("destination");
-      expect(details(false)).not.toHaveProperty("description");
+      expect(details(false) ?? {}).not.toHaveProperty("description");
     }
   });
 

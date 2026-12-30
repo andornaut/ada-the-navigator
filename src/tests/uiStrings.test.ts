@@ -51,7 +51,7 @@ describe("collectUiStrings", () => {
     const sources = new Set(strings.map(({ source }) => source));
     expect(strings).toContainEqual(
       expect.objectContaining({
-        source: "src/data/content.ts",
+        source: "src/data/labels.ts",
         text: expect.stringContaining("’"),
       }),
     );

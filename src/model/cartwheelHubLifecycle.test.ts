@@ -188,6 +188,7 @@ it("resolved board fixtures configured before launch have a loaded hub without a
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
   Object.assign(model.state.progress[2], {
+    holodisk: true,
     introduced: true,
     known: ["hub"],
     opened: true,
