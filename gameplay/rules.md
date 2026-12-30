@@ -1888,8 +1888,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. For its whole beam time, Ada's Phaser beam runs from her
   ship's current nose to its fire-time endpoint, including across the
-  world seam. An enemy's Phaser beam runs from its current firing muzzle along the
-  heading of its aim line, at its fire-time length. The line that hits is always the
+  world seam. An enemy's Phaser beam stays where it was fired: from the muzzle's
+  position at that moment, along the heading of its aim line, at its fire-time length. It does not move with the ship. The line that hits is always the
   line drawn. Enemy shots leave from the drawn muzzle of the gun's
   current aim frame wherever the art defines muzzles, and from the model's fire
   origin otherwise; shot direction always follows the continuous aim. A
