@@ -1074,7 +1074,8 @@ relay stays discovered once revealed.
 
 ### Galaxy five, Cartwheel: mining hub
 
-Ada notices another child, Sam, being bullied at school. No reason is needed to explain
+Classmates keep telling Sam that their game at school is full, then let Ada in, and she
+takes the spot without thinking. She realizes it and makes it right. No reason is needed to explain
 why that child is targeted. Ada and other children choose inclusion, visible
 support and refusal to normalize bullying. Do not resolve this by a duel.
 
