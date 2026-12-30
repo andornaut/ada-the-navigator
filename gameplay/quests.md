@@ -1444,7 +1444,8 @@ story objective is its first, "Explore the galaxy", Quest details and the map's
 objective line use the galaxy's [opening clue](#opening-clues) with no route. Sunflower's step "Beat
 Hammer" uses `questHammerDetail`. Cartwheel's step "Beat
 the Outrigger Carrier" uses `questCarrierDetail`, and "Ask the regulars to
-approach together" uses `questRegularsDetail`. The last step in
+approach together" uses `questRegularsDetail`. Andromeda's step "Help the two lost ships get home" uses
+`questLampsDetail` while a [lamp lane](rules.md#lamp-lanes) is under way. The last step in
 every galaxy, "Go home to Earth when ready", uses `questHomeUnlockDetail` while
 the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 
@@ -1456,6 +1457,7 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questHammerDetail`     | Hammer blocks the way to the workshop. Beat it to bring the parts in.                |
 | `questCarrierDetail`    | A drone carrier holds an ore field. Beat it before Mica and the others fly in.       |
 | `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
+| `questLampsDetail`      | Fly close to each dark lamp to light it. The lost ship follows the lamps home.       |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |
 | `questHomeUnlockDetail` | Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.  |
 

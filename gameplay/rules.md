@@ -994,8 +994,8 @@ gone dark and ships keep getting lost. The frightened settlers blame Archie's dr
 clipped the beacon during a rushed delivery and was too scared to say. He also
 found a strange disc in the wreckage, Astra's holodisk, and has kept it as a
 treasure. Ada does not tell on him: she offers to go with him while he tells the
-settlers. He owns up and the settlers' fear eases. Ada helps two ships that lost their
-way find home, then she and Pip gather the parts to relight the beacon. Pip then hands Ada the holodisk himself.
+settlers. He owns up and the settlers' fear eases. Ada finds two ships that lost their
+way and lights the lamps that lead them home, then she and Pip gather the parts to relight the beacon. Pip then hands Ada the holodisk himself.
 
 Objectives: explore; check the dark guide beacon; talk with Pip; go with
 Pip to the settlers; help the two lost ships get home; meet Pip at the settlement for beacon parts; bring beacon parts to the dark beacon, where Pip hands
@@ -1038,12 +1038,52 @@ Pip owning up starts the search for two lost ships, one after the other:
   with its fighters holds the first ship, and [Broad Wing](#captain-redact) the second. Talk opens once
   the ship's guard is destroyed.
 - A lost ship is a story ship: it waits in place, shots pass through it and it
-  never fights. After its talk it flies off home and is gone for good.
-- Pip waits at the settlers' station meanwhile. After the second talk he calls Ada and
+  never fights. After its talk it follows its [lamp lane](#lamp-lanes) home and is gone for good.
+- Pip waits at the settlers' station meanwhile. Once the second ship is home he calls Ada and
   flies to the settlement, where she meets him for the parts.
 - The positions, and a ship already helped, stay the same across flights and reloads.
   Restart draws again. A save in which Pip has already owned up, without these
   positions, skips the lost ships and continues with the parts.
+
+#### Lamp lanes
+
+Andromeda's own mechanic is lighting the way. The small lamps between the settlements went dark
+with the beacon, and a lost ship flies only from one lit lamp to the next. Each lost ship has a lane
+of dark lamps from its place to the nearest settlement or settlers' station.
+
+- **Lighting:** a lamp lights when Ada comes within the lighting distance below. There is no button.
+  The lamps light in order, and the next dark one is the quest's destination on the map
+  ([Marker eligibility](quests.md#marker-eligibility)). A later lamp stays dark until its turn.
+- **The lost ship:** it sets out when the first lamp lights, by the
+  [friendly flight rules](ships.md#friendly-flight). It flies to the newest lit lamp and waits there. Ada
+  never has to wait for it, and nothing can hurt it.
+- **Safe light:** a lit lamp lights the ground around it. No enemy enters the light, and Ada is
+  [protected](#protection) inside it until she fires, then again once she has held her fire for the
+  time below. It gives no protection while a boss's hull meter shows.
+- **Drones on the way:** one `swarm` pack of Andromeda's ordinary size waits at the lamp in the middle of
+  each lane. Ada can fight it or light the lamp and drive it out of the light. The lane never
+  needs it destroyed.
+- **Home:** lighting the last lamp counts the ship as helped. It flies on to the settlement and out of view.
+- **Kept:** lit lamps stay lit for good, across flights, reloads and an emergency jump. The ship then waits at
+  the newest one. Restart puts them out.
+- **Placement:** the lane follows from the ship's saved position, so it needs no draw of its own. Its
+  lamps bend to either side of the straight line in turn. A lamp takes the nearest clear place, away
+  from rocks, stations, other story places and the second ship's guard. The first
+  lamp is in view from the ship.
+- **Look:** a lamp is a small guide beacon, plainly dark or lit. Small solid marks on the
+  ground show the edge of its light, behind every play object. Nothing about it is see-through. It has no
+  Map entry of its own, no Scan and no hits.
+- **Earlier saves:** a ship already helped stays helped and has no lane. One still due gets its lane.
+
+| Value                                  | Setting                                                |
+| -------------------------------------- | ------------------------------------------------------ |
+| Lamps in a lane                        | 3 to 6, by the distance home, the last beside home     |
+| Distance between lamps                 | About 1000 world units, more only where six fall short |
+| First lamp from the ship               | 250 world units                                        |
+| Bend, to each side in turn             | Up to 300 world units                                  |
+| Lighting distance                      | 150 world units                                        |
+| Radius of the light                    | 320 world units                                        |
+| Holding fire before protection returns | 3 seconds                                              |
 
 #### Repaired lane
 
@@ -2288,7 +2328,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
 ### Protection
 
-Protection follows Ada's state, never a place. While Ada is protected, no enemy
+Protection follows Ada's state, never a place, but for Andromeda's lit lamps. While Ada is protected, no enemy
 can target her: enemies do not aim, fire or chase at her, and sight aggression
 does not latch. Enemy shots and collisions with enemies deal her no damage.
 
@@ -2317,6 +2357,7 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 - Scenery bumps and marked hazards also deal Ada no damage during the
   grace, so one rule covers every damage source. A rock she bumps still takes its
   own damage.
+- A lit lamp in Andromeda protects Ada inside its light until she fires ([Lamp lanes](#lamp-lanes)).
 - Everywhere else normal combat applies, near stations and destinations and in
   Needle's channels included. Enemies chase and fire up to the edge of a
   station's or destination's exclusion zone, and their shots cross it. Enemies
