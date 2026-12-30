@@ -343,6 +343,25 @@ describe("lifetime map coverage", () => {
 });
 
 describe("collections and helping", () => {
+  it("keeps counting after the unlock on exactly the entries whose count can pass its target", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.achievements.unlocked = ACHIEVEMENTS.map(({ id }) => id);
+    model.state.achievements.jobs = 10;
+    model.recordAchievement({ kind: "jobCompleted" });
+    expect(view(model, "Reliable Hand").progress).toEqual({ have: 11, need: 10 });
+    expect(model.achievements.filter(({ progress }) => progress).map(({ name }) => name)).toEqual([
+      "Stronghold Breaker",
+      "Cartographer",
+      "Port of Call",
+      "Reliable Hand",
+      "Back for More",
+      "Seasoned Pilot",
+      "Veteran Navigator",
+      "Still Flying",
+      "Master Miner",
+    ]);
+  });
+
   it("keeps the retired one-galaxy badge in a save without unlocking Cartographer", () => {
     const old = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE).saveDocument();
     old.achievements.unlocked = ["cartographer"];

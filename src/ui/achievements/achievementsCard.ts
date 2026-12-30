@@ -32,7 +32,7 @@ import {
 } from "./achievementsTree.ts";
 
 // The Achievements card (gameplay/quests.md "Achievements"), in Chibi's shape and spacing: every
-// entry in Gameplay's order, two columns of a badge beside the name, a locked counted entry's
+// entry in Gameplay's order, two columns of a badge beside the name, a counted entry's
 // count at the name's right end and the condition below; Previous, the page count and Next page
 // the list.
 // CLEANUP (added 2026-11-11): Art has not designed this card. It uses the shared card tokens and
@@ -184,6 +184,7 @@ ${UI_SCOPE} .ada-achievement-condition{
   font-size:${units(TYPE.body.size)};
   line-height:${units(TYPE.body.lineHeight)}
 }
+${UI_SCOPE} .ada-achievement[data-unlocked="true"] .ada-achievement-progress,
 ${UI_SCOPE} .ada-achievement[data-unlocked="true"] .ada-achievement-condition{
   color:${TEXT_TOKENS.supporting}
 }
@@ -206,10 +207,11 @@ function entryNode(
   name.textContent = entry.name;
   const count = document.createElement("span");
   count.className = "ada-achievement-progress";
-  if (!entry.unlocked && entry.progress) {
+  if (entry.progress) {
     const { have, need } = entry.progress;
-    count.textContent =
-      entry.id === "fullCircle"
+    count.textContent = entry.unlocked
+      ? String(have)
+      : entry.id === "fullCircle"
         ? fillNames(labels.mapped, { percent: String(have) })
         : fillNames(labels.progress, { have: String(have), need: String(need) });
   }

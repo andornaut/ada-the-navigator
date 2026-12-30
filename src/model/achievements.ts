@@ -34,7 +34,10 @@ export interface AchievementView {
   readonly condition: string;
   readonly id: string;
   readonly name: string;
-  /** A locked counted achievement's count; absent once unlocked or while its system is unbuilt. */
+  /**
+   * A counted achievement's count; absent while its system is unbuilt, and once unlocked unless
+   * the count can pass its target.
+   */
   readonly progress?: { readonly have: number; readonly need: number };
   readonly unlocked: boolean;
 }
@@ -468,6 +471,9 @@ export function achievementProgress(
   }
 }
 
+/** Whether a goal's count can grow past its target: a set number of an open-ended tally. */
+const passesTarget = (goal: AchievementGoal): boolean => "need" in goal && goal.kind !== "captain";
+
 export function achievementViews(
   totals: AchievementTotals,
   state: Readonly<AchievementState>,
@@ -479,7 +485,7 @@ export function achievementViews(
       condition,
       id,
       name,
-      ...(counted && !unlocked && progress.need > 0 && { progress }),
+      ...(counted && (!unlocked || passesTarget(goal)) && progress.need > 0 && { progress }),
       unlocked,
     };
   });

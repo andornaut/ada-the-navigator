@@ -515,19 +515,19 @@ it("audits completed Achievements entry reconciliation before refitting or movin
   f.card.dispose();
 });
 
-it("keeps one catalog summary across pages and uses only the applicable locked progress format", () => {
+it("keeps one catalog summary across pages and uses only the applicable progress format", () => {
   const { body, card, footer, next, previous } = setup();
   const formatted = entries(7);
   formatted[0] = { ...formatted[0]!, id: "fullCircle", progress: { have: 83, need: 100 } };
   formatted[1] = { ...formatted[1]!, id: "reliableHand", progress: { have: 3, need: 10 } };
-  formatted[2] = { ...formatted[2]!, progress: { have: 5, need: 5 }, unlocked: true };
+  formatted[2] = { ...formatted[2]!, progress: { have: 137, need: 100 }, unlocked: true };
   card.setEntries(formatted, 14);
   const summary = footer.querySelectorAll(".ada-achievement-summary")[0]!;
   expect(body.querySelectorAll(".ada-achievement-summary")).toHaveLength(0);
   expect(summary.textContent).toBe("14% unlocked");
   expect(
     body.querySelectorAll(".ada-achievement-progress").map((node) => node.textContent),
-  ).toEqual(["83% mapped", "3 of 10", "", "", "", ""]);
+  ).toEqual(["83% mapped", "3 of 10", "137", "", "", ""]);
   next.click();
   expect(footer.querySelectorAll(".ada-achievement-summary")[0]).toBe(summary);
   expect(summary.textContent).toBe("14% unlocked");
