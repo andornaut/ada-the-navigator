@@ -39,7 +39,7 @@ export function worldOreFieldInCell(
   return roll && oreFieldIn(grid, roll, cell);
 }
 
-const FIELD_ID = /^ore:(\d+),(\d+)$/u;
+const FIELD_ID = /^ore:(-?\d+),(-?\d+)$/u;
 
 export const isOreFieldId = (id: string): boolean => FIELD_ID.test(id);
 
