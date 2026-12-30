@@ -2233,8 +2233,24 @@ function checkPendingStory(content: GameContent, value: SavedRoot): boolean {
   return true;
 }
 
+/**
+ * Cartwheel's second ore goal was once 100: a save that Mica already waited in counts as having
+ * met today's goal, also when no Cartwheel flight is left to show Mica.
+ */
+function keepMicaReady(content: GameContent, { flight, progress }: GameSave): void {
+  const cartwheel = progress[2];
+  const ready =
+    flight?.galaxy === 2
+      ? flight.objects.some((object) => object.kind === "destination" && object.id === "miner")
+      : cartwheel.deposited >= 100;
+  if (cartwheel.stage === 2 && ready) {
+    cartwheel.deposited = Math.max(cartwheel.deposited, content.tuning.miningMilestones[1]);
+  }
+}
+
 /** Lowers values above tuning limits and converts superseded flight values, after validation. */
 function normalizeRestored(content: GameContent, restored: GameSave): void {
+  keepMicaReady(content, restored);
   // A value above a limit that tuning sets is lowered to it, so a tuning change keeps the save.
   restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
   const creditLimit = ECONOMY.shieldRecharge.capacityPerOre;

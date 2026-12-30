@@ -35,10 +35,19 @@ export function hubOreGift(
   return { amount: progress.questComplete ? 0 : Math.max(0, Math.min(flight.cargo, left)) };
 }
 
+/** The goal the story's pile counts to next, by the mining step the story is at. */
+function nextGoal(
+  content: GameContent,
+  { deposited, stage }: Pick<GalaxyProgress, "deposited" | "stage">,
+): number | undefined {
+  const step = stage <= 1 ? 0 : stage === 2 ? 1 : 2;
+  return content.tuning.miningMilestones.slice(step).find((ore) => ore > deposited);
+}
+
 /** Quartz's line before Ada gives ore. */
 export function hubOreAsk(
   content: GameContent,
-  { deposited, questComplete }: Pick<GalaxyProgress, "deposited" | "questComplete">,
+  progress: Pick<GalaxyProgress, "deposited" | "questComplete" | "stage">,
   gift: OreGift,
 ): string {
   if (gift.shipment !== undefined) {
@@ -47,19 +56,22 @@ export function hubOreAsk(
   if (gift.amount > 0) {
     return HUB_ORE_LINES.carrying;
   }
-  const goal = content.tuning.miningMilestones.find((ore) => ore > deposited);
-  return goal === undefined || questComplete
+  const goal = nextGoal(content, progress);
+  return goal === undefined || progress.questComplete
     ? HUB_ORE_LINES.enough
-    : fill(HUB_ORE_LINES.none, { left: goal - deposited });
+    : fill(HUB_ORE_LINES.none, { left: goal - progress.deposited });
 }
 
-/** Quartz's answer to ore given to the story's pile, by the milestone it was counting to. */
-export function hubOreThanks(content: GameContent, before: number, total: number): string {
-  const goals = content.tuning.miningMilestones;
-  const next = goals.find((ore) => ore > total);
-  return next === undefined || goals.some((ore) => ore > before && ore <= total)
+/** Quartz's answer to ore given to the story's pile, by the goal it was counting to. */
+export function hubOreThanks(
+  content: GameContent,
+  before: Pick<GalaxyProgress, "deposited" | "stage">,
+  total: number,
+): string {
+  const goal = nextGoal(content, before);
+  return goal === undefined || total >= goal
     ? fill(HUB_ORE_LINES.reached, { total })
-    : fill(HUB_ORE_LINES.more, { goal: next, total });
+    : fill(HUB_ORE_LINES.more, { goal, total });
 }
 
 export function hubOrePanel(text: string, amount: number): DialogueState {

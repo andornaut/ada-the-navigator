@@ -592,15 +592,15 @@ it("continues an unfinished legacy story at its next deposit without replaying e
   expect(progress).toMatchObject({ deposited: 20, questComplete: false, stage: 4 });
   expect(flight.storyScene).toEqual(legacy.state.flight!.storyScene);
   expect(modern.map!.quests.find(({ kind }) => kind === "story")).toMatchObject({
-    progress: "20 / 140",
+    progress: "20 / 200",
   });
-  flight.cargo = 119;
+  flight.cargo = 179;
   giveHubOreFixture(modern);
-  expect(progress).toMatchObject({ deposited: 139, questComplete: false, stage: 4 });
+  expect(progress).toMatchObject({ deposited: 199, questComplete: false, stage: 4 });
   expect(flight.storyScene?.id).toBe("blocked");
   flight.cargo = 1;
   giveHubOreFixture(modern);
-  expect(progress).toMatchObject({ deposited: 140, questComplete: true, stage: 5 });
+  expect(progress).toMatchObject({ deposited: 200, questComplete: true, stage: 5 });
   expect(flight.storyScene).toMatchObject({ id: "docking", lineDue: true });
 
   // The same legacy starting point completed at the old threshold keeps that completion.
@@ -618,17 +618,17 @@ it("continues an unfinished legacy story at its next deposit without replaying e
   expect(completed.state.flight?.storyScene).toEqual(oldFlight.storyScene);
 });
 
-it.each([false, true])("uses 140 deposited Ore and zero cargo (prior line due: %s)", (due) => {
+it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %s)", (due) => {
   let model = beginClaim();
   const flight = model.state.flight!;
   flyTo(
     model,
     flight.objects.find(({ id }) => id === "hub")!,
   );
-  flight.cargo = 40;
+  flight.cargo = 50;
   giveHubOreFixture(model);
   model.undock();
-  expect(model.state.progress[2]).toMatchObject({ deposited: 140, questComplete: false, stage: 3 });
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: false, stage: 3 });
   if (due) {
     // An earlier save can hold Ada's line back past the last ore.
     flight.storyScene!.lineDue = true;
@@ -638,7 +638,7 @@ it.each([false, true])("uses 140 deposited Ore and zero cargo (prior line due: %
   openVisitors(model);
   model = relaunch(CONTENT, model.save());
   expect(model.state.dialogue?.context).toBe("visitors");
-  expect(model.state.progress[2]).toMatchObject({ deposited: 140, questComplete: false, stage: 4 });
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: false, stage: 4 });
   expect(model.state.flight!.storyScene?.id).toBe("blocked");
 
   model.choose("continue");
@@ -650,7 +650,7 @@ it.each([false, true])("uses 140 deposited Ore and zero cargo (prior line due: %
     expect(resumed.storyScene).toMatchObject({ id: "blocked", lineDue: true });
     finishBlockedReaction(model);
   }
-  expect(model.state.progress[2]).toMatchObject({ deposited: 140, questComplete: true, stage: 5 });
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: true, stage: 5 });
   expect(resumed.storyScene).toMatchObject({
     approach: { fraction: 0, phase: "meet" },
     id: "docking",

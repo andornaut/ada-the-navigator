@@ -254,8 +254,8 @@ it("collects every nearby cargo piece above the former limit and the hub takes o
   completeCartwheelHubIntroductionFixture(model);
   expect(flight.cargo).toBe(1025);
   giveHubOreFixture(model);
-  expect(model.state.progress[2].deposited).toBe(140);
-  expect(flight.cargo).toBe(885);
+  expect(model.state.progress[2].deposited).toBe(200);
+  expect(flight.cargo).toBe(825);
 });
 
 describe("ammunition", () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { HUB_ORE_LINES } from "../data/conversations.ts";
+import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   completeCartwheelHubIntroductionFixture,
@@ -17,11 +18,15 @@ import type { DialogueState, GalaxyProgress } from "./types.ts";
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 /** Ada docked at the hub, its welcome read on an earlier visit. */
-function atHub(cargo: number, progress: Partial<GalaxyProgress> = {}) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+function atHub(
+  cargo: number,
+  progress: Partial<GalaxyProgress> = {},
+  content: GameContent = CONTENT,
+) {
+  const model = new GameModel(content, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
   model.startGalaxy(2);
-  visitCartwheelHubFixture(CONTENT, model);
+  visitCartwheelHubFixture(content, model);
   completeCartwheelHubIntroductionFixture(model);
   const flight = model.state.flight!;
   Object.assign(model.state.progress[2], progress);
@@ -38,11 +43,11 @@ const shown = (model: GameModel) => {
 
 describe("Quartz's talk about ore", () => {
   it.each([
-    [0, 0, [fill(HUB_ORE_LINES.none, { left: 60 })]],
-    [0, 75, [fill(HUB_ORE_LINES.none, { left: 25 })]],
-    [300, 0, [HUB_ORE_LINES.carrying, "Give 140 ore"]],
-    [300, 130, [HUB_ORE_LINES.carrying, "Give 10 ore"]],
-    [300, 140, [HUB_ORE_LINES.enough]],
+    [0, 0, [fill(HUB_ORE_LINES.none, { left: 150 })]],
+    [0, 75, [fill(HUB_ORE_LINES.none, { left: 75 })]],
+    [300, 0, [HUB_ORE_LINES.carrying, "Give 200 ore"]],
+    [300, 190, [HUB_ORE_LINES.carrying, "Give 10 ore"]],
+    [300, 200, [HUB_ORE_LINES.enough]],
     [300, 700, [HUB_ORE_LINES.enough]],
   ])("with %i ore aboard and %i given", (cargo, deposited, expected) => {
     const { model } = atHub(cargo, { deposited, stage: 2 });
@@ -52,19 +57,19 @@ describe("Quartz's talk about ore", () => {
   it("answers with the total, keeps the rest aboard and Ada docked", () => {
     const { flight, model, progress } = atHub(45);
     giveHubOreFixture(model);
-    expect(shown(model)).toEqual([fill(HUB_ORE_LINES.more, { goal: 60, total: 45 })]);
-    flight.cargo = 200;
-    expect(shown(model)).toEqual([HUB_ORE_LINES.carrying, "Give 95 ore"]);
+    expect(shown(model)).toEqual([fill(HUB_ORE_LINES.more, { goal: 100, total: 45 })]);
+    flight.cargo = 260;
+    expect(shown(model)).toEqual([HUB_ORE_LINES.carrying, "Give 155 ore"]);
     giveHubOreFixture(model);
-    expect(shown(model)).toEqual([fill(HUB_ORE_LINES.reached, { total: 140 })]);
-    expect([flight.cargo, progress.deposited]).toEqual([105, 140]);
+    expect(shown(model)).toEqual([fill(HUB_ORE_LINES.reached, { total: 200 })]);
+    expect([flight.cargo, progress.deposited]).toEqual([105, 200]);
     expect(model.state.docked).toBe("hub");
     model.closeStationTalk();
     expect(shown(model)).toEqual([HUB_ORE_LINES.enough]);
   });
 
   it("starts a reached milestone's scene once Ada undocks", () => {
-    const { flight, model } = atHub(60);
+    const { flight, model } = atHub(100);
     giveHubOreFixture(model);
     const { at } = flight.storyScene!;
     model.step(5, idle);
@@ -108,6 +113,36 @@ describe("Quartz's talk about ore", () => {
       }
     }
     expect([...heard].filter((line) => line.startsWith("We gave the hub"))).toEqual([]);
+  });
+});
+
+describe("a save from the earlier goals of 60, 100 and 140 ore", () => {
+  const EARLIER = {
+    ...CONTENT,
+    tuning: { ...CONTENT.tuning, miningMilestones: [60, 100, 140] as const },
+  };
+
+  it.each([
+    [60, 60],
+    [99, 99],
+    [100, 150],
+    [140, 150],
+  ])("keeps the story step of %i ore given, as %i", (given, kept) => {
+    const { model } = atHub(given, {}, EARLIER);
+    giveHubOreFixture(model);
+    model.undock();
+    const loaded = relaunch(CONTENT, model.save());
+    expect(loaded.state.progress[2]).toMatchObject({ deposited: kept, stage: 2 });
+    expect(loaded.state.flight!.storyScene).toMatchObject({ id: "blocked", lineDue: true });
+    expect(loaded.state.flight!.objects.some(({ id }) => id === "miner")).toBe(given >= 100);
+  });
+
+  it("does not hand a save under today's goals its second one", () => {
+    const { model } = atHub(120);
+    giveHubOreFixture(model);
+    model.undock();
+    const loaded = relaunch(CONTENT, model.save());
+    expect(loaded.state.progress[2]).toMatchObject({ deposited: 120, stage: 2 });
   });
 });
 
@@ -169,6 +204,6 @@ it.each(["open", "docked", "suspended"] as const)(
       loaded.interact();
     }
     expect(loaded.state.docked).toBe("hub");
-    expect(shown(loaded)).toEqual([fill(HUB_ORE_LINES.none, { left: 55 })]);
+    expect(shown(loaded)).toEqual([fill(HUB_ORE_LINES.none, { left: 95 })]);
   },
 );

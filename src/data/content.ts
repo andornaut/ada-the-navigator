@@ -413,7 +413,7 @@ export const CONTENT: GameContent = {
     hazardDamage: 1,
     introFreshDistance: 10800,
     minSpeedFraction: 0.04,
-    miningMilestones: [60, 100, 140],
+    miningMilestones: [100, 150, 200],
     physics: SHIP_PHYSICS.ada,
     shieldFillSeconds: 20,
     shieldMax: 10,

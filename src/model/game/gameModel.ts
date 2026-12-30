@@ -4240,10 +4240,10 @@ export class GameModel {
     flight.cargo -= amount;
     let text: string;
     if (shipment === undefined) {
-      const before = this.current.deposited;
+      const { deposited, stage } = this.current;
       this.current.deposited += amount;
       this.reachOreMilestones(flight);
-      text = hubOreThanks(this.content, before, this.current.deposited);
+      text = hubOreThanks(this.content, { deposited, stage }, this.current.deposited);
     } else {
       if (this.visit) {
         this.visit.shipped += shipment;
