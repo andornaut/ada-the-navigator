@@ -1065,6 +1065,9 @@ flight never take ore, and the hub has no Deposit action in flight.
 - **Amount:** all of Ada's ore, but never more than the last story milestone still needs. She keeps
   the rest for her shield. For a [mining contract](quests.md#repeatable-activities) it is the whole
   shipment, and the button shows only while she carries that much.
+- **Optional:** Ada can read the whole conversation, leave the button alone and undock with all her ore. Next,
+  Done, Skip, Close, Back, changing tabs and Undock never give ore, nothing asks her to confirm leaving with it, and
+  the button is there again on the next visit.
 - **Then:** Quartz answers with the new total ([lines](player-copy.md#giving-ore-party-quartz)), and Ada stays docked. The story scene of a
   reached milestone starts once she undocks.
 - **After undocking:** the [leaving line](quests.md#leaving-lines) and the minus at the ore
