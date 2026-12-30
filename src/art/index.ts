@@ -96,6 +96,7 @@ export {
   EDGE_MARKER_DEPTH,
   effectBox,
   HIT_FLASH_DEPTH,
+  ORE_FIELD_DEPTH,
   overlaps,
   TOW_DEPTH,
   TOW_LINE_DEPTH,
@@ -164,7 +165,17 @@ export {
   ringDart,
   ringEmission,
 } from "./enemyWeaponsArt.ts";
-export type { FeatureArt, FeatureFrame, FeaturePart, PartPlan, ScatterArt } from "./featureMesh.ts";
+export {
+  type FeatureArt,
+  type FeatureFrame,
+  type FeaturePart,
+  type FeatureView,
+  inView,
+  type PartPlan,
+  type ScatterArt,
+  screenX,
+  screenY,
+} from "./featureMesh.ts";
 export {
   applyHitShake,
   type CameraShake,
@@ -176,6 +187,7 @@ export {
   ModelFeedback,
   TELEPORT_DISTANCE,
 } from "./feedback.ts";
+export { dressField, type DressingRock, rockBox } from "./fieldDressing.ts";
 export {
   FORWARD_FLIGHT_KEY,
   FORWARD_FLIGHT_PATH,
@@ -217,6 +229,14 @@ export {
   readLightGalaxies,
   thresholdSilhouette,
 } from "./lightField.ts";
+export {
+  type DustFrame,
+  type DustPart,
+  dustPart,
+  dustTexture,
+  type OreDustArt,
+  readOreDust,
+} from "./oreDust.ts";
 export {
   type AllyJump,
   type AllyJumpStep,

@@ -5,6 +5,7 @@ export { rollAsteroidLoot } from "./asteroidLoot.ts";
 export { ASTEROID_SHAPES, drawnSilhouette, rockFrame, scenerySilhouette } from "./asteroids.ts";
 export { galaxyRoute, newGameState } from "./campaignState.ts";
 export { validCartwheelApproach } from "./cartwheel/approach/index.ts";
+export { drawnOreFields, oreFieldHasRock, oreFieldMinedOut } from "./cartwheel/fields/index.ts";
 export { chartingDashesNear } from "./chartingLine.ts";
 export { chartsQuestId } from "./chartSales.ts";
 export { type ChunkCache, planChunkCaches } from "./chunkCaches.ts";
@@ -116,7 +117,7 @@ export {
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";
 export { nosePoint, SHIP_NOSE, shipHeading, shipSilhouette } from "./nose.ts";
-export { ORE_FIELD_ROLE, oreFieldOfRock, worldOreFieldsNear } from "./oreFields.ts";
+export { ORE_FIELD_ROLE, type OreField, oreFieldOfRock, worldOreFieldsNear } from "./oreFields.ts";
 export { type PennyMarker } from "./pennyMarkers.ts";
 export { discoveryCacheReach, orePickupFrameSize, stardustPickupFrameSize } from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";

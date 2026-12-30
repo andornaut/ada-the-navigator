@@ -26,6 +26,8 @@ export interface OreField extends Vec {
     asteroid: string;
     spinStart: number;
   })[];
+  /** The angle its layout is turned about its centre, in radians. */
+  turn: number;
   /** Recomputed from the placement cell; not stored in flight or save state. */
   variantId: string;
 }
@@ -67,7 +69,8 @@ export function oreFieldIn(grid: WorldGrid, roll: CellRoll, cell: Vec): OreField
   const angle = roll(0x3c6e) * Math.PI * 2;
   const reach = diameter / 2 + guardGap;
   const platformSite = { x: x + Math.cos(angle) * reach, y: y + Math.sin(angle) * reach };
-  return { id: `ore:${cell.x},${cell.y}`, platformSite, rocks, variantId: variant.id, x, y };
+  const id = `ore:${cell.x},${cell.y}`;
+  return { id, platformSite, rocks, turn, variantId: variant.id, x, y };
 }
 
 const fixedDistance = (context: WorldCellContext, a: Vec, b: Vec): number =>

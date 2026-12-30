@@ -1,4 +1,10 @@
-import { asRecord, isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+import {
+  asRecord,
+  isFiniteNumber,
+  isFinitePair,
+  isHexColour,
+  isPositive,
+} from "@andornaut/game-kit/runtime/json";
 
 import ORE_FIELD from "../../public/art/cartwheel/ore-field.json" with { type: "json" };
 import { ASTEROID_ART } from "./asteroidCatalog.ts";
@@ -128,6 +134,50 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
   }
   return { count, gap, radius, variants };
 }
+
+/** A range from its least to its greatest value. */
+type Span = readonly [number, number];
+
+/** The scenery rocks round an ore field (art/cartwheel-props.md "Dressing rocks"). */
+export interface OreFieldDressing {
+  readonly far: { readonly count: Span; readonly width: Span };
+  readonly near: {
+    readonly count: Span;
+    /** World units from the field's centre. */
+    readonly ring: Span;
+    readonly tint: string;
+    readonly width: Span;
+  };
+  /** World units from the field's centre that hold every rock. */
+  readonly radius: number;
+}
+
+/** Art's scenery rules, `dressing` in ore-field.json. */
+export function readOreFieldDressing(value: unknown): OreFieldDressing {
+  const dressing = asRecord(asRecord(value)?.dressing);
+  const far = asRecord(dressing?.far);
+  const near = asRecord(dressing?.near);
+  const span = (entry: unknown): entry is Span =>
+    isFinitePair(entry) && entry[0] > 0 && entry[0] <= entry[1];
+  if (
+    !isPositive(dressing?.radius) ||
+    !span(far?.count) ||
+    !span(far.width) ||
+    !span(near?.count) ||
+    !span(near.ring) ||
+    !span(near.width) ||
+    !isHexColour(near.tint)
+  ) {
+    throw new Error("ore-field.json: its dressing does not read");
+  }
+  return {
+    far: { count: far.count, width: far.width },
+    near: { count: near.count, ring: near.ring, tint: near.tint, width: near.width },
+    radius: dressing.radius,
+  };
+}
+
+export const ORE_FIELD_DRESSING = readOreFieldDressing(ORE_FIELD);
 
 export const ORE_FIELD_LAYOUTS = readOreFieldLayouts(ORE_FIELD);
 

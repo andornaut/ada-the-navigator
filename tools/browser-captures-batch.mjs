@@ -164,6 +164,10 @@ const { materializeHostileStationRegion } = await import(
 const { FINAL_UPGRADE_LEVEL } = await import(
   new URL("../src/data/upgradeLevels.ts", import.meta.url)
 );
+const { dressField } = await import(new URL("../src/art/index.ts", import.meta.url));
+const { ORE_FIELD_DRESSING } = await import(
+  new URL("../src/data/oreFieldLayouts.ts", import.meta.url)
+);
 const { recordFlownPath } = await import(new URL("../src/model/explored.ts", import.meta.url));
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
 
@@ -7963,14 +7967,13 @@ export function batchCaptures(ctx) {
     };
   }
 
-  // An ore field tracked in view, then with every rock destroyed (gameplay/rules.md "Ore field
-  // labels").
-  async function oreFieldLabels() {
+  /** Cartwheel's ore field nearest the start with its rocks loaded, and Ada `offset` from it. */
+  function atOreField(offset) {
     const model = flightModel(2);
     const { flight } = model.state;
     const [field] = worldOreFieldsNear(flightWorldContext(flight), 2, 12000, flight.player);
     const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
-    flight.player = { x: field.x - 120, y: field.y + 120 };
+    flight.player = { x: field.x + offset.x, y: field.y + offset.y };
     flight.chunks.push(worldCellKey(grid, worldCellAt(grid, field)));
     flight.objects = field.rocks.map((rock, index) => ({
       ...rock,
@@ -7981,11 +7984,50 @@ export function batchCaptures(ctx) {
       radius: ASTEROID_ART.asteroids.find(({ id }) => id === rock.asteroid)?.radius ?? 20,
       role: ORE_FIELD_ROLE,
     }));
+    return { field, flight, model };
+  }
+
+  // An ore field tracked in view, then with every rock destroyed (gameplay/rules.md "Ore field
+  // labels").
+  async function oreFieldLabels() {
+    const { field, flight, model } = atOreField({ x: -120, y: 120 });
     model.state.progress[2].markerKnowledge = { [field.id]: "identified" };
     flight.track = { id: field.id, kind: "point" };
     await still("ore-field-open", model);
     flight.objects = flight.objects.filter((object) => oreFieldOfRock(object) !== field.id);
     await still("ore-field-mined-out", model);
+  }
+
+  // The dust and scenery rocks round an ore field (art/cartwheel-props.md "Ore dust", "Dressing
+  // rocks"): the field with every rock and mined out, from its middle and from its first near rock.
+  async function oreFieldDust() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const middle = { x: -120, y: 120 };
+    const { field, flight } = atOreField(middle);
+    const seed = flight.layoutSeed ?? flight.seed;
+    const [near] = dressField(ASTEROID_ART, ORE_FIELD_DRESSING, seed, field).near;
+    assert.ok(near, "The field has a near rock");
+    const edge = toWorld({ x: near.x - 90, y: near.y - 40 });
+    await inTurn(
+      Object.entries({ edge, middle }).flatMap(([place, offset]) =>
+        ["full", "mined-out"].flatMap((state) =>
+          views.map((view) => ({ ...view, offset, place, state })),
+        ),
+      ),
+      async ({ insets, offset, place, state, viewport }) => {
+        const at = atOreField(offset);
+        withoutEnemies(at.flight);
+        if (state === "mined-out") {
+          at.flight.objects = [];
+        }
+        const file = `ore-field-dust-${place}-${state}-${sizeName(insets, viewport)}`;
+        await open(canonical(at.model, file), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.frames(file);
+      },
+    );
   }
 
   // The charting line, with Ada crossing it in each galaxy.
@@ -11409,6 +11451,7 @@ export function batchCaptures(ctx) {
     "boss-moves-reduced": bossMoves(true),
     markers,
     needle,
+    "ore-field-dust": oreFieldDust,
     "ore-field-labels": oreFieldLabels,
     palette: () => palette({ insets: false, viewport: { height: 360, width: 720 } }),
     "palette-notch": () => palette(NOTCH_INSET_VIEW),

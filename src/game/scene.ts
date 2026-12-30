@@ -257,6 +257,7 @@ import { coverShip, endJump, jumpScene, setJumpView, spaceJumpScene } from "./sc
 import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
+import { drawOreFields, hideOreFields, newOreFieldScenery } from "./sceneOreFields.ts";
 import {
   flushScene,
   observeFeedback,
@@ -452,6 +453,8 @@ export class GameScene extends Scene {
   // Each galaxy's trail data once loaded, and the trail built for the flight's place.
   trailArt = new Map<FeatureName, LoadedTrail>();
   featureTrails = new Map<FeatureName, FeatureTrail>();
+  // The dust and scenery rocks of Cartwheel's ore fields near Ada.
+  oreFields = newOreFieldScenery();
   stardustArt: StardustArt<Asset> | undefined;
   cacheArt: CacheArt<Asset> | undefined;
   holodiskArt: LoopArt<Asset> | undefined;
@@ -929,6 +932,7 @@ export class GameScene extends Scene {
       this.plateInk = null;
       this.streakInk = null;
       this.featureTrails.clear();
+      this.oreFields = newOreFieldScenery();
       this.backdropSprites.clear();
       this.craftJets.clear();
       this.backdropItems.clear();
@@ -1556,6 +1560,7 @@ export class GameScene extends Scene {
     for (const { mesh } of this.featureTrails.values()) {
       mesh.setVisible(false);
     }
+    hideOreFields(this);
     for (const group of this.salvagedGroups.values()) {
       group.setVisible(false);
     }
@@ -1612,6 +1617,7 @@ export class GameScene extends Scene {
     loadGalaxyArt(this, flight.galaxy);
     loadProjectAllies(this);
     drawFeatureTrails(this, flight);
+    drawOreFields(this, flight);
     drawCurrents(this, flight);
     drawChartingLine(this, flight);
     drawWhirlpoolProjects(this, flight);

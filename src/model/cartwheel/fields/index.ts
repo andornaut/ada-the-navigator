@@ -19,19 +19,35 @@ import {
   worldDistance,
 } from "../../world/index.ts";
 
-/** Whether a field is a place of its own: it loads where it is and Captain Claim does not hold it. */
-function openField(field: OreField, flight: FlightState, progress: GalaxyProgress): boolean {
-  const { claim } = progress;
+/** Whether a field loads where it is: clear of the hub, the stations and the jump arrivals. */
+function fieldLoads(field: OreField, flight: FlightState): boolean {
   const hub = flight.world.notables[HUB_STATION];
   return (
-    !(claim && claim.phase !== "resolved" && claim.fieldId === field.id) &&
     !(
       hub &&
       worldDistance(flightWorldContext(flight), hub, field) <
         ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2
-    ) &&
-    oreFieldClear(field, flight)
+    ) && oreFieldClear(field, flight)
   );
+}
+
+/** Whether a field is a place of its own: it loads where it is and Captain Claim does not hold it. */
+function openField(field: OreField, flight: FlightState, progress: GalaxyProgress): boolean {
+  const { claim } = progress;
+  return (
+    !(claim && claim.phase !== "resolved" && claim.fieldId === field.id) &&
+    fieldLoads(field, flight)
+  );
+}
+
+/** The ore fields within `radius` of Ada to draw scenery round, the one Captain Claim holds too. */
+export function drawnOreFields(flight: FlightState, radius: number): OreField[] {
+  return worldOreFieldsNear(
+    flightWorldContext(flight),
+    flight.galaxy,
+    radius,
+    flight.player,
+  ).filter((field) => fieldLoads(field, flight));
 }
 
 /** The ore field with `id`, a point of interest (gameplay/rules.md "Ore field labels"). */
@@ -61,6 +77,10 @@ export function oreFieldPlacesNear(
   ).filter((field) => unknown(field.id) && openField(field, flight, progress));
 }
 
+/** Whether a rock of the field stands. */
+export const oreFieldHasRock = (flight: FlightState, id: string): boolean =>
+  flight.objects.some((object) => object.hp > 0 && oreFieldOfRock(object) === id);
+
 /** Whether a loaded field has no rock left. Its rocks return when it loads again. */
 export function oreFieldMinedOut(
   content: GameContent,
@@ -70,7 +90,7 @@ export function oreFieldMinedOut(
   const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
   return (
     flight.chunks.includes(worldCellKey(grid, worldCellAt(grid, field))) &&
-    !flight.objects.some((object) => object.hp > 0 && oreFieldOfRock(object) === field.id)
+    !oreFieldHasRock(flight, field.id)
   );
 }
 

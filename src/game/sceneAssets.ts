@@ -943,6 +943,7 @@ function* galaxyPieces(
     for (const [key, path] of [
       [galaxyTowKey(galaxy), manifest.tow],
       ["cartwheel-debris", manifest.links.cartwheelDebris],
+      ["ore-dust", manifest.links.oreDust],
       ["seed-drift", manifest.links.seedDrift],
       ["smoke", manifest.links.smoke],
       ["spent-rocks", manifest.links.spentRocks],

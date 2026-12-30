@@ -4,8 +4,11 @@ import { playDepth } from "../art/asteroidArt.ts";
 import {
   ADA_DEPTH,
   ADA_LAYERS,
+  BACKDROP_DEPTH,
+  backdropRockDepth,
   EDGE_MARKER_DEPTH,
   effectBox,
+  ORE_FIELD_DEPTH,
   overlaps,
   TOW_DEPTH,
 } from "../art/drawOrder.ts";
@@ -18,6 +21,7 @@ import {
 } from "../art/weaponEffects.ts";
 import { SCREEN } from "../data/screen.ts";
 import { nosePoint, shipSilhouette } from "../model/nose.ts";
+import { TRAIL_DEPTH } from "./sceneShared.ts";
 
 // The frontmost a play object draws: the last pivot playDepth sorts, with a heavy's parts and
 // lifts stacked on it.
@@ -43,6 +47,17 @@ describe("Ada's band", () => {
     // The destruction flash draws at 4.
     expect(EDGE_MARKER_DEPTH).toBeGreaterThan(4);
   });
+});
+
+it("draws an ore field's far rocks, then its dust, over the backdrop, and near rocks over Ada", () => {
+  const { dust, farRocks, nearRocks } = ORE_FIELD_DEPTH;
+  // Up to 18 far and 5 near rocks, 1e-5 apart.
+  const spread = 23e-5;
+  expect(farRocks).toBeGreaterThan(backdropRockDepth(BACKDROP_DEPTH.rocks, 1e9));
+  expect(dust).toBeGreaterThan(farRocks + spread);
+  expect(dust).toBeLessThan(TRAIL_DEPTH);
+  expect(nearRocks).toBeGreaterThan(ADA_DEPTH + ADA_HIGHEST);
+  expect(nearRocks + spread).toBeLessThan(INDICATORS);
 });
 
 describe("Ada's own shots leaving her nose", () => {

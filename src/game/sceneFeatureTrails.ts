@@ -3,7 +3,14 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { GameObjects } from "phaser";
 
-import type { FeatureArt, FeatureFrame, FeaturePart, PartPlan, ScatterArt } from "../art/index.ts";
+import type {
+  FeatureArt,
+  FeatureFrame,
+  FeaturePart,
+  FeatureView,
+  PartPlan,
+  ScatterArt,
+} from "../art/index.ts";
 import { type FeatureName, GALAXY_FEATURES, TRAIL_RULES } from "../data/featureTrails.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -141,10 +148,25 @@ export function drawFeatureTrails(scene: TrailContext, flight: FlightState): voi
   }
 }
 
-function drawTrail(scene: TrailContext, flight: FlightState, trail: FeatureTrail): void {
-  // What the camera shows, grown past a hit shake's reach, as the dust specks take it.
+/**
+ * Sets `view` to what the camera shows about a point drawn at `sx` and `sy`, grown past a hit shake's
+ * reach, as the dust specks take it.
+ */
+export function viewAbout(
+  scene: Pick<GameScene, "cameras" | "scale">,
+  sx: number,
+  sy: number,
+  view: { -readonly [Side in keyof FeatureView]: FeatureView[Side] },
+): void {
   const camera = scene.cameras.main;
   const margin = HIT_SHAKE.offset / (camera.zoom * scene.scale.zoom);
+  view.left = camera.scrollX - margin - sx;
+  view.right = view.left + camera.width / camera.zoom + 2 * margin;
+  view.top = camera.scrollY - margin - sy;
+  view.bottom = view.top + camera.height / camera.zoom + 2 * margin;
+}
+
+function drawTrail(scene: TrailContext, flight: FlightState, trail: FeatureTrail): void {
   const { player } = flight;
   const world = flightWorldContext(flight);
   frame.seconds = scene.reducedMotion ? 0 : flight.time;
@@ -154,10 +176,7 @@ function drawTrail(scene: TrailContext, flight: FlightState, trail: FeatureTrail
     // The scene's projection, applied inline so a frame allocates no points.
     const sx = SCREEN.width / 2 + x - y;
     const sy = SCREEN.height / 2 + (x + y) / 2;
-    frame.left = camera.scrollX - margin - sx;
-    frame.right = frame.left + camera.width / camera.zoom + 2 * margin;
-    frame.top = camera.scrollY - margin - sy;
-    frame.bottom = frame.top + camera.height / camera.zoom + 2 * margin;
+    viewAbout(scene, sx, sy, frame);
     if (
       frame.left > part.reach * Math.SQRT2 ||
       frame.right < -part.reach * Math.SQRT2 ||

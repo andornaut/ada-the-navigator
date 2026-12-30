@@ -135,6 +135,13 @@ export const BACKDROP_DEPTH = {
   streaks: -2.2,
 } as const;
 
+/**
+ * An ore field's scenery (art/cartwheel-props.md "Dressing rocks", "Ore dust"), fixed in the world:
+ * the far rocks over the backdrop rocks' band, the dust over them and under all else on the field,
+ * and the near rocks over every play object and Ada, under the shots and indicators (3).
+ */
+export const ORE_FIELD_DEPTH = { dust: -0.77, farRocks: -0.79, nearRocks: 2.9 } as const;
+
 /** Half the depth band a backdrop rock depth spreads over, and the layer y it spans. */
 const ROCK_BAND = 0.2;
 const ROCK_REACH = 1e7;

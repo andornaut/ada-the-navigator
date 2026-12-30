@@ -33,6 +33,7 @@ const PHASER_MODULES = [
   "game/sceneHud",
   "game/sceneJump",
   "game/sceneObjects",
+  "game/sceneOreFields",
   "game/sceneRefresh",
   "game/sceneShared",
   "game/sceneSprites",
