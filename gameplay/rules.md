@@ -143,7 +143,7 @@ through skilled play. Normal map travel stays available under its own rules.
 | Whirlpool | The family's song guides Ada into a usable current on the return to the whale. Keep the reunion and Sounder. Ada can rejoin the route after drifting away.                                                                                              |
 | Needle    | Keep practice at two rings, then send Ada to the Bobbin and the Braid across the galaxy before the Eye. Give the Eye a distinct bend that asks Ada to read the route and brake before crossing. Preserve the last cleared ring on a mistake.            |
 | Andromeda | After Pip owns up, send Ada across the galaxy to two lost ships. Let the existing courier ambush put pressure on the parts run. Make relighting the beacon an explicit in-world action with a clear completion cue. Keep Pip's confession and handover. |
-| Cartwheel | Use the 60, 100 and 140 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                                        |
+| Cartwheel | Use the 100, 150 and 200 cumulative ore milestones. Give Ada a choice of fields for the mining runs and a short active approach alongside Mica and the visitors at the last beat.                                                                       |
 | Phantom   | Time the existing fights first. Vary the blockade objectives if timing shows repeated fights are the bottleneck. Keep all three settlements, the fleet escalation and Archie's surrender.                                                               |
 
 Check a normal first-play route in each galaxy with gear available at that
@@ -1035,10 +1035,10 @@ replays when Ada next reaches the hub. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
-| Value        | Setting                                    | Used by                |
-| ------------ | ------------------------------------------ | ---------------------- |
-| 60, 100, 140 | Cumulative ore deposit milestones          | The three story scenes |
-| 900          | Holding distance from the hub, world units | Miner and visitors     |
+| Value         | Setting                                    | Used by                |
+| ------------- | ------------------------------------------ | ---------------------- |
+| 100, 150, 200 | Cumulative ore deposit milestones          | The three story scenes |
+| 900           | Holding distance from the hub, world units | Miner and visitors     |
 
 Player text calls the pieces "ore". Every static rock is an ordinary asteroid,
 and its contents are decided when it is destroyed by the size-based asteroid
