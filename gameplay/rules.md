@@ -2625,26 +2625,27 @@ Earth means going home by choice from the galaxy map; Jump means jumping to
 another galaxy from it. Restart also clears story progress, unlocked galaxies,
 holodisks, seen conversations and greetings.
 
-| State                               | Closing the app | Back to title | Earth                           | Shield-failure jump             | Jump                            | Restart |
-| ----------------------------------- | --------------- | ------------- | ------------------------------- | ------------------------------- | ------------------------------- | ------- |
-| Galaxy geography                    | Resumes         | Resumes       | Kept                            | Kept                            | Kept                            | Cleared |
-| [Ada's place](#flight-start)        | Resumes         | Resumes       | Nearest known station           | Nearest known station           | Nearest known station           | Cleared |
-| Enemy population and combat state   | Resumes         | Resumes       | Reset on fresh entry            | Reset on fresh entry            | Reset on fresh entry            | Cleared |
-| Stardust                            | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
-| Owned weapons, upgrades, ammunition | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
-| Held job and its carried item       | Resumes         | Resumes       | Kept with the job in its galaxy | Kept with the job in its galaxy | Kept with the job in its galaxy | Cleared |
-| Carried story item                  | Resumes         | Resumes       | Kept with the story             | Kept with the story             | Kept with the story             | Cleared |
-| Undeposited ore                     | Resumes         | Resumes       | Kept                            | Lost                            | Kept                            | Cleared |
-| Uncollected pickups                 | Resumes         | Resumes       | Lost                            | Lost                            | Lost                            | Cleared |
-| A held Bounty's ship                | Resumes         | Resumes       | Whole again at its start        | Whole again at its start        | Whole again at its start        | Cleared |
-| A tow                               | Resumes         | Resumes       | Craft returns to its start      | Craft returns to its start      | Craft returns to its start      | Cleared |
-| The calf guide                      | Resumes         | Resumes       | Calf returns to its start       | Calf returns to its start       | Calf returns to its start       | Cleared |
-| Pip's courier run                   | Resumes         | Resumes       | Pip returns to his start        | Pip returns to his start        | Pip returns to his start        | Cleared |
-| Explored area and charted landmarks | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
-| Revealed unfound story place        | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
-| Project funding                     | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
-| Achievements and lifetime progress  | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |
-| Device settings                     | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |
+| State                                      | Closing the app | Back to title | Earth                           | Shield-failure jump             | Jump                            | Restart |
+| ------------------------------------------ | --------------- | ------------- | ------------------------------- | ------------------------------- | ------------------------------- | ------- |
+| Galaxy geography                           | Resumes         | Resumes       | Kept                            | Kept                            | Kept                            | Cleared |
+| [Ada's place](#flight-start)               | Resumes         | Resumes       | Nearest known station           | Nearest known station           | Nearest known station           | Cleared |
+| Enemy population and combat state          | Resumes         | Resumes       | Reset on fresh entry            | Reset on fresh entry            | Reset on fresh entry            | Cleared |
+| Stardust                                   | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| Owned weapons, upgrades, ammunition        | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| Held job and its carried item              | Resumes         | Resumes       | Kept with the job in its galaxy | Kept with the job in its galaxy | Kept with the job in its galaxy | Cleared |
+| Carried story item                         | Resumes         | Resumes       | Kept with the story             | Kept with the story             | Kept with the story             | Cleared |
+| Undeposited ore                            | Resumes         | Resumes       | Kept                            | Lost                            | Kept                            | Cleared |
+| Uncollected pickups                        | Resumes         | Resumes       | Lost                            | Lost                            | Lost                            | Cleared |
+| A held Bounty's ship                       | Resumes         | Resumes       | Whole again at its start        | Whole again at its start        | Whole again at its start        | Cleared |
+| A tow                                      | Resumes         | Resumes       | Craft returns to its start      | Craft returns to its start      | Craft returns to its start      | Cleared |
+| The calf guide                             | Resumes         | Resumes       | Calf returns to its start       | Calf returns to its start       | Calf returns to its start       | Cleared |
+| Pip's courier run                          | Resumes         | Resumes       | Pip returns to his start        | Pip returns to his start        | Pip returns to his start        | Cleared |
+| Explored area and charted landmarks        | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| Revealed unfound story place               | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| [Track](quests.md#tracked-quest-objective) | Resumes         | Resumes       | Kept for its galaxy             | Kept for its galaxy             | Kept for its galaxy             | Cleared |
+| Project funding                            | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Cleared |
+| Achievements and lifetime progress         | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |
+| Device settings                            | Kept            | Kept          | Kept                            | Kept                            | Kept                            | Kept    |
 
 A tow's craft returns to where it was stranded, still marked; the calf and Pip
 return to their starts with the activity still held. Undeposited ore is cargo

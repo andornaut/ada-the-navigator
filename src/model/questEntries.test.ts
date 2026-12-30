@@ -68,7 +68,7 @@ describe("current quest tracking", () => {
     expect(quests).not.toHaveBeenCalled();
   });
 
-  it("restores the same-version selection through Continue and clears it on leaving the flight", () => {
+  it("restores the same-version selection through Continue and on the next visit", () => {
     const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     game.state.prologueSeen = true;
     game.startGalaxy(1);
@@ -96,10 +96,9 @@ describe("current quest tracking", () => {
     expect(resumed.canTrackQuest(id)).toBe(false);
     expect(resumed.trackedQuest).toBeNull();
     expect(resumed.state.tasks[1]?.id).toBe("shared-id");
-    // Leaving the galaxy clears the track; a new visit tracks the story quest again.
     resumed.startGalaxy(1);
-    expect(resumed.state.flight?.track).toEqual({ kind: "story" });
-    expect(resumed.trackedQuest).not.toBe(id);
+    expect(resumed.state.flight?.track).toEqual({ id, kind: "quest" });
+    expect(resumed.trackedQuest).toBe(id);
   });
 });
 

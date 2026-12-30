@@ -11136,6 +11136,57 @@ export function batchCaptures(ctx) {
     }
     return ctx.page();
   }
+  // A chart sale's notice on the Station page (art/layout.md "Station pages") at 720x360
+  // (docked-payout-720x360) or on the notched phone (docked-payout-874x402-notch): over the welcome
+  // and over Jobs. It fails if the notice covers the balances or reaches the close X's press area
+  // or the view's edge, if a press on it does not reach the page, or if it shows after Undock.
+  async function dockedPayout(view) {
+    const name = `docked-payout-${sizeName(view.insets, view.viewport)}`;
+    const model = stationModel(1);
+    const [site] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    model.state.docked = site.id;
+    model.state.economy.stardust = 345;
+    model.state.notice = CONTENT.labels.chartsSold.replace("{amount}", "45");
+    const page = await openClaim(view, name, true, model);
+    const notice = page.locator(".ada-station-notice:visible");
+    await notice.waitFor();
+    await pauseClock(page);
+    await ctx.pageShot(`${name}-welcome.png`);
+    const placed = await notice.evaluate((node) => {
+      const card = node.parentElement;
+      const box = (element) => element.getBoundingClientRect();
+      const { bottom, left, right, top } = box(node);
+      const close = box(card.querySelector(".ui-modal-close"));
+      return {
+        clearOfBalances: bottom <= box(card.querySelector(".ada-station-balances")).top,
+        clearOfClose: right < close.left - (close.width * 12) / 24,
+        inView: top >= 0 && left >= 0,
+        passesPresses: !node.contains(
+          document.elementFromPoint((left + right) / 2, (top + bottom) / 2),
+        ),
+      };
+    });
+    assert.deepEqual(
+      placed,
+      { clearOfBalances: true, clearOfClose: true, inView: true, passesPresses: true },
+      "The payout notice clears the balances and the close X and takes no press",
+    );
+    await page.locator('[data-station] [data-action="open-jobs"] >> visible=true').click();
+    await page.clock.runFor(100);
+    await notice.waitFor();
+    await ctx.pageShot(`${name}-jobs.png`);
+    await page.locator('[data-station] [data-action="undock"] >> visible=true').click();
+    await page.clock.runFor(200);
+    assert.equal(await notice.count(), 0, "Undock ends the payout notice");
+    assert.equal(
+      await page.locator("#game-status").textContent(),
+      "",
+      "Flight does not repeat the payout notice",
+    );
+    await ctx.pageShot(`${name}-undocked.png`);
+  }
   // The boss edge markers (art/space-palette.md "Threat discs") at both verification views, among
   // the boss's large escorts and a route guard: Cartwheel's optional carrier on its light field and
   // Phantom's flagship on its dark one.
@@ -11484,6 +11535,7 @@ export function batchCaptures(ctx) {
         return [
           [`ally-visits-${size}`, () => allyVisits(view)],
           [`claim-allies-${size}`, () => claimAllies(view)],
+          [`docked-payout-${size}`, () => dockedPayout(view)],
           [`claim-talk-${size}`, () => claimTalk(view)],
         ];
       }),

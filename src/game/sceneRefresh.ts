@@ -674,6 +674,7 @@ export function refreshScene(
     renderStatus(scene);
   }
   scene.station.setOpen(state.mode === "space" && Boolean(state.docked));
+  scene.station.showNotice(scene.model.dockedNotice);
   const screen = scene.model.screen;
   const start = screen === "start";
   scene.startShown = start;

@@ -1176,6 +1176,7 @@ choice that advances the quest.
 | Named action or sole choice off the route                                                                 | Primary `ui-button-primary`, unchanged      |
 | Previous                                                                                                  | Secondary `ui-button`, unchanged            |
 | Next or Done on a page toward the quest outcome, and the button that closes a finished story conversation | Story `ui-button-story`                     |
+| Next or Done on a [storybook page](#storybook-page) of a recovered holodisk                               | Story `ui-button-story`                     |
 | Any other Next or Done                                                                                    | Primary `ui-button-primary`, unchanged      |
 | Undock, in the Station footer                                                                             | Primary `ui-button-primary`, unchanged      |
 | Disabled or unavailable choice                                                                            | Disabled face `#2f2d3d`, whatever its route |
@@ -1288,6 +1289,21 @@ measures 638.98); the rule values are the specification.
   content, 16 in from the card's left edge and centred down the header
   ([Modals](#modals)). Each 20 px resource icon is `BALANCE.markGap` (6) from
   its `TYPE.label` amount, and the two balances are `SPACING.gap` (8) apart.
+- Payout notice: a payout's notice draws over the shown page's top edge, just
+  above the Stardust balance and starting at its left. It is a solid ink
+  `#181425` chip with a 1 px job orange `#feae34` outline and cream
+  `TYPE.label` text on one line, with the Stardust icon before its amount. It
+  fades as other notices do and follows Ada from page to page. It passes
+  every press to the page and, at its widest, stops short of the close X.
+
+  | Payout notice, `STATION_NOTICE` | Value                                                       |
+  | ------------------------------- | ----------------------------------------------------------- |
+  | Left                            | 16 in from the card's left edge                             |
+  | Top and bottom                  | 6 above to 18 below the card's top, 2 above the balances    |
+  | Height                          | 24                                                          |
+  | Side padding                    | 8                                                           |
+  | Widest                          | The card's width less 66: 622 at 720x360 and 605 at 874x402 |
+
 - Title: each page shows its own title, centred on the card: the station
   title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
   Projects and Trade. Each side clears `max(50, 16 + balances + 8)`. The

@@ -465,6 +465,8 @@ export interface GalaxyProgress {
   explored: string;
   /** Where Ada was when her last flight here ended, whose nearest known station the next starts at. */
   leftAt?: Vec;
+  /** What Ada tracked as her last flight here ended, for the next; absent for the story quest. */
+  leftTrack?: FlightTrack;
   /** A story ship scene cut short by the end of a flight, replayed at the hub. */
   replayScene?: StorySceneId;
   /** Guides of the calf accepted so far, which seed the next calf's start; absent before one. */

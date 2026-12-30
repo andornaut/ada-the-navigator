@@ -1824,6 +1824,26 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(f.acceptJob).toHaveBeenCalledOnce();
 });
 
+it("shows a payout's notice on the shown page only while there is one", () => {
+  const f = constructedStation();
+  const chips = () => f.parent.querySelectorAll(".ada-station-notice");
+  f.station.setOpen(true);
+  f.station.showNotice(null);
+  expect(chips()).toHaveLength(0);
+  f.station.showNotice({ opacity: 1, text: "Charts sold: +45 Stardust" });
+  expect(f.native.get("station-back")!.card.querySelector(".ada-station-notice")!.textContent).toBe(
+    "Charts sold: +45 Stardust",
+  );
+  // It follows Ada to another page and fades there.
+  f.activate(f.action("open-jobs"));
+  f.station.showNotice({ opacity: 0.5, text: "Charts sold: +45 Stardust" });
+  expect(chips()).toHaveLength(1);
+  const chip = f.native.get("jobs-back")!.card.querySelector(".ada-station-notice")!;
+  expect(chip.style).toMatchObject({ opacity: "0.5" });
+  f.station.showNotice(null);
+  expect(chips()).toHaveLength(0);
+});
+
 it("shows a remote warning in the notice slot and keeps the dropped row non-accepting", () => {
   const active: stationSource.StationJob = {
     detail: "Collect the parcel.",

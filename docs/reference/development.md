@@ -351,7 +351,8 @@ dark and a light field and every UI view that draws their icons. `claim-allies-<
 slots, the fight, the arrival line, the jump out and the hub with and without Mica's
 ship. `ally-visits-<view>` takes a project's details with the longest new friend line, which fail if
 they scroll, the crane ship's first meeting, which fails if the speech box covers her, visit, farewell and jump out in Sunflower, and the
-nursery whale's song in Whirlpool. `claim-talk-<view>` takes each page of the talk that charts the carrier. `jobs-board`
+nursery whale's song in Whirlpool. `docked-payout-<view>` takes a chart sale's notice over the station welcome and Jobs, then flight after Undock,
+and fails if the notice covers the balances or the close X, takes a press or shows again in flight. `claim-talk-<view>` takes each page of the talk that charts the carrier. `jobs-board`
 opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
 1280x720, and fails when the pane shows other than the first four rows or clips

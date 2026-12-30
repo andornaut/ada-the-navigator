@@ -126,6 +126,9 @@ function dropRetiredStations(layouts: SavedLayouts, value: Record<string, unknow
         }
       }
     }
+    if (isRecord(p.leftTrack) && (retired(p.leftTrack.id) || retired(p.leftTrack.station))) {
+      delete p.leftTrack;
+    }
     if (galaxy === 5 && isRecord(p.andromeda)) {
       rehomeWick(layouts, p.andromeda);
     }

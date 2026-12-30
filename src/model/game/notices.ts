@@ -39,6 +39,8 @@ export class GameNotices {
   private refusalDraws = 0;
   noticeClock: ReturnType<typeof visualNoticeTiming> & {
     elapsedMs: number;
+    /** A payout's notice shows on the Station page while Ada is docked (dockedNotice). */
+    readonly payout?: true;
     readonly inlineText?: Exclude<DialogueText, string>;
   } = { elapsedMs: 0, ...visualNoticeTiming("brief", "") };
   /** The showing game notice's rank: a press refusal's, or an ordinary notice's. */
@@ -76,6 +78,11 @@ export class GameNotices {
       ...(typeof line === "string" ? {} : { inlineText: line }),
     };
   }
+  /** A payout's receipt: an ordinary notice in flight, and the Station page's chip while docked. */
+  notifyPayout(line: DialogueText, timing: "brief" | "reading" = "brief"): void {
+    this.notify(line, timing);
+    this.noticeClock = { ...this.noticeClock, payout: true };
+  }
   /**
    * The notice answering Ada's own refused press (Dock, Travel here, Galaxies or any other
    * refused action): it takes the slot at once, over a warning too, and the line it interrupts
@@ -103,11 +110,11 @@ export class GameNotices {
     };
   }
   /**
-   * A press refusal's clock while flight does not step, as under the maps or at boarding: it runs
-   * its time there too, as it shows over them.
+   * The clock of a notice that shows while flight does not step: a press refusal's, under the maps
+   * or at boarding, and a payout's on the Station page.
    */
-  tickPressRefusal(seconds: number): void {
-    if (!this.refusalShowing || !isPositive(seconds)) {
+  tickHeldFlight(seconds: number): void {
+    if (!(this.refusalShowing || this.dockedPayout) || !isPositive(seconds)) {
       return;
     }
     const clock = this.noticeClock;
@@ -127,11 +134,33 @@ export class GameNotices {
    * shows once that surface closes.
    */
   get noticeOpacity(): number {
-    if (!this.noticeShowing || this.noticeCovered) {
-      return 0;
-    }
+    return !this.noticeShowing || this.noticeCovered ? 0 : this.phaseOpacity;
+  }
+  private get phaseOpacity(): number {
     const { elapsedMs, fadeMs, holdMs } = this.noticeClock;
     return Math.max(0, 1 - Math.max(0, elapsedMs - holdMs) / fadeMs);
+  }
+  /** Whether a payout's notice shows on the Station page, with no dialogue card over it. */
+  private get dockedPayout(): boolean {
+    return (
+      this.noticeShowing &&
+      this.noticeClock.payout === true &&
+      Boolean(this.state.docked) &&
+      !this.state.dialogue &&
+      this.screen === "space"
+    );
+  }
+  /** The payout notice on the Station page (gameplay/quests.md "Chart sales"), or null. */
+  get dockedNotice(): { readonly opacity: number; readonly text: DialogueText } | null {
+    return this.dockedPayout
+      ? { opacity: this.phaseOpacity, text: this.noticeInlineText ?? this.state.notice }
+      : null;
+  }
+  /** Undocking ends a payout notice the Station page was showing, so flight never repeats it. */
+  endDockedPayout(): void {
+    if (this.noticeShowing && this.noticeClock.payout) {
+      this.dismissNotice();
+    }
   }
   /** The showing notice's speaker, while that notice is unchanged. */
   get spokenNoticeShowing() {

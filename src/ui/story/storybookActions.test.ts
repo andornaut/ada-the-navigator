@@ -190,6 +190,9 @@ class Element extends EventTarget {
   set size(value: { height: number; width: number }) {
     this.#size = value;
   }
+  getContext() {
+    return null;
+  }
   getClientRects() {
     return this.size.width > 0 && !this.hidden ? [this.size] : [];
   }
@@ -297,6 +300,22 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+it("gives Next and Done the story face on a recovered holodisk's pages only", () => {
+  vi.stubGlobal("requestAnimationFrame", () => 1);
+  vi.stubGlobal("cancelAnimationFrame", () => {});
+  const { button, story, unregister } = setup();
+  const face = () => button("story-next").classList.contains("ada-story-route");
+  expect(face()).toBe(false);
+  story.show({ ...page, memoryGlow: 0.5 });
+  expect(face()).toBe(true);
+  story.show({ ...page, memoryGlow: 1, terminal: true });
+  expect(face()).toBe(true);
+  story.show(page);
+  expect(face()).toBe(false);
+  story.dispose();
+  unregister();
 });
 
 it("schedules speaking frames only while the shown portrait uses regular motion", () => {

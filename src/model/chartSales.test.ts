@@ -135,6 +135,13 @@ function listen(model: GameModel, seconds: number, terminal: string): string[] {
   return heard;
 }
 
+/** Leaves Sunflower's first landmark charted and unsold. */
+function unsoldChart(model: GameModel): void {
+  const id = landmarkSites({}, 1)[0]!.id;
+  model.state.progress[1].charted.push(id);
+  model.state.progress[1].unsoldCharts = [id];
+}
+
 describe("in-world Use marker details", () => {
   it("tracks a discovered station from Dock artwork and untracks the same station at the edge", () => {
     const model = flying();
@@ -615,12 +622,18 @@ describe("chart sales", () => {
     expect(plural.line.slice(...plural.chartPayout!)).toBe(`${paid} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(plural);
     expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);
-    // The notice waits under the Station welcome and shows once it closes.
+    // The notice shows over the Station page, not in flight's slot, and Undock ends it.
     expect(model.noticeOpacity).toBe(0);
+    expect(model.dockedNotice).toEqual({
+      opacity: 1,
+      text: expect.objectContaining({ text: `Charts sold: +${paid} Stardust` }) as unknown,
+    });
     expect(model.quests.some(({ id }) => id === chartsQuestId(1))).toBe(false);
     expect(model.quests.some(({ id }) => id === chartsQuestId(3))).toBe(true);
     model.undock();
-    expect(model.noticeOpacity).toBeGreaterThan(0);
+    expect(model.state.notice).toBe("");
+    expect(model.dockedNotice).toBeNull();
+    expect(model.noticeOpacity).toBe(0);
 
     // A chart sells once; a later docking with one new chart names its landmark.
     scan(model, landmarkSites({}, 1)[2]!.id);
@@ -686,6 +699,33 @@ describe("chart sales", () => {
     dock(model);
     expect(model.state.economy.stardust).toBe(stardust + paid);
     expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);
+  });
+
+  it("shows the sale's notice once for its time while docked, and not after Undock", () => {
+    const model = flying();
+    unsoldChart(model);
+    dock(model);
+    model.tickHeldFlight(1.9);
+    expect(model.dockedNotice?.opacity).toBe(1);
+    model.tickHeldFlight(0.35);
+    expect(model.dockedNotice?.opacity).toBeCloseTo(0.5);
+    model.tickHeldFlight(0.3);
+    expect(model.dockedNotice).toBeNull();
+    model.undock();
+    expect(model.state.notice).toBe("");
+    // Nothing sells at the next docking, so nothing shows.
+    dock(model);
+    expect(model.dockedNotice).toBeNull();
+  });
+
+  it("shows a docked save's sale notice on the Station page, and not after Undock", () => {
+    const model = flying();
+    unsoldChart(model);
+    dock(model);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.dockedNotice).toEqual(model.dockedNotice);
+    resumed.undock();
+    expect(resumed.state.notice).toBe("");
   });
 
   it("restores charts saved before chart sales as sold, and rejects stray charts", () => {

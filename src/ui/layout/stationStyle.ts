@@ -8,6 +8,7 @@ import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
   BUTTON_SLICE,
+  CARD_CONTENT,
   COLOURS,
   FOCUS_RING,
   font,
@@ -24,7 +25,7 @@ import {
 } from "./core/index.ts";
 import { actionWarningGlyphStyle, noEntryGlyphStyle } from "./noEntryGlyph.ts";
 import { BALANCE, CONFIRM_ITEM, PROJECT_FRIEND, SHOP_ROW } from "./shopCard.ts";
-import { STATION_FOOTER } from "./stationCard.ts";
+import { STATION_FOOTER, STATION_NOTICE } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const PANE_HINT_GLYPH_GAP = 2;
@@ -139,6 +140,27 @@ ${TALK_PANEL} .ada-story-choices .ui-control-label{
 }
 .ada-controls .ada-station-balances [data-balance=ore]::before{
   background-image:url('${uiIconUrl("icon-ore-20")}')
+}
+/* A payout's notice, on the page's top edge just above the Stardust balance. It draws over the
+   page, stops short of the close X's press area and passes every press to the page. */
+.ada-controls .ada-station-notice{
+  position:absolute;
+  z-index:1;
+  left:${units(CARD_CONTENT.padding)};
+  top:${units(STATION_NOTICE.top)};
+  box-sizing:border-box;
+  height:${units(STATION_NOTICE.height)};
+  max-width:calc(100% - ${units(CARD_CONTENT.padding + STATION_NOTICE.closeClearance)});
+  padding:0 ${units(SPACING.gap)};
+  border:${units(STATION_NOTICE.outline)} solid ${COLOURS.jobOrange};
+  background:${COLOURS.ink};
+  color:${COLOURS.cream};
+  font:${font(TYPE.label)};
+  line-height:${units(STATION_NOTICE.height - 2 * STATION_NOTICE.outline)};
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  pointer-events:none
 }
 /* The stroke is separate from its clearance and from the footer's card-frame inset. */
 ${PAGE_FOOTER}::before{

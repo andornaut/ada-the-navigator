@@ -551,6 +551,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     part.dataset.balance = key;
     balances.append(part);
   }
+  // The payout notice over the shown page's top edge; it takes no input.
+  const notice = document.createElement("div");
+  notice.className = "ada-station-notice";
+  notice.setAttribute("role", "status");
+  let noticeText = "";
   // The services and Undock; the shown page's Kit footer holds their faces in screen order.
   const menuFaces = document.createElement("div");
   const menuActions: Record<StationMenuButton, () => void> = {
@@ -1246,6 +1251,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       view !== "projects" && liveRows("projects").some(({ state }) => state !== "owned"),
     );
     const parts = views[view];
+    if (noticeText) {
+      parts.card.append(notice);
+    }
     placeMenu(parts);
     if (view === "shop" && groups) {
       renderShop(groups);
@@ -1817,6 +1825,24 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         talkOpen = false;
         talkLeft = undefined;
         closeConfirm();
+      }
+    },
+    /** Shows a payout's notice above the balances, or none. Called every frame. */
+    showNotice(shown: { readonly opacity: number; readonly text: DialogueText } | null): void {
+      const content = shown?.text ?? "";
+      const text = typeof content === "string" ? content : content.text;
+      if (text !== noticeText) {
+        noticeText = text;
+        if (text) {
+          setDialogueText(notice, content);
+          views[view].card.append(notice);
+        } else {
+          notice.remove();
+        }
+      }
+      const opacity = String(shown?.opacity ?? 1);
+      if (notice.style.opacity !== opacity) {
+        notice.style.opacity = opacity;
       }
     },
   };

@@ -7,7 +7,8 @@ import {
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
-import { CARD_CONTENT, FRAME_LINE, SAFE_MARGIN } from "../../data/layout.ts";
+import { CARD_CONTENT, FRAME_LINE, SAFE_MARGIN, TYPE } from "../../data/layout.ts";
+import { cardTitleReserve } from "./core/index.ts";
 
 // The station pages' card (art/layout.md "Station pages"), in logical px: its page rect and its
 // pinned footer. The keeper's line is the dialogue panel's content in the card body.
@@ -18,6 +19,17 @@ export const STATION_FOOTER = {
   bottom: CARD_CONTENT.gap - FRAME_LINE + CARD_CONTENT.frameBorder,
   gap: CARD_CONTENT.gap,
   separatorOffset: DIVIDER_CLEARANCE + FRAME_LINE,
+} as const;
+
+/**
+ * A payout's notice on the page's top edge, from the card's top left corner: its bottom is 2 above
+ * the balances, which centre in the header, and its right end stops at the close X's clearance.
+ */
+export const STATION_NOTICE = {
+  closeClearance: cardTitleReserve(true),
+  height: TYPE.label.lineHeight + 4,
+  outline: FRAME_LINE,
+  top: -6,
 } as const;
 
 /** Keep native face widths and reduce the common gap only where the Station row needs it. */

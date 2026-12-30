@@ -266,7 +266,7 @@ describe("quest tracking", () => {
     expect(model.trackedQuest).toBe("story:1:1");
   });
 
-  it("keeps the track through a save, and each arrival tracks the story step or nothing", () => {
+  it("keeps the track through a save and a new visit; once its quest ends, the story step or nothing", () => {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
@@ -279,11 +279,14 @@ describe("quest tracking", () => {
     expect(resumed.trackedQuest).toBe(job);
     expect(model.stopTrackingQuest(job)).toBe(true);
     expect(restoreSave(model.save())?.flight?.track).toBeUndefined();
-    // Leaving the galaxy clears the track: a new visit tracks the story step.
+    // A new visit resumes the track.
     resumed.returnHome();
     expect(resumed.trackedQuest).toBeNull();
     resumed.startGalaxy(1);
-    expect(resumed.state.tasks[1]).toBeDefined();
+    expect(resumed.trackedQuest).toBe(job);
+    resumed.returnHome();
+    delete resumed.state.tasks[1];
+    resumed.startGalaxy(1);
     expect(resumed.trackedQuest).toBe("story:1:1");
     // With the story complete, arriving tracks nothing.
     resumed.returnHome();
@@ -624,7 +627,7 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
   });
 
-  it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit on the story", () => {
+  it("keeps a wrapped selection through Continue, clears a tombstone and resumes on a new visit", () => {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.prologueSeen = true;
     model.startGalaxy(1);
@@ -660,7 +663,7 @@ describe("Map tracking", () => {
     departing.continueGame();
     departing.returnHome();
     departing.startGalaxy(1);
-    expect(departing.state.flight?.track).toEqual({ kind: "story" });
+    expect(departing.state.flight?.track).toEqual({ id: site.id, kind: "point" });
     const bad = JSON.parse(original);
     bad.flight.track = { id: "", kind: "point" };
     expect(restoreSave(bad)).toBeNull();

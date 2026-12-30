@@ -1187,8 +1187,11 @@ export class GameModel {
     this.notices.refuseAs(refusal);
     this.useRefusalCount++;
   }
-  tickPressRefusal(seconds: number): void {
-    this.notices.tickPressRefusal(seconds);
+  tickHeldFlight(seconds: number): void {
+    this.notices.tickHeldFlight(seconds);
+  }
+  get dockedNotice(): GameNotices["dockedNotice"] {
+    return this.notices.dockedNotice;
   }
   dismissNotice(): void {
     this.notices.dismissNotice();
@@ -4588,6 +4591,7 @@ export class GameModel {
       undockFlight(this.content, this.state.flight);
       delete this.state.flight.stationWelcome;
       awaitAda(this.allyVisitHost(this.state.flight), this.state.docked, this.state.flight);
+      this.notices.endDockedPayout();
     }
     this.state.docked = null;
     this.droppedStationJob = null;
@@ -4733,11 +4737,11 @@ export class GameModel {
       }
     }
     this.hasDocked = true;
-    // The keeper's chart line shows first; the sale's notice follows it.
+    // The keeper's line names the sale too; its notice shows on the Station page.
     const sale = this.sellCharts(f.galaxy);
     this.greet(f.galaxy, id, sale?.line);
     if (sale) {
-      this.notices.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
+      this.notices.notifyPayout(payoutDialogue(this.label("chartsSold"), sale.amount));
       if (f.galaxy === 1 && sale.amount > 0) {
         this.cueFlightReaction(f, "sunflowerCharts");
       }
@@ -5150,6 +5154,7 @@ export class GameModel {
     meetFirstView(this.content, flight);
     // Keep seeded launch placement on the original basis, then turn Ada for first presentation.
     flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
+    this.resumeTrack(flight);
     this.reopenInteraction();
   }
   /**
@@ -5262,6 +5267,11 @@ export class GameModel {
     const flight = this.state.flight;
     if (flight) {
       this.current.leftAt = { x: flight.player.x, y: flight.player.y };
+      if (flight.track && flight.track.kind !== "story") {
+        this.current.leftTrack = flight.track;
+      } else {
+        delete this.current.leftTrack;
+      }
       const boss = this.current.capitalBoss;
       if ((flight.galaxy === 1 || flight.galaxy === 4) && boss?.phase === "active") {
         const identity = flight.galaxy === 4 ? NEEDLE_CADENCE : SUNFLOWER_CAPITAL_BOSS;
@@ -6722,6 +6732,42 @@ export class GameModel {
     this.followQuestSteps();
   }
 
+  /**
+   * Tracks what Ada tracked as her last flight here ended (quests.md "Tracked quest objective").
+   * A finished quest or a place that is gone leaves the new flight on the story quest.
+   */
+  private resumeTrack(f: FlightState): void {
+    const { leftTrack } = this.current;
+    delete this.current.leftTrack;
+    if (!leftTrack) {
+      return;
+    }
+    const arrival = f.track!;
+    // The chart sale's held station and a tracked point resolve against the flight's own track.
+    f.track = leftTrack;
+    const kept =
+      leftTrack.kind === "quest"
+        ? this.taskTrackQuests(f.galaxy).includes(leftTrack.id)
+        : leftTrack.kind !== "point" || this.pointRemains(f, leftTrack.id);
+    if (!kept) {
+      f.track = arrival;
+    }
+    this.clearRemovedTracking(f);
+    f.track ??= arrival;
+  }
+
+  /** Whether a point tracked in an earlier flight is still a place in this one. */
+  private pointRemains(f: FlightState, id: string): boolean {
+    const revealed = this.revealedPlaces(f);
+    const resolved = this.targetObject(f, id);
+    // An ordinary enemy's id names another ship in a new flight; a boss is a revealed place.
+    const enemy = resolved.state === "present" && resolved.object.kind === "enemy";
+    return enemy
+      ? revealed.some((place) => place.id === id) ||
+          mapTrackingWaypoint(this.localMap, f, id) !== undefined
+      : this.manualTrack(f, revealed) !== undefined;
+  }
+
   private clearRemovedTracking(f: FlightState): void {
     const other = f.track?.kind === "point" ? f.track : undefined;
     const held = other && !other.waypoint ? heldJob(f.galaxy, this.state) : undefined;
@@ -8168,7 +8214,7 @@ export class GameModel {
   ): void {
     const line = payoutDialogue(this.label("jobComplete"), amount);
     const suffix = completionNote ? ` ${completionNote}` : "";
-    this.notices.notify(
+    this.notices.notifyPayout(
       typeof line === "string" ? line + suffix : { ...line, text: line.text + suffix },
       "reading",
     );
@@ -8788,9 +8834,12 @@ export class GameModel {
       Object.assign(this.state, this.heldFlight);
       this.heldFlight = null;
       if (this.noticeInlineText === undefined) {
-        const inlineText = savedPayoutText(this.label("chartsSold"), this.state.notice);
+        const { docked, notice } = this.state;
+        const inlineText =
+          savedPayoutText(this.label("chartsSold"), notice) ??
+          (docked ? savedPayoutText(this.label("jobComplete"), notice) : undefined);
         if (inlineText) {
-          this.notices.noticeClock = { ...this.notices.noticeClock, inlineText };
+          this.notices.noticeClock = { ...this.notices.noticeClock, inlineText, payout: true };
         }
       }
       this.stationTalkVisit = null;
