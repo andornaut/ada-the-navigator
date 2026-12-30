@@ -1,3 +1,4 @@
+import { PIP_PARTS_DISTANCE } from "../../../data/andromeda.ts";
 import { ECONOMY, type EconomyCatalog } from "../../../data/economy.ts";
 import { DESTINATION_EXCLUSION_RADIUS } from "../../../data/ranges.ts";
 import type { Vec } from "../../../data/types.ts";
@@ -68,10 +69,20 @@ export function nearestSettlement(
   );
 }
 
-/** Where Pip waits beside `outpost`: clear of its exclusion zone, on the dark beacon's side. */
+/** Where Pip waits beside a station: clear of its exclusion zone, on the dark beacon's side. */
 export function pipPost(world: WorldContext, outpost: Vec, beacon: Vec): Vec {
   const delta = worldDelta(world, outpost, beacon);
   const reach =
     (ECONOMY.station.exclusionRadius + DESTINATION_EXCLUSION_RADIUS) / Math.hypot(delta.x, delta.y);
   return { x: outpost.x + delta.x * reach, y: outpost.y + delta.y * reach };
+}
+
+/**
+ * Where Pip waits beside the settlement with the parts: level with it on screen, on the dark
+ * beacon's side, so that he is in view from anywhere within Talk range of it.
+ */
+export function pipPartsPost(world: WorldContext, settlement: Vec, beacon: Vec): Vec {
+  const delta = worldDelta(world, settlement, beacon);
+  const side = ((delta.x >= delta.y ? 1 : -1) * PIP_PARTS_DISTANCE) / Math.SQRT2;
+  return { x: settlement.x + side, y: settlement.y - side };
 }

@@ -24,7 +24,6 @@ import { guideBeaconSlots } from "../guideBeacons/index.ts";
 import {
   nearestSettlement,
   pipPost,
-  settlementById,
   settlementsNear,
   worldNearestSettlerStation,
 } from "../places/index.ts";
@@ -211,14 +210,15 @@ function planLane(
   const last =
     Math.hypot(homeward.x, homeward.y) - nearer.reach - clearance - ANDROMEDA_LAMPS.besideHome;
   const beacon = progress.requiredSites?.[ANDROMEDA_PLACES.beacon];
-  const { settlement: parts, station: search } = progress.andromeda ?? {};
-  const posts = [
-    search && worldStationById(flightStationContext(flight), ECONOMY, 5, search),
-    parts && settlementById(world, ECONOMY, parts),
-  ].flatMap((outpost) => (outpost && beacon ? [pipPost(world, outpost, beacon)] : []));
+  // Pip's place at the settlement lies within the ground every settlement keeps.
+  const search = progress.andromeda?.station;
+  const waits =
+    search && beacon && worldStationById(flightStationContext(flight), ECONOMY, 5, search);
   const kept = [
     ...(beacon ? [{ at: beacon, reach: placeGap }] : []),
-    ...posts.map((at) => ({ at, reach: DESTINATION_EXCLUSION_RADIUS + clearance })),
+    ...(waits
+      ? [{ at: pipPost(world, waits, beacon), reach: DESTINATION_EXCLUSION_RADIUS + clearance }]
+      : []),
     ...ANDROMEDA_LOST_SHIPS.flatMap((id) => {
       const at = progress.requiredSites?.[id];
       return at && id !== ship ? [{ at, reach: id === "secondLostShip" ? guard : placeGap }] : [];

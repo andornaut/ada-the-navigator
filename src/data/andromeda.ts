@@ -350,6 +350,9 @@ export const LAMP_PROMPTS = {
   ],
 } as const;
 
+/** From the settlement with the parts to where Pip waits, in world units. */
+export const PIP_PARTS_DISTANCE = 80;
+
 /** The lamp lanes (gameplay/rules.md "Lamp lanes"), in world units and seconds. */
 export const ANDROMEDA_LAMPS = {
   /** The farthest a lamp stands from the straight line, to each side in turn. */

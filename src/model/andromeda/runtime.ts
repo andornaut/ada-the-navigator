@@ -85,6 +85,7 @@ import {
 } from "./lostShips/index.ts";
 import {
   nearestSettlement,
+  pipPartsPost,
   pipPost,
   settlementById,
   settlementsNear,
@@ -149,14 +150,16 @@ function pipPlace({ flight, progress }: ChapterContext): Vec | null {
   if (!beacon || lostShipsHelped === undefined || progress.questComplete) {
     return null;
   }
-  const world = flightStationContext(flight);
-  const outpost = lostShipDue(progress)
-    ? worldStationById(world, ECONOMY, 5, station!)
-    : settlementById(world, ECONOMY, settlement!);
+  const stations = flightStationContext(flight);
+  const world = flightWorldContext(flight);
+  const searching = lostShipDue(progress) !== undefined;
+  const outpost = searching
+    ? worldStationById(stations, ECONOMY, 5, station!)
+    : settlementById(stations, ECONOMY, settlement!);
   if (!outpost) {
     return null;
   }
-  const point = pipPost(flightWorldContext(flight), outpost, beacon);
+  const point = (searching ? pipPost : pipPartsPost)(world, outpost, beacon);
   canonicalPosition(flight, point);
   return point;
 }
@@ -254,6 +257,12 @@ function pipThere(context: ChapterContext): boolean {
       worldDistance(flightWorldContext(context.flight), pip, point) <= PIP_THERE)
   );
 }
+
+/** Whether the parts talk opens at the place: the settlement or Pip beside it. */
+const partsTalkAt = (context: ChapterContext, destination: string): boolean =>
+  relevant(context.progress, "parts") &&
+  (destination === ANDROMEDA_PLACES.pip || destination === memory(context.progress)?.settlement) &&
+  pipThere(context);
 
 /** The dark beacon's guide line slot: the one the save or flight holds, else the chapter's own. */
 function darkBeaconSite(
@@ -470,7 +479,7 @@ export function andromedaAction(
     (progress.stage === 0 &&
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
-    (relevant(progress, "parts") && destination === target?.settlement && pipThere(context)) ||
+    partsTalkAt(context, destination) ||
     (destination === lostShipDue(progress) &&
       !lampLaneShip(progress) &&
       !lostShipHeld(progress, destination)) ||
@@ -521,14 +530,13 @@ export function useAndromeda(
   if (topic) {
     return { dialogue: dialogue(context, topic) };
   }
-  const target = memory(progress);
   if (destination === ANDROMEDA_PLACES.beacon && relevant(progress, "dent")) {
     return { dialogue: dialogue(context, "dent") };
   }
   if (destination === ANDROMEDA_PLACES.pip && relevant(progress, "confession")) {
     return { dialogue: dialogue(context, "confession") };
   }
-  if (relevant(progress, "parts") && destination === target?.settlement && pipThere(context)) {
+  if (partsTalkAt(context, destination)) {
     return { dialogue: dialogue(context, "parts") };
   }
   const ship = lostShipDue(progress);

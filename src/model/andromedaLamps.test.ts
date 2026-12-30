@@ -12,6 +12,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { DESTINATION_EXCLUSION_RADIUS, TALK_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
+import { STORY_DRAWN_HALF } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave } from "../saving/index.ts";
 import {
@@ -24,7 +25,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch } from "../testing/launch.ts";
 import { flyingPip, followingLostShip, laneLamps, nextLamp } from "./andromeda/index.ts";
 import { lampLights, laneHome } from "./andromeda/lamps/index.ts";
-import { pipPost } from "./andromeda/places/index.ts";
+import { pipPartsPost } from "./andromeda/places/index.ts";
 import { validAndromedaProgress } from "./andromeda/state/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import {
@@ -363,7 +364,11 @@ describe("Pip's way to the settlement", () => {
       if (!home) {
         continue;
       }
-      const post = pipPost(world, home, progressOf(model).requiredSites![ANDROMEDA_PLACES.beacon]!);
+      const post = pipPartsPost(
+        world,
+        home,
+        progressOf(model).requiredSites![ANDROMEDA_PLACES.beacon]!,
+      );
       const towards = (from: Vec, by: number) => {
         const way = worldDelta(world, from, post);
         const size = Math.hypot(way.x, way.y);
@@ -412,7 +417,6 @@ describe("Pip's way to the settlement", () => {
   it("brings him in from off screen, and the talk waits for him", () => {
     const model = atSettlement();
     const flight = flightOf(model);
-    const settlement = settlementOf(model);
     model.step(1 / 30, idle);
     expect(model.contextAction).not.toBe("talk");
     model.interact();
@@ -420,7 +424,7 @@ describe("Pip's way to the settlement", () => {
     expect(shipInView(flight.player, 0, pipOf(model))).toBe(false);
     expect(flyingPip(flight)).toBeDefined();
     expect(awaitTalk(model)).toBeLessThan(20);
-    expect(model.useTarget).toEqual({ action: "talk", id: settlement });
+    expect(model.contextAction).toBe("talk");
     expect(shipInView(flight.player, 0, pipOf(model))).toBe(true);
     for (let step = 0; step < 240; step++) {
       model.step(1 / 30, idle);
@@ -439,7 +443,7 @@ describe("Pip's way to the settlement", () => {
     expect(pipOf(loaded)).toMatchObject({ x: pipOf(model).x, y: pipOf(model).y });
     expect(loaded.contextAction).not.toBe("talk");
     expect(awaitTalk(loaded)).toBeLessThan(20);
-    expect(loaded.useTarget).toEqual({ action: "talk", id: settlementOf(loaded) });
+    expect(loaded.contextAction).toBe("talk");
     // @ts-expect-error Private: the shield-failure jump.
     model.jumpHome();
     model.startGalaxy(5);
@@ -451,7 +455,30 @@ describe("Pip's way to the settlement", () => {
     ).find(({ id }) => id === settlementOf(model))!;
     moveAda(model, { x, y: y + 100 });
     model.step(0.001, idle);
-    expect(model.useTarget).toEqual({ action: "talk", id: settlementOf(model) });
+    expect(model.contextAction).toBe("talk");
+  });
+
+  it("has him in view from anywhere within Talk range, clear of the settlement", () => {
+    const model = atSettlement();
+    awaitTalk(model);
+    const flight = flightOf(model);
+    const pip = pipOf(model);
+    const [home] = settlementsNear(flightWorldContext(flight), ECONOMY, 200, pip);
+    for (let turn = 0; turn < 16; turn++) {
+      const angle = (turn * Math.PI) / 8;
+      const ada = { x: home!.x + Math.cos(angle) * 150, y: home!.y + Math.sin(angle) * 150 };
+      const at = worldDelta(flightWorldContext(flight), ada, pip);
+      expect(Math.abs(at.x - at.y) + STORY_DRAWN_HALF).toBeLessThanOrEqual(360);
+      expect(Math.abs(at.x + at.y) / 2 + STORY_DRAWN_HALF).toBeLessThanOrEqual(180);
+    }
+    // An outpost draws at most 80 px wide.
+    const apart = worldDelta(flightWorldContext(flight), home!, pip);
+    expect(Math.abs(apart.x - apart.y)).toBeGreaterThan(40 + STORY_DRAWN_HALF);
+    // Beside Pip, Use opens the talk too.
+    moveAda(model, { x: pip.x, y: pip.y });
+    model.step(0.001, idle);
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("andromeda:parts");
   });
 
   it("flies him off when Ada is still beside him", () => {
