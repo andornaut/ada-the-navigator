@@ -1310,9 +1310,15 @@ settler's two-line greeting plays in the conversation box. It is approach lore
 the Munix, and counts as that visit's approach line. It counts as seen when its
 first line shows, so leaving, docking or a tap before the second line does not
 replay it. Greetings seen are
-saved per place, and Restart clears them. Phantom also follows the distinct
-station-keeper contract. Admiral Archie's named finale identity, dialogue and
-portrait remain part of the finale.
+saved per place, and Restart clears them. Every friendly station has a keeper
+who greets Ada on every docking, so a Station welcome is never empty.
+
+Phantom's keeper depends on its story:
+
+| Phantom's story                 | Keeper at every station                       | Name                                       | Lines                                                           |
+| ------------------------------- | --------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------- |
+| Until its aftermath is complete | A Blurb, with the settlements' Blurb portrait | Generated, from Phantom's components above | The [ordinary welcome](player-copy.md#ordinary-station-welcome) |
+| Once its aftermath is complete  | Admiral Archie, with his portrait             | "Admiral Archie"                           | His [post-chapter lines](player-copy.md#greeters)               |
 
 ### Galaxy six, Phantom: the finale
 
