@@ -829,7 +829,9 @@ changes only how the boss flies and when its mounts hold fire. Its weapons keep 
 - **Contact:** only a charge aims at Ada. A hit is an ordinary
   [hull impact](rules.md#flight-and-combat). A dash, pass, mine line or dark flight goes
   round her.
-- **While dark:** the boss cannot be hit, its meter stays, and its escorts fight on. It never
+- **While dark:** the boss cannot be hit, its meter stays, and its escorts fight on. Its map pin,
+  radar marker, edge marker and name label hide from the start of the fade-out to the start of the
+  fade-in, so the shimmer is the cue to where it will be. It never
   fades in off Ada's screen or on top of a ship or rock.
 - **Limits:** obstacle clearance, leashes and exclusion zones come first. A move with no clear
   path is skipped until the next interval. A wave launch waits for a move to end.
@@ -844,6 +846,7 @@ changes only how the boss flies and when its mounts hold fire. Its weapons keep 
 | Dash                     | 240 world units per second                              |
 | Dark flight              | 240 world units per second, 90 to 180 degrees round Ada |
 | Shimmer before fading in | 0.75 seconds                                            |
+| Fade out, and fade in    | 0.3 seconds each                                        |
 | Mine line                | 120 world units per second, 400 world units long        |
 
 Speeds are at engine level 1 and scale with the engine level like `maxSpeed`
