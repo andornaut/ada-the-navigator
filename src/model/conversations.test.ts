@@ -2553,7 +2553,9 @@ describe("Use copy resolution", () => {
     expect(spans(parts.lines[1]!)).toEqual([["beacon parts", "cargo"]]);
     expect(spans(read(6, "phantom.flagshipSalvage").lines[0]!)).toEqual([["holodisk", "holodisk"]]);
     expect(
-      spans(CONVERSATIONS.find(({ id }) => id === "chapter:phantom:flagshipSurrender")!.lines[0]!),
+      spans(
+        CONVERSATIONS.find(({ id }) => id === "chapter:phantom:flagshipSurrender")!.lines.at(-1)!,
+      ),
     ).toEqual([["disk", "holodisk"]]);
   });
 });
