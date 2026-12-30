@@ -2012,7 +2012,7 @@ describe("ship contact", () => {
   });
 });
 
-it("takes turns between the flagship's Phaser, Charged Lance and Ring bursts, which share an interval", () => {
+it("takes turns between the flagship's Charged Lances and Ring bursts, which share an interval", () => {
   const phases = firePhases(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID));
   const shared = ["claw-left", "claw-right", "weapon-rear-left", "weapon-rear-right"]
     .map((id) => phases.get(id)!)

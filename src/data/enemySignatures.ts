@@ -106,7 +106,7 @@ const BOSS_WEAPONS: Readonly<Record<string, BossWeapons>> = {
   },
   [`6:${PHANTOM_FLAGSHIP_ID}`]: {
     turrets: {
-      "claw-left": "phaser",
+      "claw-left": "chargedLance",
       "claw-right": "chargedLance",
       "weapon-left": "heavyMissile",
       "weapon-rear-left": "ringBurst",

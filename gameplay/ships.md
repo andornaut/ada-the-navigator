@@ -655,7 +655,7 @@ means that the galaxy's capitals have no turrets there.
 | Crossbow                  | 120     | 2 Laser       | Both capped             | Charged Lance, Phaser        | 2 Scattershot           |
 | Broad Wing                | 130     | 2 Multi-Laser | 2 Laser                 | 2 Heavy Missile              | 2 Ring burst            |
 | Outrigger Carrier         | 140     | 2 Scattershot | 2 Rapid Missile         | 2 Multi-Laser                | 2 Mine Layer            |
-| Admiral Archie's flagship | 150     | 2 Multi-Laser | Phaser, Charged Lance   | Heavy Missile, Rapid Missile | 2 Ring burst            |
+| Admiral Archie's flagship | 150     | 2 Multi-Laser | 2 Charged Lance         | Heavy Missile, Rapid Missile | 2 Ring burst            |
 
 Bosses fire at the same rates as every other enemy in their galaxy.
 
@@ -1319,9 +1319,9 @@ his fleet.
 
 | Value                | Setting                              |
 | -------------------- | ------------------------------------ |
-| Hull HP              | 175                                  |
+| Hull HP              | 150                                  |
 | Turret mounts        | 6                                    |
-| Surrender threshold  | 8.75 HP (5% of hull HP)              |
+| Surrender threshold  | 7.5 HP (5% of hull HP)               |
 | Fight speed          | Its [fight speed](#heavy-manoeuvres) |
 | Waypoint leash       | 1000 world units                     |
 | Stardust on handover | 100                                  |
