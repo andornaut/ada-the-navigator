@@ -9,7 +9,8 @@ order, prices, eligibility and strings ([Donations](../gameplay/economy.md)).
 ## Projects page
 
 Open the Projects page from its Station footer tab where Gameplay shows it
-([Jobs and Projects](shop.md#jobs-and-projects)). Its one full-width
+([Jobs and Projects](shop.md#jobs-and-projects)). The tab has a heart and is pink
+while a project is unfunded ([Project face](controls.md#project-face)). Its one full-width
 Community projects pane has a “Donate Stardust, make a friend” hint with the Stardust
 icon. Its spoken heading is “Community projects, donate Stardust and make a friend.” The pane lists the galaxy's projects in Gameplay
 order once they unlock.
@@ -109,7 +110,7 @@ width (368). Every state shows it.
 - The body never scrolls at either verification view. The tallest card, a guarded
   one with a two-line description, is 296 high.
 
-Back is on the left and Donate is on the right; a funded project has Back alone,
+Back is on the left and Donate, with the [heart](controls.md#heart-icon), is on the right; a funded project has Back alone,
 centred. The quoted amount appears in
 the body and the accessible Donate label. When Ada cannot donate, the
 reason shows, and Donate is disabled and does not answer a press.

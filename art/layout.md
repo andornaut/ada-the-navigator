@@ -1331,25 +1331,25 @@ Faces are the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold)
 plus 2 x 16 insets, as rendered at each view. Measured faces in logical px;
 the row is one line with Undock at its end:
 
-| Button         | 720x360 | 874x402 |
-| -------------- | ------: | ------: |
-| Talk           |      67 |      67 |
-| Shop           |      77 |   76.99 |
-| Jobs           |      75 |   73.99 |
-| Projects       |     104 |     103 |
-| Trade          |      81 |      80 |
-| Undock         |      99 |   97.99 |
-| Faces          |     503 |  498.96 |
-| Gaps, 5 x 16   |      80 |   80.01 |
-| Six-button row |     583 |  578.97 |
+| Button              | Width |
+| ------------------- | ----: |
+| Talk                |    67 |
+| Shop                |    77 |
+| Jobs                |    74 |
+| Projects, its heart |   125 |
+| Trade               |    80 |
+| Undock, its door    |   120 |
+| Faces               |   543 |
+| Gaps, 5 x 16        |    80 |
+| Six-button row      |   623 |
 
 The footer room measures 638.98 at 874x402.
 
 | Footer set                                | 720x360, room 656 | 874x402, room 638.98 |
 | ----------------------------------------- | ----------------- | -------------------- |
-| Talk, Shop, Jobs, Projects, Trade, Undock | 583: 73 spare     | 578.97: 60.01 spare  |
-| Shop, Jobs, Projects, Trade, Undock       | 500: 156 spare    | 495.97: 143.01 spare |
-| Talk, Shop, Jobs, Trade, Undock           | 463: 193 spare    | 459.98: 179 spare    |
+| Talk, Shop, Jobs, Projects, Trade, Undock | 623: 33 spare     | 623: 16 spare        |
+| Shop, Jobs, Projects, Trade, Undock       | 540: 116 spare    | 540: 99 spare        |
+| Talk, Shop, Jobs, Trade, Undock           | 482: 174 spare    | 482: 157 spare       |
 
 These are the only five-button sets. Each is the six-button row less one
 face and one gap, so it fits wherever the six-button row fits.

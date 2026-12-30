@@ -9,7 +9,8 @@ match their commit's tracked bytes. Source files remain unchanged.
 ## Consumer contract
 
 Serve these outputs under `/art/ui/`. The nested `manifest.json` retains only
-`font-body`, `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-tile`,
+`font-body`, `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-project`,
+`ui-button-tile`,
 `ui-settings-card` and `ui-focus`, preserving their exact entries, slices and
 relative paths, sorted by key.
 The [settings navigation icon](settings-icon.md) supplies `icon-settings-nav`
@@ -41,13 +42,14 @@ failure shows Loading failed with Retry, as for a sprite. The list holds
 `ui-close`, `ui-switch-off`, `ui-switch-off-disabled`, `ui-switch-on` and
 `ui-switch-on-disabled`; add each later SVG control there.
 The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged,
-except the four button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
+except the five button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
 to the 2 px lip. JSON whitespace is normalized.
 
 | Sprite            | Sheet | Frame | Tags (inclusive indices)        | Nine-slice margins |
 | ----------------- | ----- | ----- | ------------------------------- | ------------------ |
 | ui-button         | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-button-primary | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
+| ui-button-project | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-button-story   | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-button-tile    | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-settings-card  | 16x16 | 16x16 | rest 0                          | 2 on each side     |
@@ -125,7 +127,7 @@ designer and description records (8 to 12) and licence (13, 14) are unchanged.
 `art/tools/controls.ts` reads Chibi's sheets from a checkout of the control-sheet
 commit and writes Ada's sheets with art-kit's `writeSpriteSheet`, which reproduces
 Chibi's PNG and JSON bytes exactly when no colour changes. The colours below
-change; alpha, frames and tags are identical. The four button sheets also
+change; alpha, frames and tags are identical. The five button sheets also
 change geometry and slice:
 
 - Lip: 2 rows instead of Chibi's 4, matching the 2 row top edge (a face row
@@ -162,6 +164,10 @@ Prettier on the written JSON.
 | `ui-button-story`   | `#262b44`     | `#1d9793`  | Lip                     |
 | `ui-button-story`   | `#5a6988`     | `#75e2d7`  | Top highlight           |
 | `ui-button-story`   | `#c0cbdc`     | `#2f2d3d`  | Disabled face           |
+| `ui-button-project` | `#3a4466`     | `#fa90a6`  | Face                    |
+| `ui-button-project` | `#262b44`     | `#c1617c`  | Lip                     |
+| `ui-button-project` | `#5a6988`     | `#ffa9be`  | Top highlight           |
+| `ui-button-project` | `#c0cbdc`     | `#2f2d3d`  | Disabled face           |
 | `ui-button-tile`    | `#8b9bb4`     | `#46425e`  | Shop row face           |
 | `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge            |
 | `ui-button-tile`    | `#c0cbdc`     | per frame  | See the per-frame table |
@@ -188,7 +194,8 @@ from `#9690b4` to `#aaa4c6` applied to `#46425e`:
 `ui-button-primary` has a separate highlight colour; its `#c0cbdc` appears only
 in the disabled frame. `ui-button-story` is drawn from Chibi's
 `ui-button-primary`; its lip and highlight are the primary's Oklab steps from
-its face ([Story face](controls.md#story-face)). `ui-button-tile` is drawn from
+its face ([Story face](controls.md#story-face)). `ui-button-project` is drawn the
+same way ([Project face](controls.md#project-face)). `ui-button-tile` is drawn from
 Chibi's `ui-button`. It
 is the [shop](shop.md) item row. Ink `#181425` and white `#ffffff` stay unchanged except
 where listed. The card icons are in [Settings row icons](settings-icons.md).
@@ -198,6 +205,7 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ui-button.png         | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `e8f2d5ec58049fed85031111ae9c10d30e3afb8148226696760f1de2d3dd65c6` |
 | ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0` |
 | ui-button-story.png   | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `0a3983c4324520433593a2cf1914cd9696ac73c69a3fb72e031eab0a762886f9` |
+| ui-button-project.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `82f8cb91508553ce8b0dad714e8978f95bc0cf9213497ac6371f46d7d121cef2` |
 | ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `53f8fd1418e4f6a98a870c1d41f252e466d9b9dc6d6b757a600f9a3b34aaf110` |
 | ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
 | ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
@@ -207,6 +215,7 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ui-button.json         | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `7fb970ee0a1f7f9fc67a0d139d46ed3290140b962abc6bb48197c6d8d50195af` |
 | ui-button-primary.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473` |
 | ui-button-story.json   | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `d95e79fef88b8402b656c75f82687c01753dd6ec42a85466a88ca8505e09409e` |
+| ui-button-project.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `e3f777d7504b642ddfcca428bdcb4f8c49401a93c80c4df5d3ec978ef07cd49f` |
 | ui-button-tile.json    | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22` |
 
 ## Licensing

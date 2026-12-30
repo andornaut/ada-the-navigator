@@ -583,14 +583,6 @@ stem and leaves, unlike the sunstone's rays. The star nursery's full round
 holds pointed stars, unlike the rogue moon's crescent. The ghost light's two
 arcs flank a solid orb, unlike the holodisk's closed ring.
 
-`map-stardust` has no use in the game: no chip or edge marker draws it. It is
-the four-point star of
-[`icon-stardust-20`](stardust.md#ui-icon) with its concave shoulders, as one
-ink silhouette. The tips are 2 px wide, the star spans 16 px on both axes
-(rows and columns 2 to 17) and the grid is symmetric under a quarter turn,
-reaching 8.06. `icon-stardust-20` is full colour under an ink outline, so it
-never serves as a mask.
-
 ### Search area
 
 A held hunt's search area, the circle Gameplay marks around the lost item
@@ -637,7 +629,6 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-recentre.svg`        | Crosshair: ring, centre dot and four ticks                       | `e50643fe1cd9b792a6f4ab3d56b288a29f356dc205a2ebe294332d6d2a6b2014` |
 | `map-hostile-station.svg` | Four crossed beams with end pods round a hub                     | `e32c9f5d8c101a3bb33960a58335a98a934ea0c26e0f9e97c5ddc82194a7c4da` |
 | `map-unknown.svg`         | Question mark: hooked stroke over a dot                          | `898894fe3eb124310d92b3bce0c3cc394b095be17a54488aca20bd65b8c59dcf` |
-| `map-stardust.svg`        | Four-point Stardust star with concave shoulders                  | `9f993eb556919d5076052293943304f8c841512f56ede8ebde48613a50efd530` |
 | `map-seed-cloud.svg`      | Drift of round spores in four sizes                              | `a35c7b43540d26044afdaa77b1e109d67a0ede0ee5a1ef7e39be169273ee8f44` |
 | `map-sunstone.svg`        | Round sun with eight rays                                        | `f06e46f7d263fbf6aff294cf10b72fe1ce24035c24414565712642613f5f223e` |
 | `map-ice-comet.svg`       | Round head trailing three parallel streaks                       | `f4de189f17c3cb7f52dca477461cde6bbc395bb548de5f78cafb60bbb162c269` |

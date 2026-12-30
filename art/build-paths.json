@@ -65,6 +65,8 @@
   "controls": [
     "public/art/ui/sprites/ui-button-primary.json",
     "public/art/ui/sprites/ui-button-primary.png",
+    "public/art/ui/sprites/ui-button-project.json",
+    "public/art/ui/sprites/ui-button-project.png",
     "public/art/ui/sprites/ui-button-story.json",
     "public/art/ui/sprites/ui-button-story.png",
     "public/art/ui/sprites/ui-button-tile.json",

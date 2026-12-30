@@ -44,7 +44,7 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 | Focus        | The [focus ring](#focus-ring) around the frame box; face, label and icon keep their state colours                                                                                                                                                    |
 | Primary      | Keep the existing primary last in its own group, rightmost in a horizontal layout and at the bottom of a vertical layout. Preserve secondary order, safety roles and separate command groups.                                                        |
 | Hover        | No hover-only styling; hover never changes size or role colour                                                                                                                                                                                       |
-| Sheets       | `ui-button` (secondary), `ui-button-primary`, `ui-button-story`; tags normal, pressed, disabled                                                                                                                                                      |
+| Sheets       | `ui-button` (secondary), `ui-button-primary`, `ui-button-story`, `ui-button-project`; tags normal, pressed, disabled                                                                                                                                 |
 | Nine-slice   | 16x28 frames, margins left/top/right/bottom 2/4/2/4                                                                                                                                                                                                  |
 
 Each lipped frame has a 2 px top edge (a face row and the 1 px highlight line)
@@ -133,6 +133,37 @@ decimals.
 | Disabled, unavailable | Frame 2: the flat Disabled face `#2f2d3d` with the Disabled label `#9a96ad` ([Disabled states](#disabled-states)); no teal |
 | Refusal               | The [refusal cue](#refusal-cue) on the label over the current face                                                         |
 | Forced colors         | As every standard button: `ButtonFace` and `ButtonText`, no teal                                                           |
+
+### Project face
+
+The Station footer's Projects tab takes the soft pink `ui-button-project` sheet
+while the galaxy has an unfunded project, and the secondary face once all are
+funded. The current tab's look replaces either. No other control is pink.
+
+| Part  | Colour    | Derivation                                           |
+| ----- | --------- | ---------------------------------------------------- |
+| Face  | `#fa90a6` | Project pink                                         |
+| Lip   | `#c1617c` | The primary lip's Oklab step, as for the story face  |
+| Rim   | `#ffa9be` | The primary rim's Oklab step, held to the sRGB range |
+| Label | `#181425` | Ink, with the heart                                  |
+
+| Pair                                    | Contrast |
+| --------------------------------------- | -------- |
+| Ink label on the project face           | 8.24:1   |
+| Project face against the card `#3b3850` | 5.14:1   |
+| Focus ring cream band against the face  | 1.51:1   |
+
+The face is 15 or more in Lab dE76 from every meaning colour; the nearest is the
+achievement accent `#efa6c4` at 16.0. States follow the
+[story face](#story-face): the pressed frame keeps the pink, the disabled frame
+is the flat Disabled face, and forced colors draw `ButtonFace` and `ButtonText`.
+
+### Heart icon
+
+The Projects tab, pink or not, and Donate in the project details lead with
+`icon-heart`, drawn as a mask in the label's colour, 16 square and
+`SPACING.markGap` (6) before the label. It is decorative. A disabled Donate
+draws it in the Disabled label colour.
 
 ### Exit icon
 
@@ -579,15 +610,15 @@ such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 
-| Sprite                                                                | Disabled frame                                                                                                                                                                                           |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
-| Shop, job and project glyphs                                          | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
-| Weapon discs                                                          | Drawn from colour tokens; no sprite                                                                                                                                                                      |
-| `ui-close.svg`                                                        | A mask filled in `#9a96ad`                                                                                                                                                                               |
-| `ui-switch-on.svg`, `ui-switch-off.svg`                               | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
-| Pause and Menu                                                        | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
-| Ship card colour icons                                                | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
+| Sprite                                                                                     | Disabled frame                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-project`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
+| Shop, job and project glyphs                                                               | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
+| Weapon discs                                                                               | Drawn from colour tokens; no sprite                                                                                                                                                                      |
+| `ui-close.svg`                                                                             | A mask filled in `#9a96ad`                                                                                                                                                                               |
+| `ui-switch-on.svg`, `ui-switch-off.svg`                                                    | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
+| Pause and Menu                                                                             | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
+| Ship card colour icons                                                                     | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
 
 ## Conversation box
 

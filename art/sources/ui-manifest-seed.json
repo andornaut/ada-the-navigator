@@ -81,6 +81,18 @@
       }
     },
     {
+      "key": "ui-button-project",
+      "png": "sprites/ui-button-project.png",
+      "json": "sprites/ui-button-project.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 4,
+        "right": 2,
+        "bottom": 4
+      }
+    },
+    {
       "key": "ui-button-story",
       "png": "sprites/ui-button-story.png",
       "json": "sprites/ui-button-story.json",

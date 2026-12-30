@@ -30,6 +30,14 @@ const RECOLOURS: Readonly<Record<string, Colours>> = {
     "5a6988": "75e2d7",
     c0cbdc: "2f2d3d",
   },
+  // The Projects tab while a project is unfunded: a soft pink face, with the lip and highlight the
+  // primary button's Oklab steps from it, as for the story face.
+  "ui-button-project": {
+    "262b44": "c1617c",
+    "3a4466": "fa90a6",
+    "5a6988": "ffa9be",
+    c0cbdc: "2f2d3d",
+  },
   // Shop item rows: a darker face over the card, with the lip in the card shade.
   "ui-button-tile": { "5a6988": "2f2d3d", "8b9bb4": "46425e" },
   "ui-focus": { fee761: "ead4aa" },
@@ -54,12 +62,14 @@ const TAG_RECOLOURS: Readonly<Record<string, Readonly<Record<string, Colours>>>>
 
 // Sheets drawn from a differently named source sheet.
 const SOURCES: Readonly<Record<string, string>> = {
+  "ui-button-project": "ui-button-primary",
   "ui-button-story": "ui-button-primary",
   "ui-button-tile": "ui-button",
 };
 const BUTTON_SHEETS = new Set([
   "ui-button",
   "ui-button-primary",
+  "ui-button-project",
   "ui-button-story",
   "ui-button-tile",
 ]);
