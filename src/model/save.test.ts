@@ -335,6 +335,7 @@ describe("combat save boundary", () => {
       circleFlip: { at: 8.5, side: 1 },
       foughtAt: 9.25,
       hitAt: 9,
+      manoeuvre: { at: 8, draws: 2, kind: "backOff", until: 12.5 },
     });
     expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
     for (const change of [
@@ -346,6 +347,10 @@ describe("combat save boundary", () => {
       { circleFlip: { at: 10, side: 1 } },
       { avoidTurn: 4 },
       { avoidTurn: "left" },
+      { manoeuvre: { at: 8, draws: 2, kind: "charge", until: 12.5 } },
+      { manoeuvre: { at: 8, draws: 0, kind: "face", until: 12.5 } },
+      { manoeuvre: { at: 10, draws: 2, kind: "face", until: 12.5 } },
+      { manoeuvre: { at: 8, draws: 2, kind: "face", until: 7 } },
     ]) {
       const malformed = combatSnapshot();
       Object.assign(malformed.flight.objects[0]!.enemy!, change);

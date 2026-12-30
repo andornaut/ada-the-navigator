@@ -129,6 +129,7 @@ function settle(enemy: EnemyState): void {
   delete enemy.hitAt;
   delete enemy.retreat;
   delete enemy.circleFlip;
+  delete enemy.manoeuvre;
   delete enemy.lineOfSight;
 }
 function moveHome(object: SpaceObject, enemy: EnemyState): void {

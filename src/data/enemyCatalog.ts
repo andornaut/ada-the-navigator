@@ -121,7 +121,10 @@ export type Behaviour =
    * preferred maximum.
    */
   | { kind: "strafe" }
-  /** Advances to its preferred range at `speedFraction` of maximum speed while its turrets fire. */
+  /**
+   * Fights at `speedFraction` of maximum speed: advances to its preferred range, then flies
+   * changing manoeuvres inside it while its turrets fire.
+   */
   | { kind: "siege"; speedFraction: number }
   /** Never moves; its turrets track Ada and fire within each weapon's reach. */
   | { kind: "stationary" };
@@ -589,13 +592,20 @@ const base: Omit<EnemyDefinition, "guns" | "physics"> = {
   sizeRatio: ENEMY_SIZE_RATIOS.fighter,
   steering: { separation: 70, wobble: 0 },
 };
-const siege: Behaviour = { kind: "siege", speedFraction: 0.5 };
+/** Each heavy's speed in a fight at engine level 1, world units per second. */
+export const HEAVY_FIGHT_SPEEDS = { boss: 75, capital: 65, flagship: 50, frigate: 90 } as const;
+const siege = (ship: keyof typeof HEAVY_FIGHT_SPEEDS): Behaviour => ({
+  kind: "siege",
+  // An engine level scales the fight speed with the top speed, so their ratio holds.
+  speedFraction:
+    HEAVY_FIGHT_SPEEDS[ship] / SHIP_PHYSICS[ship === "frigate" ? "frigate" : "capital"].maxSpeed,
+});
 
 /** Provisional tuning in world units and seconds, not user-selected values. */
 export const enemyCatalog = {
   capital: {
     ...base,
-    behaviour: siege,
+    behaviour: siege("capital"),
     guns: TURRETS,
     // Five Ada widths across: hit areas stay apart and the whole hull reads on screen.
     hardpoints: [
@@ -621,7 +631,7 @@ export const enemyCatalog = {
   },
   frigate: {
     ...base,
-    behaviour: siege,
+    behaviour: siege("frigate"),
     guns: TURRETS,
     hardpoints: [
       engine("engine", 0, 0.3675428571428571),
@@ -1162,7 +1172,7 @@ export function mountedEnemyDefinition(
     definition = {
       ...catalog,
       assetKey,
-      behaviour: catalog.behaviour,
+      behaviour: boss ? siege("boss") : catalog.behaviour,
       ...(boss || flagship || archetype === "platform" ? { bossAim: true } : {}),
       escortFallback: catalog.escortFallback,
       fire: withCadence(catalog.fire),
@@ -1198,7 +1208,7 @@ export function mountedEnemyDefinition(
     if (flagship) {
       definition = {
         ...definition,
-        behaviour: { kind: "siege", speedFraction: 0.25 },
+        behaviour: siege("flagship"),
         hardpoints: definition.hardpoints.map((part) => ({ ...part, hp: FLAGSHIP_PART_HP })),
         sizeRatio: ENEMY_SIZE_RATIOS.flagship,
       };

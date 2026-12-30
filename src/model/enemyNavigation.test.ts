@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import { shipCatalogEntry } from "../data/enemyActors.ts";
 import { ENEMY_NAVIGATION, type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
+import { SIEGE_PATROL_SHARE } from "../data/enemyNavigation.ts";
 import { createEnemy, type EnemyContext, type EnemyState, stepEnemy } from "./ai/index.ts";
 
 const dt = 1 / 60;
@@ -71,7 +72,7 @@ it.each(["swarm", "interceptor", "frigate", "capital"] as const)(
     const definition = enemyCatalog[archetype];
     const combatSpeed =
       definition.physics.maxSpeed *
-      (definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1);
+      (definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1);
     let maximumStepAngle = 0;
     for (let step = 0; step < 1800; step++) {
       const next = advance(state);

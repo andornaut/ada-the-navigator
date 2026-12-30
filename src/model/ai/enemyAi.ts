@@ -26,6 +26,7 @@ import { MUZZLE_ART, muzzleArtForDefinition, muzzleLayout } from "../../data/ene
 import {
   ENEMY_FORWARD_GUNS,
   ENEMY_KEEP_MOVING,
+  ENEMY_MANOEUVRES,
   ENEMY_RETALIATION_SECONDS,
   ENEMY_SIGHT_LOSS,
   ENEMY_STEERING,
@@ -33,6 +34,7 @@ import {
   type ForwardGuns,
   MINING_HULLS,
   NOSE_BEAM,
+  SIEGE_PATROL_SHARE,
 } from "../../data/enemyNavigation.ts";
 import { enemyRandom } from "../../data/enemyRandom.ts";
 import type { PlatformWeapon } from "../../data/enemySignatures.ts";
@@ -73,6 +75,7 @@ import {
   pickMinerRock,
   type TracedEdge,
 } from "./edgeTrace.ts";
+import { drawManoeuvre, manoeuvresOf, type ManoeuvreState } from "./manoeuvres.ts";
 import type { NavigationQuery } from "./navigationQuery.ts";
 import { steerAroundObstacles } from "./obstacleNavigation.ts";
 import { packAnchor, type PackMember, packSlot } from "./packRoute.ts";
@@ -177,6 +180,8 @@ export interface EnemyState {
    * whether the line was clear. The runtime checks at 10 Hz and holds the result between.
    */
   lineOfSight?: { age: number; clear: boolean };
+  /** The manoeuvre it flies while it fights; absent outside a fight. */
+  manoeuvre?: ManoeuvreState;
   packId: string | null;
   /**
    * A solo patrol's flipped direction and the age it flipped at, set when obstacle steering
@@ -915,8 +920,7 @@ function packCourse(
   if (!members.length || !definition.navigation || state.packId === null) {
     return null;
   }
-  const combatShare =
-    definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
+  const combatShare = definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1;
   const pace = speed * definition.navigation.patrolShare * combatShare;
   const slot = packSlot(
     definition.navigation,
@@ -933,8 +937,8 @@ function packCourse(
 }
 
 /**
- * A leader's current top pace from its working engines at `position`'s engine level: its siege
- * advance while it fights, else its patrol speed (with a siege leader's speed share). None for a
+ * A leader's current top pace from its working engines at `position`'s engine level: its fight
+ * speed while it sieges, else its patrol speed (with a siege leader's patrol share). None for a
  * ship without navigation.
  */
 function leaderPace(position: RoutePosition, leader: EnemyState): number {
@@ -945,9 +949,15 @@ function leaderPace(position: RoutePosition, leader: EnemyState): number {
   const top =
     enemyEnginePhysics(position, leader.archetype).maxSpeed *
     enemyEffects(definition, leader).thrust;
-  const siege = definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
-  const sieging = definition.behaviour.kind === "siege" && leader.engaged && !leader.returning;
-  return top * siege * (sieging ? 1 : definition.navigation.patrolShare);
+  if (definition.behaviour.kind !== "siege") {
+    return top * definition.navigation.patrolShare;
+  }
+  return (
+    top *
+    (leader.engaged && !leader.returning
+      ? definition.behaviour.speedFraction
+      : SIEGE_PATROL_SHARE * definition.navigation.patrolShare)
+  );
 }
 
 /**
@@ -1014,8 +1024,7 @@ function navigate(
       Math.abs(worldDistance(context, stationAnchor.center, state.position) - radius) /
         tuning.approachRadius,
     );
-    const combatShare =
-      definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
+    const combatShare = definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1;
     const pace =
       combatShare *
       (searching
@@ -1051,8 +1060,7 @@ function navigate(
     x: orbit.x * (1 - approach) + toward.x * approach,
     y: orbit.y * (1 - approach) + toward.y * approach,
   });
-  const combatShare =
-    definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
+  const combatShare = definition.behaviour.kind === "siege" ? SIEGE_PATROL_SHARE : 1;
   const pace =
     combatShare *
     (searching
@@ -1516,20 +1524,63 @@ function steering(
     case "siege":
       break;
   }
-  // Siege advances slowly to its preferred range while the turrets fire, then circles Ada inside
-  // it, around the middle of the range, instead of pressing straight in. It steers from where its
-  // momentum carries it over the velocity response time, as a hold does, so the lagging turn of a
-  // fast heavy does not swing it wide of the circle.
-  const point = { x: state.position.x + aim.x * distance, y: state.position.y + aim.y * distance };
-  const ahead = add(state.position, scale(definition.physics.accelerationSeconds, state.velocity));
-  const circle =
-    range && distance <= range.max
-      ? circling(context, point, (range.min + range.max) / 2, side, ahead, state)
-      : null;
-  const advance = circle ? unit({ x: circle.x + push.x, y: circle.y + push.y }) : toward(1);
+  // Siege advances to its preferred range while the turrets fire, then flies its manoeuvres inside
+  // it instead of pressing straight in.
   const pace =
     context.pursuit === "closes" && hullOffScreen(context, state) ? 1 : behaviour.speedFraction;
+  const course =
+    range && distance <= range.max
+      ? manoeuvreCourse(definition, context, pace * maxSpeed, range, aim, distance, gap, state)
+      : null;
+  const advance = course ? unit({ x: course.x + push.x, y: course.y + push.y }) : toward(1);
   return scale(pace, magnitude(advance) ? advance : along);
+}
+
+/**
+ * A heavy's course for its manoeuvre inside `range` of Ada, `distance` away along `aim` and `gap`
+ * away once its momentum is spent (gameplay/ships.md "Heavy manoeuvres").
+ */
+function manoeuvreCourse(
+  definition: EnemyDefinition,
+  context: EnemyContext,
+  speed: number,
+  range: PreferredRange,
+  aim: Point,
+  distance: number,
+  gap: number,
+  state: EnemyState,
+): Point {
+  const side = circlingSide(state);
+  const point = add(state.position, scale(distance, aim));
+  /** The quarter of the range that backing off and facing hold, at its far and near edges. */
+  const band = (range.max - range.min) / 4;
+  switch (state.manoeuvre?.kind) {
+    case "backOff":
+      return holdRange({ max: range.max, min: range.max - band }, aim, gap, side);
+    case "face":
+      return holdRange({ max: range.min + band, min: range.min }, aim, gap, side);
+    case "cutAcross": {
+      const { playerVelocity } = context;
+      const travel = magnitude(playerVelocity);
+      if (travel < 1) {
+        break;
+      }
+      // Where her course takes her, no nearer to her than the preferred minimum.
+      const lead = Math.max(range.min, travel * ENEMY_MANOEUVRES.leadSeconds);
+      const ahead = add(point, scale(lead / travel, playerVelocity));
+      const course = follow(definition, context, speed, ahead, playerVelocity, state);
+      // Near the preferred minimum it slides round her instead of closing further.
+      const near = clamp01((range.min + band - gap) / band);
+      const closing = Math.max(0, course.x * aim.x + course.y * aim.y);
+      const out = near * closing + clamp01((range.min - gap) / band);
+      return { x: course.x - aim.x * out, y: course.y - aim.y * out };
+    }
+  }
+  // It circles around the middle of the range. It steers from where its momentum carries it over the
+  // velocity response time, as a hold does, so the lagging turn of a fast heavy does not swing it
+  // wide of the circle.
+  const ahead = add(state.position, scale(definition.physics.accelerationSeconds, state.velocity));
+  return circling(context, point, (range.min + range.max) / 2, side, ahead, state);
 }
 
 type WeaponHardpoint = HardpointDefinition & { kind: "weapon" };
@@ -1747,10 +1798,29 @@ export function stepEnemy(
     state.escortOf !== null && !escorted(context, state)
       ? { ...definition, behaviour: definition.escortFallback }
       : definition;
+  const flown = manoeuvresOf(acting, state.archetype);
+  if (!flown || !next.engaged || next.returning || next.fleeing) {
+    delete next.manoeuvre;
+  } else if (
+    !next.manoeuvre ||
+    (next.manoeuvre.kind === "attackRun" ? completedRetreat : next.age >= next.manoeuvre.until)
+  ) {
+    next.manoeuvre = drawManoeuvre(flown, state.id, next.age, next.manoeuvre);
+    if (next.manoeuvre.kind === "reverse") {
+      next.circleFlip = { at: next.age, side: circlingSide(state) === 1 ? -1 : 1 };
+    }
+  }
+  const running = next.manoeuvre?.kind === "attackRun";
+  /** An attack run flies as hitAndRun from a fresh attack until its retreat ends. */
+  const tacticFrom =
+    running && next.manoeuvre!.at === next.age
+      ? { ...state, tactic: freshTactic(enemyIntegrity(state)) }
+      : state;
+  const flying = running ? { ...acting, behaviour: definition.escortFallback } : acting;
   next.tactic = completedRetreat
     ? freshTactic(enemyIntegrity(next))
     : nextTactic(
-        acting,
+        flying,
         context,
         range,
         next,
@@ -1760,7 +1830,7 @@ export function stepEnemy(
           x: state.velocity.x - context.playerVelocity.x,
           y: state.velocity.y - context.playerVelocity.y,
         },
-        state,
+        tacticFrom,
       );
   /** A retreat or a strafe loop past closest approach breaks off. */
   const breakingOff = retreatActive(next) || next.tactic.phase === "loop";
@@ -1832,7 +1902,7 @@ export function stepEnemy(
       ? unit(worldDelta(context, state.position, context.summonTarget ?? target))
       : closing
         ? unit(worldDelta(context, state.position, context.summonTarget!))
-        : steering(acting, context, speed, seen, range, aim, distance, next);
+        : steering(flying, context, speed, seen, range, aim, distance, next);
   // A tracing miner turns with its own turnSeconds, so it holds the edge's curve.
   const tracing =
     mining(next) &&
@@ -1983,6 +2053,15 @@ export function stepEnemy(
       (!state.patrolFlip || next.age - state.patrolFlip.at >= FLIP_SECONDS)
     ) {
       next.patrolFlip = { at: next.age, side: patrolSide(state) === 1 ? -1 : 1 };
+    }
+    // A manoeuvre with no clear course ends early: the next step draws another.
+    if (
+      steered.blocked &&
+      next.manoeuvre &&
+      !running &&
+      next.age - next.manoeuvre.at >= ENEMY_MANOEUVRES.blockedSeconds
+    ) {
+      next.manoeuvre = { ...next.manoeuvre, until: next.age };
     }
   }
   if (

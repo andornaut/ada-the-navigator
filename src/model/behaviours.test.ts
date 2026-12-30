@@ -25,13 +25,16 @@ import { NOTCH } from "../testing/deviceViews.ts";
 import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import {
   aimDrift,
+  circlingSide,
   createEnemy,
   damageEnemy,
   type EnemyContext,
   enemyEffects,
   type EnemyState,
   hardpointOffset,
+  HEAVY_MANOEUVRES,
   heldRange,
+  type ManoeuvreState,
   nextVolleyAim,
   stepEnemy,
   viewEdgeDistance,
@@ -423,6 +426,90 @@ describe("siege", () => {
       expect(travelled).toBeGreaterThan(200);
     },
   );
+});
+
+describe("manoeuvres", () => {
+  it.each(["frigate", "capital"] as const)(
+    "changes a %s's manoeuvre every 3 to 6 seconds and never repeats one or closes past its minimum",
+    (archetype) => {
+      const held = enemyCatalog[archetype].preferredRange;
+      const ships = [spawn(archetype, { x: 300, y: 0 })];
+      const flown: ManoeuvreState[] = [];
+      const reach = new Map<string, number>();
+      // Ada circles at one speed, as she would to stay ahead of its guns.
+      let time = 0;
+      const player = () => ({ x: 120 * Math.cos(time), y: 120 * Math.sin(time) });
+      let nearest = Infinity;
+      run(ships, 60 * 120, {
+        context: (peers) => ({
+          ...context(peers, player()),
+          playerVelocity: { x: -120 * Math.sin(time), y: 120 * Math.cos(time) },
+        }),
+        each: () => {
+          time += dt;
+          const manoeuvre = ships[0]!.manoeuvre!;
+          if (flown.at(-1)?.draws !== manoeuvre.draws) {
+            flown.push(manoeuvre);
+          }
+          nearest = Math.min(nearest, range(ships[0]!, player()));
+          if (ships[0]!.age > manoeuvre.until - dt) {
+            reach.set(manoeuvre.kind, range(ships[0]!, player()));
+          }
+        },
+      });
+      expect(new Set(flown.map(({ kind }) => kind))).toEqual(new Set(HEAVY_MANOEUVRES));
+      flown.slice(1).forEach((next, index) => {
+        expect(next.kind).not.toBe(flown[index]!.kind);
+        const seconds = next.at - flown[index]!.at;
+        expect(seconds).toBeGreaterThanOrEqual(3 - dt);
+        expect(seconds).toBeLessThanOrEqual(6 + 2 * dt);
+      });
+      expect(nearest).toBeGreaterThan(held.min - 10);
+      expect(reach.get("backOff")!).toBeGreaterThan(reach.get("face")!);
+    },
+  );
+
+  it("reverses its circling side", () => {
+    const ships = [spawn("frigate", { x: 200, y: 0 })];
+    run(ships, 1);
+    const side = circlingSide(ships[0]!);
+    do {
+      const { age, manoeuvre } = ships[0]!;
+      ships[0] = { ...ships[0]!, manoeuvre: { ...manoeuvre!, until: age } };
+      run(ships, 1);
+    } while (ships[0]!.manoeuvre!.kind !== "reverse" && ships[0]!.manoeuvre!.draws < 40);
+    expect(ships[0]!.manoeuvre!.kind).toBe("reverse");
+    expect(circlingSide(ships[0]!)).toBe(-side);
+  });
+
+  it("sends a chasing fighter on one attack run between holds", () => {
+    const fleet: Fleet = {
+      definition: () => ({ ...enemyCatalog.fighter, behaviour: { kind: "chase" } }),
+      routePosition: 2,
+    };
+    const ships = [spawn("fighter", { x: 220, y: 0 })];
+    const flown: string[] = [];
+    let retreats = 0;
+    let retreating = false;
+    run(ships, 60 * 60, {
+      each: () => {
+        const ship = ships[0]!;
+        const kind = ship.manoeuvre?.kind;
+        if (kind && flown.at(-1) !== kind) {
+          flown.push(kind);
+        }
+        if (ship.tactic.phase === "retreat" && !retreating) {
+          expect(kind).toBe("attackRun");
+          retreats++;
+        }
+        retreating = ship.tactic.phase === "retreat";
+      },
+      fleet,
+    });
+    expect(flown[0]).toBe("hold");
+    expect(retreats).toBeGreaterThan(2);
+    expect(flown.filter((kind) => kind === "attackRun").length - retreats).toBeLessThanOrEqual(1);
+  });
 });
 
 describe("stationary", () => {

@@ -117,7 +117,7 @@ export function bossPursuit(
     if (!enemy || !inFormation(id, object) || enemy.disabled || enemy.fleeing) {
       return undefined;
     }
-    // The flagship keeps its siege speed; its escorts come for her.
+    // The flagship keeps its fight speed; its escorts come for her.
     return object === boss && id !== PHANTOM_FLAGSHIP ? "closes" : "knows";
   };
 }

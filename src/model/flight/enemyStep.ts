@@ -624,7 +624,7 @@ export function enemies(
         ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),
         ...(stationGuardAnchor ? { stationGuardAnchor } : {}),
         summoned,
-        // The flagship keeps its siege speed and leash, so it does not close.
+        // The flagship keeps its fight speed and leash, so it does not close.
         ...(summoned || (pursuit && !(pursuit === "knows" && state.archetype === "capital"))
           ? {
               summonTarget: guardApproach(

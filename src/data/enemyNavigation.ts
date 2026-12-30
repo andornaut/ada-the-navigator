@@ -90,6 +90,21 @@ export const ENEMY_KEEP_MOVING: EnemyKeepMoving = {
   recentPicks: 3,
 };
 
+/** A siege ship's share of its patrol and search paces (gameplay/ships.md "Keep moving"). */
+export const SIEGE_PATROL_SHARE = 0.5;
+
+/**
+ * Changing manoeuvres in a fight (gameplay/ships.md "Heavy manoeuvres", "Fighter attack runs").
+ * Each lasts a seeded time within `seconds`; cutting across heads for where Ada's course takes her
+ * in `leadSeconds`. A manoeuvre with no clear course ends early, once it has lasted
+ * `blockedSeconds`.
+ */
+export const ENEMY_MANOEUVRES = {
+  blockedSeconds: 1,
+  leadSeconds: 1.5,
+  seconds: [3, 6],
+} as const;
+
 /**
  * Commitment through a brief loss of sight (gameplay/ships.md "Keep moving"). An engaged ship that
  * fought Ada, seeing her within its fighting range, in the last `graceSeconds` keeps that fight

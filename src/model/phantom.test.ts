@@ -217,7 +217,7 @@ describe("Phantom chapter", () => {
     expect(definition.hp).toBe(175);
     expect(definition.hardpoints.length).toBeGreaterThan(0);
     expect(definition.hardpoints.every((part) => part.hp === 18)).toBe(true);
-    expect(definition.behaviour).toEqual({ kind: "siege", speedFraction: 0.25 });
+    expect(definition.behaviour).toEqual({ kind: "siege", speedFraction: 50 / 80 });
     expect(definition.pursuit.homeRadius).toBe(2500);
     const enemy = createEnemy(
       definition,

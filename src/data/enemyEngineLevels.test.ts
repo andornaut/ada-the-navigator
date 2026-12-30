@@ -106,7 +106,7 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     expect(capital(6, PHANTOM_FLAGSHIP_ID).maxSpeed).toBeCloseTo(640 / 7, 9);
     expect(enemyDefinition(6, "capital", PHANTOM_FLAGSHIP_ID).behaviour).toEqual({
       kind: "siege",
-      speedFraction: 0.25,
+      speedFraction: 50 / 80,
     });
   });
 
