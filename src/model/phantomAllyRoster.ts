@@ -88,17 +88,3 @@ export function campaignAllyRoster(
     radius,
   );
 }
-
-/** Every possible optional ally identity, using the same eligibility rules as the finale. */
-export const FINALE_ALLY_IDS: ReadonlySet<string> = new Set(
-  phantomAllyRoster(
-    GALAXY_NUMBERS.filter((galaxy) => galaxy !== 6).map((galaxy) => ({
-      activityCompleted: true,
-      galaxy,
-      projects: galaxyProjects(galaxy).map(({ ally, id }) => ({ ally, project: id })),
-    })),
-    0,
-  )
-    .filter(optionalAlly)
-    .map(({ id }) => id),
-);

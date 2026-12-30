@@ -19,7 +19,7 @@ import { exploredPercent } from "./explored.ts";
 import { layoutContext } from "./galaxyGeography.ts";
 import { defeatedHostileStationSites } from "./hostileStations/index.ts";
 import { landmarkSites } from "./landmarks.ts";
-import { campaignAllyRoster, FINALE_ALLY_IDS, optionalAlly } from "./phantomAllyRoster.ts";
+import { campaignAllyRoster, optionalAlly } from "./phantomAllyRoster.ts";
 import { fundedProjects } from "./projects.ts";
 import type { StationRestockState } from "./stations/commerce/index.ts";
 import type { FlightState, GalaxyProgress, GameState } from "./types.ts";
@@ -87,7 +87,6 @@ export interface AchievementState {
  * built yet: its achievement stays locked and shows no count.
  */
 export interface AchievementTotals {
-  readonly allies: number;
   /** Landmarks to chart, by galaxy number. */
   readonly landmarks: Readonly<Record<number, number>>;
   readonly paints: number;
@@ -104,14 +103,13 @@ const PROJECT_IDS_BY_GALAXY = new Map(
 );
 
 /**
- * The game's real roster, landmarks and paints. A galaxy without a layout yet counts the most
+ * The game's real landmarks and paints. A galaxy without a layout yet counts the most
  * landmarks a layout may hold, so that no earlier game's charts complete it unseen.
  */
 export function achievementTotals(
   progress: Readonly<Record<GalaxyNumber, Pick<GalaxyProgress, "geography">>>,
 ): AchievementTotals {
   return {
-    allies: FINALE_ALLY_IDS.size,
     landmarks: Object.fromEntries(
       GALAXY_NUMBERS.map((galaxy) => {
         const { geography } = progress[galaxy];
@@ -457,8 +455,6 @@ export function achievementProgress(
       };
     case "homeAgain":
       return { have: Number(achievements.homeAgain === true), need: 1 };
-    case "allies":
-      return { have: knownCount(achievements.allies, FINALE_ALLY_IDS), need: totals.allies };
     case "builder": {
       const projects = PROJECT_IDS_BY_GALAXY.get(goal.galaxy)!;
       return { have: knownCount(achievements.projects, projects), need: projects.size };
@@ -513,7 +509,6 @@ const counted = {
 
 const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
   activities: counted,
-  allies: counted,
   builder: counted,
   captain: counted,
   chartAll: counted,
