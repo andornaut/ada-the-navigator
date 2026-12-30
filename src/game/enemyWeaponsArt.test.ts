@@ -14,7 +14,7 @@ import {
   type EnemyWeaponsArt,
   lance,
   mine,
-  mineBlink,
+  minePulse,
   readEnemyWeaponsArt,
   ringDart,
   ringEmission,
@@ -132,13 +132,19 @@ describe("ring burst", () => {
 });
 
 describe("mine", () => {
-  it("blinks white by its remaining life, the phase counted from the drop", () => {
-    expect(mineBlink(art, 50, 10_000)).toBe(true);
-    expect(mineBlink(art, 150, 10_000)).toBe(false);
-    expect(mineBlink(art, 1050, 3000)).toBe(true);
-    expect(mineBlink(art, 1110, 3000)).toBe(false);
-    expect(mineBlink(art, 270, 1000)).toBe(true);
-    expect(mineBlink(art, 340, 1000)).toBe(false);
+  it("pulses faster as its life runs out, dark at the drop and without a jump between bands", () => {
+    expect(minePulse(art, 0, 20_000)).toBe(0);
+    expect(minePulse(art, 500, 19_500)).toBeCloseTo(1, 9);
+    expect(minePulse(art, 1000, 19_000)).toBeCloseTo(0, 9);
+    expect(minePulse(art, 16_250, 3750)).toBeCloseTo(1, 9);
+    expect(minePulse(art, 18_685, 1315)).toBeCloseTo(1, 9);
+    // Each band starts dark, where the one before it ends.
+    for (const age of [16_000, 18_500]) {
+      expect(minePulse(art, age - 1, 20_001 - age)).toBeCloseTo(0, 3);
+      expect(minePulse(art, age, 20_000 - age)).toBeCloseTo(0, 9);
+    }
+    // At most three flashes a second.
+    expect(Math.min(...art.mine.pulse.bands.map(({ periodMs }) => periodMs))).toBeGreaterThan(333);
   });
 
   it("shows the frame for its spin step, held at 0 under reduced motion, and its hint late", () => {
@@ -146,13 +152,14 @@ describe("mine", () => {
     const live = (ageMs: number, reduced = false) =>
       mine(art, at, { ageMs, lifeMs: 20_000 }, reduced);
     // 60 degrees a second in 11.25 degree steps: 500 ms is 30 degrees, step 2; 1500 ms, step 8.
-    expect(live(500).solid).toEqual({ alpha: 1, blink: false, scale: 1, step: 2 });
+    expect(live(500).solid).toEqual({ alpha: 1, pulse: 1, scale: 1, step: 2 });
     expect(live(1500).solid?.step).toBe(8);
     expect(live(1700).solid?.step).toBe(9);
-    expect(live(500, true).solid).toEqual({ alpha: 1, blink: false, scale: 1, step: 0 });
-    // Its lamp blinks from the blink set, never under reduced motion.
-    expect(live(1050).solid?.blink).toBe(true);
-    expect(live(1050, true).solid?.blink).toBe(false);
+    // Reduced motion holds one brightness.
+    for (const age of [500, 1000]) {
+      expect(live(age, true).solid).toEqual({ alpha: 1, pulse: 0.6, scale: 1, step: 0 });
+      expect(live(age, true).glow).toEqual(live(0, true).glow);
+    }
     expect(live(500).shapes).toEqual([]);
     // With 2 s left the hint arc spans half a turn from 12 o'clock.
     const late = lines(live(18_000).shapes);
@@ -164,19 +171,36 @@ describe("mine", () => {
     expect(live(18_000).edged).toEqual(late);
   });
 
+  it("glows red under its frame, wider and stronger as it brightens, without an ink edge", () => {
+    const at = { x: 0, y: 0 };
+    const glow = (ageMs: number) => {
+      const effect = mine(art, at, { ageMs, lifeMs: 20_000 }, false);
+      expect(effect.edged).toEqual([]);
+      return effect.glow!.map(
+        (shape) => shape as { alpha: number; colour: number; radius: number },
+      );
+    };
+    expect(glow(0).map(({ radius }) => radius)[0]).toBe(9);
+    expect(glow(500).map(({ radius }) => radius)[0]).toBeCloseTo(16, 9);
+    expect(glow(0)[0]!.alpha).toBeCloseTo(0.1, 9);
+    expect(glow(500)[0]!.alpha).toBeCloseTo(0.22, 9);
+    expect(glow(500).every(({ colour }) => colour === art.colours.lance)).toBe(true);
+  });
+
   it("fizzles over 200 ms and pops over 220 ms, then draws nothing", () => {
     const at = { x: 0, y: 0 };
     const fizzle = (ageMs: number, reduced = false) =>
       mine(art, at, { ageMs: 20_000, end: { ageMs, kind: "fizzle" }, lifeMs: 20_000 }, reduced);
-    // The frame shrinks by 1 - p^2 on its white lamp among four coral flecks.
-    expect(fizzle(100).solid).toMatchObject({ alpha: 1, blink: true, scale: 0.75 });
+    // The frame shrinks by 1 - p^2 at full brightness among four red flecks.
+    expect(fizzle(100).solid).toMatchObject({ alpha: 1, pulse: 1, scale: 0.75 });
     expect(fizzle(100).shapes).toHaveLength(4);
-    expect(fizzle(100).shapes.every((shape) => shape.colour === CORAL)).toBe(true);
+    expect(fizzle(100).shapes.every((shape) => shape.colour === art.colours.lance)).toBe(true);
+    expect((fizzle(100).glow![0] as { alpha: number }).alpha).toBeCloseTo(0.11, 9);
     expect(fizzle(200)).toEqual({ edged: [], shapes: [] });
-    expect(fizzle(100, true)).toEqual({
+    expect(fizzle(100, true)).toMatchObject({
       edged: [],
       shapes: [],
-      solid: { alpha: 0.6, blink: false, scale: 1, step: 0 },
+      solid: { alpha: 0.6, pulse: 0.6, scale: 1, step: 0 },
     });
     const pop = (ageMs: number, reduced = false) =>
       mine(art, at, { ageMs: 3000, end: { ageMs, kind: "pop" }, lifeMs: 20_000 }, reduced);
@@ -185,6 +209,7 @@ describe("mine", () => {
     ) as { halfWidth: number };
     expect(ring.halfWidth).toBeCloseTo(IMPACT_STYLE.shockwave.radius * 0.6 * Math.SQRT2, 9);
     expect(pop(110).solid).toBeUndefined();
+    expect(pop(110).glow).toBeUndefined();
     expect(pop(20).shapes.filter((shape) => shape.kind === "disc")).toHaveLength(0);
     expect(pop(220).shapes).toEqual([]);
     // The ring and the cream ellipse; only the ring takes an ink edge.
@@ -209,7 +234,7 @@ describe("mine", () => {
     };
     expect(mine(art, at, fizzling, true).solid).toMatchObject({ alpha: 0.3 });
     expect(mine(other, at, fizzling, true).solid).toBeUndefined();
-    expect(mine(other, at, fizzling, false).solid).toMatchObject({ blink: true });
+    expect(mine(other, at, fizzling, false).solid).toMatchObject({ pulse: 1 });
   });
 });
 

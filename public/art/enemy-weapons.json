@@ -327,28 +327,39 @@
       "degPerSecond": 60,
       "stepDeg": 11.25
     },
-    "blink": [
-      {
-        "aboveRemainingMs": 4000,
-        "periodMs": 1000,
-        "onMs": 120
-      },
-      {
-        "aboveRemainingMs": 1500,
-        "periodMs": 500,
-        "onMs": 100
-      },
-      {
-        "aboveRemainingMs": 0,
-        "periodMs": 250,
-        "onMs": 80
-      }
-    ],
+    "pulse": {
+      "bands": [
+        {
+          "aboveRemainingMs": 4000,
+          "periodMs": 1000
+        },
+        {
+          "aboveRemainingMs": 1500,
+          "periodMs": 500
+        },
+        {
+          "aboveRemainingMs": 0,
+          "periodMs": 370
+        }
+      ],
+      "still": 0.6
+    },
+    "glow": {
+      "colour": "lance",
+      "discs": 5,
+      "inner": 6,
+      "radius": [9, 16],
+      "alpha": [0.1, 0.22]
+    },
     "hint": {
       "ms": 4000,
       "radius": 11,
       "stroke": 1.2,
-      "startDeg": -90
+      "startDeg": -90,
+      "colour": "lancePale"
+    },
+    "fleck": {
+      "colour": "lance"
     },
     "fizzle": {
       "ms": 200

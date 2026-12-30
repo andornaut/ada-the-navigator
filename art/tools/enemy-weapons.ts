@@ -277,14 +277,23 @@ const collision = [...body, ...frames.flatMap((solids) => solids.slice(2, -2))].
 
 const MINE_DATA = {
   spin: SPIN,
-  // Blink: the lamp shows its blink frame for `onMs` of each `periodMs`, phased from the drop, in
-  // the first band whose `aboveRemainingMs` the mine's remaining life exceeds.
-  blink: [
-    { aboveRemainingMs: 4000, periodMs: 1000, onMs: 120 },
-    { aboveRemainingMs: 1500, periodMs: 500, onMs: 100 },
-    { aboveRemainingMs: 0, periodMs: 250, onMs: 80 },
-  ],
-  hint: { ms: 4000, radius: 11, stroke: 1.2, startDeg: -90 },
+  // The pulse: the brightness runs from 0 to 1 and back each `periodMs`, phased from the drop, in
+  // the first band whose `aboveRemainingMs` the mine's remaining life exceeds. Each period divides
+  // its band's start, so the pulse never jumps, and stays under three flashes a second. Reduced
+  // motion holds `still`.
+  pulse: {
+    bands: [
+      { aboveRemainingMs: 4000, periodMs: 1000 },
+      { aboveRemainingMs: 1500, periodMs: 500 },
+      { aboveRemainingMs: 0, periodMs: 370 },
+    ],
+    still: 0.6,
+  },
+  // The glow under the mine: `discs` discs evenly from `inner` px out to its radius, which runs
+  // with the pulse, as each disc's alpha does.
+  glow: { colour: "lance", discs: 5, inner: 6, radius: [9, 16], alpha: [0.1, 0.22] },
+  hint: { ms: 4000, radius: 11, stroke: 1.2, startDeg: -90, colour: "lancePale" },
+  fleck: { colour: "lance" },
   fizzle: { ms: 200 },
   // The pop's shockwave shapes that take the field edge: the amber ring, not the cream ellipse.
   pop: { edged: ["ring"] },

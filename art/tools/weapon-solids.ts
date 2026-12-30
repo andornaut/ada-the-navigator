@@ -1,6 +1,7 @@
 // The missiles and the mine as solid models (art/weapons.md, Missile and mine frames): Ada's and
 // the enemies' Rapid and Heavy missiles at 32 headings without their flames, which the game
-// draws, and the mine through a quarter turn of its spin, lit and on a blink.
+// draws, and the mine through a quarter turn of its spin at each brightness of its
+// pulse.
 // `node art/tools/weapon-solids.ts` writes their sheets and their core manifest rows.
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -23,10 +24,8 @@ import { svgText } from "../../src/lib/svgText.ts";
 import { type V2, visibleFragments } from "./visible.ts";
 
 const WHITE: Tones = ["#ffffff", "#cfd3e0", "#9da2b8"];
-const AMBER: Tones = ["#f0bd68", "#b98a40", "#8a6630"];
 const CORAL: Tones = ["#d68b72", "#a8654f", "#7f4b3d"];
 const DARK: Tones = ["#2a2433", "#1e1a26", "#16131c"];
-const BLINK: Tones = ["#ffffff", "#ffffff", "#e8e8f0"];
 // The coral family's salvage plate (art/enemies.md) as a material.
 const PLATE: Tones = ["#e6a890", "#b98774", "#8f6859"];
 
@@ -53,6 +52,14 @@ export const MINE_FRAMES = 8;
 const MINE_STUDS = 4;
 /** Degrees the studs turn from one mine frame to the next. */
 export const MINE_FRAME_DEGREES = 360 / MINE_STUDS / MINE_FRAMES;
+
+// The mine's pulse levels, dark to bright: its red body and yellow lamp.
+const MINE_LEVELS: readonly { body: Tones; lamp: Tones }[] = [
+  { body: ["#c23a36", "#96272b", "#6b1b24"], lamp: ["#c98a2e", "#a86c22", "#86521a"] },
+  { body: ["#d8433c", "#ad2e2f", "#7d2027"], lamp: ["#e8b03a", "#cc9029", "#a56f1e"] },
+  { body: ["#ec5044", "#c83833", "#94272b"], lamp: ["#ffd045", "#eab233", "#c48c26"] },
+  { body: ["#ff6552", "#e4463c", "#b43230"], lamp: ["#ffee6e", "#ffdc4a", "#f0bc34"] },
+];
 
 // A missile's fins: two level and one upright, `thick` through, from the root chord to the
 // swept tip chord at `reach` out (`upright` up for the upright one). Lengths are display px
@@ -127,22 +134,23 @@ function heavyMissile({ body, fins: finTones, warhead }: MissileTones): Mesh {
   return mesh;
 }
 
-// The mine with its studs turned `degrees` as its convex solids, in logical px: a ball, a belt,
-// four studs, a collar and a lamp.
-export function mineSolids(degrees: number, lamp: Tones = AMBER): Mesh[] {
+// The mine with its studs turned `degrees` at pulse level `level` as its convex solids, in
+// logical px: a ball, a belt, four studs, a collar and a lamp.
+export function mineSolids(degrees: number, level = 0): Mesh[] {
+  const { body, lamp } = MINE_LEVELS[level]!;
   const solid = (build: (mesh: Mesh) => void): Mesh => {
     const mesh: Mesh = [];
     build(mesh);
     return mesh;
   };
   return [
-    solid((mesh) => meshBall(mesh, [0, 0, 0], [4.7, 4.7, 4.5], CORAL, { sides: 20, bands: 10 })),
+    solid((mesh) => meshBall(mesh, [0, 0, 0], [4.7, 4.7, 4.5], body, { sides: 20, bands: 10 })),
     solid((mesh) => meshTube(mesh, [0, 0, -1.1], [0, 0, 1.1], 5, 5, DARK, 28)),
     ...Array.from({ length: MINE_STUDS }, (_, i) => {
       const a = ((degrees + (360 / MINE_STUDS) * i) * Math.PI) / 180;
       const [x, y] = [Math.cos(a), Math.sin(a)];
       return solid((mesh) =>
-        meshTube(mesh, [x * 4.6, y * 4.6, 0], [x * 7.4, y * 7.4, 0], 1.9, 1, CORAL, 10, {
+        meshTube(mesh, [x * 4.6, y * 4.6, 0], [x * 7.4, y * 7.4, 0], 1.9, 1, body, 10, {
           kind: "round",
         }),
       );
@@ -151,9 +159,6 @@ export function mineSolids(degrees: number, lamp: Tones = AMBER): Mesh[] {
     solid((mesh) => meshDome(mesh, [0, 0, 5], 1.6, lamp, { sides: 14, bands: 5 })),
   ];
 }
-
-// The mine as one mesh.
-export const mine = (degrees: number, lamp: Tones): Mesh => mineSolids(degrees, lamp).flat();
 
 // Mesh space (forward +x, port +y) to the projection's local space (forward -y), at heading
 // `yaw` of the missile headings.
@@ -259,26 +264,26 @@ function main() {
     );
   }
   const MINE = 48;
-  const mines = (
-    [
-      ["weapon-mine", "Mine", AMBER, false],
-      ["weapon-mine-blink", "Mine blink", BLINK, true],
-    ] as const
-  ).flatMap(([prefix, title, lamp, blink]) =>
-    Array.from({ length: MINE_FRAMES }, (_, spin) => ({
-      id: `${prefix}-${spin}`,
-      svg: frame(`${title} ${spin}`, MINE, mine(spin * MINE_FRAME_DEGREES, lamp), still),
+  const mines = MINE_LEVELS.flatMap((_, level) =>
+    Array.from({ length: MINE_FRAMES }, (__, spin) => ({
+      id: `weapon-mine-${level}-${spin}`,
+      svg: frame(
+        `Mine ${level} ${spin}`,
+        MINE,
+        mineSolids(spin * MINE_FRAME_DEGREES, level).flat(),
+        still,
+      ),
       spin,
-      blink,
+      level,
     })),
   );
   files.set("mine-sheet.svg", sheet(MINE, mines));
   assets.push(
-    ...mines.map(({ blink, id, spin }) => ({
+    ...mines.map(({ id, level, spin }) => ({
       ...row(id, `${DIRECTORY}mine-sheet.svg`, MINE),
       facing: "fixed",
       spinIndex: spin,
-      blink,
+      pulseIndex: level,
       projectile: "mine",
     })),
   );
