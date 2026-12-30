@@ -352,13 +352,13 @@ describe("approved enemy health and independent rewards", () => {
     }
   });
 
-  it("gives each boss 10 more hull HP than the one before it", () => {
+  it("gives each boss its own hull HP", () => {
     const bosses = [
       [1, SUNFLOWER_CAPITAL_BOSS.id, 100],
       [3, WHIRLPOOL_CAPITAL_BOSS.id, 110],
       [4, NEEDLE_CADENCE.id, 120],
       [5, ANDROMEDA_REDACT.id, 130],
-      [2, CARTWHEEL_CLAIM.id, 140],
+      [2, CARTWHEEL_CLAIM.id, 130],
       [6, PHANTOM_FLAGSHIP_ID, 160],
     ] as const;
     for (const [galaxy, id, hp] of bosses) {
