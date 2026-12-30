@@ -1205,7 +1205,7 @@ Closing in Ada's room, by resolution answer:
 Then, for every answer:
 
 - Astra: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with you."
-- Ada: "Always." (happy)
+- Ada: "Always."
 
 Objectives, in order:
 

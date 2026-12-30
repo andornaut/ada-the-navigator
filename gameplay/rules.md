@@ -511,7 +511,8 @@ Selecting an answer, including after Previous or in replay, immediately
 replaces only that answer and shows its branch. Previous alone, Skip and
 Continue never change either answer. Use the latest saved answer whenever
 a page recalls it, even in another chapter's replay. Use the plain line for
-a missing answer, including on older saves. Never save the line itself or
+a missing answer. An answer saved under earlier choices counts as missing: drop it when the save
+loads, and keep finished chapters, rewards and achievements. Never save the line itself or
 replay a scene just because its text changed. For [A Different Way](quests.md),
 compare the selected answer with the saved one before replacing it.
 
