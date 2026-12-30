@@ -8,6 +8,7 @@ import type { FlightAudio } from "../model/flight/index.ts";
 import { FakeAudio } from "../testing/fakeAudio.ts";
 import { markdownSection, markdownTable, tableRecords } from "../testing/markdownTable.ts";
 import { FeedbackSound } from "./index.ts";
+import { PHASER_RATE, PHASER_SECONDS, phaserSamples } from "./phaserSamples.ts";
 import { STEPPED_NOISES, steppedNoise } from "./steppedNoise.ts";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -317,48 +318,50 @@ it("plays the documented zap for lasers and enemies, and the triangle for the Sc
   ]);
 });
 
-it("plays the documented hum for a Phaser, an enemy's lower than Ada's", () => {
+it("plays one rendered dive for a Phaser, an enemy's slower than Ada's", () => {
   const section = markdownSection(SPEC, "## Phaser voice");
-  const partials = tableRecords(markdownTable(section, "Pitch")).map((row) => [
-    Number(row.Pitch),
-    Number(row.Share),
-  ]);
   const sides = tableRecords(markdownTable(section, "Cue"));
-  expect(partials).toHaveLength(6);
   for (const [name, audio] of [
     ["Ada's Phaser", { playerRelease: "phaser" }],
     ["Enemy Phaser", { enemyRelease: "phaser" }],
   ] as const) {
-    const row = sides.find(({ Cue }) => Cue === name)!;
-    const gain = Number(row["Peak gain"]);
-    const pitch = Number(row["Pitch share"]);
+    const speed = Number(sides.find(({ Cue }) => Cue === name)!.Speed);
     const context = played(audio);
-    const waves = context.sources.filter(({ type }) => type === "sawtooth");
-    const [wobble, ...others] = context.sources.filter(({ type }) => type === "sine");
-    expect(others).toEqual([]);
-    expect([wobble!.frequency.value, wobble!.outputs[0]!.gain.value]).toEqual([58, 0.22]);
-    expect(wobble!.outputs[0]!.modulates).toHaveLength(1);
-    expect(waves).toHaveLength(partials.length);
-    waves.forEach((wave, index) => {
-      const [settled, share] = partials[index]! as [number, number];
-      expect(wave.frequency.at(0)).toBeCloseTo(settled * pitch * 0.72);
-      expect(wave.frequency.at(0.3)).toBeCloseTo(settled * pitch, 0);
-      expect(wave.stopAt).toBeCloseTo(0.65);
-      expect(context.level(wave, 0)).toBe(0);
-      expect(context.level(wave, 0.015)).toBeCloseTo(gain * share, 8);
-      expect(context.level(wave, 0.299)).toBeCloseTo(gain * share, 8);
-      expect(context.level(wave, 0.35)).toBeCloseTo((gain * share) / Math.E, 8);
+    expect(context.sources).toHaveLength(1);
+    const [source] = context.sources;
+    expect(source!.playbackRate.value).toBe(speed);
+    expect(source!.buffer).toMatchObject({
+      length: PHASER_SECONDS * PHASER_RATE,
+      sampleRate: PHASER_RATE,
     });
-    const [band] = waves[0]!.outputs[0]!.outputs;
-    expect([band!.type, band!.Q.value]).toEqual(["bandpass", 0.53]);
-    expect(band!.frequency.value).toBeCloseTo(815 * pitch);
+    expect(context.level(source!, 0)).toBe(1);
     const lowered = played({ ...audio, collision: true });
-    const [wave] = lowered.sources.filter(({ type }) => type === "sawtooth");
-    expect(lowered.level(wave!, 0.1)).toBeCloseTo(gain * partials[0]![1]! * 0.55, 8);
-    context.advanceTo(1);
-    expect(waves.every(({ outputs }) => outputs.length === 0)).toBe(true);
-    expect([wobble!.outputs, band!.outputs]).toEqual([[], []]);
+    expect(lowered.level(lowered.sources.at(-1)!, 0)).toBe(0.55);
+    source!.onended!();
+    expect(source!.outputs).toEqual([]);
   }
+});
+
+it("renders the Phaser's dive alike in any slices, from silence to silence", () => {
+  const whole = phaserSamples();
+  whole.render(whole.samples.length);
+  const sliced = phaserSamples();
+  for (let end = 0; end < sliced.samples.length; end += 7001) {
+    sliced.render(end);
+  }
+  sliced.render(sliced.samples.length);
+  expect(sliced.samples).toEqual(whole.samples);
+  const peak = (from: number, to: number) =>
+    whole.samples
+      .subarray(from * PHASER_RATE, to * PHASER_RATE)
+      .reduce((most, value) => Math.max(most, Math.abs(value)), 0);
+  expect(whole.samples[0]).toBeCloseTo(0, 6);
+  expect(peak(0, 0.1)).toBeGreaterThan(0.004);
+  expect(peak(0, 1.5)).toBeLessThan(0.02);
+  // The room still rings once the dive has ended.
+  expect(peak(0.75, 0.9)).toBeGreaterThan(0.00005);
+  expect(peak(0.75, 0.9)).toBeLessThan(peak(0, 0.1) / 10);
+  expect(peak(1.499, 1.5)).toBeLessThan(0.00001);
 });
 
 it("holds every decaying level at its peak, so one processed late is not at full scale", () => {

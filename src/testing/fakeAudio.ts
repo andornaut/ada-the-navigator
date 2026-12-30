@@ -67,6 +67,7 @@ export class FakeNode {
   readonly detune = new FakeParam(0);
   readonly delayTime = new FakeParam(0);
   readonly Q = new FakeParam(1);
+  readonly playbackRate = new FakeParam(1);
   type = "sine";
   buffer: unknown;
   /** A shaper's curve. */

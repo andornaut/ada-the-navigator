@@ -13,7 +13,7 @@ import { Music } from "./music.ts";
 import { LOWPASS_Q } from "./musicNodes.ts";
 import { NoiseBuffers } from "./noiseBuffers.ts";
 import { cutBus, outputBus } from "./outputStage.ts";
-import { playPhaser } from "./phaserVoice.ts";
+import { PhaserVoice } from "./phaserVoice.ts";
 import { STEPPED_NOISES, type SteppedVoice } from "./steppedNoise.ts";
 import { decayingGain, EDGES, playTone, type Tone } from "./tones.ts";
 import { type WarpPhase, WarpVoice } from "./warpVoice.ts";
@@ -322,6 +322,7 @@ export class FeedbackSound {
   private cueBus: GainNode | undefined;
   /** Set with the context. */
   private noises: NoiseBuffers | undefined;
+  private readonly phaser = new PhaserVoice();
   private readonly warp = new WarpVoice();
   private defeatingUntil = -Infinity;
   private lastDamage = -Infinity;
@@ -391,6 +392,7 @@ export class FeedbackSound {
   private prepareNoises(): void {
     if (this.runningContext()) {
       this.noises!.prepare();
+      this.phaser.prepare();
     }
   }
 
@@ -566,7 +568,7 @@ export class FeedbackSound {
       } else if (weapon === "heavyMissile" || weapon === "rapidMissile") {
         this.playStepped(context, output, weapon, at, missileGains[weapon] * level);
       } else if (weapon === "phaser") {
-        playPhaser(context, output, at, "player", level);
+        this.phaser.play(context, output, at, "player", level);
       } else {
         this.sweep(context, 850, 380, "triangle", 0.0117 * level, {
           at,
@@ -582,7 +584,7 @@ export class FeedbackSound {
       if (audio.enemyRelease === "other") {
         this.zap(context, output, at, zaps.enemy, level);
       } else if (audio.enemyRelease === "phaser") {
-        playPhaser(context, output, at, "enemy", level);
+        this.phaser.play(context, output, at, "enemy", level);
       } else {
         const missile = audio.enemyRelease;
         this.playStepped(context, output, missile, at, missileGains[missile] * level);
@@ -834,6 +836,7 @@ export class FeedbackSound {
     this.stopSounds();
     this.music.dispose();
     this.noises?.dispose();
+    this.phaser.dispose();
     this.warp.dispose();
   }
 }

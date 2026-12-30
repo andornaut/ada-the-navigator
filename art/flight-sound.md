@@ -14,7 +14,7 @@ output path.
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Ada's lasers      | Once when a Laser or Multi-Laser volley is emitted                                                                                     | Retro arcade zap: a softened square wave falling from 820 to 110 Hz over 220 ms                                                                         | Fire the Laser into empty space. Hold fire, then fire Multi-Laser to hear one cue per volley.                                         |
 | Missile launch    | Once when Ada, or one nearby hostile, releases a missile                                                                               | Whoosh: noise that swells and sweeps up in pitch, then falls away. Rapid Missile is short and high; Heavy Missile is deep and about three times as long | Fire Heavy Missile, then hold Rapid Missile. Compare both with the Laser, then with a missile from a frigate.                         |
-| Phaser fires      | Once when Ada's Phaser, or one nearby hostile's, starts its beam                                                                       | Sustained buzzing hum that rises into its pitch, holds as long as the beam shows and fades. An enemy's is lower                                         | Fire the Phaser into empty space, then compare it with an interceptor's Phaser and with the Laser.                                    |
+| Phaser fires      | Once when Ada's Phaser, or one nearby hostile's, starts its beam                                                                       | Ship's phaser: a scream that dives in pitch over a short boom, then rings away. An enemy's is lower                                                     | Fire the Phaser into empty space, then compare it with an interceptor's Phaser and with the Laser.                                    |
 | Ada's Scattershot | Once when a Scattershot volley is emitted                                                                                              | Dry, bright downward triangle, 850 to 380 Hz over 65 ms at gain 0.0117, with a 20 ms click at 1800 Hz and gain 0.0070                                   | Fire Scattershot, then compare it with the Laser.                                                                                     |
 | Enemy fires       | One nearby hostile weapon release other than a missile or Phaser                                                                       | Retro zap: a softened square wave falling from 830 to 630 Hz over 180 ms                                                                                | Let a fighter shoot at Ada without returning fire. Then compare it with Ada's Laser.                                                  |
 | Rock hit          | Ada's shot damages, or any missile strikes, a rock or other object that is not an enemy                                                | Dull soft tap, quieter than the shot                                                                                                                    | Hold fire on a large asteroid, then an enemy.                                                                                         |
@@ -30,7 +30,7 @@ Local weapon release should still be heard when its projectile hits an
 obstacle on the firing tick. Enemy fire sounds only for an admitted,
 nearby attack. It is as loud as Ada's release and does not advertise
 offscreen simulation. Enemy missiles share the missile launch, enemy
-Phasers have their own hum, and all other enemy releases share one cue.
+Phasers have their own sound, and all other enemy releases share one cue.
 
 A damaging scenery bump uses the collision sound once, and a closing hull
 impact with an enemy the ship contact sound, while retaining visual shield
@@ -156,31 +156,29 @@ with a Q of 0.707. Pitch falls in a straight line, not exponentially.
 
 ## Phaser voice
 
-Six sawtooth waves sound together through one band-pass filter, centred on 815 Hz
-with a Q of 0.53. Close pairs beat against each other.
+A ship's phaser: a screaming tone dives over a boom and rings on in a room. It is
+rendered once as samples at 32000 Hz (`src/platform/phaserSamples.ts`), and an
+enemy's plays the same samples slower, which lowers and lengthens it.
 
-| Pitch | Share |
-| ----- | ----- |
-| 220   | 0.6   |
-| 223.5 | 0.6   |
-| 331   | 0.5   |
-| 442   | 0.6   |
-| 447   | 0.5   |
-| 664   | 0.35  |
+| Cue          | Speed |
+| ------------ | ----- |
+| Ada's Phaser | 1     |
+| Enemy Phaser | 0.8   |
 
-| Cue          | Peak gain | Pitch share |
-| ------------ | --------- | ----------- |
-| Ada's Phaser | 0.0036    | 1           |
-| Enemy Phaser | 0.00432   | 0.8         |
+| Part   | Pitch          | Pitch time constant | Share | Decay time constant |
+| ------ | -------------- | ------------------- | ----- | ------------------- |
+| Scream | 2080 to 180 Hz | 160 ms              | 1     | 230 ms              |
+| Boom   | 170 to 60 Hz   | 70 ms               | 1.3   | 160 ms              |
+| Air    | 4000 to 500 Hz | 150 ms              | 0.5   | 180 ms              |
 
-- Each wave plays at its share of the peak gain. The pitch share scales every
-  pitch and the filter's centre.
-- Every pitch starts at 0.72 of its own and rises to it exponentially with a time
-  constant of 35 ms.
-- A 58 Hz sine swings the level 0.22 either way, which makes the buzz.
-- Gain rises to its peak in 15 ms and holds until 300 ms, the time a beam shows,
-  then decays exponentially with a time constant of 50 ms. The voice ends at
-  650 ms.
+- Scream: a sine bent by a second one at 1.41 times its pitch, by 2.2 radians that
+  decay over 300 ms, with half as much of a sine an octave down. The sum is driven
+  1.8 times into a soft clip and rises in 4 ms.
+- Boom: a sine. Air: white noise through a resonant band-pass with a Q of 3.
+- The three pass a low-pass at 5000 Hz and end at 700 ms.
+- Room: 640 single reflections over 800 ms, thinning by 60 dB in 1.2 s, through a
+  band-pass from 250 to 4200 Hz, mixed 0.42 to 0.58 of the dry sound. The voice ends
+  at 1.5 s, and almost all of it has passed by 600 ms.
 - Repeat limits and the 0.55 combat level apply as for the other weapon cues.
   When enemies fire a Phaser and another weapon in the same step, the Phaser
   plays over all but a missile launch.
