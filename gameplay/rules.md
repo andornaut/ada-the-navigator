@@ -2863,12 +2863,11 @@ Enemy speeds are fixed in world units and the same in every galaxy (see
 block required quest routes in the first five galaxies. A required story or quest
 guard frigate must always be present and blocks its route until destroyed.
 Required sites and their guards outrank ambient encounters at activation as
-well as in planning: when ambient enemies crowd a guard's formation or exhaust
-the local budget, those ambient enemies are moved or removed so the guard and
+well as in planning: when ambient enemies crowd a guard's formation, those ambient enemies are moved or removed so the guard and
 its required site always enter the world together. A tracked required site is
 never marked over empty space once its area has loaded. Ambient ships and
 scenery Ada can see, judged against the widest supported layout view, are never
-removed; the guard enters beside them, over budget if needed, never on top of
+removed; the guard enters beside them, never on top of
 them. Engaged and retained ships are never removed either. The guard formation
 enters at a spot within its patrol area that clears Ada, the spared ships and
 any arrival calm zone, farthest from the arrivals when calm covers the whole
@@ -2878,7 +2877,7 @@ widens until a spot does and the guard patrols back. The site itself keeps its
 saved position, unless a launch plans it again under
 [Crowded Sunflower sites](#crowded-sunflower-sites), and always enters with its guard.
 Its support fighters number within the galaxy's fighter group range and do
-not count toward the encounter budget. When Ada comes within Talk range of a blocked destination, its guard is
+not count toward the fight limit. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
 Ada is the summons release distance ([Ranges](#ranges)) from the cue point; the guard then returns home and can be
 cued again. Ambient frigate groups draw fighter escorts from the galaxy's fighter group range. See
@@ -2959,7 +2958,7 @@ first, then enemy groups, then static rocks (features, then slot rocks), then
 moving rocks, which it chooses only from placed slot and feature rocks.
 Rocks and enemy groups are placed separately and never check each other. Both
 keep clear of environmental wrecks and required hulls. The planner reads its targets from one
-catalog. The ambient admission budgets, archetype limits and capital allowance
+catalog. The ambient archetype limits
 in [Ships](ships.md#ambient-admission) apply to the planner's output.
 
 - A spawn is accepted only when its footprint is at least the placement gap in the table
@@ -2976,16 +2975,15 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   all. A blocked group retries only inside its own lattice cell, redrawing its
   offset within the cell's anchor box, up to the table's anchor count, then is
   dropped. Group
-  sizes follow each galaxy's roster in [Ships](ships.md); only swarm, fighter,
-  interceptor and retaliator groups shrink to fit an admission budget, never
-  below their range minimum, and a group is placed whole at its admitted size.
+  sizes follow each galaxy's roster in [Ships](ships.md); a group is placed whole at the
+  size it draws, and no regional limit shrinks it.
 - Ambient enemy group anchors sit on the encounter lattice, one cell per
   [encounter spacing](ships.md#ambient-admission). Each time a cell loads, it rolls an unseeded draw to hold a group at the
   galaxy's [cell occupancy](ships.md#ambient-admission); each
   occupied cell draws its kind by the galaxy's shares in the table below. Its anchor takes a seeded offset inside a box centred in the
   cell, as wide as the encounter spacing minus the
   [minimum group distance](ships.md#ambient-admission), so any two anchors keep
-  that distance. Budgets and densities do not change with it. No member of the group is
+  that distance. Densities do not change with it. No member of the group is
   placed within two chunks of Ada, so a group never appears in her view.
 - An enemy's footprint is a circle of its spacing radius r
   ([Ships](ships.md#hulls)). Adjacent group members are spaced, centre to
@@ -3003,7 +3001,7 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   zone as they avoid a required hull: a circle around the wreck reaching twice the
   local admission radius in the table beyond the wreck's footprint. Rocks
   keep the usual placement gap from the wreck's footprint. Local admission
-  (budget, archetype limit and capital count) does not apply to environmental wrecks
+  (archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
 - The ordinary slot-rock request targets 65% scattered and 35% clumped rocks.
   Seeded clumps request three to eight rocks, most often four to six, within
@@ -3118,7 +3116,7 @@ The feature table sets each region's feature requests. Distance from
 the galactic center in world units determines the region. Feature densities blend
 linearly between the two regions' values across the blend zones in the table,
 and acceptance areas there are judged against the blended request.
-Group sizes switch at the region boundaries, as budgets and archetype limits do
+Fight limits and archetype limits switch at the region boundaries, as
 in [Ships](ships.md#ambient-admission).
 
 | Region | Planner band | Distance from the galactic center | Blend zone                   |

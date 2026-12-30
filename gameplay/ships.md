@@ -891,7 +891,7 @@ from the start, and more that come in one to three waves.
   nose and engines included. A boss that turns into an escort pushes it aside, at
   the escort's own top speed at most.
 - **Counts and drops:** they count for no quest, job or finale wave and use no
-  [admission](#ambient-admission) budget. They drop what an ordinary ship of their
+  [fight limit](#ambient-admission). They drop what an ordinary ship of their
   kind drops.
 - **Kept:** released waves and lost escorts are saved with the boss and never come
   back, also when its hull recovers. A finale that restarts in full brings them all
@@ -922,16 +922,17 @@ add ambient capitals once their story is complete.
 
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
-whole group must fit the local budget (the group size limit) and archetype
-limit. Swarm, fighter, interceptor and retaliator groups draw a size within
-their roster range and shrink to the largest size that fits the budget, never below the
-range minimum. Escorts and defenders of heavies, platforms and hostile
-stations consume no budget slots and count toward no archetype limit; the heavy,
+whole group must fit the archetype limit. A group draws a size within its roster range, with
+equal odds, and is placed at that size in every region: no limit shrinks it. Escorts and defenders of heavies, platforms and hostile
+stations consume no fight slots and count toward no archetype limit; the heavy,
 platform or station body counts as one hull. A held
 [Bounty](quests.md#job-types)'s ship and escorts consume no slots, count toward no
 limit and add no local allowance.
 
-First-sight admission uses the local radius in the table below. It
+First-sight admission decides which groups join a fight when they see Ada. The regional fight limit
+in the galaxy table applies within the local radius in the table below. A group joins whole or waits:
+it joins when no enemy is fighting Ada there or at least one slot is free, even if it is larger than the
+free slots. It
 conservatively counts live neighbouring hulls whose footprints could share that
 neighbourhood, including required guards, old packs and pursuing ships. One
 nonstacking local allowance adds the slots listed below near a capital ship or a
@@ -943,12 +944,11 @@ that, and friendly stations do not qualify.
 | First-sight local radius | 900 world units                                               |
 | Local allowance          | 2 slots near a capital ship or a hostile station, nonstacking |
 
-Environmental wrecks are placed outside the combat budget, archetype limits
+Environmental wrecks are placed outside the fight limit, archetype limits
 and capital count. Their exclusion zones keep ambient groups out of their
 neighbourhood ([Spawn targets](rules.md#spawn-targets)).
 
-Other groups and all mandatory escorts remain atomic: unaffordable groups are
-excluded rather than trimmed, and admission never raises the cap.
+All groups and mandatory escorts are placed whole or not at all.
 
 ### Required guard frigates and support fighters
 
@@ -1005,7 +1005,7 @@ it shrinks to what fits, never below one fighter while one fits. If not
 even one fits after precedence has made room, the guard enters alone: a
 required guard and its site are never left out. Whirlpool's Sounder
 uses [Boss escorts](#boss-escorts). At activation, ambient enemies that block a required
-guard's spot or budget are moved or removed; the guard and its required site
+guard's spot are moved or removed; the guard and its required site
 enter the world together, never one without the other
 ([Rules](rules.md#space-encounters-and-feedback)). Never turn failed placement into an empty route plan,
 raise caps, remotely summon a guard toward Ada or reveal hidden targets. The
@@ -1034,7 +1034,7 @@ shortest wrapped center distance. Exploration history, quest intro distance and
 map progress do not choose difficulty, and existing enemies keep their
 composition when crossing.
 
-The shares of ambient group kinds are the same in every region. Numeric budgets and archetype limits switch discretely at the
+The shares of ambient group kinds are the same in every region. Fight limits and archetype limits switch discretely at the
 boundaries; they do not interpolate. The fresh-chunk ledger continues to exclude
 standing, teleports and revisits for quest pacing.
 
@@ -1050,22 +1050,21 @@ standing, teleports and revisits for quest pacing.
 
 Encounter values by galaxy:
 
-| Position | Galaxy    | Encounter rate | Encounter spacing (world units) | Minimum group distance | Anchor box width | Density factor | Cell occupancy | Inner / middle / outer budget | Archetype limit |
-| -------: | --------- | -------------: | ------------------------------: | ---------------------: | ---------------: | -------------: | -------------: | ----------------------------- | --------------- |
-|        1 | Sunflower |          1.725 |                            1559 |                   1370 |              189 |           0.16 |           0.12 | 2 / 3 / 4                     | 2               |
-|        2 | Whirlpool |         1.8975 |                            1487 |                   1307 |              180 |          13/75 |           0.13 | 3 / 4 / 5                     | 2               |
-|        3 | Needle    |           2.07 |                            1423 |                   1251 |              172 |          14/75 |           0.14 | 3 / 4 / 5                     | 3               |
-|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.20 |           0.15 | 4 / 5 / 6                     | 3               |
-|        5 | Cartwheel |          2.415 |                            1318 |                   1158 |              160 |           0.20 |           0.15 | 4 / 5 / 6                     | 4               |
-|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           0.20 |           0.15 | 5 / 6 / 7                     | 4               |
+| Position | Galaxy    | Encounter rate | Encounter spacing (world units) | Minimum group distance | Anchor box width | Density factor | Cell occupancy | Inner / middle / outer fight limit | Archetype limit |
+| -------: | --------- | -------------: | ------------------------------: | ---------------------: | ---------------: | -------------: | -------------: | ---------------------------------- | --------------- |
+|        1 | Sunflower |          1.725 |                            1559 |                   1370 |              189 |           0.16 |           0.12 | 2 / 3 / 4                          | 2               |
+|        2 | Whirlpool |         1.8975 |                            1487 |                   1307 |              180 |          13/75 |           0.13 | 3 / 4 / 5                          | 2               |
+|        3 | Needle    |           2.07 |                            1423 |                   1251 |              172 |          14/75 |           0.14 | 3 / 4 / 5                          | 3               |
+|        4 | Andromeda |         2.2425 |                            1368 |                   1202 |              166 |           0.20 |           0.15 | 4 / 5 / 6                          | 3               |
+|        5 | Cartwheel |          2.415 |                            1318 |                   1158 |              160 |           0.20 |           0.15 | 4 / 5 / 6                          | 4               |
+|        6 | Phantom   |         2.5875 |                            1273 |                   1119 |              154 |           0.20 |           0.15 | 5 / 6 / 7                          | 4               |
 
 Sunflower retains its stage-specific roster and type gates below. Later
 galaxies retain their other encounter groups, heavy weights and archetype limits.
-Group sizes are the rosters' exact ranges, shrunk to the local budget as in
-[Ambient admission](#ambient-admission).
+Group sizes are the rosters' exact ranges in every region.
 Spawn target densities do not change with admission; admission applies to the
 planner's output.
-These budgets are not strict physical population caps: subsequent movement can
+Fight limits are not physical population caps: subsequent movement can
 bring ships together. They do not freeze or despawn existing enemies.
 
 New sight-triggered engagement is admitted separately, reserving required and
@@ -1079,8 +1078,7 @@ groups keep their own behaviour.
 
 ## Sunflower roster
 
-Encounter location selects Sunflower's region. Groups shrink to
-the local budget as in [Ambient admission](#ambient-admission). The weights draw the Hammer's
+Encounter location selects Sunflower's region. The weights draw the Hammer's
 escorts; ambient groups use the galaxy's [group shares](rules.md#spawn-targets).
 
 | Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight |
