@@ -1063,7 +1063,7 @@ flight never take ore, and the hub has no Deposit action in flight.
   some, a button in its list reads `giveOre` with the amount. It is a quest choice, with the quest
   icon and story tint. Without ore, the button is absent and Quartz says how much is still needed.
 - **Amount:** all of Ada's ore, but never more than the last story milestone still needs. She keeps
-  the rest for her shield. For a [mining contract](quests.md#repeatable-activities) it is the whole
+  the rest for her shield. Once the total reaches that milestone, the button is gone and the hub takes no more ore, even while story steps remain. For a [mining contract](quests.md#repeatable-activities) it is the whole
   shipment, and the button shows only while she carries that much.
 - **Optional:** Ada can read the whole conversation, leave the button alone and undock with all her ore. Next,
   Done, Skip, Close, Back, changing tabs and Undock never give ore, nothing asks her to confirm leaving with it, and

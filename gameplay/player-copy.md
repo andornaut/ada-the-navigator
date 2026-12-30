@@ -1302,14 +1302,15 @@ By the [Giving ore](rules.md#giving-ore) rule. The button:
 | --------- | ----------------- |
 | `giveOre` | Give {amount} ore |
 
-| When                | Quartz                                                           |
-| ------------------- | ---------------------------------------------------------------- |
-| Ada carries ore     | "You've brought ore! Want to add it to the pile?"                |
-| Ada carries none    | "We still need {left} more ore. The purple rocks hold the most." |
-| Given, more needed  | "Thanks, Ada! That's {total} of {goal}."                         |
-| Given, goal reached | "That's {total}! Just what we needed. Thank you, Ada."           |
-| Contract, before    | "Ready to ship? We need {amount} ore in one load."               |
-| Contract, given     | "All {amount}. That's a full shipment!"                          |
+| When                        | Quartz                                                           |
+| --------------------------- | ---------------------------------------------------------------- |
+| Ada carries ore             | "You've brought ore! Want to add it to the pile?"                |
+| Ada carries none            | "We still need {left} more ore. The purple rocks hold the most." |
+| The story needs no more ore | "We've got all the ore we need. Keep yours for your ship."       |
+| Given, more needed          | "Thanks, Ada! That's {total} of {goal}."                         |
+| Given, goal reached         | "That's {total}! Just what we needed. Thank you, Ada."           |
+| Contract, before            | "Ready to ship? We need {amount} ore in one load."               |
+| Contract, given             | "All {amount}. That's a full shipment!"                          |
 
 {goal} is the next story milestone, and {left} counts to it.
 
