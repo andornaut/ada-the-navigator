@@ -22,8 +22,9 @@ import {
 } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch } from "../testing/launch.ts";
-import { followingLostShip, laneLamps, nextLamp } from "./andromeda/index.ts";
+import { flyingPip, followingLostShip, laneLamps, nextLamp } from "./andromeda/index.ts";
 import { lampLights, laneHome } from "./andromeda/lamps/index.ts";
+import { pipPost } from "./andromeda/places/index.ts";
 import { validAndromedaProgress } from "./andromeda/state/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import {
@@ -33,6 +34,7 @@ import {
   syncFlightRegion,
 } from "./flight/index.ts";
 import { adaProtected } from "./flight/lifecycle.ts";
+import { shipInView } from "./friendlyFlight.ts";
 import type { GameModel } from "./game/gameModel.ts";
 import { flightStationContext, settlementsNear, worldStationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
@@ -344,5 +346,119 @@ describe("Andromeda's lamp lanes", () => {
       }
     }
     expect(seconds).toBeLessThan(60);
+  });
+});
+
+describe("Pip's way to the settlement", () => {
+  const pipOf = (model: GameModel) => placedDestination(flightOf(model), ANDROMEDA_PLACES.pip)!;
+  const settlementOf = (model: GameModel) => progressOf(model).andromeda!.settlement!;
+  let settled: number | undefined;
+  /** The last lamp lights beside the settlement that has the parts, with Pip's post there in view. */
+  function atSettlement(): GameModel {
+    for (let seed = settled ?? 1; seed <= 80; seed++) {
+      const model = searching(seed);
+      const flight = flightOf(model);
+      const world = flightWorldContext(flight);
+      const [home] = settlementsNear(world, ECONOMY, 1, laneHome(flight, second)!);
+      if (!home) {
+        continue;
+      }
+      const post = pipPost(world, home, progressOf(model).requiredSites![ANDROMEDA_PLACES.beacon]!);
+      const towards = (from: Vec, by: number) => {
+        const way = worldDelta(world, from, post);
+        const size = Math.hypot(way.x, way.y);
+        return { x: from.x + (way.x * by) / size, y: from.y + (way.y * by) / size };
+      };
+      const ada = towards(home, 100);
+      const lighting = towards(laneOf(flight, second).at(-1)!, 140);
+      if (![ada, lighting].every((from) => shipInView(from, 0, post))) {
+        continue;
+      }
+      settled = seed;
+      progressOf(model).andromeda!.settlement = home.id;
+      progressOf(model).andromeda!.lostShipsHelped = 1;
+      progressOf(model).captainReleased = true;
+      model.step(0.001, idle);
+      besideLostShip(model, second);
+      model.interact();
+      model.choose("continue");
+      while (nextLamp(flight)!.index < laneOf(flight, second).length - 1) {
+        besideNextLamp(model);
+        model.interact();
+      }
+      moveAda(model, lighting);
+      model.interact();
+      expect(progressOf(model).andromeda!.lostShipsHelped).toBe(2);
+      moveAda(model, ada);
+      return model;
+    }
+    throw new Error("No seed's last lamp shows Pip's post at a settlement");
+  }
+  /** Steps until Use offers the settlement's talk, with Pip's greatest move in view. */
+  function awaitTalk(model: GameModel): number {
+    let most = 0;
+    for (let step = 0; step < 450 && model.contextAction !== "talk"; step++) {
+      flightOf(model).dangerFor = 0;
+      const { x, y } = pipOf(model);
+      const seen = shipInView(flightOf(model).player, 0, { x, y });
+      model.step(1 / 30, idle);
+      if (seen) {
+        most = Math.max(most, apart(flightOf(model), { x, y }, pipOf(model)));
+      }
+    }
+    return most;
+  }
+
+  it("brings him in from off screen, and the talk waits for him", () => {
+    const model = atSettlement();
+    const flight = flightOf(model);
+    const settlement = settlementOf(model);
+    model.step(1 / 30, idle);
+    expect(model.contextAction).not.toBe("talk");
+    model.interact();
+    expect(model.state.dialogue).toBeNull();
+    expect(shipInView(flight.player, 0, pipOf(model))).toBe(false);
+    expect(flyingPip(flight)).toBeDefined();
+    expect(awaitTalk(model)).toBeLessThan(20);
+    expect(model.useTarget).toEqual({ action: "talk", id: settlement });
+    expect(shipInView(flight.player, 0, pipOf(model))).toBe(true);
+    for (let step = 0; step < 240; step++) {
+      model.step(1 / 30, idle);
+    }
+    expect(flyingPip(flight)).toBeUndefined();
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("andromeda:parts");
+  });
+
+  it("still comes after Continue on his way, and is there on a new flight", () => {
+    const model = atSettlement();
+    for (let step = 0; step < 20; step++) {
+      model.step(1 / 30, idle);
+    }
+    const loaded = relaunch(CONTENT, model.save());
+    expect(pipOf(loaded)).toMatchObject({ x: pipOf(model).x, y: pipOf(model).y });
+    expect(loaded.contextAction).not.toBe("talk");
+    expect(awaitTalk(loaded)).toBeLessThan(20);
+    expect(loaded.useTarget).toEqual({ action: "talk", id: settlementOf(loaded) });
+    // @ts-expect-error Private: the shield-failure jump.
+    model.jumpHome();
+    model.startGalaxy(5);
+    const { x, y } = settlementsNear(
+      flightWorldContext(flightOf(model)),
+      ECONOMY,
+      1e5,
+      flightOf(model).player,
+    ).find(({ id }) => id === settlementOf(model))!;
+    moveAda(model, { x, y: y + 100 });
+    model.step(0.001, idle);
+    expect(model.useTarget).toEqual({ action: "talk", id: settlementOf(model) });
+  });
+
+  it("flies him off when Ada is still beside him", () => {
+    const model = atSettlement();
+    const { x, y } = pipOf(model);
+    moveAda(model, { x, y: y + 150 });
+    expect(awaitTalk(model)).toBeLessThan(20);
+    expect(apart(flightOf(model), pipOf(model), { x, y })).toBeGreaterThan(300);
   });
 });

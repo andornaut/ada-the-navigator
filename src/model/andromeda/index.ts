@@ -25,6 +25,7 @@ export {
   andromedaPanel,
   andromedaStationTopic,
   chooseAndromeda,
+  flyingPip,
   lampInReach,
   lampPrompt,
   lightNextLamp,

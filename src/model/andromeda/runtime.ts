@@ -42,12 +42,19 @@ import {
   questGuardPlacementContext,
   removeDestination,
 } from "../flight/index.ts";
-import { shipInView } from "../friendlyFlight.ts";
+import { enterFlight, type FlyingShip, flyTo, shipInView } from "../friendlyFlight.ts";
 import { dueCaptain } from "../requiredCaptains.ts";
 import { flightStationContext, worldStationById } from "../stations/index.ts";
 import { storyPlaceClear } from "../storyPlaces.ts";
+import { CRAFT_FLIGHT } from "../storyShips.ts";
 import type { DialogueState, FlightState, GalaxyProgress, UseAction } from "../types.ts";
-import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
+import {
+  canonicalPosition,
+  flightWorldContext,
+  worldDelta,
+  worldDistance,
+  worldPoint,
+} from "../world/index.ts";
 import {
   admitCourierAmbush,
   advanceCourierAmbush,
@@ -64,6 +71,7 @@ import {
   setCourierSpawnReservation,
   stepCourierAmbush,
 } from "./courierAmbush/index.ts";
+import { positionCourier } from "./courierRun.ts";
 import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons/index.ts";
 import { type LaneLamp, laneLamps, middleLamp, nextLamp, syncLamps } from "./lamps/index.ts";
 import {
@@ -134,37 +142,117 @@ export function andromedaObjective(context: ChapterContext): string | null {
   }
 }
 
+/** Where the story has Pip wait beside an outpost, or null while he has no post. */
+function pipPlace({ flight, progress }: ChapterContext): Vec | null {
+  const { lostShipsHelped, settlement, station } = memory(progress) ?? {};
+  const beacon = progress.requiredSites?.[ANDROMEDA_PLACES.beacon];
+  if (!beacon || lostShipsHelped === undefined || progress.questComplete) {
+    return null;
+  }
+  const world = flightStationContext(flight);
+  const outpost = lostShipDue(progress)
+    ? worldStationById(world, ECONOMY, 5, station!)
+    : settlementById(world, ECONOMY, settlement!);
+  if (!outpost) {
+    return null;
+  }
+  const point = pipPost(flightWorldContext(flight), outpost, beacon);
+  canonicalPosition(flight, point);
+  return point;
+}
+
+const shipShows = (flight: FlightState, at: Vec) =>
+  shipInView(
+    flight.player,
+    STORY_DRAWN_HALF,
+    worldPoint(flightWorldContext(flight), flight.player, at),
+  );
+
+/** Pip on his way to the settlement, from where his saved place has him. */
+const flyingPips = new WeakMap<FlightState, FlyingShip>();
+export const flyingPip = (flight: FlightState): FlyingShip | undefined => flyingPips.get(flight);
+
 /**
  * Pip stands at his own place until he owns up. From then he waits beside the settlers' station,
- * and after both lost ships are home beside the settlement, which he leaves for out of Ada's sight.
+ * and after both lost ships are home beside the settlement. He moves there at once only out of
+ * Ada's sight, else he flies (stepPip).
  */
-function ensurePip({ content, flight, progress }: ChapterContext, beacon: Vec): void {
+function ensurePip(context: ChapterContext): void {
+  const { content, flight, progress } = context;
   const id = ANDROMEDA_PLACES.pip;
   const pip = placedDestination(flight, id);
-  const { lostShipsHelped, settlement, station } = memory(progress) ?? {};
-  const outpost =
-    lostShipsHelped === undefined || progress.questComplete
-      ? null
-      : lostShipDue(progress)
-        ? worldStationById(flightStationContext(flight), ECONOMY, 5, station!)
-        : settlementById(flightStationContext(flight), ECONOMY, settlement!);
-  if (!outpost) {
+  const point = pipPlace(context);
+  if (!point) {
     if (!pip) {
       ensureRememberedDestination(content, progress, id, flight);
     }
     return;
   }
-  const world = flightWorldContext(flight);
-  const point = pipPost(world, outpost, beacon);
-  const inView = (at: Vec) =>
-    shipInView(flight.player, STORY_DRAWN_HALF, worldPoint(world, flight.player, at));
-  if (pip && !lostShipDue(progress) && (inView(pip) || inView(point))) {
+  if (pip && !lostShipDue(progress) && (shipShows(flight, pip) || shipShows(flight, point))) {
     return;
   }
+  flyingPips.delete(flight);
   if (pip?.x !== point.x || pip.y !== point.y) {
     removeDestination(content, id, flight);
     ensureDestinationAt(content, id, point, flight);
   }
+}
+
+/** How near his post Pip talks, and how near he rests on it, in world units. */
+const PIP_THERE = 10;
+const PIP_RESTS = 0.5;
+
+/** Flies Pip to the settlement while Ada can see him or his post there. */
+function stepPip(context: ChapterContext, seconds: number): void {
+  const { content, flight, progress } = context;
+  const pip = placedDestination(flight, ANDROMEDA_PLACES.pip);
+  const point = pip && !lostShipDue(progress) ? pipPlace(context) : null;
+  if (!pip || !point || (pip.x === point.x && pip.y === point.y)) {
+    flyingPips.delete(flight);
+    return;
+  }
+  const seen = shipShows(flight, pip);
+  if (!seen && !shipShows(flight, point)) {
+    ensurePip(context);
+    return;
+  }
+  const world = flightWorldContext(flight);
+  const { player } = flight;
+  let ship = flyingPips.get(flight);
+  if (!ship) {
+    const goal = worldPoint(world, player, point);
+    const at = worldPoint(world, player, pip);
+    const size = distance(at, player);
+    ship = seen
+      ? {
+          // He faces Ada until he sets off.
+          facing: size
+            ? { x: (player.x - at.x) / size, y: (player.y - at.y) / size }
+            : { x: 0, y: -1 },
+          velocity: { x: 0, y: 0 },
+          x: at.x,
+          y: at.y,
+        }
+      : enterFlight(player, { reach: STORY_DRAWN_HALF, speed: CRAFT_FLIGHT.maxSpeed }, goal);
+    flyingPips.set(flight, ship);
+  }
+  const at = worldPoint(world, ship, point);
+  const facing = worldDelta(world, ship, player);
+  flyTo(CRAFT_FLIGHT, seconds, { at, facing }, ship);
+  const place = distance(at, ship) < PIP_RESTS ? point : { x: ship.x, y: ship.y };
+  canonicalPosition(flight, place);
+  positionCourier(content, flight, place);
+}
+
+/** Whether Pip is at the settlement for the parts. A save without the search has him anywhere. */
+function pipThere(context: ChapterContext): boolean {
+  const point = pipPlace(context);
+  const pip = placedDestination(context.flight, ANDROMEDA_PLACES.pip);
+  return (
+    !point ||
+    (pip !== undefined &&
+      worldDistance(flightWorldContext(context.flight), pip, point) <= PIP_THERE)
+  );
 }
 
 /** The dark beacon's guide line slot: the one the save or flight holds, else the chapter's own. */
@@ -299,7 +387,7 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
   if (syncLamps(flight, progress)) {
     openLampGround(flight);
   }
-  ensurePip(context, point);
+  ensurePip(context);
   mountLostShip(context);
   const target = memory(progress);
   if (target?.station) {
@@ -382,7 +470,7 @@ export function andromedaAction(
     (progress.stage === 0 &&
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
-    (relevant(progress, "parts") && destination === target?.settlement) ||
+    (relevant(progress, "parts") && destination === target?.settlement && pipThere(context)) ||
     (destination === lostShipDue(progress) &&
       !lampLaneShip(progress) &&
       !lostShipHeld(progress, destination)) ||
@@ -440,7 +528,7 @@ export function useAndromeda(
   if (destination === ANDROMEDA_PLACES.pip && relevant(progress, "confession")) {
     return { dialogue: dialogue(context, "confession") };
   }
-  if (relevant(progress, "parts") && destination === target?.settlement) {
+  if (relevant(progress, "parts") && destination === target?.settlement && pipThere(context)) {
     return { dialogue: dialogue(context, "parts") };
   }
   const ship = lostShipDue(progress);
@@ -763,6 +851,7 @@ export function stepAndromeda(
   if (seconds > 0) {
     stepCourierAmbushLeg(context, seconds, previous);
     stepLostShip(seconds, flight);
+    stepPip(context, seconds);
   }
   const inRange = (point: Vec) => distance(point, flight.player) <= content.tuning.talkRange;
   const cue = (id: "arrival" | "dent", speaker: Speaker, place: Vec & { id: string }) => ({

@@ -24,7 +24,7 @@ import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
-import { followingLostShip } from "../model/andromeda/index.ts";
+import { flyingPip, followingLostShip } from "../model/andromeda/index.ts";
 import { andromedaLaneCourier } from "../model/andromeda/lane/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
@@ -156,10 +156,13 @@ export function drawAndromeda(scene: ObjectsContext, object: SpaceObject): boole
     if (!craft) {
       return false;
     }
-    const frame = selectEnemyFrame(craft, {
-      x: flight.player.x - object.x,
-      y: flight.player.y - object.y,
-    });
+    const frame = selectEnemyFrame(
+      craft,
+      flyingPip(flight)?.facing ?? {
+        x: flight.player.x - object.x,
+        y: flight.player.y - object.y,
+      },
+    );
     if (!scene.textures.exists(frame.id)) {
       return false;
     }
