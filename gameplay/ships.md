@@ -660,6 +660,7 @@ these values:
 | Charged lance     | Attack cycle  | 3 seconds                                                       |
 | Charged lance     | Tracking line | 0.7 seconds                                                     |
 | Charged lance     | Fixed hold    | 0.3 seconds                                                     |
+| Charged lance     | Beam shows    | 0.15 seconds; it hits only at the instant it fires              |
 | Charged lance     | Hit width     | 20 world units, full                                            |
 
 #### Enemy-only damage
