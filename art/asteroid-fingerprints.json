@@ -11,7 +11,7 @@
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/ore-dust.ts": "ff442e2499bb6e931e5ffd725f9e67489a740c052d74c1f8143c817ca9940df2",
-    "art/tools/ore-field.ts": "cf0be83e99b6365c532e727fe8fbab3c5c386955bf4efe2251c7e6d4339216d2",
+    "art/tools/ore-field.ts": "d24d46689be792cc6f411e1203666ebb9da525569c3c716477fcd0207bc2d354",
     "art/tools/ore.ts": "a19eca14db6c976059ab4a6a471624dfd36b200a7eaa10f8afd5f2e556929942",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
@@ -49,7 +49,7 @@
     "public/art/asteroids/backdrop-5.svg": "c3514cda2bc6e7a7a42c60681f018eaa4f9df93d4a95387843364de16057e95a",
     "public/art/asteroids/backdrop-6.svg": "7ec399c73cbec0e8a715eaf2b92a3df85640d8d4b3ecbfce467794b14c6a6cfd",
     "public/art/cartwheel/ore-dust.json": "4748323b0592ba4987da8c1a69f35eecb4ea8a9e3ded1cee3bbb7298d395649d",
-    "public/art/cartwheel/ore-field.json": "50bf076dcf1f04f9293037683d8e0d895ea0f2f361b4ba5d1ccbb279871e4634"
+    "public/art/cartwheel/ore-field.json": "01039b9f5d9816285222d4a26e8a16d6e9946eacbc1ee47b88edc21669d25283"
   },
   "schema": 1,
   "sets": {
