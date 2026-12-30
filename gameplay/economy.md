@@ -273,8 +273,8 @@ this does not select new absolute weight values:
 
 A category or weapon with nothing left to give leaves the pool, and the rest
 keep their relative weights. Once nothing is left, the drop gives one pack of
-world ammunition for an owned weapon other than Laser, chosen by the ammo pack
-weights in the [Ammunition](#ammunition) table, or nothing when there is none.
+world ammunition for an owned weapon other than Laser, chosen by the
+[ammo pack weights](#ammunition), or nothing when there is none.
 The pickup is one shared upgrade pickup, and its contents are chosen when Ada
 collects it, so they fit her upgrades at that moment. Its notice names what it
 gave:
@@ -302,8 +302,9 @@ size:
 | Huge          |               9% |
 
 Ammo drops require owning a weapon other than Laser. The pack's contents are
-chosen when Ada collects it, using the drop weights in the
-[Ammunition](#ammunition) table among eligible weapons. A world pickup gives
+chosen when Ada collects it, among the weapons she owns other than Laser. Each weapon's
+weight is 1 divided by its pack price in the [Ammunition](#ammunition) table, so dearer
+ammunition drops less often. The table's drop share is for an Ada who owns all five. A world pickup gives
 its weapon's pickup size in that table. The HUD shows +N by
 the weapon icon using the actual ammunition added.
 
@@ -591,13 +592,13 @@ ammunition cap fills the weapon to the cap at the full pack price. Ammunition
 persists across flights and the jump home. Finding a weapon Ada already owns
 grants one shop pack of its ammo instead.
 
-| Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo | Pack price |
-| ------------- | -------- | ----------: | -----------: | --------: | ------------: | ---------: |
-| Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |         25 |
-| Rapid Missile | missiles |          12 |           30 |        90 |           180 |         25 |
-| Heavy Missile | missiles |           9 |           15 |        45 |            90 |         50 |
-| Scattershot   | volleys  |           7 |           15 |        45 |            90 |         50 |
-| Phaser        | shots    |           5 |           15 |        45 |            90 |         35 |
+| Weapon        | Unit     | Drop share | World pickup | Shop pack | Starting ammo | Pack price |
+| ------------- | -------- | ---------: | -----------: | --------: | ------------: | ---------: |
+| Multi-Laser   | volleys  |        27% |           30 |        90 |           180 |         25 |
+| Rapid Missile | missiles |        27% |           30 |        90 |           180 |         25 |
+| Heavy Missile | missiles |        13% |           15 |        45 |            90 |         50 |
+| Scattershot   | volleys  |        13% |           15 |        45 |            90 |         50 |
+| Phaser        | shots    |        19% |           15 |        45 |            90 |         35 |
 
 | Ammunition value                         |         Amount |
 | ---------------------------------------- | -------------: |
