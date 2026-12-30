@@ -125,7 +125,9 @@ function sentenceName(name: string): string {
 }
 
 /** The Mining Hub's "Ask the regulars to approach together" objective. */
-const REGULARS_OBJECTIVE = 3;
+const REGULARS_OBJECTIVE = 4;
+/** Its "Beat the Outrigger Carrier" objective. */
+const CARRIER_OBJECTIVE = 3;
 
 /** Presentation only: no economy, task, progress or fog mutation. */
 export function questDetails(
@@ -231,6 +233,8 @@ export function questDetails(
           source: visible(exchange.source),
         };
       }
+    } else if (context.galaxy === 2 && snapshot.objectiveIndex === CARRIER_OBJECTIVE) {
+      storyDetails = { description: context.label("questCarrierDetail") };
     } else if (context.galaxy === 2 && snapshot.objectiveIndex === REGULARS_OBJECTIVE) {
       storyDetails = { description: context.label("questRegularsDetail") };
     } else if (context.galaxy === 2) {

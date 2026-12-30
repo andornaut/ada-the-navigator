@@ -127,7 +127,7 @@ it("materializes signature and boss weapons through admitted production actors",
   cartwheelModel.startGalaxy(2);
   const hub = visitCartwheelHubFixture(CONTENT, cartwheelModel);
   const cartwheel = cartwheelModel.state.flight!;
-  expect(placeCartwheelClaim(CONTENT, cartwheel, hub)).not.toBeNull();
+  expect(placeCartwheelClaim(CONTENT, cartwheel, { radius: 12_000 }, hub)).not.toBeNull();
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
   expect(observe(2, claim!, ["multiLaser", "rapidMissile", "scattershot"])).toEqual(

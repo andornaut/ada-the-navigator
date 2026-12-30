@@ -14,6 +14,7 @@ import {
   sunflowerApproachWaypoint,
 } from "../indicators.ts";
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
+import { type CaptainProgress, captainWaypoint } from "../requiredCaptains.ts";
 import type { FlightState, GalaxyProgress } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
@@ -21,10 +22,8 @@ import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.
 interface FlightIndicatorReads {
   readonly hasChapter: boolean;
   readonly progress: Readonly<
-    Pick<
-      GalaxyProgress,
-      "holodisk" | "known" | "questItem" | "stage" | "stations" | "sunflowerViaGrowers"
-    >
+    Pick<GalaxyProgress, "known" | "questItem" | "stations" | "sunflowerViaGrowers"> &
+      CaptainProgress
   >;
   readonly storyObjective: string | null;
   chapterWaypoint(): Vec | null;
@@ -49,6 +48,7 @@ export function projectFlightIndicators(
       : null;
   const song = whirlpoolSongWaypoint(f, reads.progress);
   const approach = cartwheelApproachWaypoint(f);
+  const captain = captainWaypoint(f, reads.progress);
   const waypoint = reads.hasChapter ? reads.chapterWaypoint() : null;
   // The flight's world geometry, so the station source reads the flight's own station layout.
   const marked = indicatorTargets(INDICATOR_SOURCES, {
@@ -71,7 +71,9 @@ export function projectFlightIndicators(
           ? { objectivePoint: { ...approach, id: CARTWHEEL_APPROACH_TARGET } }
           : point
             ? { objectivePoint: { id: point.id, x: point.x, y: point.y } }
-            : {}),
+            : captain?.id === objective
+              ? { objectivePoint: captain }
+              : {}),
     progress: reads.progress,
     questItem: sunflowerApproachWaypoint(reads.progress) ?? questItemDestination(reads.progress),
     range: radarRanges(f.levels.radar).places,

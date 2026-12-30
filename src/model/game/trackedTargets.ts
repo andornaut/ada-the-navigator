@@ -21,6 +21,7 @@ import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { PennyPoint } from "../pennyMarkers.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { taskQuestId } from "../questDetails.ts";
+import { captainWaypoint } from "../requiredCaptains.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
@@ -209,6 +210,12 @@ export function storyTrackTarget(
   }
   const id = sunflowerApproachWaypoint(model.current()) ?? storyTargets[1] ?? storyTargets[0];
 
+  const captain = captainWaypoint(f, model.current());
+  if (captain && captain.id === id) {
+    return known.has(captain.id)
+      ? { id: captain.id, label: captain.label }
+      : trackedWaypoint(captain.id, captain, "destination", captain.label);
+  }
   const place = id ? trackedPlace(model, f, known, revealed, id) : undefined;
   if (place) {
     return place;

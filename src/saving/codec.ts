@@ -1706,6 +1706,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !validExploredRecord(p.explored) ||
     (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
     (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
+    (p.captainReleased !== undefined && p.captainReleased !== true) ||
     (p.marloUnmet !== undefined &&
       (id !== 3 || p.marloUnmet !== true || p.introduced !== true || Number(p.stage) > 2)) ||
     (p.replayScene !== undefined &&

@@ -928,12 +928,14 @@ export interface InteractionCopy {
 }
 /** Quartz's lines about ore at the hub (gameplay/player-copy.md "Giving ore"). */
 export const HUB_ORE_LINES = {
+  carrier: "That's all the ore we need. Now there's just that carrier to beat.",
   carrying: "You've brought ore! Want to add it to the pile?",
   contract: "Ready to ship? We need {amount} ore in one load.",
   enough: "We've got all the ore we need. Keep yours for your ship.",
   more: "Thanks, Ada! That's {total} of {goal}.",
   none: "We still need {left} more ore. The purple rocks hold the most.",
   reached: "That's {total}! Just what we needed. Thank you, Ada.",
+  reachedCarrier: "That's {total}, all we need! Now there's just that carrier to beat.",
   shipped: "All {amount}. That's a full shipment!",
 } as const;
 export const SUNFLOWER_APPROACH_COPY = {

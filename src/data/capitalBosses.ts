@@ -71,6 +71,12 @@ export const CARTWHEEL_CLAIM_CUES = {
   },
 } as const satisfies Record<string, ConversationLine>;
 
+/** Astra's reminder at the hub when only the carrier keeps the regulars from flying in. */
+export const CARRIER_REMINDER = {
+  speaker: "astra",
+  text: "That carrier's still in the ore field. Let's clear it out before Mica flies in.",
+} as const satisfies ConversationLine;
+
 /** A line of the Captain Claim fight's allies; `withPip` lines need Pip among them. */
 interface ClaimAllyLine extends ConversationLine {
   readonly withPip?: true;

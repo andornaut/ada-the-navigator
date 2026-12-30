@@ -1432,8 +1432,9 @@ accessible names only. The arrow between the endpoints shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
-objective line use `questExploreDetail` with no route. Cartwheel's step "Ask
-the regulars to approach together" uses `questRegularsDetail`. The last step in
+objective line use `questExploreDetail` with no route. Cartwheel's step "Beat
+the Outrigger Carrier" uses `questCarrierDetail`, and "Ask the regulars to
+approach together" uses `questRegularsDetail`. The last step in
 every galaxy, "Go home to Earth when ready", uses `questHomeUnlockDetail` while
 the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 
@@ -1443,6 +1444,7 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questFoodDetail`       | The growers need repairs. Take their food to the workshop and ask for help.          |
 | `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help. |
 | `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop for the repairs.       |
+| `questCarrierDetail`    | A drone carrier holds an ore field. Beat it before Mica and the others fly in.       |
 | `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |
 | `questHomeUnlockDetail` | Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.  |

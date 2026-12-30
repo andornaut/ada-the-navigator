@@ -74,7 +74,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Captain on the chart, then off the chart. Nice flying, Ada.",
-    condition: "Defeat an optional named captain in combat.",
+    condition: "Defeat Captain Tally, Cadence, Redact or Claim in combat.",
     counted: false,
     goal: { kind: "captain", need: 1 },
     id: "captainsChallenge",
@@ -82,7 +82,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Four captains down. Penny, you can come out from under the seat now.",
-    condition: "Defeat all four optional named captains in combat.",
+    condition: "Defeat Captains Tally, Cadence, Redact and Claim in combat.",
     counted: true,
     goal: { kind: "captain", need: 4 },
     id: "clearSkies",

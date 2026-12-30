@@ -34,6 +34,8 @@ export const LEAVING_STORY_LINES: Partial<
     GalaxyNumber,
     {
       readonly begun?: ConversationLine;
+      /** A stage's line in place of its own while the galaxy's captain is due. */
+      readonly captain?: Readonly<Record<number, ConversationLine>>;
       readonly stages?: Readonly<Record<number, ConversationLine>>;
     }
   >
@@ -47,6 +49,7 @@ export const LEAVING_STORY_LINES: Partial<
   },
   2: {
     begun: ada("The hub needs ore. Let's find an ore field."),
+    captain: { 4: ada("Opal's coming too! Now for that carrier.") },
     stages: {
       3: ada("Mica wants company flying in. Let's ask the others."),
       4: ada("Opal's coming too! Let's head back to the hub."),

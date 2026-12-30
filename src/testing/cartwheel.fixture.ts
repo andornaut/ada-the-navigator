@@ -1,12 +1,19 @@
-import type { GameContent } from "../data/types.ts";
+import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
+import type { GameContent, Vec } from "../data/types.ts";
+import { capitalBossActor } from "../model/capitalBossEncounter.ts";
 import { cartwheelApproachWaypoint } from "../model/cartwheel/approach/index.ts";
+import { outlineContact, worldParts } from "../model/convex.ts";
+import { enemyHull, enemyPartOutline } from "../model/enemyBody.ts";
 import { hit } from "../model/flight/hitResolution.ts";
 import type { GameModel } from "../model/game/gameModel.ts";
 import { readyHubDockingScene } from "../model/game/stationVisits.ts";
+import { worldRecordObjectRemoval, worldSyncFlightRegion } from "../model/geography.ts";
 import { stationPopulationObjects } from "../model/hostileStations/index.ts";
 import { HUB_STATION } from "../model/stations/index.ts";
-import type { SpaceObject } from "../model/types.ts";
+import type { FlightState, SpaceObject } from "../model/types.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
+import { endArrivalGrace } from "./arrivalGrace.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -55,6 +62,75 @@ export function completeCartwheelHubIntroductionFixture(model: GameModel): void 
   }
   model.chooseStationTalk(intro, "continue");
   model.undock();
+}
+
+/** Test support: a point on a ship's hull that no hardpoint covers. */
+function hullImpact(actor: SpaceObject): Vec {
+  const position = ROUTE_POSITION[2];
+  const enemy = actor.enemy!;
+  const parts = enemy.hardpoints.map(({ id }) => enemyPartOutline(position, enemy, id));
+  const point = worldParts(enemyHull(enemy, position)!)
+    .map((polygon) =>
+      polygon.reduce(
+        (point, vertex) => ({
+          x: point.x + vertex.x / polygon.length,
+          y: point.y + vertex.y / polygon.length,
+        }),
+        { x: actor.x, y: actor.y },
+      ),
+    )
+    .find((point) =>
+      parts.every((part) => !part || outlineContact(part, actor, point, 8) === null),
+    );
+  if (!point) {
+    throw new Error("Expected an uncovered hull point");
+  }
+  return point;
+}
+
+/** Test support: a shot that hits a ship's hull on the next step. */
+export function shootHull(flight: FlightState, actor: SpaceObject, damage: number): void {
+  flight.shots.push({
+    ...hullImpact(actor),
+    damage,
+    enemy: false,
+    hitIds: flight.objects.filter((object) => object !== actor).map(({ id }) => id),
+    id: "claim-hull",
+    life: 1,
+    piercing: false,
+    velocity: { x: 0, y: 0 },
+  });
+}
+
+/** Test support: beat the Outrigger Carrier through canonical hull damage, then return to where Ada was. */
+export function beatCarrierFixture(content: GameContent, model: GameModel): void {
+  const flight = model.state.flight!;
+  const world = flightWorldContext(flight);
+  const from = { ...flight.player };
+  const { id } = CARTWHEEL_CLAIM;
+  const carrier = capitalBossActor(flight, id);
+  if (!carrier) {
+    throw new Error("Expected the placed Outrigger Carrier");
+  }
+  flight.player = { x: carrier.x + 300, y: carrier.y };
+  flight.velocity = { x: 0, y: 0 };
+  worldSyncFlightRegion(world, content, flight);
+  for (const escort of flight.objects.filter(({ enemy }) => enemy?.escortOf === id)) {
+    worldRecordObjectRemoval(world, content, escort, flight);
+    flight.objects = flight.objects.filter((object) => object !== escort);
+  }
+  const loaded = flight.objects.find((object) => object.id === id)!;
+  endArrivalGrace(flight);
+  shootHull(flight, loaded, 1000);
+  model.step(0.000001, idle);
+  if (model.state.progress[2].claim?.phase !== "resolved") {
+    throw new Error("Expected the Outrigger Carrier beaten");
+  }
+  flight.player = from;
+  flight.dangerFor = 0;
+  flight.shots = [];
+  flight.mines = [];
+  worldSyncFlightRegion(world, content, flight);
 }
 
 /** Test support: dock at the hub if need be and press Quartz's ore button, staying docked. */

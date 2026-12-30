@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { radarRanges } from "../data/ranges.ts";
 import {
@@ -233,12 +234,22 @@ describe("objective destinations", () => {
     ).toBeNull();
   });
 
-  it("follow galaxy two's hub, miner and visitors", () => {
+  it("follow galaxy two's hub, miner, carrier and visitors", () => {
     expect(objectiveDestination(2, progress(1), false)).toBe("hub");
     expect(objectiveDestination(2, progress(2), false)).toBe("hub");
     expect(objectiveDestination(2, progress(2), true)).toBe("miner");
-    expect(objectiveDestination(2, progress(3), true)).toBe("visitors");
-    expect(objectiveDestination(2, progress(4), true)).toBe("hub");
+    expect(objectiveDestination(2, progress(3), true)).toBe(CARTWHEEL_CLAIM.id);
+    expect(objectiveDestination(2, progress(4), true)).toBe(CARTWHEEL_CLAIM.id);
+    const site = { x: 0, y: 0 };
+    const claim = {
+      fieldId: "field",
+      fieldSite: site,
+      outcome: "defeated",
+      phase: "resolved",
+      site,
+    } as const;
+    expect(objectiveDestination(2, progress(3, { claim }), true)).toBe("visitors");
+    expect(objectiveDestination(2, progress(4, { claim }), true)).toBe("hub");
     expect(objectiveDestination(2, progress(5, { questComplete: true }), true)).toBe("hub");
   });
 

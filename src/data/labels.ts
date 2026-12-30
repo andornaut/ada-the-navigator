@@ -367,6 +367,8 @@ export const LABELS = {
   questBack: "Back",
   questBountyDetail: "It's a capital ship with escorts. Follow the marker.",
   questCalfDetail: "Find the whale calf and stay close so it follows you home.",
+  questCarrierDetail:
+    "A drone carrier holds an ore field. Beat it before Mica and the others fly in.",
   questCollect: "Collect {item}",
   questComplete: "Quest complete",
   questDeliver: "Deliver {item}",

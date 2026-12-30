@@ -4,6 +4,7 @@ import type { DialogueCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { talkedWithMarlo } from "../progress.ts";
 import { taskQuestId } from "../questDetails.ts";
+import { dueCaptain } from "../requiredCaptains.ts";
 import { fill } from "../shop.ts";
 import type { FlightState, GalaxyProgress, GameState, OptionalTask } from "../types.ts";
 
@@ -94,12 +95,13 @@ export function visitCost(state: VisitState, visit: Visit, settled: boolean): Vi
 /** The story step's own line, if the visit's talk reached one. */
 function storyLine(
   galaxy: GalaxyNumber,
+  captainDue: boolean,
   before: VisitFacts,
   now: VisitFacts,
 ): ConversationLine | undefined {
   const lines = LEAVING_STORY_LINES[galaxy];
   for (let stage = now.stage; stage > before.stage; stage--) {
-    const line = lines?.stages?.[stage];
+    const line = (captainDue && lines?.captain?.[stage]) || lines?.stages?.[stage];
     if (line) {
       return line;
     }
@@ -125,7 +127,12 @@ export function leavingLines(
   const now = visitFacts(galaxy, state);
   const lines: (LeavingLine | undefined)[] = [];
 
-  const own = storyLine(galaxy, before, now);
+  const own = storyLine(
+    galaxy,
+    dueCaptain(galaxy, state.progress[galaxy]) !== undefined,
+    before,
+    now,
+  );
   if (own) {
     const step = storyStep();
     lines.push(

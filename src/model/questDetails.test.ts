@@ -190,7 +190,7 @@ describe("story quest facts", () => {
     }
   });
 
-  it("describes the Mining Hub's regulars step and not the approach after it", () => {
+  it("describes the Mining Hub's carrier and regulars steps and not the approach after it", () => {
     const objectives = CONTENT.chapters[2]!.objectives;
     const regulars = objectives.indexOf("Ask the regulars to approach together");
     const progress = { ...newProgress(), introduced: true, stage: 3 };
@@ -198,6 +198,9 @@ describe("story quest facts", () => {
       questDetails(context(2), { flight: { cargo: 0 }, objectiveIndex, progress }).storyDetails;
     expect(details(regulars)).toEqual({ description: CONTENT.labels.questRegularsDetail });
     expect(details(regulars + 1)).toBeUndefined();
+    expect(details(objectives.indexOf("Beat the Outrigger Carrier"))).toEqual({
+      description: CONTENT.labels.questCarrierDetail,
+    });
   });
 
   it("does not add unapproved details after resolution or in other chapters", () => {
@@ -215,10 +218,10 @@ describe("story quest facts", () => {
   it("derives mining targets from supplied tuning and uses actual deposits and carried cargo", () => {
     const state = snapshot(flight());
     const milestones = CONTENT.tuning.miningMilestones.map((value) => value * 2);
-    for (const [stage, index] of [
-      [1, 0],
-      [2, 1],
-      [4, 2],
+    for (const [stage, index, objectiveIndex] of [
+      [1, 0, 1],
+      [2, 1, 2],
+      [4, 2, 5],
     ] as const) {
       const progress = {
         ...state.progress,
@@ -228,7 +231,7 @@ describe("story quest facts", () => {
       };
       const view = questDetails(
         { ...context(2), miningMilestones: milestones },
-        { ...state, objectiveIndex: stage, progress },
+        { ...state, objectiveIndex, progress },
       );
       expect(view.storyDetails?.progress).toBe(`${progress.deposited}/${milestones[index]}`);
       expect(view.storyDetails?.nextStep).toBe("collect:ore");
@@ -236,7 +239,7 @@ describe("story quest facts", () => {
         questDetails(context(2), {
           ...state,
           flight: { cargo: 7 },
-          objectiveIndex: stage,
+          objectiveIndex,
           progress,
         }).storyDetails?.nextStep,
       ).toBe("deliver:7 ore");

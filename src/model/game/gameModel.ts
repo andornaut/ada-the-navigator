@@ -16,6 +16,7 @@ import {
 import { BOSS_ESCORTS } from "../../data/bossEscorts.ts";
 import {
   type CapitalBossHud,
+  CARRIER_REMINDER,
   CARTWHEEL_CLAIM,
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
@@ -83,7 +84,7 @@ import {
 import { holodiskInsertion } from "../../data/premiseCopy.ts";
 import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
-import { radarRanges } from "../../data/ranges.ts";
+import { APPROACH_RADIUS, radarRanges } from "../../data/ranges.ts";
 import type { RefusalCase } from "../../data/refusalLines.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
@@ -163,6 +164,7 @@ import {
   hubOreGift,
   hubOrePanel,
   hubOreThanks,
+  onlyCarrierLeft,
 } from "../cartwheel/oreGift.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
@@ -305,6 +307,7 @@ import {
 } from "../projects.ts";
 import { type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
+import { captainPlaceName, dueCaptain } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
@@ -840,6 +843,8 @@ export class GameModel {
     }
   >();
   private readonly seenCaches = new Set<string>();
+  /** The flights whose hub reminder about the carrier has shown. */
+  private readonly carrierReminded = new WeakSet<FlightState>();
   /** Each flight's story and held task steps at the last look, to notice a completed objective. */
   private readonly questSteps = new WeakMap<
     FlightState,
@@ -2890,7 +2895,7 @@ export class GameModel {
   private objectiveIndex(galaxy: GalaxyNumber): number {
     const flight = this.state.flight;
     if (galaxy === 2 && flight?.galaxy === galaxy && cartwheelApproachPending(flight)) {
-      return 4;
+      return 5;
     }
     const context = galaxy === this.state.selectedGalaxy ? this.chapterContext() : undefined;
     const chapterIndex =
@@ -2899,9 +2904,12 @@ export class GameModel {
       return chapterIndex;
     }
     const p = this.state.progress[galaxy];
+    if (galaxy === 2 && dueCaptain(galaxy, p)) {
+      return 3;
+    }
     const stages: Partial<Record<GalaxyNumber, readonly number[]>> = {
       1: [0, 1, 2, 3, 4],
-      2: [0, 1, 2, 3, 4, 4],
+      2: [0, 1, 2, 4, 5, 5],
       3: [0, 1, 2, 3, 4, 5],
     };
     // After the space quest, recovering the holodisk comes before the return home.
@@ -4243,7 +4251,7 @@ export class GameModel {
       const { deposited, stage } = this.current;
       this.current.deposited += amount;
       this.reachOreMilestones(flight);
-      text = hubOreThanks(this.content, { deposited, stage }, this.current.deposited);
+      text = hubOreThanks(this.content, { deposited, stage }, this.current);
     } else {
       if (this.visit) {
         this.visit.shipped += shipment;
@@ -4268,7 +4276,7 @@ export class GameModel {
       progress.stage = 2;
       flight.storyScene = { at: flight.time, id: "blocked", lineDue: true };
       this.cueFlightReaction(flight, "cartwheelDeposit");
-    } else if (progress.stage === 4 && progress.deposited >= last) {
+    } else if (progress.stage === 4 && progress.deposited >= last && !dueCaptain(2, progress)) {
       this.beginCartwheelFinalApproach(flight);
     }
     if (progress.stage === 2 && progress.deposited >= second) {
@@ -5288,6 +5296,7 @@ export class GameModel {
       progress.stage !== 4 ||
       progress.questComplete ||
       progress.deposited < this.content.tuning.miningMilestones[2] ||
+      dueCaptain(2, progress) ||
       this.state.dialogue ||
       this.suspendedInteraction ||
       flight.storyScene?.lineDue ||
@@ -5296,6 +5305,32 @@ export class GameModel {
       return;
     }
     this.beginCartwheelFinalApproach(flight);
+  }
+  /** Once a flight, at the hub, while only the carrier is left before the approach together. */
+  private cueCarrierReminder(flight: FlightState): void {
+    const hub = () =>
+      flight.objects.find(({ id, kind }) => kind === "destination" && id === HUB_STATION);
+    const due = () => {
+      const at = hub();
+      return (
+        this.state.flight === flight &&
+        !this.state.docked &&
+        onlyCarrierLeft(this.content, this.state.progress[2]) &&
+        at !== undefined &&
+        worldDistance(flightWorldContext(flight), at, flight.player) <= APPROACH_RADIUS
+      );
+    };
+    if (flight.galaxy !== 2 || this.carrierReminded.has(flight) || !due()) {
+      return;
+    }
+    this.talk.poiArrival("carrierReminder", CARRIER_REMINDER, {
+      chapterArrival: true,
+      onFirstShowing: () => {
+        this.carrierReminded.add(flight);
+      },
+      ready: () => this.approachSpeechFits(flight),
+      relevant: due,
+    });
   }
   private beginCartwheelFinalApproach(flight: FlightState): void {
     this.current.stage = 5;
@@ -5705,6 +5740,7 @@ export class GameModel {
       world: flightWorldContext(f),
     });
     this.startCartwheelApproachIfDue(f);
+    this.cueCarrierReminder(f);
     this.flushNeedleTalk();
     if (
       f.galaxy === 6 &&
@@ -7079,6 +7115,7 @@ export class GameModel {
 
   private placeLabelIn(galaxy: GalaxyNumber, id: string): string {
     const name =
+      captainPlaceName(id) ??
       this.canonicalPoiName(galaxy, id) ??
       (storyCharacter(galaxy, id) ? DESTINATIONS[id]?.sentence : undefined) ??
       this.idLabel(id);
@@ -8600,6 +8637,7 @@ export class GameModel {
         if (flight.galaxy === 2 && claim?.phase === "active") {
           holdCartwheelClaimField(flight, claim.fieldId);
         }
+        prepareCartwheelClaim(this.bossPlacement, this.current, flight);
         recoverLegacyQuestGuards(questGuardPlacementContext(this.content, flight));
         prepareWhirlpoolDisk(this.bossPlacement, this.whirlpoolPendingPanel, this.current, flight);
       }

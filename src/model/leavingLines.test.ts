@@ -166,6 +166,12 @@ describe("leaving lines", () => {
     expect(visitCost(state, donation, true)).toMatchObject({ ore: 0, stardust: 40 });
     expect(said(donation)).toEqual([]);
 
+    const opal = beginVisit(6, state, flight);
+    state.progress[2].stage = 4;
+    expect(said(opal)[0]).toBe(LEAVING_STORY_LINES[2]!.captain![4]!.text);
+    state.progress[2].captainReleased = true;
+    expect(said(opal)[0]).toBe(LEAVING_STORY_LINES[2]!.stages![4]!.text);
+
     const contract = beginVisit(5, state, flight);
     contract.shipped = 30;
     expect(said(contract)).toEqual([fill(LEAVING_LINES.contract.text, { amount: 30 })]);

@@ -11,6 +11,7 @@ import type { BossMarkerKind } from "../../data/edgeMarkers.ts";
 import { NEEDLE } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent } from "../../data/types.ts";
+import { GALAXY_SIDE } from "../../data/world.ts";
 import {
   ANDROMEDA_REDACT,
   andromedaRedactEligible,
@@ -18,10 +19,12 @@ import {
   reserveAndromedaRedact,
 } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
+import { CARTWHEEL_CLAIM_SEARCH_RADIUS } from "../cartwheel/claim/index.ts";
 import type { ChapterContext } from "../chapterProtocol.ts";
 import {
   activateRequiredRolePlan,
   admitRedactEncounter,
+  type ClaimSearch,
   clearWhirlpoolDiskSite,
   ensureDestination,
   ensureDestinationAt,
@@ -40,6 +43,7 @@ import {
 } from "../flight/index.ts";
 import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
 import { NEEDLE_CADENCE, needleCadenceSite } from "../needle/runtime/index.ts";
+import { type CaptainProgress, dueCaptain, placeCaptain } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { HUB_STATION } from "../stations/index.ts";
@@ -67,15 +71,21 @@ export const NAMED_CAPITAL_IDS: Partial<Record<GalaxyNumber, string>> = {
 export const storyBoss = (galaxy: GalaxyNumber, id: string): boolean =>
   NAMED_CAPITAL_IDS[galaxy] === id;
 
-/** The galaxies whose boss a story quest needs beaten; every other boss is optional. */
+/** The galaxies whose boss is always the quest's; another's is while its captain is due. */
 const STORY_BOSS_GALAXIES: ReadonlySet<GalaxyNumber> = new Set([3, 6]);
 
 /** The boss marker of a live boss that still fights, or null for every other object. */
-export function bossMarkerKind(galaxy: GalaxyNumber, object: SpaceObject): BossMarkerKind | null {
+export function bossMarkerKind(
+  galaxy: GalaxyNumber,
+  progress: CaptainProgress,
+  object: SpaceObject,
+): BossMarkerKind | null {
   if (!storyBoss(galaxy, object.id) || !liveEnemy(object) || object.enemy?.disabled) {
     return null;
   }
-  return STORY_BOSS_GALAXIES.has(galaxy) ? "storyBoss" : "optionalBoss";
+  return STORY_BOSS_GALAXIES.has(galaxy) || dueCaptain(galaxy, progress)
+    ? "storyBoss"
+    : "optionalBoss";
 }
 
 /** The content, and the cell each flight last tried a placement in. */
@@ -95,7 +105,10 @@ function admitPlacementCell(capital: CapitalBossPlacement, flight: FlightState):
   return true;
 }
 
-/** Brings Cartwheel's claim platform back, or places it once Ada knows the hub (stage 3 on). */
+/**
+ * Brings Cartwheel's carrier back, or places it once Ada knows the hub (stage 3 on). While the quest
+ * needs it, it takes the nearest field anywhere when none near the hub fits, then one Ada has seen.
+ */
 export function prepareCartwheelClaim(
   capital: CapitalBossPlacement,
   progress: GalaxyProgress,
@@ -112,19 +125,25 @@ export function prepareCartwheelClaim(
     progress.claim = { ...saved, phase: "active" };
     return;
   }
-  if (claim) {
+  if (claim || progress.captainReleased) {
     return;
   }
-  const hub = flight.objects.find(
-    (object) => object.kind === "destination" && object.id === HUB_STATION,
-  );
+  const hub =
+    flight.objects.find((object) => object.kind === "destination" && object.id === HUB_STATION) ??
+    progress.requiredSites?.[HUB_STATION];
   if (!hub) {
     return;
   }
-  if (!admitPlacementCell(capital, flight)) {
+  const due = dueCaptain(2, progress) !== undefined;
+  if (!due && !admitPlacementCell(capital, flight)) {
     return;
   }
-  const placement = placeCartwheelClaim(capital.content, flight, hub);
+  const place = (search: ClaimSearch) => () =>
+    placeCartwheelClaim(capital.content, flight, search, hub);
+  const placement = placeCaptain(2, progress, [
+    place({ radius: CARTWHEEL_CLAIM_SEARCH_RADIUS }),
+    ...(due ? [place({ radius: GALAXY_SIDE }), place({ radius: GALAXY_SIDE, visited: true })] : []),
+  ]);
   if (placement) {
     progress.claim = { ...placement, phase: "active" };
   }

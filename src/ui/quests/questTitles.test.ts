@@ -147,6 +147,7 @@ const AUTHORED: readonly (readonly [string, string])[] = [
 
 /** Story quest descriptions, each in the left column. */
 const DESCRIPTIONS = [
+  "questCarrierDetail",
   "questExploreDetail",
   "questFoodDetail",
   "questHomeDetail",

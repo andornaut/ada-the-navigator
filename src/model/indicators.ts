@@ -1,6 +1,7 @@
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { ECONOMY } from "../data/economy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { type CaptainProgress, dueCaptain } from "./requiredCaptains.ts";
 import { worldStationIndicatorTarget } from "./stations/index.ts";
 import type { FlightState, GalaxyProgress } from "./types.ts";
 import { nearestImage } from "./world/index.ts";
@@ -136,10 +137,8 @@ export function sunflowerApproachWaypoint(
  */
 export function objectiveDestination(
   galaxy: GalaxyNumber,
-  progress: Pick<
-    GalaxyProgress,
-    "holodisk" | "introduced" | "questComplete" | "questItem" | "stage" | "sunflowerViaGrowers"
-  >,
+  progress: Pick<GalaxyProgress, "introduced" | "questItem" | "sunflowerViaGrowers"> &
+    CaptainProgress,
   minerReady: boolean,
 ): string | null {
   if (progress.questComplete) {
@@ -152,6 +151,10 @@ export function objectiveDestination(
       ({ 1: "growers", 2: "hub", 3: "whale" } as Partial<Record<GalaxyNumber, string>>)[galaxy] ??
       null
     );
+  }
+  const captain = dueCaptain(galaxy, progress);
+  if (captain) {
+    return captain.id;
   }
   const { questItem, stage } = progress;
   const stages: Partial<Record<GalaxyNumber, readonly (string | null)[]>> = {

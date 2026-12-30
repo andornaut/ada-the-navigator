@@ -396,10 +396,17 @@ export function admitRedactEncounter(
   enterBoss(content, actor, flight);
 }
 
+/** How far from the hub Claim's field is sought, and whether one Ada has flown near will do. */
+export interface ClaimSearch {
+  readonly radius: number;
+  readonly visited?: boolean;
+}
+
 /** Select an untouched canonical field and admit one carrier outside its rock layout. */
 export function placeCartwheelClaim(
   content: GameContent,
   flight: FlightState,
+  search: ClaimSearch,
   hub: Vec,
 ): { readonly fieldId: string; readonly fieldSite: Vec; readonly site: Vec } | null {
   const world = flightWorldContext(flight);
@@ -416,9 +423,11 @@ export function placeCartwheelClaim(
     ...placement,
     canPlace: (candidate) => {
       const owner = worldCellAt(grid, candidate);
-      const previouslyApproached = Array.from(
-        worldCellsNear(grid, grid.pitch * 2, worldCellCenter(grid, owner)),
-      ).some((cell) => visitedChunk(flight.visited, worldCellKey(grid, cell)));
+      const previouslyApproached =
+        !search.visited &&
+        Array.from(worldCellsNear(grid, grid.pitch * 2, worldCellCenter(grid, owner))).some(
+          (cell) => visitedChunk(flight.visited, worldCellKey(grid, cell)),
+        );
       if (flight.chunks.includes(worldCellKey(grid, owner)) || previouslyApproached) {
         return false;
       }
@@ -454,6 +463,7 @@ export function placeCartwheelClaim(
     combatClearance: fieldOffset + reach + definition.perception + definition.pursuit.homeRadius,
     flightStart: FLIGHT_START,
     hub,
+    searchRadius: search.radius,
   });
   if (!field) {
     return null;

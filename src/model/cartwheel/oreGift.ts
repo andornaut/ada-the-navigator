@@ -2,6 +2,7 @@ import { HUB_ORE_LINES } from "../../data/conversations.ts";
 import { LABELS } from "../../data/labels.ts";
 import type { GameContent } from "../../data/types.ts";
 import { chapterComplete, heldActivity } from "../activities.ts";
+import { type CaptainProgress, dueCaptain } from "../requiredCaptains.ts";
 import { fill } from "../shop.ts";
 import type { DialogueState, FlightState, GalaxyProgress, GameState } from "../types.ts";
 
@@ -35,6 +36,15 @@ export function hubOreGift(
   return { amount: progress.questComplete ? 0 : Math.max(0, Math.min(flight.cargo, left)) };
 }
 
+/** Whether only the carrier keeps the regulars from flying in together. */
+export const onlyCarrierLeft = (
+  content: GameContent,
+  progress: CaptainProgress & Pick<GalaxyProgress, "deposited">,
+): boolean =>
+  progress.stage === 4 &&
+  progress.deposited >= content.tuning.miningMilestones[2] &&
+  dueCaptain(2, progress) !== undefined;
+
 /** The goal the story's pile counts to next, by the mining step the story is at. */
 function nextGoal(
   content: GameContent,
@@ -47,7 +57,7 @@ function nextGoal(
 /** Quartz's line before Ada gives ore. */
 export function hubOreAsk(
   content: GameContent,
-  progress: Pick<GalaxyProgress, "deposited" | "questComplete" | "stage">,
+  progress: CaptainProgress & Pick<GalaxyProgress, "deposited">,
   gift: OreGift,
 ): string {
   if (gift.shipment !== undefined) {
@@ -55,6 +65,9 @@ export function hubOreAsk(
   }
   if (gift.amount > 0) {
     return HUB_ORE_LINES.carrying;
+  }
+  if (onlyCarrierLeft(content, progress)) {
+    return HUB_ORE_LINES.carrier;
   }
   const goal = nextGoal(content, progress);
   return goal === undefined || progress.questComplete
@@ -66,8 +79,12 @@ export function hubOreAsk(
 export function hubOreThanks(
   content: GameContent,
   before: Pick<GalaxyProgress, "deposited" | "stage">,
-  total: number,
+  progress: CaptainProgress & Pick<GalaxyProgress, "deposited">,
 ): string {
+  const total = progress.deposited;
+  if (onlyCarrierLeft(content, progress)) {
+    return fill(HUB_ORE_LINES.reachedCarrier, { total });
+  }
   const goal = nextGoal(content, before);
   return goal === undefined || total >= goal
     ? fill(HUB_ORE_LINES.reached, { total })

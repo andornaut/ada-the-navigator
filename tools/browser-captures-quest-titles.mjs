@@ -56,7 +56,7 @@ const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 
 const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
 /** Story fixtures whose step has an authored description (gameplay/quests.md). */
-const DESCRIBED = ["go-home", "go-home-unlock", "toolkit", "spare-parts", "regulars"];
+const DESCRIBED = ["go-home", "go-home-unlock", "toolkit", "spare-parts", "carrier", "regulars"];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
   {
@@ -93,8 +93,14 @@ const STORIES = [
   {
     galaxy: 2,
     index: 3,
-    name: "regulars",
+    name: "carrier",
     progress: { introduced: true, stage: 3 },
+  },
+  {
+    galaxy: 2,
+    index: 4,
+    name: "regulars",
+    progress: { captainReleased: true, introduced: true, stage: 3 },
   },
   {
     galaxy: 4,

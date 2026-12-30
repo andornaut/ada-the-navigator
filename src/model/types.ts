@@ -371,6 +371,8 @@ export interface GalaxyProgress {
   sunflowerViaGrowers?: true;
   capitalBoss?: CapitalBossProgress;
   claim?: CartwheelClaimProgress;
+  /** The required captain had room nowhere, so the quest goes on without the fight. */
+  captainReleased?: true;
   sounder?: RequiredCapitalBossProgress;
   explorationSites?: ExplorationSites;
   /** Permanent geographic knowledge, independent of current encounter bodies or outcomes. */

@@ -6,6 +6,7 @@ import { STATION_SENTENCE } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
+  beatCarrierFixture,
   completeCartwheelHubIntroductionFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
@@ -146,6 +147,8 @@ describe("GameModel map quest detail integration", () => {
     const hub = visitCartwheelHubFixture(CONTENT, model);
     completeCartwheelHubIntroductionFixture(model);
     model.state.progress[2].stage = 4;
+    model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    beatCarrierFixture(CONTENT, model);
 
     const name = CONTENT.chapters[2]!.name;
     const map = model.map!;

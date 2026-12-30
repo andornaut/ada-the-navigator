@@ -20,20 +20,28 @@ interface CartwheelClaimFieldContext extends StationPlacementContext {
   readonly combatClearance: number;
   readonly flightStart: Vec;
   readonly hub: Vec;
+  readonly searchRadius?: number;
   /** The flight owner checks actual formation fit against retained and pending occupants. */
   readonly canPlace: (field: OreField) => boolean;
 }
 
 /** Select an existing field off the required approach, without reserving or spawning it. */
 export function selectCartwheelClaimField(context: CartwheelClaimFieldContext): OreField | null {
-  const { arrivals, canPlace, combatClearance, flightStart, hub } = context;
+  const {
+    arrivals,
+    canPlace,
+    combatClearance,
+    flightStart,
+    hub,
+    searchRadius = CARTWHEEL_CLAIM_SEARCH_RADIUS,
+  } = context;
   const galaxy = CARTWHEEL_STORY_SHIPS.galaxy;
   const buoys = cartwheelRequiredSites(context, hub, ["miner", "visitors"]);
   const legs = [[flightStart, hub] as const, ...buoys.map((buoy) => [hub, buoy] as const)];
   const routeClearance = Math.max(combatClearance, ORE_FIELD_CLEAR_RADIUS);
   // Match the ore-field generator's clearance from the hub, stations and arrivals.
   const fieldClearance = ORE_FIELDS.clearance + ORE_FIELDS.diameter / 2;
-  const candidates = worldOreFieldsNear(context, galaxy, CARTWHEEL_CLAIM_SEARCH_RADIUS, hub)
+  const candidates = worldOreFieldsNear(context, galaxy, searchRadius, hub)
     .map((field) => ({ distance: worldDistance(context, hub, field), field }))
     .sort((a, b) => a.distance - b.distance || a.field.id.localeCompare(b.field.id, "en"));
 

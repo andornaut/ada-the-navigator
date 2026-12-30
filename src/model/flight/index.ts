@@ -143,6 +143,7 @@ import { meetFirstView, shipNearView } from "./viewEntry.ts";
 import { generate, generateChunks } from "./worldGeneration.ts";
 export {
   admitRedactEncounter,
+  type ClaimSearch,
   holdCartwheelClaimField,
   openCartwheelClaimField,
   placeCartwheelClaim,

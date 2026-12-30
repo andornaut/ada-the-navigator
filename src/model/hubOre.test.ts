@@ -5,6 +5,7 @@ import { HUB_ORE_LINES } from "../data/conversations.ts";
 import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
+  beatCarrierFixture,
   completeCartwheelHubIntroductionFixture,
   giveHubOreFixture,
   visitCartwheelHubFixture,
@@ -166,6 +167,9 @@ it("advances through Mica, Opal and the approach with 700 ore already given", ()
     expect(loaded.state.dialogue?.context).toBe(id);
     expect(loaded.state.progress[2].stage).toBe(stage);
     loaded.choose("continue");
+    if (id === "miner") {
+      beatCarrierFixture(CONTENT, loaded);
+    }
   }
   loaded.step(0.05, idle);
   expect(loaded.state.progress[2]).toMatchObject({

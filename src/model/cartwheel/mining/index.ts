@@ -22,7 +22,7 @@ export function cartwheelMiningChoices(
     !progress.introduced ||
     progress.questComplete ||
     (stage !== 1 &&
-      stage !== 4 &&
+      !(stage === 4 && progress.deposited < content.tuning.miningMilestones[2]) &&
       !(stage === 2 && progress.deposited < content.tuning.miningMilestones[1]))
   ) {
     return [];

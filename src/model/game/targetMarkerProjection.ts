@@ -352,7 +352,7 @@ export function projectTargetMarkers(
           ? { enemy: true }
           : {}),
       state: "present",
-      symbol: (!waypoint && actor && bossMarkerKind(f.galaxy, actor)) || point.symbol,
+      symbol: (!waypoint && actor && bossMarkerKind(f.galaxy, progress, actor)) || point.symbol,
       taskCategory: waypoint
         ? waypoint.symbol === "job" || waypoint.jobType || id === NEEDLE_ACTIVITY_TARGET
           ? "job"

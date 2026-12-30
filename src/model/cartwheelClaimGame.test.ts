@@ -24,9 +24,11 @@ import type { GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
+  beatCarrierFixture,
   completeCartwheelHubIntroductionFixture,
   flyCartwheelApproachFixture,
   giveHubOreFixture,
+  shootHull,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
 import { friendlyTrace } from "../testing/friendlyTrace.fixture.ts";
@@ -36,9 +38,7 @@ import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { claimAllyLines } from "./cartwheel/allies/index.ts";
 import { pennyInstance, pennyPoints } from "./conversations/flight/index.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
-import { outlineContact, worldParts } from "./convex.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { enemyHull, enemyPartOutline } from "./enemyBody.ts";
 import { ensureStation, openCartwheelClaimField } from "./flight/index.ts";
 import type { FlyingShip } from "./friendlyFlight.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -125,8 +125,7 @@ function beginClaim(content = CONTENT): GameModel {
   expect(model.map?.places.find((place) => place.id === id)).toMatchObject({
     ...progress.claim!.site,
     label: "Outrigger Carrier",
-    objective: false,
-    optionalEncounter: true,
+    objective: true,
     travel: false,
   });
   return model;
@@ -144,40 +143,6 @@ function hearCue(model: GameModel, cue: ConversationLine): void {
     model.step(0.001, idle);
   }
   expect(model.conversation).toMatchObject(cue);
-}
-
-function hullImpact(actor: SpaceObject): Vec {
-  const position = ROUTE_POSITION[2];
-  const enemy = actor.enemy!;
-  const parts = enemy.hardpoints.map(({ id }) => enemyPartOutline(position, enemy, id));
-  const point = worldParts(enemyHull(enemy, position)!)
-    .map((polygon) =>
-      polygon.reduce(
-        (point, vertex) => ({
-          x: point.x + vertex.x / polygon.length,
-          y: point.y + vertex.y / polygon.length,
-        }),
-        { x: actor.x, y: actor.y },
-      ),
-    )
-    .find((point) =>
-      parts.every((part) => !part || outlineContact(part, actor, point, 8) === null),
-    );
-  expect(point).toBeDefined();
-  return point!;
-}
-
-function shootHull(flight: FlightState, actor: SpaceObject, damage: number) {
-  flight.shots.push({
-    ...hullImpact(actor),
-    damage,
-    enemy: false,
-    hitIds: flight.objects.filter((object) => object !== actor).map(({ id }) => id),
-    id: "claim-hull",
-    life: 1,
-    piercing: false,
-    velocity: { x: 0, y: 0 },
-  });
 }
 
 it("keeps both Mine Layers intact and firing after a real hull hit", () => {
@@ -583,6 +548,7 @@ const LEGACY_MINING: GameContent = {
 
 it("continues an unfinished legacy story at its next deposit without replaying earned stages", () => {
   const legacy = beginClaim(LEGACY_MINING);
+  beatCarrierFixture(LEGACY_MINING, legacy);
   meetVisitors(legacy);
   const saved = legacy.save();
   const modern = relaunch(CONTENT, saved);
@@ -620,6 +586,7 @@ it("continues an unfinished legacy story at its next deposit without replaying e
 
 it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %s)", (due) => {
   let model = beginClaim();
+  beatCarrierFixture(CONTENT, model);
   const flight = model.state.flight!;
   flyTo(
     model,
@@ -666,6 +633,7 @@ it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %
 
 it("starts the approach on Continue from an existing qualified save docked with zero cargo", () => {
   const model = beginClaim();
+  beatCarrierFixture(CONTENT, model);
   meetVisitors(model);
   finishBlockedReaction(model);
   const flight = model.state.flight!;
@@ -692,6 +660,7 @@ it("starts the approach on Continue from an existing qualified save docked with 
 
 it("hosts the authored docking exchange in station Talk through replay and Continue", () => {
   let model = beginClaim();
+  beatCarrierFixture(CONTENT, model);
   let flight = model.state.flight!;
   const goTo = (id: string) => {
     const object = flight.objects.find((object) => object.id === id)!;
@@ -729,9 +698,9 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   flight = model.state.flight!;
   expect(flight.storyScene).toEqual(scene);
   expect(model.contextAction).toBeUndefined();
-  expect(model.objective).toBe(CONTENT.chapters[2]!.objectives[4]);
+  expect(model.objective).toBe(CONTENT.chapters[2]!.objectives[5]);
   expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-    text: CONTENT.chapters[2]!.objectives[4],
+    text: CONTENT.chapters[2]!.objectives[5],
   });
 
   const approach = relaunch(CONTENT, model.save());
@@ -746,12 +715,12 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   );
   const returning = relaunch(CONTENT, approach.save());
   expect(returning.state.flight?.storyScene).toEqual(staged.storyScene);
-  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[4]);
+  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[5]);
   flyCartwheelApproachFixture(returning);
   expect(returning.state.flight?.storyScene?.approach).toEqual({ phase: "arrived" });
-  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[4]);
+  expect(returning.objective).toBe(CONTENT.chapters[2]!.objectives[5]);
   expect(returning.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-    text: CONTENT.chapters[2]!.objectives[4],
+    text: CONTENT.chapters[2]!.objectives[5],
   });
   expect(returning.contextAction).toBe("dock");
 
@@ -795,7 +764,11 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   model.state.progress[2].stations.push(other.id);
   flyTo(model, { x: station.x + 1200, y: station.y });
   // Continue clears transient chatter from the Hub; keep unrelated lessons spent.
-  model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
+  model.state.seenConversations.push(
+    ...CONVERSATIONS.map(({ id }) => id),
+    `${id}:resolved`,
+    `${id}:farewell`,
+  );
   model = relaunch(CONTENT, model.save());
   flight = model.state.flight!;
   replay = flight.storyScene!;
@@ -931,5 +904,5 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   model.interact();
   expect(model.state.docked).toBe("hub");
   expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: { read: [] } });
-  expect(model.state.progress[2].claim?.phase).toBe("active");
+  expect(model.state.progress[2].claim?.phase).toBe("resolved");
 });

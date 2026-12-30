@@ -13,6 +13,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { helpLostShips } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
+  beatCarrierFixture,
   completeCartwheelHubIntroductionFixture,
   flyCartwheelApproachFixture,
   giveHubOreFixture,
@@ -730,6 +731,7 @@ describe("story and persistence", () => {
     expect(model.state.progress[2].deposited).toBe(second);
     expect(model.state.progress[2].questComplete).toBe(false);
     talk(model, "miner");
+    beatCarrierFixture(CONTENT, model);
     talk(model, "visitors");
     model.state.flight!.cargo = final - model.state.progress[2].deposited;
     give(model);
@@ -874,6 +876,7 @@ describe("finishes the mounted chapters in route order and resumes each terminal
     give(model);
     expect(model.state.flight!.storyScene?.id).toBe("blocked");
     talk(model, "miner");
+    beatCarrierFixture(CONTENT, model);
     talk(model, "visitors");
     model.state.flight!.cargo =
       CONTENT.tuning.miningMilestones[2] - model.state.progress[2].deposited;

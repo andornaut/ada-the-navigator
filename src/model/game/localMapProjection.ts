@@ -35,6 +35,7 @@ import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
+import { dueCaptain } from "../requiredCaptains.ts";
 import { flightStationContext } from "../stations/index.ts";
 import { storyLeadPlaces } from "../storyLead.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
@@ -287,6 +288,7 @@ function mapChapterWaypoint(
   const claimMinedOut =
     claim?.phase === "resolved" &&
     oreFieldMinedOut(context.content, f, { ...claim.fieldSite, id: claim.fieldId });
+  const claimDue = dueCaptain(f.galaxy, context.current())?.id === CARTWHEEL_CLAIM.id;
   const optionalBossWaypoint =
     claim?.phase === "active" || claim?.phase === "resolved"
       ? {
@@ -294,8 +296,8 @@ function mapChapterWaypoint(
           id: claim.phase === "active" ? CARTWHEEL_CLAIM.id : claim.fieldId,
           label: claim.phase === "active" ? CARTWHEEL_CLAIM.ship : oreFieldLabel(claimMinedOut),
           ...(claimMinedOut ? { minedOut: true as const } : {}),
-          objective: false,
-          ...(claim.phase === "active" ? { optionalEncounter: true as const } : {}),
+          objective: claimDue,
+          ...(claim.phase === "active" && !claimDue ? { optionalEncounter: true as const } : {}),
           symbol: "destination" as const,
         }
       : otherWaypoint;
