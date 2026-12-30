@@ -296,14 +296,16 @@ so that -X points at the hub.
 drawn from the six [backdrop sprites](asteroids.md#backdrop), opaque and fixed in
 the world. Each has a seeded place, sprite and drawn width.
 
-| Rule            | Value                                                                              |
-| --------------- | ---------------------------------------------------------------------------------- |
-| Rocks           | 12 to 18                                                                           |
-| Drawn width, px | 70 to 180                                                                          |
-| Colour          | The galaxy's `backdropLit`, muted as backdrop rocks                                |
-| Place           | Within 600 of the centre, evenly by area; above the backdrop rocks, below the dust |
+| Value           | Setting                                                        |
+| --------------- | -------------------------------------------------------------- |
+| Rocks           | 12 to 18                                                       |
+| Drawn width, px | 70 to 180                                                      |
+| Colour          | The galaxy's `backdropLit`, muted as backdrop rocks            |
+| Place           | Within 600 of the centre, evenly by area                       |
+| Depth           | Above the backdrop rocks, below the dust and every play object |
 
-They have no [keyline](ship.md#keyline), which every play rock has, and lie behind every play object.
+None has a [keyline](ship.md#keyline), which every play rock has. No scenery rock
+draws in front of play.
 
 ### Ore dust
 
