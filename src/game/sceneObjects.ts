@@ -84,6 +84,7 @@ import { explorationWreckSite } from "../model/flight/index.ts";
 import {
   carriesStardust,
   debrisPieceIndex,
+  drawnSilhouette,
   enemyHull,
   type FlightState,
   hubBay,
@@ -92,7 +93,6 @@ import {
   orePickupFrameSize,
   rockFrame,
   rockPassing,
-  scenerySilhouette,
   shipTuning,
   type SpaceObject,
   stardustPickupFrameSize,
@@ -1253,7 +1253,7 @@ export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
   const radius = ratio
     ? Math.max(object.radius, ratio * CONTENT.tuning.flight.shipRadius * 2)
     : object.radius;
-  // A crystal rock draws its plain rock's variant, which keeps the plain rock's geometry.
+  // A crystal rock draws its plain rock's variant, whose crystals may stick out of it.
   const rock = object.asteroid
     ? rockArt(
         drawnRockId(scene.asteroidArt.crystals, {
@@ -1263,7 +1263,7 @@ export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
       )
     : undefined;
   // Art's rocks reach past their footprint; cull by the drawn silhouette's reach.
-  const reach = Math.max(radius, scenerySilhouette(object)?.reach ?? 0);
+  const reach = Math.max(radius, drawnSilhouette(object)?.reach ?? 0);
   if (
     point.x < -reach - 60 ||
     point.y < -reach - 60 ||

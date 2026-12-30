@@ -2,7 +2,7 @@
 export { activityOfferName, heldActivity, validActivity } from "./activities.ts";
 export { validAllyVisit, validMetAllies } from "./allyVisitState.ts";
 export { rollAsteroidLoot } from "./asteroidLoot.ts";
-export { ASTEROID_SHAPES, rockFrame, scenerySilhouette } from "./asteroids.ts";
+export { ASTEROID_SHAPES, drawnSilhouette, rockFrame, scenerySilhouette } from "./asteroids.ts";
 export { galaxyRoute, newGameState } from "./campaignState.ts";
 export { validCartwheelApproach } from "./cartwheel/approach/index.ts";
 export { chartingDashesNear } from "./chartingLine.ts";

@@ -226,9 +226,9 @@ listed here for reference. The line is a vector Tech draws (`line` in
 
 ## Ore field
 
-An ore field is a cluster of medium and large asteroids and nothing else, each
-drawn as a full [crystal rock](asteroids.md#ore-field-rocks), with faint purple
-[dust](#ore-dust) around them.
+An ore field is a cluster of medium and large asteroids, each
+drawn as a full [crystal rock](asteroids.md#ore-field-rocks), among dim purple
+[dust](#ore-dust) and [scenery rocks](#dressing-rocks).
 
 - Rebuild with `node art/tools/ore-field.ts` after `node art/tools/asteroids.ts`.
   It reads the footprints from
@@ -237,18 +237,19 @@ drawn as a full [crystal rock](asteroids.md#ore-field-rocks), with faint purple
   Cartwheel's manifest as `oreField`. Reruns are byte-identical.
 - Eight pattern families: `loose-cluster`, `crescent`, `two-pockets`,
   `broken-ring`, `scattered-trail`, `three-pockets`, `forked-trail` and `open-spiral`.
-  Each family has one realization for each rock count from 6 to 10: 40 records,
+  Each family has one realization for each rock count from 10 to 14: 40 records,
   with eight families available for every count.
 - The loose cluster uses the first seed from 23 up that draws its count from
-  Game Kit `seededRandom`. That seed's stream also picks its rock order, shapes,
+  Game Kit `seededRandom` and finds room for every rock. That seed's stream also picks its rock order, shapes,
   positions and start frames. Every other family reuses that count's exact rock
-  order, shapes and frames; only positions differ. Large counts are 2, 2, 3, 3
-  and 3 for totals 6 through 10.
+  order, shapes and frames; only positions differ. Large counts are 3, 3, 4, 4
+  and 5 for totals 10 through 14.
 - Every footprint stays inside the 450 world unit radius and at least 55 world
   units clear of every other footprint. Rounded positions are checked using
   the asteroid catalog's footprint radii. The open gaps provide ship routes;
-  rigid rotation preserves those clearances. Each family's anchors place the
-  large rocks where the full set has the most clearance.
+  rigid rotation preserves those clearances. Each family's large rocks take
+  the anchors with the most clearance, then rocks ease apart by what they lack, at
+  most 60 from their anchors.
 - Medium rocks start on a seeded spin frame; large rocks show their one frame.
 
 Field counts, size, spacing and guards are Gameplay values
@@ -264,7 +265,7 @@ rocks' class data.
 
 - `rocks`: the asteroid catalog the ids name; each rock `id` is an
   `asteroid-{shape}`, drawn as its `full` crystal variant.
-- `radius` (450), `gap` (55) and `count` (`[6, 10]`).
+- `radius` (450), `gap` (55) and `count` (`[10, 14]`).
 - `variants[i]`: the family `id` and its five `layouts`.
 - Each layout: `count`, `large` (its large rocks), `seed` (the loose
   cluster's seed), `reach` (the farthest footprint edge from the centre) and
@@ -275,31 +276,51 @@ The loose cluster's seeds and reaches:
 
 | Rocks | Seed | Large |  Reach |
 | ----: | ---: | ----: | -----: |
-|     6 |   23 |     2 | 415.05 |
-|     7 |   24 |     2 | 409.91 |
-|     8 |   25 |     3 | 442.59 |
-|     9 |   31 |     3 | 446.53 |
-|    10 |   30 |     3 | 436.30 |
+|    10 |   23 |     3 | 430.63 |
+|    11 |   24 |     3 | 437.83 |
+|    12 |   25 |     4 | 434.12 |
+|    13 |   31 |     4 | 422.62 |
+|    14 |   30 |     5 | 445.76 |
+
+### Holding points
+
+`holding` in `ore-field.json` has the ore rocks of the miner's and the visitors'
+holding points: one layout for each count from 5 to 7, two rocks large, the same
+rocks, gap and radius as a field. `middle` (200) stays open round the centre for the
+ships and buoys, and `lane` (120) to each side of the line toward -X. Turn a layout
+so that -X points at the hub.
+
+### Dressing rocks
+
+`dressing` in `ore-field.json`: scenery round every ore field and holding point,
+drawn from the six [backdrop sprites](asteroids.md#backdrop), opaque and fixed in
+the world. Each has a seeded place, sprite and drawn width.
+
+| Layer  | Rocks    | Drawn width, px | Colour                                              | Place                                                                                        |
+| ------ | -------- | --------------- | --------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `far`  | 12 to 18 | 70 to 180       | The galaxy's `backdropLit`, muted as backdrop rocks | Within 600 of the centre, evenly by area; above the backdrop rocks, below the dust           |
+| `near` | 3 to 5   | 80 to 110       | `#7A625B` as the sprite's tint                      | 500 to 600 from the centre, spread round it; above every play object, below markers and text |
+
+Neither has a [keyline](ship.md#keyline), which every play rock has. A `near` rock's
+drawing stays clear of the field's rocks, story ships and markers.
 
 ### Ore dust
 
 `public/art/cartwheel/ore-dust.json`, version 1, linked as `oreDust` and written by
-`node art/tools/ore-dust.ts`: thin streaks curling round the field and small motes
-that glint. It is field paint: no keyline, above the backdrop and below every play
-object, pickup, marker and effect. Tech draws it as shapes.
+`node art/tools/ore-dust.ts`: small solid specks that glint. It is field paint: no
+keyline, above the backdrop and the far dressing rocks, below every play object,
+pickup, marker and effect. Tech draws it as shapes. Every speck is opaque.
 
 Positions are world units from the field's centre, through the view projection. The
 dust takes the field's rotation and ends 590 from the centre, inside the clearance
 ordinary rocks keep.
 
-| Part    | Rule                                                                                                                                                 |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Streaks | Each of `veil.outlines` is a closed outline, joined smoothly into one opaque fill of `veil.color`                                                    |
-| Motes   | `[x, y, tone, half, phase]`: a flat diamond `half` logical px to each side and 1.3 `half` up and down, in `tones[tone]`                              |
-| Glint   | Alpha `lo + (hi - lo) (0.5 + 0.5 sin(2 pi (t / seconds + phase)))^2`, with `[lo, hi]` as `glint.alpha` and `t` in seconds                            |
-| Reduced | Every mote holds `glint.still`                                                                                                                       |
-| Cleared | When the field's last rock is destroyed, streaks and motes fade out over `clearSeconds`. A field without rocks has no dust, and it returns with them |
-| Order   | Streaks, then motes                                                                                                                                  |
+| Part    | Rule                                                                                                                                                  |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Specks  | `[x, y, tone, half, phase]`: a flat diamond `half` logical px to each side and 1.3 `half` up and down                                                 |
+| Colour  | `tones[tone]` is `[dim, lit]`. A speck is lit while the fraction of `t / glint.seconds + phase` is below `glint.lit`, else dim, with `t` in seconds   |
+| Reduced | Every speck stays dim                                                                                                                                 |
+| Cleared | When the field's last rock is destroyed, each speck goes at `phase` times `clearSeconds`. A field without rocks has no dust, and it returns with them |
 
-The dust must not read as a pickup. A mote is at most 6 px wide where the nugget is
+The dust must not read as a pickup. A speck is at most 6 px wide where the nugget is
 20, and has no outline, no white, no star shape and no motion.

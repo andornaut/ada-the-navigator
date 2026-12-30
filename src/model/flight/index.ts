@@ -109,12 +109,14 @@ import {
   drawnOf,
   frameOf,
   pendingRequiredRoutes,
-  projectileScenery,
   reducedMotions,
   requiredPopulation,
   SCENERY,
   sceneryResolution,
+  shotOutlineOf,
   shots,
+  shotScenery,
+  solidScenery,
   strike,
 } from "./flightShared.ts";
 import {
@@ -230,9 +232,9 @@ export {
   type ProvocationPulse,
 } from "./impactFeedback.ts";
 
-const debrisMotion = { ...projectileScenery, bumpAda };
+const debrisMotion = { ...solidScenery, bumpAda };
 
-const playerBeamContact = { hit, scenery: sceneryResolution };
+const playerBeamContact = { hit, scenery: shotScenery };
 const weaponReleaseContact = {
   fireBeam: fireBeam.bind(undefined, playerBeamContact),
   strike,
@@ -893,7 +895,7 @@ function obstacleStop(
         direction,
         stop,
         frameOf(flight, object),
-        drawnOf(flight, object),
+        shotOutlineOf(flight, object),
         halfWidth,
         object,
       );

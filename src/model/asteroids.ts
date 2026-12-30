@@ -209,16 +209,23 @@ export function asteroidSize(object: SpaceObject): AsteroidSize {
 }
 
 /**
- * A scenery object's drawn silhouette, its crystal variant's for a crystal rock; null for a circle
- * obstacle.
+ * A scenery object's solid silhouette, its asteroid shape's, which ships meet and routes avoid;
+ * null for a circle obstacle.
  */
-export function scenerySilhouette(
+export function scenerySilhouette(object: Pick<SpaceObject, "asteroid">): Silhouette | null {
+  return sceneryShape(object)?.silhouette ?? null;
+}
+
+/**
+ * A scenery object's silhouette as drawn, with the crystals that stick out of an ore-field rock:
+ * shots meet it. Ships do not, so crystals never narrow the way between rocks.
+ */
+export function drawnSilhouette(
   object: Pick<SpaceObject, "asteroid" | "crystals">,
 ): Silhouette | null {
-  const shape = sceneryShape(object);
-  const variant =
-    shape && object.crystals && ASTEROID_ART.crystals.variants[shape.id]?.[object.crystals];
-  return (variant ? CRYSTAL_SILHOUETTES.get(variant) : undefined) ?? shape?.silhouette ?? null;
+  const variants = object.asteroid && ASTEROID_ART.crystals.variants[object.asteroid];
+  const variant = variants && object.crystals && variants[object.crystals];
+  return (variant && CRYSTAL_SILHOUETTES.get(variant)) || scenerySilhouette(object);
 }
 
 const WORLD_REACH = new WeakMap<Silhouette, number>();

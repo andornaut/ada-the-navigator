@@ -6,7 +6,7 @@
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import type { EnemyState } from "../ai/index.ts";
-import { scenerySilhouette, type Silhouette } from "../asteroids.ts";
+import { drawnSilhouette, scenerySilhouette, type Silhouette } from "../asteroids.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { debrisSilhouette } from "../debrisBody.ts";
 import { enemyPhysicalBody } from "../enemyBody.ts";
@@ -28,11 +28,16 @@ import { bounceShips as bounceAdaShips } from "./shipContact.ts";
 export const reducedMotions = new WeakMap<FlightState, boolean>();
 
 /**
- * The silhouette a scenery object is drawn with in this flight: traveling debris's piece in its
- * galaxy, else a rock's; null for a circle obstacle.
+ * The silhouette ships meet of a scenery object in this flight: traveling debris's piece in its
+ * galaxy, else a rock's stone; null for a circle obstacle.
  */
 export function drawnOf(flight: FlightState, object: SpaceObject): Silhouette | null {
   return debrisSilhouette(flight, object) ?? scenerySilhouette(object);
+}
+
+/** The silhouette shots meet: as `drawnOf`, with the crystals that stick out of an ore-field rock. */
+export function shotOutlineOf(flight: FlightState, object: SpaceObject): Silhouette | null {
+  return debrisSilhouette(flight, object) ?? drawnSilhouette(object);
 }
 
 /**
@@ -45,7 +50,7 @@ export function frameOf(flight: FlightState, object: SpaceObject): number {
   return sceneryFrames.frame(flight, reducedMotions.get(flight) ?? false, object);
 }
 
-export const projectileScenery = { drawnOf, frameOf };
+export const solidScenery = { drawnOf, frameOf };
 
 /** Whether a point lies inside an existing friendly protected place. */
 export function pendingRequiredRoutes(flight: FlightState): readonly RequiredWorldReservation[] {
@@ -64,11 +69,13 @@ export function requiredPopulation(flight: FlightState): readonly SpaceObject[] 
 
 export const SCENERY = ["rock", "debris"];
 
-export const sceneryResolution = { ...projectileScenery, kinds: SCENERY };
+export const sceneryResolution = { ...solidScenery, kinds: SCENERY };
+/** Scenery as shots, beams and blasts meet it. */
+export const shotScenery = { drawnOf: shotOutlineOf, frameOf, kinds: SCENERY };
 
 export const bounceShips = bounceAdaShips.bind(undefined, sceneryResolution);
 
-export const { blast, strike } = createHitResolution(sceneryResolution);
+export const { blast, strike } = createHitResolution(shotScenery);
 
 export function combat(flight: FlightState) {
   return (flight.combat ??= { initialPackSizes: {}, routeEncounters: [] });
@@ -135,4 +142,4 @@ export function damage(
  */
 export const OFFSCREEN_STEP_SECONDS = 0.1;
 
-export const shots = createProjectileStep({ blast, damage, scenery: sceneryResolution, strike });
+export const shots = createProjectileStep({ blast, damage, scenery: shotScenery, strike });

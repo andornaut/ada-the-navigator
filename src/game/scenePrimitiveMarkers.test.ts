@@ -127,6 +127,7 @@ function fixture() {
     clamp,
     destinationDrawn: () => true,
     drawCompactHullHud,
+    drawnSilhouette: () => undefined,
     enemyEquipmentDefinition,
     familyArt: () => undefined,
     hasCompactHullHud,
@@ -135,7 +136,6 @@ function fixture() {
     isNeedleCourseStart,
     loadEnemyParts: vi.fn(),
     recordPoiArtTop,
-    scenerySilhouette: () => undefined,
     stardustShown: (release?: { at: number }) => !release,
   };
   return { displayed, globals, ink, model, scene, target };

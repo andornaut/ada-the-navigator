@@ -53,10 +53,10 @@ describe("ore fields", () => {
     expect(grid(2, 12)).toEqual(fields);
   });
 
-  it("hold 6 to 10 rocks within a 900 unit cluster, 3000 apart and clear of the start", () => {
+  it("hold 10 to 14 rocks within a 900 unit cluster, 3000 apart and clear of the start", () => {
     for (const field of fields) {
-      expect(field.rocks.length).toBeGreaterThanOrEqual(6);
-      expect(field.rocks.length).toBeLessThanOrEqual(10);
+      expect(field.rocks.length).toBeGreaterThanOrEqual(10);
+      expect(field.rocks.length).toBeLessThanOrEqual(14);
       for (const rock of field.rocks) {
         expect(Math.hypot(rock.x - field.x, rock.y - field.y)).toBeLessThanOrEqual(450);
       }
@@ -77,7 +77,7 @@ describe("ore fields", () => {
       );
       expect(
         field.rocks.filter((rock) => ASTEROID_SHAPES.get(rock.asteroid)!.size === "large"),
-      ).toHaveLength(Math.round(field.rocks.length / 3));
+      ).toHaveLength([3, 3, 4, 4, 5][field.rocks.length - 10]!);
       const radius = (rock: { asteroid: string }) => ASTEROID_SHAPES.get(rock.asteroid)!.radius;
       field.rocks.forEach((rock, index) => {
         const reach = Math.hypot(rock.x - field.x, rock.y - field.y) + radius(rock);
@@ -96,10 +96,10 @@ describe("ore fields", () => {
       );
     }
     expect(turns.size).toBeGreaterThan(20);
-    expect(() => oreFieldLayout("loose-cluster", 11)).toThrow(
-      "No ore field layout for loose-cluster with 11 rocks",
+    expect(() => oreFieldLayout("loose-cluster", 15)).toThrow(
+      "No ore field layout for loose-cluster with 15 rocks",
     );
-    expect(() => oreFieldLayout("loose-cluster", 5)).toThrow();
+    expect(() => oreFieldLayout("loose-cluster", 9)).toThrow();
   });
 
   it("uses all eight seeded families across every supported count", () => {
@@ -113,7 +113,7 @@ describe("ore fields", () => {
             .filter((field) => field.variantId === variant.id)
             .map((field) => field.rocks.length),
         ),
-      ).toEqual(new Set([6, 7, 8, 9, 10]));
+      ).toEqual(new Set([10, 11, 12, 13, 14]));
     }
   });
 

@@ -11,10 +11,12 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   ASTEROID_SHAPES,
+  drawnSilhouette,
   galaxyCrystals,
   placedRockCrystals,
   scenerySilhouette,
 } from "./asteroids.ts";
+import { SCENERY_DRAWN_REACH } from "./debrisBody.ts";
 import { rollRockAmmoDrop } from "./drops.ts";
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
@@ -298,17 +300,20 @@ describe("crystal rocks across Continue", () => {
 });
 
 describe("a crystal rock's silhouette", () => {
-  it("takes in an ore-field rock's crystals and keeps the plain outline for other ore", () => {
+  it("adds an ore-field rock's crystals for shots and keeps the stone alone for ships", () => {
     for (const [asteroid, { silhouette }] of ASTEROID_SHAPES) {
       const flags = ASTEROID_ART.crystals.variants[asteroid]!;
-      expect(scenerySilhouette({ asteroid }), asteroid).toEqual(silhouette);
+      expect(drawnSilhouette({ asteroid }), asteroid).toBe(silhouette);
       if (flags.full) {
-        const drawn = scenerySilhouette({ asteroid, crystals: "full" })!;
+        const rock = { asteroid, crystals: "full" as const };
+        const drawn = drawnSilhouette(rock)!;
+        expect(scenerySilhouette(rock), asteroid).toBe(silhouette);
         expect(drawn.reach, asteroid).toBeGreaterThan(silhouette.reach);
+        expect(drawn.reach, asteroid).toBeLessThanOrEqual(SCENERY_DRAWN_REACH);
         expect(drawn.frames).toHaveLength(silhouette.frames.length);
       }
       if (flags.small) {
-        expect(scenerySilhouette({ asteroid, crystals: "small" }), asteroid).toEqual(silhouette);
+        expect(drawnSilhouette({ asteroid, crystals: "small" }), asteroid).toEqual(silhouette);
       }
     }
   });

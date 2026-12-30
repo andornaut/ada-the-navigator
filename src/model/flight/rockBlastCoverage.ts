@@ -2,7 +2,7 @@ import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import type { Vec } from "../../data/types.ts";
 import { toScreen } from "../../lib/index.ts";
-import { scenerySilhouette } from "../asteroids.ts";
+import { drawnSilhouette } from "../asteroids.ts";
 import { inside } from "../convex.ts";
 import { debrisSilhouette } from "../debrisBody.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
@@ -17,7 +17,7 @@ export function blastCoversRock(
   object: SpaceObject,
 ): boolean {
   const offset = toScreen(worldDelta(flightWorldContext(flight), object, at));
-  const drawn = debrisSilhouette(flight, object) ?? scenerySilhouette(object);
+  const drawn = debrisSilhouette(flight, object) ?? drawnSilhouette(object);
   // Nearest-image subtraction and projection can round a tangent just outside the edge.
   const reach = radius + 1e-9;
   if (Math.hypot(offset.x, offset.y) > (drawn?.reach ?? object.radius) + reach) {

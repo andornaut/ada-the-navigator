@@ -384,7 +384,9 @@ reads as rich at first sight.
 - Its crystals cross the plain rock's outline, so it has its own frame, pivot and
   `collision`: the stone's parts, then one convex part for each cluster that shows
   past the stone, at most 12 in all. The build fails when they agree with less than
-  0.93 of the drawing. Shots hit them (`scenerySilhouette`).
+  0.93 of the drawing.
+- Shots hit the crystals as drawn (`drawnSilhouette`). Ships meet only the stone, the
+  plain rock's `collision` (`scenerySilhouette`), so crystals never narrow a gap.
 - Facets that nothing of shows are left out of the SVG.
 - A cluster is a main hexagonal crystal with a pointed tip and two smaller ones
   splayed about it. The first grows from the facet nearest the yaw axis, each next

@@ -20,12 +20,12 @@ const altered = (change: (copy: typeof art) => void) => {
 };
 
 describe("ore field family catalog", () => {
-  it("reads eight distinct families, each realizing the existing six-through-ten counts", () => {
+  it("reads eight distinct families, each realizing the ten-through-fourteen counts", () => {
     expect(ORE_FIELD_LAYOUTS.variants.map(({ id }) => id)).toEqual(families);
-    expect(ORE_FIELD_LAYOUTS.count).toEqual([6, 10]);
+    expect(ORE_FIELD_LAYOUTS.count).toEqual([10, 14]);
     expect(ORE_FIELD_LAYOUTS.radius).toBe(450);
     expect(ORE_FIELD_LAYOUTS.gap).toBe(55);
-    for (const count of [6, 7, 8, 9, 10]) {
+    for (const count of [10, 11, 12, 13, 14]) {
       const loose = oreFieldLayout("loose-cluster", count);
       const compositions = loose.map(({ asteroid, frame }) => ({ asteroid, frame }));
       const positions = new Set<string>();
@@ -62,8 +62,8 @@ describe("ore field family catalog", () => {
         }),
       ),
     ).toThrow("do not match its count");
-    expect(() => oreFieldLayout("unknown", 6)).toThrow();
-    expect(() => oreFieldLayout("loose-cluster", 5)).toThrow();
+    expect(() => oreFieldLayout("unknown", 10)).toThrow();
+    expect(() => oreFieldLayout("loose-cluster", 9)).toThrow();
   });
 
   it("rejects unsupported shapes, frames and overlapping or out-of-bounds geometry", () => {

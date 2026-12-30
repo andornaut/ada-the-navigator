@@ -105,8 +105,8 @@ import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import {
+  drawnSilhouette,
   type FlightState,
-  scenerySilhouette,
   SHIP_HEADINGS,
   type SpaceObject,
 } from "../model/index.ts";
@@ -767,7 +767,7 @@ export function* travelPieces(
     const hullReach = object.enemy
       ? ENEMY_SIZE_RATIOS[object.enemy.archetype] * CONTENT.tuning.flight.shipRadius * 2
       : 0;
-    const reach = Math.max(object.radius, hullReach, scenerySilhouette(object)?.reach ?? 0) + 60;
+    const reach = Math.max(object.radius, hullReach, drawnSilhouette(object)?.reach ?? 0) + 60;
     const { x, y } = worldDelta(world, arrival, object);
     if (
       Math.abs(x - y) > SCREEN.width / 2 + reach ||
