@@ -34,7 +34,7 @@ const place = (model: GameModel, id: string) => model.map!.places.find((at) => a
 const marker = (model: GameModel, id: string) =>
   model.targetMarkers(GAME_AREA).find((at) => at.id === id);
 const step = (model: GameModel) =>
-  model.step(1 / 60, { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false }, false);
+  model.step(1 / 60, { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false });
 
 it("finds an ore field by sensing it, names it in view and keeps it across flights", () => {
   const { field, model } = besideField(700);

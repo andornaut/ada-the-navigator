@@ -130,7 +130,6 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
     DEBRIS_STONES: ASTEROID_ART.asteroids.filter(({ size }) => size === "small"),
     MOVING_ROCK_PREFIX,
     ORE_FIELD_ROLE,
-    oreFieldOfRock,
     PhaserMath: {
       Vector2: class {
         x: number;
@@ -142,6 +141,7 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
       },
     },
     SCREEN: { height: 360, width: 720 },
+    acknowledgePointTarget: vi.fn(),
     carriesStardust,
     cartwheelRim: new WeakMap(),
     debrisFrame,
@@ -155,6 +155,7 @@ function fixture(galaxy = 1, loading = false, reducedMotion = false) {
     hexColour,
     keylineSprite: vi.fn(),
     objectSprite,
+    oreFieldOfRock,
     orePickupFrameSize,
     passingRockDepth,
     playDepth,
