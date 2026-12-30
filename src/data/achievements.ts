@@ -232,7 +232,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Five thousand ore. Penny, that’s more rocks than you’ve brought home.",
-    condition: "Collect 5,000 ore over Ada’s lifetime.",
+    condition: "Collect 5,000 ore.",
     counted: true,
     goal: { kind: "oreCollected", need: 5_000 },
     id: "oreAndAway",
