@@ -475,9 +475,7 @@ and those a story place or a required hull hides.
 ### Actionable scan results
 
 Environmental wrecks have damaged silhouettes and render beneath flight
-objects. Ships and weapons pass through them. If an existing save has a wreck
-site without a visible wreck hull, restore the hull and preserve the site's
-salvage state.
+objects. Ships and weapons pass through them.
 
 Astra gives one actionable cue per scan. At an existing environmental wreck,
 one Scan recovers that site's existing loot and shows Astra's brief in-flight
@@ -1650,15 +1648,17 @@ Continue, Restart and galaxy reset. An older save without a count starts at zero
 Not a Scratch follows one frigate from the first damage Ada does to it until she
 destroys it. Any hit on Ada in that time, from any enemy, ends the attempt with
 that frigate, and so does the end of the flight. A hit that a cheat absorbs still
-counts as a hit. A frigate that an ally or a rock destroys does not qualify.
+counts as a hit, and so does ramming a frigate. Rock bumps and hazards do not end the
+attempt, and Continue keeps it. A frigate that an ally or a rock destroys does not
+qualify.
 
 Three for One needs one Heavy Missile fired by Ada to destroy three enemies, by its
 impact and its blast together. An enemy counts here as it does for Seasoned Pilot.
 Defeats from different missiles do not add up.
 
 Quick Work needs ten defeats within any ten seconds of one flight, with any weapons.
-Time does not run while play is paused. An enemy counts here as it does for Seasoned
-Pilot.
+Time does not run while play is paused, and Continue keeps the recent defeats. An
+enemy counts here as it does for Seasoned Pilot, so an ally's defeat of one counts.
 
 Still Flying counts one emergency return when shield depletion ends Ada’s
 flight. Voluntary returns to Earth, low shields and resuming the emergency
