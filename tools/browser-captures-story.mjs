@@ -363,6 +363,14 @@ export function storyCaptures(ctx) {
     await inTurn(["insert", "restored", "growth", "memory"], async (step) => {
       await page.waitForTimeout(1200);
       await ctx.pageShot(`memory-celebration-${step}.png`);
+      const outside = await page.evaluate(() =>
+        [".ada-story-panel:not(.ada-dialogue-panel)", ".ada-memory-glow"].filter((selector) => {
+          const box = document.querySelector(selector)?.getBoundingClientRect();
+          // The shake moves either by under 1% of the view.
+          return !box?.height || box.top < -0.02 * innerHeight || box.bottom > 1.02 * innerHeight;
+        }),
+      );
+      assert.deepEqual(outside, [], `The words and glow stay in view on ${step}`);
       if (step !== "memory") {
         await next();
       }

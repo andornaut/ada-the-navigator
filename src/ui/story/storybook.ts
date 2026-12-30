@@ -219,6 +219,13 @@ const PRESSED_STORY_BUTTON = `.ada-controls .ada-story
   .ui-standard-button.ada-button:not(:disabled,[aria-disabled=true]):is(${PRESS_CUE},[data-story-pressed])`;
 
 export const STORYBOOK_STYLE = `
+/* The pages' layer fills the overlay, so its children keep their places while a transform shakes
+   it: a transformed layer is what they are placed against. */
+.ada-controls .ada-story{
+  position:absolute;
+  inset:0;
+  pointer-events:none
+}
 /* The title ship's frame box on the aboard canvas: its keyline, jets and hull fill it. */
 .ada-controls .ada-story-ship{
   position:absolute;
