@@ -49,9 +49,9 @@ describe("ordinary Stardust placement", () => {
       const amounts = Array.from({ length: 600 }, (_, cache) =>
         discoveryStardust(ECONOMY, { galaxy, id: `chunk:${cache},0:0`, seed: 7 }),
       );
-      const low = 20 + 2 * index;
+      const low = 10 + 2 * index;
       expect([...new Set(amounts)].sort((a, b) => a - b)).toEqual(
-        Array.from({ length: 11 }, (_, step) => low + step),
+        Array.from({ length: 6 }, (_, step) => low + step),
       );
     }
   });

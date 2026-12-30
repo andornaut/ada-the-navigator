@@ -157,13 +157,6 @@ function blocker(id: string, x: number, y: number): SpaceObject {
 it.each([
   { name: "one pair's footprint", setup: [blocker("pair-collision", 4_005, -260)] },
   { name: "the corridor after the pairs", setup: [blocker("lane-collision", 4_360, 90)] },
-  {
-    name: "the single shared population budget",
-    setup: [
-      { ...blocker("budget1", 4_000, 700), kind: "enemy" as const },
-      { ...blocker("budget2", 4_000, -700), kind: "enemy" as const },
-    ],
-  },
 ])("skips the entire leg when $name cannot fit and never spends a second attempt", ({ setup }) => {
   const { context, flight, plannedClear } = controlledFlight();
   flight.objects.push(...setup);

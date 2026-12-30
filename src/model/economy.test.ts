@@ -698,7 +698,7 @@ describe("Stardust drops", () => {
     const route = [1, 3, 4, 5, 2, 6] as const;
     const ranges = (kind: Parameters<typeof enemyStardustRange>[1]) =>
       route.map((galaxy) => enemyStardustRange(galaxy, kind).join("–"));
-    expect(ranges("swarm")).toEqual(["2–5", "2–6", "2–6", "3–7", "3–7", "3–8"]);
+    expect(ranges("swarm")).toEqual(["1–4", "1–4", "1–5", "1–5", "2–6", "2–6"]);
     expect(ranges("capital")).toEqual(["30–50", "33–55", "36–60", "39–65", "42–70", "45–75"]);
     expect(ranges("hostileStation").slice(3)).toEqual(["40–50", "44–55", "48–60"]);
     const amounts = Array.from({ length: 512 }, (_, seed) =>

@@ -45,6 +45,8 @@ const plan: PlannedHostileStation = {
     { id: "equipment:1", point: { x: 5650, y: 300 } },
     { id: "equipment:2", point: { x: 6350, y: 300 } },
     { id: "equipment:3", point: { x: 6000, y: -460 } },
+    { id: "equipment:4", point: { x: 5450, y: -200 } },
+    { id: "equipment:5", point: { x: 6550, y: -200 } },
   ],
   id: "equipment:0",
   point: { x: 6000, y: 0 },

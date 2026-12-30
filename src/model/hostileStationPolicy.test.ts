@@ -12,13 +12,15 @@ import {
 import { requiredWorldOccupantsPopulation } from "./requiredWorldReservations.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-// The outer region, with Andromeda's budget of 7.
+// In the outer region.
 const point = { x: 40000, y: 0 };
 const plan: PlannedHostileStation = {
   defenders: [
     { id: "station-proof:swarm:0", point: { x: point.x - 400, y: 400 } },
     { id: "station-proof:swarm:1", point: { x: point.x + 400, y: 400 } },
     { id: "station-proof:swarm:2", point: { x: point.x, y: -400 } },
+    { id: "station-proof:swarm:3", point: { x: point.x - 550, y: -200 } },
+    { id: "station-proof:swarm:4", point: { x: point.x + 550, y: -200 } },
   ],
   id: "station-proof",
   point,
@@ -46,40 +48,45 @@ function context(flight: FlightState): StationMaterializationContext {
     flight,
   };
 }
-function occupied(flight: FlightState, id: string): SpaceObject {
-  return context(flight).create("fighter", { id, point }, "occupied");
+function occupied(
+  flight: FlightState,
+  id: string,
+  archetype: "fighter" | "frigate" | "swarm" = "fighter",
+): SpaceObject {
+  return context(flight).create(archetype, { id, point }, "occupied");
 }
 
 it("requires a defender count within the galaxy's swarm range at the station", () => {
-  // Cartwheel's swarm range is 4 to 5.
+  // Cartwheel's swarm range is 6 to 8.
   const flight = createUnpopulatedFlight(CONTENT, 2, 173);
   const before = structuredClone(flight);
   const extra = (index: number) => ({
     id: `station-proof:swarm:${index}`,
     point: { x: point.x + 400 * Math.cos(index), y: 400 * Math.sin(index) },
   });
-  for (const defenders of [plan.defenders, [...plan.defenders, extra(3), extra(4), extra(5)]]) {
+  for (const defenders of [
+    plan.defenders,
+    [...plan.defenders, extra(5), extra(6), extra(7), extra(8)],
+  ]) {
     expect(materializeHostileStation(context(flight), { ...plan, defenders }).status).toBe(
       "rejected",
     );
     expect(flight).toEqual(before);
   }
-  const four = { ...plan, defenders: [...plan.defenders, extra(3)] };
-  expect(materializeHostileStation(context(flight), four).status).toBe("created");
-  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(4);
+  const six = { ...plan, defenders: [...plan.defenders, extra(5)] };
+  expect(materializeHostileStation(context(flight), six).status).toBe("created");
+  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(6);
 });
 
 it("counts reserved required occupants once and rejects the entire station without consuming them", () => {
   const flight = createUnpopulatedFlight(CONTENT, 5, 173);
-  // Andromeda's outer budget of 6 and the allowance of 2 hold the body beside seven occupants.
-  for (let index = 0; index < 7; index++) {
-    flight.objects.push(occupied(flight, `existing:${index}`));
-  }
+  // Andromeda's limit of three archetypes holds the body beside two others.
+  flight.objects.push(occupied(flight, "existing:0"), occupied(flight, "existing:1", "swarm"));
   const control = structuredClone(flight);
   expect(materializeHostileStation(context(control), plan).status).toBe("created");
-  const reserved = occupied(flight, "required:reserved");
+  const reserved = occupied(flight, "required:reserved", "frigate");
   const population = requiredWorldOccupantsPopulation(flight, [reserved, reserved]);
-  expect(population).toHaveLength(8);
+  expect(population).toHaveLength(3);
   const before = structuredClone(flight);
   expect(materializeHostileStation({ ...context(flight), population }, plan).status).toBe(
     "rejected",

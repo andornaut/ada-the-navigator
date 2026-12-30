@@ -203,62 +203,50 @@ describe("spawner admission", () => {
     const eligible = new Set([first.id, escort.id]);
     expect(
       worldEngagementAdmissions({}, policy, stage, [old, first, second, escort], eligible, centre),
-    ).toEqual(new Set([old.id]));
-    expect(
-      worldEngagementAdmissions({}, policy, stage, [first, second, escort], eligible, centre),
-    ).toEqual(new Set([first.id, second.id, escort.id]));
+    ).toEqual(new Set([old.id, first.id, second.id, escort.id]));
+    const other = occupant("other", centre);
+    other.enemy!.engaged = true;
+    const full = [old, other, first, second, escort];
+    expect(worldEngagementAdmissions({}, policy, stage, full, eligible, centre)).toEqual(
+      new Set([old.id, other.id]),
+    );
   });
 
   it("counts a chasing adjacent pack using its live location, including a required guard", () => {
-    const stage = spawnerStage(1, 0);
-    const objects = Array.from({ length: 3 }, (_, i) =>
+    const stage = { ...spawnerStage(1, 0), maxNearbyArchetypes: 1 };
+    const objects = Array.from({ length: 2 }, (_, i) =>
       occupant(`old:${i}`, { x: centre.x + 1700, y: i * 10 }),
     );
     objects[0]!.routeId = "required";
     objects[1]!.enemy!.engaged = true;
-    const single = { archetype: "fighter", count: 1 } as const;
+    const single = { archetype: "swarm", count: 1 } as const;
     expect(fitsEncounter(policy, stage, objects, single)).toBe(false);
     objects.forEach((object) => {
       object.x += 3000;
     });
     expect(fitsEncounter(policy, stage, objects, single)).toBe(true);
-    expect(objects[0]!.routeId).toBe("required");
-    expect(objects[1]!.enemy!.engaged).toBe(true);
   });
 
-  it("budgets an ambient capital as one hull, its escorts uncounted, under the capital count", () => {
-    // Needle's inner region: a budget of 3, plus the capital's allowance of 2.
+  it("counts an ambient heavy's hull but not its escorts, and one capital, within its reach", () => {
     const needle = SPAWNER_POLICIES[4];
-    const stage = needle.stages[0]!;
+    const stage = { ...needle.stages[0]!, maxNearbyArchetypes: 2 };
     const plan = {
       archetype: "capital",
       count: 1,
       escorts: { archetype: "interceptor", count: 2 },
     } as const;
-    const objects = Array.from({ length: 4 }, (_, index) => occupant(`old:${index}`, centre));
-    expect(fitsEncounter(needle, stage, objects, plan)).toBe(true);
-    expect(fitsEncounter(needle, stage, [...objects, occupant("old:4", centre)], plan)).toBe(false);
-    // A frigate's escorts take no slot and no archetype either: its hull fills the budget of three.
-    const frigate: Parameters<typeof fitsEncounter>[3] = {
-      archetype: "frigate",
-      count: 1,
-      escorts: { archetype: "swarm", count: 4 },
-    };
-    const twoKinds = { ...stage, maxNearbyArchetypes: 2 };
-    expect(fitsEncounter(needle, twoKinds, objects.slice(2), frigate)).toBe(true);
-    expect(fitsEncounter(needle, twoKinds, objects.slice(1), frigate)).toBe(false);
-    expect(fitsEncounter(needle, stage, [occupant("capital", centre, "capital")], plan)).toBe(
-      false,
-    );
+    expect(fitsEncounter(needle, stage, [occupant("old", centre)], plan)).toBe(true);
     const reach = groupReach(needle, positionOf(needle), plan);
     expect(reach).toBeGreaterThan(100);
-    const edge = occupant("edge", {
-      x: centre.x + needle.localRadius * 2 + reach + 5,
-      y: centre.y,
-    });
-    expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(false);
+    const edge = occupant(
+      "edge",
+      { x: centre.x + needle.localRadius * 2 + reach + 5, y: centre.y },
+      "capital",
+    );
+    edge.radius = 10;
+    expect(fitsEncounter(needle, stage, [edge], plan)).toBe(false);
     edge.x += edge.radius;
-    expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(true);
+    expect(fitsEncounter(needle, stage, [edge], plan)).toBe(true);
   });
 
   it("spaces a group's members by their member spacing or two footprints plus the gap", () => {

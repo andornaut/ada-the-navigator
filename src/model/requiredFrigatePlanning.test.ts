@@ -143,7 +143,7 @@ it("shrinks support to what it can place, one fighter while one fits, else the l
   }
 });
 
-it("keeps the drawn support beside an occupied budget, and reports a full one without omitting the leader", () => {
+it("keeps the drawn support beside another archetype, and reports a full limit without omitting the leader", () => {
   const { flight, site } = siteFlight(0);
   const anchor = { ...site, x: site.x, y: site.y - 1500 };
   const neighbours = createFrigateEscorts(
@@ -160,12 +160,13 @@ it("keeps the drawn support beside an occupied budget, and reports a full one wi
   for (const { enemy } of neighbours) {
     enemy!.escortOf = null;
   }
+  neighbours[1]!.enemy!.archetype = "swarm";
   // One neighbour leaves room for the leader, and its support takes none.
   flight.objects.push(neighbours[0]!);
   expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)?.support).toHaveLength(
     requiredGuardSupport(CONTENT, flight, "route:growers", site.id),
   );
-  // Two fill Sunflower's inner budget of 2.
+  // Two fill Sunflower's limit of two archetypes.
   flight.objects.push(neighbours[1]!);
   const before = structuredClone(flight);
   expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)).toBeNull();
