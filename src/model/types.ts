@@ -597,6 +597,8 @@ export interface GameState {
   mode: "home" | "space";
   selectedGalaxy: GalaxyNumber;
   unlocked: GalaxyNumber[];
+  /** Galaxies unlocked that the galaxy map has yet to fly to, at the next boarding. */
+  newGalaxies?: GalaxyNumber[];
   progress: Record<GalaxyNumber, GalaxyProgress>;
   flight: FlightState | null;
   dialogue: DialogueState | null;

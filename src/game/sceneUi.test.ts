@@ -1601,6 +1601,7 @@ describe("galaxy map UI navigation", () => {
     readStory(model);
     expect(model.screen).toBe("selector");
     expect(model.galaxyMapShownInFlight).toBe(false);
+    model.viewGalaxy(ROUTE_POSITION[3]);
     const ui = navigation(model);
     ui.onJump();
     expect(model.state.mode).toBe("space");

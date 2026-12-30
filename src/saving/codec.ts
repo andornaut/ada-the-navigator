@@ -2317,6 +2317,15 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     ) {
       return null;
     }
+    const { newGalaxies, unlocked } = value;
+    if (
+      newGalaxies !== undefined &&
+      (!Array.isArray(newGalaxies) ||
+        newGalaxies.length === 0 ||
+        !newGalaxies.every((galaxy) => unlocked.includes(galaxy)))
+    ) {
+      return null;
+    }
     if (
       typeof value.notice !== "string" ||
       !["prologueSeen", "announceGalaxy", "started"].every(

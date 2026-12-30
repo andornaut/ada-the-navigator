@@ -587,7 +587,7 @@ const NEEDLE_PRELUDE = ["arrival:4", "meeting:4:avi"] as const;
 export type Screen = "selector" | "space" | "start" | "story";
 
 /**
- * An unlock on the route map: the ship flies from the completed galaxy's route position to the
+ * An unlock on the route map: the ship flies from the route position Ada last flew in to the
  * farthest it opened, past the others it opened, which show locked until then.
  */
 export interface RouteFlight {
@@ -971,8 +971,8 @@ export class GameModel {
   private galaxyMapInFlight = false;
   /** Whether Go home opened the galaxy map in flight, rather than the local map's Galaxies. */
   private galaxyMapByGoHome = false;
-  // The last unlock, flown on the route map at the next boarding: from the galaxy completed to
-  // the farthest it opened, the opened positions still showing locked until then.
+  // The flight to state.newGalaxies that the galaxy map shows at boarding, fixed as it opens; the
+  // opened positions show locked until it ends.
   private unlockFlight: RouteFlight | null = null;
   constructor(content: GameContent, entropy: Entropy, saveRestore: SaveRestore, saved?: unknown) {
     this.content = content;
@@ -5031,16 +5031,7 @@ export class GameModel {
       return false;
     }
     if (id === "unlockAllGalaxies") {
-      // The next boarding flies the route from the farthest galaxy so far to the farthest new one.
-      const from = Math.max(...this.state.unlocked.map((galaxy) => ROUTE_POSITION[galaxy]));
-      const fresh = GALAXY_NUMBERS.filter((galaxy) => !this.state.unlocked.includes(galaxy));
-      this.state.unlocked.push(...fresh);
-      const opened = fresh.map((galaxy) => ROUTE_POSITION[galaxy]);
-      this.unlockFlight = {
-        from: from as RoutePosition,
-        opened,
-        to: Math.max(...opened) as RoutePosition,
-      };
+      this.unlock(GALAXY_NUMBERS.filter((galaxy) => !this.state.unlocked.includes(galaxy)));
       return true;
     }
     applyEconomyCheat(id, this.state, this.dockedServices.shopPosition);
@@ -5059,6 +5050,10 @@ export class GameModel {
     this.depletionContinuation = false;
     this.changedReplayFrom = undefined;
     this.state.selectedGalaxy = id;
+    if (this.state.newGalaxies?.includes(id)) {
+      // Ada flew there from the galaxy map in flight, so no boarding has it left to show.
+      delete this.state.newGalaxies;
+    }
     this.state.started = true;
     this.startShown = false;
     this.story = null;
@@ -5310,14 +5305,13 @@ export class GameModel {
     if (fresh.length === 0) {
       return;
     }
-    this.state.unlocked.push(...fresh);
-    const opened = fresh.map((id) => ROUTE_POSITION[id]);
-    this.unlockFlight = {
-      from: ROUTE_POSITION[galaxy],
-      opened,
-      to: Math.max(...opened) as RoutePosition,
-    };
+    this.unlock(fresh);
     this.state.announceGalaxy = true;
+  }
+  /** Opens galaxies, which the galaxy map flies to at the next boarding. */
+  private unlock(fresh: readonly GalaxyNumber[]): void {
+    this.state.unlocked.push(...fresh);
+    this.state.newGalaxies = [...(this.state.newGalaxies ?? []), ...fresh];
   }
   private takeHolodisk(): boolean {
     const p = this.current;
@@ -8883,7 +8877,7 @@ export class GameModel {
    */
   private closeSelection(): void {
     if (this.selection !== null && !this.galaxyMapInFlight) {
-      this.unlockFlight = null;
+      this.endUnlockFlight();
     }
     this.galaxyMapInFlight = false;
     this.selection = null;
@@ -8895,8 +8889,12 @@ export class GameModel {
     if (this.unlockFlight && this.screen === "selector") {
       this.selection = this.unlockFlight.to;
       this.viewing = null;
-      this.unlockFlight = null;
+      this.endUnlockFlight();
     }
+  }
+  private endUnlockFlight(): void {
+    this.unlockFlight = null;
+    delete this.state.newGalaxies;
   }
   /** Whether only the home resolution of the galaxy before it on the route keeps `galaxy` locked. */
   opensAfterHome(galaxy: GalaxyNumber): boolean {
@@ -9158,18 +9156,20 @@ export class GameModel {
     return achievementViews(achievementTotals(this.state.progress), this.state.achievements);
   }
   /**
-   * Galaxy selection, the ship on the farthest unlocked position on the route; after an unlock,
-   * on the galaxy it flew from until the unlock flight ends. `from` is the story page it opened
-   * from, which its close X shows again.
+   * Galaxy selection, the ship on the galaxy Ada last flew in, from which the first boarding
+   * after an unlock flies it to the farthest new one. `from` is the story page it opened from,
+   * which its close X shows again.
    */
   private openSelection(from: StoryPosition): void {
     this.depletionContinuation = false;
     this.boardedFrom = from;
     this.story = null;
     this.viewing = null;
-    this.selection =
-      this.unlockFlight?.from ??
-      (Math.max(...this.state.unlocked.map((id) => ROUTE_POSITION[id])) as RoutePosition);
+    this.selection = ROUTE_POSITION[this.state.selectedGalaxy];
+    const opened = this.state.newGalaxies?.map((id) => ROUTE_POSITION[id]);
+    this.unlockFlight = opened
+      ? { from: this.selection, opened, to: Math.max(...opened) as RoutePosition }
+      : null;
   }
   saveDocument(): GameSave {
     this.dropStrandedInteraction();

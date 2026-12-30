@@ -3,9 +3,11 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
-import { SAVE_RESTORE } from "../saving/index.ts";
-import { readStory, supportEntropy } from "../testing/launch.ts";
+import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GameModel } from "./game/gameModel.ts";
+import type { GameSave } from "./types.ts";
 
 // Reads story pages, the second choice on choice pages, until the unlocked galaxies change.
 function readToUnlock(model: GameModel): void {
@@ -89,5 +91,126 @@ describe("unlocking along the route", () => {
     cartwheel.finishRouteFlight();
     expect(cartwheel.galaxyMapSelection).toBe(6);
     expect(cartwheel.selectedPosition).toBe(6);
+  });
+});
+
+describe("the galaxy map's start at boarding", () => {
+  /** Continue from the model's save, read to the galaxy map. */
+  function reloaded(model: GameModel, change: (save: GameSave) => void = () => {}): GameModel {
+    const save = model.saveDocument();
+    change(save);
+    const next = relaunch(CONTENT, JSON.stringify(save));
+    next.continueGame();
+    readStory(next);
+    expect(next.screen).toBe("selector");
+    return next;
+  }
+  /** Home from Sunflower with its resolution played, Whirlpool open and not yet shown. */
+  function whirlpoolOpened(): GameModel {
+    const model = questDone(1, [1]);
+    model.returnHome();
+    readToUnlock(model);
+    expect(model.screen).toBe("story");
+    return model;
+  }
+  /** Shields fail in flight: the emergency jump home, read to the galaxy map. */
+  function loseShields(model: GameModel): void {
+    const flight = model.state.flight!;
+    endArrivalGrace(flight);
+    flight.objects = [];
+    flight.shield = CONTENT.tuning.hazardDamage;
+    flight.shots.push({
+      ...flight.player,
+      damage: 1,
+      enemy: true,
+      hitIds: [],
+      id: `hit:${flight.nextId++}`,
+      life: 1,
+      piercing: false,
+      velocity: { x: 0, y: 0 },
+    });
+    model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    expect(model.state.mode).toBe("home");
+    model.storyNext();
+    expect(model.sleeping).toBe(true);
+    model.storyTick(1, 1);
+    readStory(model);
+    expect(model.screen).toBe("selector");
+  }
+
+  it("starts on Sunflower before the first flight", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.start();
+    readStory(model);
+    expect(model.galaxyMapSelection).toBe(1);
+    expect(model.routeFlight).toBeNull();
+  });
+
+  it("starts on a finished galaxy after an emergency jump, the next one already shown", () => {
+    const model = whirlpoolOpened();
+    readStory(model);
+    model.finishRouteFlight();
+    expect(model.galaxyMapSelection).toBe(3);
+    model.viewGalaxy(1);
+    expect(model.jump()).toBe(true);
+    loseShields(model);
+    expect(model.routeFlight).toBeNull();
+    expect(model.galaxyMapSelection).toBe(1);
+    expect(reloaded(model).galaxyMapSelection).toBe(1);
+  });
+
+  it("keeps an unlock's flight through a reload until it has played once", () => {
+    const model = reloaded(whirlpoolOpened());
+    expect(model.shipPosition).toBe(1);
+    expect(model.routeFlight).toEqual({ from: 1, opened: [2], to: 2 });
+    model.finishRouteFlight();
+    expect(model.galaxyMapSelection).toBe(3);
+    const later = reloaded(model);
+    expect(later.routeFlight).toBeNull();
+    expect(later.galaxyMapSelection).toBe(1);
+  });
+
+  it("flies from the last galaxy, not the one completed", () => {
+    const model = questDone(3, [1, 3]);
+    model.state.flight!.dangerFor = 0;
+    expect(model.openGalaxyMap()).toBe(true);
+    model.viewGalaxy(1);
+    model.jump();
+    model.state.flight!.dangerFor = 0;
+    model.returnHome();
+    readStory(model, 1);
+    expect(model.state.unlocked).toEqual([1, 3, 4]);
+    expect(model.routeFlight).toEqual({ from: 1, opened: [3], to: 3 });
+  });
+
+  it("has no unlock left to show once Ada has flown to the new galaxy", () => {
+    const model = questDone(1, [1]);
+    model.cheat("unlockAllGalaxies");
+    model.state.flight!.dangerFor = 0;
+    expect(model.openGalaxyMap()).toBe(true);
+    model.viewGalaxy(6);
+    model.jump();
+    expect(model.state.flight?.galaxy).toBe(6);
+    expect(model.state.newGalaxies).toBeUndefined();
+  });
+
+  it("loads a save without the field with its progress, on the last galaxy", () => {
+    const source = whirlpoolOpened();
+    const older = reloaded(source, (save) => {
+      expect(save.newGalaxies).toEqual([3]);
+      delete save.newGalaxies;
+    });
+    expect(older.state.unlocked).toEqual([1, 3]);
+    expect(older.state.progress).toEqual(source.state.progress);
+    expect(older.routeFlight).toBeNull();
+    expect(older.galaxyMapSelection).toBe(1);
+  });
+
+  it("rejects new galaxies that are not a list of unlocked ones", () => {
+    const save = whirlpoolOpened().saveDocument();
+    expect(restoreSave(save)).not.toBeNull();
+    for (const newGalaxies of [[], [4], 3, ["3"]]) {
+      expect(restoreSave({ ...save, newGalaxies })).toBeNull();
+    }
   });
 });

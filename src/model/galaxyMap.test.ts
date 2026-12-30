@@ -132,7 +132,7 @@ describe("the galaxy map at boarding", () => {
     const { model, pages } = boarded();
     expect(pages.map(({ id }) => id).slice(-3)).toEqual(["room", "boarding:0", "boarding:1"]);
     expect(model.screen).toBe("selector");
-    model.stepGalaxy(-1);
+    model.stepGalaxy(1);
     model.closeGalaxyMap();
     expect(model.screen).toBe("story");
     expect(model.state.mode).toBe("home");
@@ -142,10 +142,10 @@ describe("the galaxy map at boarding", () => {
       text: "Welcome aboard, Navigator.",
     });
     expect(model.storyView?.canGoBack).toBe(true);
-    // Next opens the map again on the farthest unlocked galaxy.
+    // Next opens the map again on the galaxy Ada last flew in.
     model.storyNext();
     expect(model.screen).toBe("selector");
-    expect(model.shipPosition).toBe(ROUTE_POSITION[3]);
+    expect(model.shipPosition).toBe(ROUTE_POSITION[1]);
     model.closeGalaxyMap();
     model.storyPrevious();
     expect(model.storyView?.page.id).toBe("boarding:0");
@@ -168,7 +168,7 @@ describe("the galaxy map at boarding", () => {
     expect(launched.storyView?.page.text).toBe("Welcome aboard, Navigator.");
     launched.storyNext();
     expect(launched.screen).toBe("selector");
-    expect(launched.shipPosition).toBe(ROUTE_POSITION[3]);
+    expect(launched.shipPosition).toBe(ROUTE_POSITION[1]);
     launched.closeGalaxyMap();
     expect(launched.storyView?.page.text).toBe("Welcome aboard, Navigator.");
     launched.storyPrevious();

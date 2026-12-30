@@ -506,12 +506,12 @@ describe("galaxy selection", () => {
       model.stepGalaxy(-1);
     }
     expect([model.selectedPosition, model.galaxyMapSelection]).toEqual([1, 1]);
-    // The flight plays once: the next boarding opens with the ship at rest on the farthest.
+    // The flight plays once: the next boarding opens with the ship at rest where Ada last flew.
     model.leaveCockpit();
     readStory(model);
     expect(model.screen).toBe("selector");
     expect(model.routeFlight).toBeNull();
-    expect(model.shipPosition).toBe(6);
+    expect(model.shipPosition).toBe(5);
     expect(GALAXIES.map(({ id, name }) => [name, id])).toEqual([
       ["Sunflower", "sunflower"],
       ["Whirlpool", "whirlpool"],
@@ -577,7 +577,7 @@ describe("start flow", () => {
     expect(relaunch(CONTENT, reloaded.save()).state.started).toBe(true);
   });
 
-  it("continues to Ada's room page, the glow, Astra's line, then the farthest unlocked galaxy", () => {
+  it("continues to Ada's room page, the glow, Astra's line, then the last galaxy", () => {
     const model = questDone(2);
     model.state.progress[2].questComplete = false;
     model.returnHome();
