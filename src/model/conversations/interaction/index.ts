@@ -15,6 +15,7 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
+import { isStoryCall, storyCallCopy } from "../../../data/storyCalls.ts";
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import { phantomSettlementCopy } from "../../phantom/authored/index.ts";
 import { taskPanelInlineText } from "../../taskDialogue.ts";
@@ -87,7 +88,11 @@ function interactionAnswerPages(topic: InteractionTopic): number {
 function interactionFirstPage(
   copy: InteractionCopy,
   topicExit: ResolvedTopicExit | undefined,
+  { page }: DialogueState,
 ): InteractionPage {
+  if (page !== undefined) {
+    return { index: Math.min(page, copy.lines.length - 1), kind: "main" };
+  }
   return topicExit || copy.openList ? { kind: "topics" } : { index: 0, kind: "main" };
 }
 
@@ -275,7 +280,7 @@ export class InteractionConversation {
       continues,
       copy,
       origin,
-      page: interactionFirstPage(copy, topicExit),
+      page: interactionFirstPage(copy, topicExit, panel),
       panel,
       topicExit,
     };
@@ -386,6 +391,16 @@ export class InteractionConversation {
   get category(): DialogueCategory | undefined {
     const { kind } = this.page;
     return kind === "answer" || kind === "fork" ? undefined : this.panel?.presentation?.category;
+  }
+
+  /** Whether the live panel is a story call, which only its last page leaves. */
+  get isCall(): boolean {
+    return this.live?.page !== undefined;
+  }
+
+  /** The page a story call shows. */
+  get callPage(): number | undefined {
+    return this.isCall && this.page.kind === "main" ? this.page.index : undefined;
   }
 
   get atOutcome(): boolean {
@@ -573,9 +588,9 @@ export class InteractionConversation {
   }
 
   /**
-   * Goes to the thread's last page, or to the topic list a named action already opened, and takes
-   * a generic continuation there. Leaves material outcomes for explicit selection and never marks
-   * a topic as read.
+   * Goes to the thread's last page, where a story call waits for its Done, or to the topic list a
+   * named action already opened, and takes a generic continuation there. Leaves material outcomes
+   * for explicit selection and never marks a topic as read.
    */
   skip(apply: () => void = () => {}): void {
     if (this.copy?.openList) {
@@ -597,7 +612,7 @@ export class InteractionConversation {
         kind: "main",
       });
     }
-    if (this.linearContinuation) {
+    if (this.linearContinuation && !this.isCall) {
       this.applyChoice("continue", true, apply);
     }
   }
@@ -714,6 +729,9 @@ export function interactionCopy(
 ): InteractionCopy {
   if (panel.finished) {
     return panel.finished.copy;
+  }
+  if (isStoryCall(panel.context)) {
+    return storyCallCopy(panel.context);
   }
   const galaxy = typeof context === "number" ? context : context.galaxy;
   const chapter = /^andromeda:([A-Za-z]+)$/u.exec(panel.context)?.[1];

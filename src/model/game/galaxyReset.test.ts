@@ -6,6 +6,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import { radarRanges } from "../../data/ranges.ts";
+import { STORY_CALL_SEEN } from "../../data/storyCalls.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { readStory, relaunch, supportEntropy } from "../../testing/launch.ts";
@@ -20,7 +21,11 @@ import { GameModel } from "./gameModel.ts";
 /** Seen ids that belong to a galaxy, some of which hold neither its number nor its name. */
 const seenOf: Readonly<Record<GalaxyNumber, readonly string[]>> = {
   1: ["chapter:sunflower:growers:approach", "funded:greenhouseRing"],
-  2: ["chapter:cartwheel:firstDeposit", "boss:cartwheel:outrigger-carrier:approach"],
+  2: [
+    "chapter:cartwheel:firstDeposit",
+    "boss:cartwheel:outrigger-carrier:approach",
+    STORY_CALL_SEEN.claimFarewell,
+  ],
   3: ["current:first", "route:holodisk:sounder:resolved", "chapter:3:holodisk:pickup:173"],
   4: [
     "chapter:encounter:chargedLance",
@@ -29,7 +34,12 @@ const seenOf: Readonly<Record<GalaxyNumber, readonly string[]>> = {
     "funded:loomHall",
   ],
   5: ["andromeda:lane-courier:sighted", "greeting:5:lamp", "chapter:encounter:andromedaCourier"],
-  6: ["archie:held:5", "chapter:phantom:flagshipSurrender", "phantom:blockade:recovery:first"],
+  6: [
+    "archie:held:5",
+    STORY_CALL_SEEN.battleAllies,
+    STORY_CALL_SEEN.flagshipAttack,
+    "phantom:blockade:recovery:first",
+  ],
 };
 const seenIn = (galaxy: GalaxyNumber) => [
   ...seenOf[galaxy],

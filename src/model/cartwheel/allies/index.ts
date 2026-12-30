@@ -63,11 +63,10 @@ export function stepClaimAllies(
   }
 }
 
-/** The allies' lines at `moment`, without Pip's and the answer to Pip when Pip is not there. */
-export function claimAllyLines(
-  moment: keyof typeof CLAIM_ALLY_COPY,
-  { claimAllies }: Pick<FlightState, "claimAllies">,
-): readonly ConversationLine[] {
+/** The allies' lines as they arrive, without Pip's when Pip is not there. */
+export function claimAllyLines({
+  claimAllies,
+}: Pick<FlightState, "claimAllies">): readonly ConversationLine[] {
   const pip = claimAllies?.allies.some(({ id }) => id === "pip");
-  return CLAIM_ALLY_COPY[moment].filter((line) => pip || !("withPip" in line));
+  return CLAIM_ALLY_COPY.arrival.filter((line) => pip || !("withPip" in line));
 }

@@ -19,6 +19,7 @@ import { heavyLoadout } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { poiDiscoveryPool } from "../data/poiDiscoveryLore.ts";
 import { radarRanges } from "../data/ranges.ts";
+import { storyCallCopy } from "../data/storyCalls.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -34,8 +35,8 @@ import {
 import { friendlyTrace } from "../testing/friendlyTrace.fixture.ts";
 import { readStory, relaunch } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection } from "../testing/markdownTable.ts";
+import { awaitStoryCall } from "../testing/storyCalls.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
-import { claimAllyLines } from "./cartwheel/allies/index.ts";
 import { pennyInstance, pennyPoints } from "./conversations/flight/index.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -253,7 +254,6 @@ it.each([true, false])(
     let model = beginClaim();
     model.state.progress[5].stage = met ? 3 : 2;
     const friends = met ? ["mica", "pip"] : ["mica"];
-    const firstLine = (moment: keyof typeof CLAIM_ALLY_COPY) => [CLAIM_ALLY_COPY[moment][0].text];
     let flight = model.state.flight!;
     let carrier = capitalBossActor(flight, id)!;
     model.step(0.01, idle);
@@ -263,7 +263,7 @@ it.each([true, false])(
     model.step(0.01, idle);
     expect(allyIds(model)).toEqual(friends);
     hearCue(model, CARTWHEEL_CLAIM_CUES.approach);
-    expect(hearAllies(model)).toEqual(firstLine("arrival"));
+    expect(hearAllies(model)).toEqual([CLAIM_ALLY_COPY.arrival[0].text]);
 
     // The carrier turns home: they leave without a word, and come back when it fights again.
     carrier.enemy!.returning = true;
@@ -307,11 +307,27 @@ it.each([true, false])(
     flight.objects = flight.objects.filter((object) => object !== escort);
     flight.shots = [];
     // Without Pip, neither Pip's lines nor Ada's answer to Pip remain.
-    const lines = claimAllyLines("farewell", flight);
+    const call = met ? "call:claimFarewell:pip" : "call:claimFarewell";
+    const { lines } = storyCallCopy(call);
     expect(lines).toHaveLength(met ? 6 : 3);
     expect(flight.claimAllies?.close).toBe(true);
-    expect(lines.some(({ speaker, text }) => speaker === "pip" || text.includes("Pip"))).toBe(met);
-    expect(hearAllies(model)).toEqual(firstLine("farewell"));
+    expect(lines.some(({ speaker, text }) => speaker === "Pip" || text.includes("Pip"))).toBe(met);
+    expect(awaitStoryCall(model)).toBe(call);
+    model.turnCallPage(1);
+    model = relaunch(CONTENT, model.save());
+    flight = model.state.flight!;
+    expect(model.state.dialogue).toMatchObject({ context: call, page: 1 });
+    expect(allyIds(model)).toEqual(friends);
+    // The farewell is lost with the flight its speakers were on.
+    const left = relaunch(CONTENT, model.save());
+    left.state.dialogue = null;
+    left.returnHome();
+    readStory(left);
+    left.startGalaxy(2);
+    left.state.dialogue = null;
+    expect(awaitStoryCall(left, 2)).toBeNull();
+    model.converse("continue");
+    model.step(0.001, idle);
     expect(allyIds(model)).toEqual([]);
     for (let beat = 0; beat < 40 && flight.claimAllies; beat++) {
       model.step(0.1, idle);

@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATIONS, rivetCallLines, type RivetGift } from "../data/conversations.ts";
+import { rivetCallLines, type RivetGift } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyPerception, radarRanges } from "../data/ranges.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { awaitStoryCall } from "../testing/storyCalls.ts";
 import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { CHARTING_RADIUS } from "./explored.ts";
@@ -51,21 +52,17 @@ function place(model: GameModel, id: string, distance: number, angle = 0): void 
   };
   flight.velocity = { x: 0, y: 0 };
 }
-/** The lines of Rivet's call that show over the next steps. */
-function call(model: GameModel, frames = 40): string[] {
-  const heard: string[] = [];
-  for (let frame = 0; frame < frames; frame++) {
-    model.step(0.5, IDLE);
-    const shown = model.conversation;
-    if (shown && CALL.has(shown.text) && heard.at(-1) !== shown.text) {
-      heard.push(shown.text);
-    }
+/** The lines of the story call that opens next, read to its Done. */
+function call(model: GameModel): string[] {
+  if (awaitStoryCall(model) === null) {
+    return [];
   }
+  const heard = lines(model).map(({ text }) => text);
+  model.converse("continue");
   return heard;
 }
 const texts = (gift: RivetGift, nearGrowers: boolean) =>
   rivetCallLines(gift, nearGrowers).map(({ text }) => text);
-const CALL = new Set([...texts("ammo", true), ...texts("multiLaser", false)]);
 /** A save from before the gift, changed by `edit`. */
 function earlierSave(model: GameModel, edit: (save: GameSave) => void = () => {}): GameModel {
   const save = model.saveDocument();
@@ -117,21 +114,18 @@ it.each([
   { id: "salvagers", near: false },
 ])("has Rivet call with the lines for an approach to $id", ({ id, near }) => {
   const model = sunflower();
-  model.state.seenConversations.push(...CONVERSATIONS.map((conversation) => conversation.id));
   place(model, id, RANGE - 10);
   expect(call(model)).toEqual(texts("multiLaser", near));
   expect(call(model)).toEqual([]);
 });
 
-it("keeps the gift when the call is skipped, and never repeats either", () => {
+it("keeps the gift and its call for Continue, and never repeats either", () => {
   const model = sunflower();
   place(model, "growers", RANGE - 10);
   model.step(0.01, IDLE);
-  // The call has not shown, so the save still holds it.
+  // The call has not opened, so the save still holds it.
   const resumed = relaunch(CONTENT, model.save());
-  resumed.step(0.01, IDLE);
-  expect(resumed.conversation?.text).toBe(texts("multiLaser", true)[0]);
-  resumed.dismissConversation();
+  expect(call(resumed)).toEqual(texts("multiLaser", true));
   expect(ammo(resumed)).toBe(grant.multiLaser);
   expect(call(resumed)).toEqual([]);
 
@@ -154,7 +148,7 @@ it("gives one shop pack when Ada already owns a Multi-Laser", () => {
   expect(model.drainPickupFeedback()).toEqual([
     { added: pack.multiLaser, kind: "ammo", weapon: "multiLaser" },
   ]);
-  expect(model.conversation?.text).toBe(texts("ammo", true)[0]);
+  expect(call(model)).toEqual(texts("ammo", true));
 });
 
 it.each([

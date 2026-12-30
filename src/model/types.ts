@@ -600,6 +600,8 @@ export interface DialogueState {
   text: string;
   choices: DialogueChoice[];
   context: string;
+  /** The page a story call shows, which Continue returns to. */
+  page?: number;
   /**
    * The conversation's outcome is committed and Ada can read it again from its topic list: the
    * whole thread as plain pages. Never saved.
