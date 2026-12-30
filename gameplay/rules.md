@@ -555,7 +555,7 @@ resolved, and its stations, shops, jobs, activities and any unfinished quests
 stay available. Completing a quest invites a return to Earth without forcing
 immediate exit from space.
 
-Story and quest interactions in space (Talk, Deliver, Tow and Deposit)
+Story and quest interactions in space (Talk, Deliver and Tow)
 open the conversation card: the storybook's story panel over the
 paused, dimmed space view. Each line shows its actual speaker's name tab and
 portrait. An interaction with no person to address uses Astra. Previous follows
@@ -998,15 +998,12 @@ thanks at the end of that exchange. Once discovered, the hub is one of the
 galaxy's discovered stations like any other.
 
 After Ada clears the Hub's required approach guard, the first welcome opens
-only when she chooses Talk and passes the normal docking checks. Quartz
+when she docks with Use and passes the normal docking checks. Quartz
 welcomes Ada in the normal station shell with its service tabs available. Due
-held-job actions take priority over Talk, and Talk takes priority
-over ordinary ore Deposit while the welcome is due. A docking refusal or an
+held-job actions come before it. A docking refusal or an
 early Undock leaves the unfinished welcome due. Continue restores the docked
 visit with any unfinished welcome still available. Finishing the welcome keeps
-Ada's ore aboard and makes Deposit available in the same docked visit if she
-carries eligible ore. Deposit uses the same ore and quest rules as the flight
-action and keeps Ada docked.
+Ada's ore aboard and makes [giving ore](#giving-ore) available in the same docked visit.
 
 Cartwheel's story ships are the miner, two regular visitors and the blocking
 pilot: non-hostile small craft drawn with 16 headings and thrust jets, which
@@ -1024,9 +1021,9 @@ their story destinations. Each waits among [dressing rocks](#dressing-rocks), as
 route guards, since Cartwheel's danger is at the ore fields. The hub withholds
 Dock while a story scene plays. After the first blocked approach, Ada's reaction
 appears as passive flight dialogue and clears the scene's Dock gate. After the
-final docking animation, flight continues and the hub offers Talk. Independent
-flight lore can still play while Talk is due. Choosing Talk docks Ada
-and opens the exchange in the normal station shell with its services available.
+final docking animation, flight continues and the hub offers Dock. Independent
+flight lore can still play while the exchange is due. Docking
+opens the exchange in the normal station shell with its services available.
 Advance through Jasper's line, the docking narration, Mica's thanks and Quartz's gift, in that
 order. The gift awards the holodisk once and costs nothing. A save that finished the
 exchange without the holodisk gets Quartz's gift lines at its next Talk at the hub.
@@ -1056,6 +1053,22 @@ Cartwheel's space is an industrial ring of mining platforms in rust and ember
 tones. Archie's claim-jumper drones harass miners at the ore fields with hit and
 run attacks, and fixed turret platforms guard some ore fields. Difficulty ramps
 along the route; the roster is in [Ships](ships.md#cartwheel-roster).
+
+#### Giving ore
+
+Ada gives ore only by pressing a button that says how much. Docking, talking, undocking and Use in
+flight never take ore, and the hub has no Deposit action in flight.
+
+- **Where:** Use docks Ada at the hub, and Quartz's conversation opens in the Talk tab. While the hub wants ore and Ada carries
+  some, a button in its list reads `giveOre` with the amount. It is a quest choice, with the quest
+  icon and story tint. Without ore, the button is absent and Quartz says how much is still needed.
+- **Amount:** all of Ada's ore, but never more than the last story milestone still needs. She keeps
+  the rest for her shield. For a [mining contract](quests.md#repeatable-activities) it is the whole
+  shipment, and the button shows only while she carries that much.
+- **Then:** Quartz answers with the new total ([lines](player-copy.md#giving-ore-party-quartz)), and Ada stays docked. The story scene of a
+  reached milestone starts once she undocks.
+- **After undocking:** the [leaving line](quests.md#leaving-lines) and the minus at the ore
+  counter play as usual.
 
 #### Captain Claim
 
@@ -1472,9 +1485,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   so they stand out from the background. While Ada is within Talk range of one, a small callout
   above it shows its Use action's symbol; it is hidden otherwise. At a station
   or the mining hub, an action due there comes before Dock, and Dock shows once
-  it is done: Deliver for a carried item bound there, Deposit while Ada carries
-  ore, or a story Talk while a story line there is unheard. With nothing due,
-  Use offers Dock. While a Cartwheel story scene plays near the hub, Dock waits
+  it is done: Deliver for a carried item bound there, or a story Talk
+  while a story line there is unheard. With nothing due, Use offers Dock. At the mining hub Use
+  always offers Dock, and [giving ore](#giving-ore) is a choice in the conversation there. While a Cartwheel story scene plays near the hub, Dock waits
   until the scene and its line have ended.
 
   | Value      | Setting                                 | Used by                                                      |
@@ -1969,7 +1982,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   flagship do not count. Ada is in danger while she is in battle or while an
   enemy shot is in flight inside the battle square.
   Danger disables Travel here, Galaxies and every Use action that opens the
-  conversation card: Dock, Talk, Deliver, Deposit, hand-offs and the other
+  conversation card: Dock, Talk, Deliver, hand-offs and the other
   station, outpost and settlement actions, and Talk with friendly ships.
   Conversations with the attackers themselves (a captain or the flagship) and
   story beats are exempt. Tow attach, Scan and pickups stay available, because
@@ -2151,8 +2164,7 @@ can target her: enemies do not aim, fire or chase at her, and sight aggression
 does not latch. Enemy shots and collisions with enemies deal her no damage.
 
 - Docked, in a station menu (the Station welcome and the Shop, Jobs and Trade
-  opened from it) and in a conversation card (Talk, Deliver, Tow and
-  Deposit), play is paused, so nothing moves, fires or deals damage. The
+  opened from it) and in a conversation card (Talk, Deliver and Tow), play is paused, so nothing moves, fires or deals damage. The
   in-flight speech box and notices never pause play and give no protection.
 - Arrival grace: for the grace time in the table below after a flight's start
   (launch), a quantum jump arrival in a galaxy, a Travel here teleport and undocking, Ada is protected

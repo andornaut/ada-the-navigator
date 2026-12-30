@@ -131,7 +131,7 @@ household cats; Penny remains her dog.
 | Needle quest                           | Elder Loom                                                                                       |
 | Andromeda quest                        | Wick (story Settler), Pip                                                                        |
 | Cartwheel quest                        | Quartz (hub Station), Mica (Miner), Opal (first Regular visitor), Jasper (final Regular visitor) |
-| Nonperson Use actions                  | Astra (guide, including Scan and ore Deposit)                                                    |
+| Nonperson Use actions                  | Astra (guide, including Scan)                                                                    |
 | Phantom quest                          | Blurbs (first and second freed settlements), Dollop (third), Admiral Archie                      |
 | Sunflower Dock                         | Saffron, Bramble, Nectar                                                                         |
 | Whirlpool Dock                         | Ripple, Coral, Brine                                                                             |
@@ -933,8 +933,8 @@ Space dialogue, in story order:
 
 ### 2.hub: PARTY Quartz
 
-The hub arrival conversation uses Quartz's name and portrait. Repeated ore
-Deposit uses Astra's short brief below.
+The hub arrival conversation uses Quartz's name and portrait. Giving ore
+uses [Quartz's lines](#giving-ore-party-quartz).
 
 - Quartz: "Welcome! Independent miners bring us their ore. We ship it out."
 - Ada: "Where do I find ore?"
@@ -945,7 +945,7 @@ Deposit uses Astra's short brief below.
 
 Optional topics:
 
-- "Should I keep some ore?" Astra: "The hub takes the whole load. Afterward, we can collect more ore for my shield."
+- "Should I keep some ore?" Astra: "It helps. My shield needs ore to recharge all the way."
 
 Ada, first deposit milestone: "Hey, that pilot cut the miner off!
 There's plenty of room. Why do that?"
@@ -1294,19 +1294,32 @@ At an untaken [rescue lead](quests.md#posted-leads)'s craft, Tow first asks
 `rescueOffer` with the reward, Accept and Not now. Accept leads to the "Tow
 attached" lines.
 
-### Ore Deposit: PARTY Astra
+### Giving ore: PARTY Quartz
 
-- Astra: "We've deposited the ore at the hub. Even a small load counts."
-- Ada: "Now let's find some more ore for your shield."
+By the [Giving ore](rules.md#giving-ore) rule. The button:
+
+| Key       | Text              |
+| --------- | ----------------- |
+| `giveOre` | Give {amount} ore |
+
+| When                | Quartz                                                           |
+| ------------------- | ---------------------------------------------------------------- |
+| Ada carries ore     | "You've brought ore! Want to add it to the pile?"                |
+| Ada carries none    | "We still need {left} more ore. The purple rocks hold the most." |
+| Given, more needed  | "Thanks, Ada! That's {total} of {goal}."                         |
+| Given, goal reached | "That's {total}! Just what we needed. Thank you, Ada."           |
+| Contract, before    | "Ready to ship? We need {amount} ore in one load."               |
+| Contract, given     | "All {amount}. That's a full shipment!"                          |
+
+{goal} is the next story milestone, and {left} counts to it.
 
 Optional topics:
 
-- "Why more ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
+- "Why keep some ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
 - "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past twenty percent."
 
-Deposit keeps its existing cargo and milestone outcome. Its brief never speaks
-as Quartz. If a deposit triggers a named NPC scene, that scene follows with its
-own PARTY and speakers, including the existing first-deposit Ada reaction.
+A scene that the ore sets off follows after Ada undocks with its own speakers, including Ada's reaction
+to the first milestone.
 
 ## In-flight conversations
 
@@ -2173,7 +2186,7 @@ or replay rewards.
   achievements."
 - Galaxy map Earth button: Earth.
 - Earth with nothing new: Narration: "Penny thumps her tail. She looks ready to go again." then Pick up the rock.
-- Use actions, each the disc's accessible name: Talk, Deliver, Deposit, Tow,
+- Use actions, each the disc's accessible name: Talk, Deliver, Tow,
   Dock, Scan, Quest details, and Use for any other interaction. Each draws its
   own symbol, except Quest details, which draws the generic Use ring and dot. Available real actions, including repeatable Dock, take priority.
 - Dialogue buttons follow the shared [navigation

@@ -1217,7 +1217,7 @@ scanned point uses the Scan glyph and action for its
 for an eligible quest-linked object or a dialogue response at another
 eligible point. The Use disc
 and the in-world Use icon over the target always show the same action glyph
-(Deliver, Scan, Dock, Talk, Tow, Deposit, or the generic Use ring and dot) and run the same
+(Deliver, Scan, Dock, Talk, Tow, or the generic Use ring and dot) and run the same
 action; a quest icon never replaces the action glyph. Every Use target has an
 in-world Use icon; Tow attach shows the Tow glyph. When Use falls back to Quest
 details, the disc and the object's in-world icon show the generic Use glyph and
@@ -1315,7 +1315,7 @@ accepted activity keeps the amount it was offered at.
   items are fresh food, repaired tools and spare parts. Talk at the issuing
   outpost to replace a lost item.
 - **Mining contract**: after Cartwheel's chapter, accept at the hub and deliver
-  one shipment of 100 ore using the contract's turn-in action. Each shipment
+  one shipment of 100 ore using the hub's [give ore button](rules.md#giving-ore). Each shipment
   consumes 100 ore, pays its reward once, and completes the task. The reward never
   exceeds what that ore costs in [Trade](economy.md#trade), so buying ore for contracts
   earns nothing. Ada keeps
