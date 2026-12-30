@@ -1118,16 +1118,7 @@ describe("enemy ship physics and hull rotation", () => {
     const parts = enemyCatalog.capital.hardpoints;
     expect(
       parts.map((part) => (part.kind === "weapon" && part.fixed ? "front" : part.kind)),
-    ).toEqual([
-      "command",
-      "engine",
-      "engine",
-      "weapon",
-      "weapon",
-      "weapon",
-      "weapon",
-      "front",
-    ]);
+    ).toEqual(["command", "engine", "engine", "weapon", "weapon", "weapon", "weapon", "front"]);
     // Hit areas of radius shipRadius + 6 (16 units) stay apart on the 100-unit hull; the front
     // gun sits out on the prow.
     const width = enemyCatalog.capital.sizeRatio * 20;

@@ -627,9 +627,8 @@ retaliator and interceptor with their two hull weapons.
   from 0, first fires (j + g / G) / k of its interval after the ship's first eligible
   firing step.
 - **Pauses:** a group's clocks and burst positions run while any of its guns can fire,
-  or could but for its [turret arc](#turret-arcs), and
-  pause together when none can. A gun that cannot fire on its turn skips that turn, so
-  the spacing holds for the whole fight.
+  or could but for its [turret arc](#turret-arcs), and pause together when none can. A gun
+  that cannot fire on its turn skips that turn, so the spacing holds for the whole fight.
 - **Two hull weapons:** the retaliator's and interceptor's two guns share one clock,
   which runs while Ada is in reach of either and pauses otherwise. The second gun first
   fires half the shorter interval after the first. A gun due while the
