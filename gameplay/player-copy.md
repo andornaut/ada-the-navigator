@@ -97,7 +97,7 @@ objectives in order.
 | Cartwheel | Explore; Go mine ore; Go mine ore; Beat the carrier; Find the regulars; Go to the hub; Head home                                 |
 | Whirlpool | Explore; Free Marlo; Go to Marlo; Find the family; Go to Marlo; Fight the guard; Head home                                       |
 | Needle    | Explore; Find Elder Loom; Fly the rings; Fly the rings; Fly the rings; Fly the rings; Beat Crossbow; Get the holodisk; Head home |
-| Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Find Pip; Fix the beacon; Head home                             |
+| Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Light the lamps; Find Pip; Fix the beacon; Head home            |
 | Phantom   | Explore; Break the blockades; Find the Blurbs; Fly to the flagship; Fight the flagship; Get the holodisk; Head home              |
 
 ## Design status
@@ -790,8 +790,9 @@ Optional topics:
 
 - Lost pilot: "The beacon went dark, and I lost my way. Then the drones came."
 - Ada: "They're gone now. Are you all right?"
-- Lost pilot: "I am now. Which way is home?"
-- Astra: "I've sent you a route to the settlers' station."
+- Lost pilot: "I am now. But all the lamps went out. I can't see the way home."
+- Astra: "They aren't broken, just dark. Fly close to one, Ada, and my light can wake it."
+- Ada: "Then we'll light the whole way. Follow the lamps!"
 
 ### Andromeda copy anchor: second lost ship: PARTY Lost pilot
 
@@ -799,15 +800,21 @@ Optional topics:
 - Ada: "We're going to fix it."
 - Lost pilot: "Did the drones break it?"
 - Ada: "No, it was an accident. The pilot told everyone what happened."
-- Astra: "I've sent you a route home."
+- Ada: "We'll light the lamps. Just follow them home."
+
+"Light the lamps" is the next step label after either talk, until that ship is home.
 
 Both pilots use the unnamed settler portrait. In-flight lines around the search:
 
 - Astra, after Pip owns up: "I can hear a ship calling for help. I've marked it on
   the map."
-- Astra, after the first talk: "I hear the other ship! I've marked it on the
+- Astra, at the first lamp Ada lights, once per save: "It's lit! Drones stay out of the light. You're
+  safe in it if you don't shoot."
+- Lost pilot, at the first lane's last lamp: "I can see home! Thank you!"
+- Lost pilot, at the second lane's last lamp: "I know where I am now! Thank you!"
+- Astra, after the first ship's thanks: "I hear the other ship! I've marked it on the
   map. Something big is out there with it."
-- Pip, after the second talk: "You found them both! Meet me at the settlement. The
+- Pip, after the second ship's thanks: "You got them both home! Meet me at the settlement. The
   spare beacon parts are there."
 
 ### Andromeda copy anchor: beacon repaired: PARTY Wick
