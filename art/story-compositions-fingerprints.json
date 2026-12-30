@@ -5,8 +5,8 @@
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
-    "art/build-paths.json": "094010971ef600dca1d367ef36b80a31f70e3c320523e8c91c2032db5157caa0",
-    "art/build.ts": "047d19d1f63a6d6534461f82c4516bbbc3a47e8613e5c8f8bfac41a47c4878c4",
+    "art/build-paths.json": "fcd61b4f2f8088da602cbd031fc4c5079c2f00f453182551adb2113359400590",
+    "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/archie/backdrop-cabbagetown.png": "7227c371511c147f09599893a4d3a82ce957ef8a0bbb315f2008890ad5eca219",
     "art/sources/archie/backdrop-high-park.png": "cf1ce9461d5de99fd77a8f05b3ea03e657735bdbdadae7771c1231bde51857f5",
     "art/sources/face-walker-ada.png": "46633962fb8d3d4757954009b614a940d0e918dccb90e350b4b7e60d2f9deaa3",

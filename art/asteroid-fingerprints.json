@@ -1,16 +1,17 @@
 {
-  "contract": "82c76c79ffa2620df4634f297eec2c7188dd9e699a3635f83d96b8ef544b6f19",
+  "contract": "d6d9c90456910f7cabd5230c0aaa94bc2cff155e4027dc161881374a5361b641",
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierignore": "348d10f6b781d68b94e0cda6cc5336dfe7a125b2aaf125c9233497e394cc7be0",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "094010971ef600dca1d367ef36b80a31f70e3c320523e8c91c2032db5157caa0",
-    "art/check-asteroids.ts": "2f4c14e8c35f135a4b87bc5a7b96d23c7e4947319c87beb7c3e75b11b041b258",
+    "art/build-paths.json": "fcd61b4f2f8088da602cbd031fc4c5079c2f00f453182551adb2113359400590",
+    "art/check-asteroids.ts": "eee679c8c8bb2393ccd0157bb371c6fcc0303e0b8945bc7df6b49e4971eeb82f",
     "art/sources/asteroid-packing.json": "49aa886bae61421a1cf1261b3a2d9addc67dbc3526092f4335d99d9072d8a341",
-    "art/tools/asteroids.ts": "7bcb35397678f1f7cde7f78410e26442c58ae1510226d8f8457be58858e684b3",
+    "art/tools/asteroids.ts": "c6429910d07f8158ee2ce31194a6a7c738d04fdb9d730984ac547db617d96e74",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
-    "art/tools/ore-field.ts": "626be5f54dbeb5117dad7f53511b64fc0023c18b841771888bdda27fb2587d0b",
+    "art/tools/ore-dust.ts": "ff442e2499bb6e931e5ffd725f9e67489a740c052d74c1f8143c817ca9940df2",
+    "art/tools/ore-field.ts": "cf0be83e99b6365c532e727fe8fbab3c5c386955bf4efe2251c7e6d4339216d2",
     "art/tools/ore.ts": "a19eca14db6c976059ab4a6a471624dfd36b200a7eaa10f8afd5f2e556929942",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
@@ -21,19 +22,19 @@
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
-    "public/art/asteroids.json": "dfbf5ed0b5b787388864600d3af457505b4070662a20b20dac22cc4e6f35f1ee",
-    "public/art/asteroids/asteroid-crystals-full-static-sheet.svg": "608fa7db9d025ddbf73d9b95cda7a510c5fdb69decfc74b8fd060736fb6315b7",
+    "public/art/asteroids.json": "38b54e24b4636f6bb3471e1e69638db8ce8e52805ba4b408ec9d25a9159fa5a0",
+    "public/art/asteroids/asteroid-crystals-full-static-sheet.svg": "a5611c29e48cbc1eaf3d82d865757e5c09027e4a6f8edb6eb4563bef1fb5db5a",
     "public/art/asteroids/asteroid-crystals-small-static-sheet.svg": "d3f0f6c5e62aa133878f72e6db480fc0b24583971d5bf6365c6c95dc3279ea79",
-    "public/art/asteroids/asteroid-m1-crystals-full-sheet.svg": "12de83e60a09f1b475fdb06adf39c0802d2a971f96e235584326e7911dcbd82d",
+    "public/art/asteroids/asteroid-m1-crystals-full-sheet.svg": "0e92ccd2d7fd2c65ce2fe80596198b48eca0d4990b1dc3e37af64b1356dc28c4",
     "public/art/asteroids/asteroid-m1-crystals-small-sheet.svg": "881ee198e9ba027b424f6f535be0ac1ee36014d2793f1fb9de096eb44bcf6717",
     "public/art/asteroids/asteroid-m1-sheet.svg": "f8389da3652ae6b86efe4fcd43f27f64766faf5d6fa1863a9c1c7a264574a430",
-    "public/art/asteroids/asteroid-m2-crystals-full-sheet.svg": "b56017ab07aebb5e8b29b51625b8ba6c1eac9bb99e7cd088446f5b03ec37a5bd",
+    "public/art/asteroids/asteroid-m2-crystals-full-sheet.svg": "b1e8c4be53bba6d3d0da50874f7e2d67a1d7e50dde74332efd459608f58606c5",
     "public/art/asteroids/asteroid-m2-crystals-small-sheet.svg": "eed396c12fd2c1fbb66868ef9edd01f609c9f56cfd532e5a898b983fcca3344c",
     "public/art/asteroids/asteroid-m2-sheet.svg": "031f82c83b03fb66f7adff5db5e62a77e886bc24718683a78dafbaaed1638c5a",
-    "public/art/asteroids/asteroid-m3-crystals-full-sheet.svg": "c4beedf90638309188cf4b68d4fa25b9e2c5cad50d2e002debee395a282d2472",
+    "public/art/asteroids/asteroid-m3-crystals-full-sheet.svg": "50c3d33fc7f4942d0ed281513128b5aa16fced64ad659d94037dc44d07845566",
     "public/art/asteroids/asteroid-m3-crystals-small-sheet.svg": "30a2b4291064c1980a06909588c24d1dd605a22cedbda66b74126898f5ba4354",
     "public/art/asteroids/asteroid-m3-sheet.svg": "e9cedfed0fec019578cea40342ed6e6b3b6cb5b22e0d8530fb844fa405100e3c",
-    "public/art/asteroids/asteroid-m4-crystals-full-sheet.svg": "d2f4129b6703704186f1355ee2348cecbcb8bd344324792135ec372e0fefa210",
+    "public/art/asteroids/asteroid-m4-crystals-full-sheet.svg": "98ff1e5cf1e4a2424ac255aa9fe23b209b198b313c9c4c06b91b727e106bb25e",
     "public/art/asteroids/asteroid-m4-crystals-small-sheet.svg": "88a561430b4b9f6b91b51df52fcfa5ac0fdc985bf4a5ae5d450b01cb9f923e45",
     "public/art/asteroids/asteroid-m4-sheet.svg": "ab6656a5ad4e4cf4f2f57ca40dbe79b483e275c1421bf028b7c111c102d4629d",
     "public/art/asteroids/asteroid-s1-sheet.svg": "95dfc9b274e20a513f9fb576bba713efc7dc875f4ea761e12f16c157b49071ac",
@@ -47,10 +48,11 @@
     "public/art/asteroids/backdrop-4.svg": "e36bfc4793182f87b3a744c266a2198bc9bf080067455dcc4bb7352ac5613929",
     "public/art/asteroids/backdrop-5.svg": "c3514cda2bc6e7a7a42c60681f018eaa4f9df93d4a95387843364de16057e95a",
     "public/art/asteroids/backdrop-6.svg": "7ec399c73cbec0e8a715eaf2b92a3df85640d8d4b3ecbfce467794b14c6a6cfd",
-    "public/art/cartwheel/ore-field.json": "0ca53379d65ef255d8b3da8e52bbfcecf065fa884a388d0f068f07790ba3b494"
+    "public/art/cartwheel/ore-dust.json": "4748323b0592ba4987da8c1a69f35eecb4ea8a9e3ded1cee3bbb7298d395649d",
+    "public/art/cartwheel/ore-field.json": "50bf076dcf1f04f9293037683d8e0d895ea0f2f361b4ba5d1ccbb279871e4634"
   },
   "schema": 1,
   "sets": {
-    "asteroids": "affd8dbda8e73daa5b8f626ed20165f1de0d7f40795f97f8bbb56c012f73526d"
+    "asteroids": "c6aaf7f18dc53e5cd435e2e7e5e79d66e20a4b5e46df108d4ec9a6ef94b948a9"
   }
 }
