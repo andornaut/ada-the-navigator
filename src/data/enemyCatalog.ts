@@ -723,7 +723,6 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     1: [
       { archetype: "swarm", groupSize: [4, 6], weight: 0.35 },
       { archetype: "fighter", groupSize: [1, 3], weight: 0.3 },
-      { archetype: "interceptor", groupSize: [1, 1], weight: 0.15 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.07 },
       {
@@ -744,7 +743,6 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     3: [
       { archetype: "swarm", groupSize: [5, 7], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 3], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [1, 2], weight: 0.25 },
       { archetype: "retaliator", groupSize: [1, 2], weight: 0.08 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.127 },
       ambientCapital(0.028),
@@ -753,7 +751,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     4: [
       { archetype: "swarm", groupSize: [5, 8], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.3 },
-      { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
+      { archetype: "interceptor", groupSize: [1, 2], weight: 0.15 },
       { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.143 },
       ambientCapital(0.028),
@@ -762,7 +760,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     5: [
       { archetype: "swarm", groupSize: [6, 8], weight: 0.25 },
       { archetype: "fighter", groupSize: [3, 4], weight: 0.4 },
-      { archetype: "interceptor", groupSize: [2, 3], weight: 0.12 },
+      { archetype: "interceptor", groupSize: [2, 2], weight: 0.12 },
       { archetype: "retaliator", groupSize: [2, 2], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.191 },
       ambientCapital(0.044),
@@ -771,7 +769,7 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     6: [
       { archetype: "swarm", groupSize: [8, 8], weight: 0.18 },
       { archetype: "fighter", groupSize: [4, 4], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [3, 3], weight: 0.15 },
+      { archetype: "interceptor", groupSize: [2, 2], weight: 0.15 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
       ambientCapital(0.038),
     ],
@@ -868,7 +866,7 @@ const STARTING_ENEMY_STARDUST = {
   fighter: { from: 1, range: [4, 6] },
   frigate: { from: 1, range: [10, 20] },
   hostileStation: { from: 4, range: [40, 50] },
-  interceptor: { from: 3, range: [6, 10] },
+  interceptor: { from: 4, range: [7, 11] },
   namedBoss: { from: 1, range: [40, 60] },
   platform: { from: 1, range: [15, 25] },
   retaliator: { from: 2, range: [7, 10] },

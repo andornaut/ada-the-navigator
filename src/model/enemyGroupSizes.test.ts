@@ -53,7 +53,7 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     capital: [1, 1],
     fighter: [3, 4],
     frigate: [1, 2],
-    interceptor: [2, 3],
+    interceptor: [2, 2],
     retaliator: [2, 2],
     swarm: [6, 8],
   }),
@@ -67,7 +67,6 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     capital: [1, 1],
     fighter: [2, 3],
     frigate: [1, 1],
-    interceptor: [1, 2],
     retaliator: [1, 2],
     swarm: [5, 7],
   }),
@@ -75,7 +74,7 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     capital: [1, 1],
     fighter: [2, 4],
     frigate: [1, 1],
-    interceptor: [2, 2],
+    interceptor: [1, 2],
     retaliator: [2, 2],
     swarm: [5, 8],
   }),
@@ -83,7 +82,7 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     capital: [1, 1],
     fighter: [4, 4],
     frigate: [1, 2],
-    interceptor: [3, 3],
+    interceptor: [2, 2],
     swarm: [8, 8],
   }),
 };
@@ -150,6 +149,15 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
           `${galaxy} ${REGIONS[region]}`,
         ).toEqual(RANGES[galaxy][region]);
       });
+    }
+  });
+
+  it("flies interceptors only from Andromeda on, in every roster escorts are drawn from too", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(
+        encounterTable(galaxy).some(({ archetype }) => archetype === "interceptor"),
+        `${galaxy}`,
+      ).toBe(ROUTE_POSITION[galaxy] >= ROUTE_POSITION[ANDROMEDA]);
     }
   });
 
@@ -257,7 +265,9 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
           sizes.add(leadersOf(group).length);
         }
       }
-      expect([...kinds].sort()).toEqual(["fighter", "interceptor", "swarm"]);
+      expect([...kinds].sort(), `${galaxy}`).toEqual(
+        galaxy === NEEDLE ? ["fighter", "swarm"] : ["fighter", "interceptor", "swarm"],
+      );
       expect([...sizes].sort()).toEqual([1]);
     }
   });

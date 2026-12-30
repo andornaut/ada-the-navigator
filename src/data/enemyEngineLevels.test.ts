@@ -94,8 +94,8 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     expect(physicsOf(1, "swarm").maxSpeed).toBe(SHIP_PHYSICS.ada.maxSpeed);
     expect(physicsOf(1, "interceptor").maxSpeed).toBeGreaterThan(SHIP_PHYSICS.ada.maxSpeed);
     expect(physicsOf(4, "swarm").maxSpeed).toBeCloseTo(second, 9);
-    // From Needle on the interceptor also outruns Ada's engine level 3.
-    expect(physicsOf(4, "interceptor").maxSpeed).toBeGreaterThan(third);
+    // From Andromeda, its first galaxy, the interceptor also outruns Ada's engine level 3.
+    expect(physicsOf(5, "interceptor").maxSpeed).toBeGreaterThan(third);
   });
 
   it("raises named bosses, ambient capitals and the finale flagship with their galaxy", () => {

@@ -97,7 +97,7 @@ export const ENEMY_GROUP_SHARES: Readonly<Record<GalaxyNumber, EnemyGroupShares>
   1: shares(0.6, 0.4, 0, 0, 0, 0),
   2: shares(0.32, 0.36, 0.12, 0.07, 0.11, 0.02),
   3: shares(0.42, 0.4, 0, 0.09, 0.09, 0),
-  4: shares(0.32, 0.32, 0.2, 0.06, 0.08, 0.02),
+  4: shares(0.4, 0.4, 0, 0.08, 0.1, 0.02),
   5: shares(0.32, 0.34, 0.16, 0.07, 0.09, 0.02),
   6: shares(0.34, 0.34, 0.18, 0, 0.11, 0.03),
 };

@@ -672,7 +672,7 @@ describe("Stardust drops", () => {
       fighter: [4, 6],
       frigate: [10, 20],
       hostileStation: [40, 50],
-      interceptor: [6, 10],
+      interceptor: [7, 11],
       platform: [15, 25],
       retaliator: [7, 10],
       swarm: [1, 4],
@@ -700,6 +700,7 @@ describe("Stardust drops", () => {
       route.map((galaxy) => enemyStardustRange(galaxy, kind).join("–"));
     expect(ranges("swarm")).toEqual(["1–4", "1–4", "1–5", "1–5", "2–6", "2–6"]);
     expect(ranges("capital")).toEqual(["30–50", "33–55", "36–60", "39–65", "42–70", "45–75"]);
+    expect(ranges("interceptor").slice(3)).toEqual(["7–11", "8–12", "8–13"]);
     expect(ranges("hostileStation").slice(3)).toEqual(["40–50", "44–55", "48–60"]);
     const amounts = Array.from({ length: 512 }, (_, seed) =>
       enemyStardust({ galaxy: 1, id: SUNFLOWER_CAPITAL_BOSS.id, seed }, "capital"),
