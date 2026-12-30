@@ -82,8 +82,8 @@ A held story page resumes at that page, including an unanswered choice. A saved
 flight resumes exactly: galaxy, position, tow and danger (see the exact-resume
 rule below), with any held story page restored over it. With neither a held
 story page nor a saved flight, Continue opens Ada's room page, after any waiting home scene; picking up the rock then shows the glow,
-"Welcome aboard, Navigator." and the galaxy map, with the farthest unlocked galaxy
-selected. A home scene that is waiting, such as a chapter's resolution or the next
+"Welcome aboard, Navigator." and the galaxy map, which starts on her
+[last galaxy](#aboard-and-the-galaxy-map). A home scene that is waiting, such as a chapter's resolution or the next
 chapter's opening, plays first. When Ada goes home with no new scene, her room
 shows one short repeatable line and "Pick up the rock."; finished chapters can be
 replayed from the room, and new scenes unlock with progress.
@@ -506,9 +506,10 @@ in route order from left to right along one arc, with names under the markers, e
 Chibi's zones have, with Ada's ship, drawn as her current ship sprite, on the selected galaxy. Right moves the ship to the next
 open galaxy in route order and Left to the previous one; both skip locked galaxies, as
 Chibi's walk skips unavailable zones. Tapping an open marker moves the ship
-there. The ship starts on the farthest unlocked galaxy, so on the first boarding
-it sits on Sunflower, the only open galaxy, with "Jump to Sunflower" as the
-action. Tab focuses every galaxy marker in route order, then Earth and the
+there. At boarding the ship starts on the galaxy Ada last flew in, however that flight ended, an
+emergency jump included. The first boarding after an unlock is the one exception: the ship starts there, then flies
+to the new galaxy. Before her first flight it sits on Sunflower, the only open galaxy, with "Jump to Sunflower" as
+the action. Tab focuses every galaxy marker in route order, then Earth and the
 destination action, with the close X last. Tapping, or focusing with Tab, a locked marker shows its
 panel while the ship stays on its open galaxy; the action then reads "Progress
 the story to unlock", or "Go home to Earth to unlock" when only the home resolution
@@ -524,8 +525,8 @@ or "Stay on Earth". There is no separate Earth or Back button. A locked galaxy's
 text. At first only the first galaxy
 is unlocked. Completing a galaxy (its holodisk, space quest and home resolution, as above)
 unlocks the next one on the route. Saves keep every unlock. The first boarding after an
-unlock shows the ship flying along the route to the farthest newly unlocked
-galaxy. When one unlock opens several galaxies, their markers open together and the
+unlock shows the ship flying along the route from the galaxy Ada last flew in to the farthest newly unlocked
+galaxy. This plays once per unlock; if Ada then picks another galaxy, later boardings start on that one. When one unlock opens several galaxies, their markers open together and the
 ship flies once along the route to the farthest, passing the markers between,
 within the flight time in the table, then waits for the player's choice. The galaxy map is the only galaxy
 selection; there is no separate selection card. It opens at every boarding and,
