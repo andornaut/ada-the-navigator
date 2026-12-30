@@ -296,7 +296,7 @@ export const ECONOMY: EconomyCatalog = {
     dropChance: 0.12,
     grant: ammoPickups(SHOP_PACKS_PER_GRANT * PICKUPS_PER_SHOP_PACK),
     pack: ammoPickups(PICKUPS_PER_SHOP_PACK),
-    packPrice: { heavyMissile: 50, multiLaser: 25, phaser: 35, rapidMissile: 25, scattershot: 50 },
+    packPrice: { heavyMissile: 50, multiLaser: 25, phaser: 40, rapidMissile: 25, scattershot: 50 },
     rockDropChance: { huge: 0.09, large: 0.06, medium: 0.03, small: 0.01 },
     worldPack: ammoPickups(1),
   },
