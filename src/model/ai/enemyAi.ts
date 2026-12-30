@@ -2192,13 +2192,16 @@ export function stepEnemy(
     const thrust = effects.movementStopped
       ? { direction: { x: 0, y: 0 }, speed: 0 }
       : { direction: request, speed: speed * Math.min(1, magnitude(request)) };
+    // A pressing retaliator reverses straight through rest: a turning heading would swing it aside.
+    const pressing =
+      holdNose && magnitude(request) > 0 && pressPace(Infinity, 0, 0, next.manoeuvre) !== undefined;
     // A ship holding its nose on Ada slides from rest straight onto its request.
     const motion = stepShipMotion(
       physics,
       context.dt,
       holdNose ? { maxSpeed: fullSpeed } : { maxSpeed: fullSpeed, restHeading: state.facing },
       thrust,
-      { heading: state.heading, velocity: state.velocity },
+      { heading: pressing ? direction(request) : state.heading, velocity: state.velocity },
     );
     next.velocity = motion.velocity;
     next.heading = motion.heading;

@@ -566,8 +566,8 @@ describe("retaliator press", () => {
           if (stages.at(-1) !== manoeuvre!.kind) {
             stages.push(manoeuvre!.kind);
           }
-          // It keeps near its line to her for 20 seconds, where a strafing ship circles her.
-          expect(Math.abs(Math.atan2(position.y, position.x))).toBeLessThan(Math.PI / 12);
+          // It keeps to its line to her instead of circling.
+          expect(Math.abs(Math.atan2(position.y, position.x))).toBeLessThan(Math.PI / 36);
           expect(position.x).toBeGreaterThan(enemyCatalog.retaliator.preferredRange.min);
           expect(velocity.x).toBeLessThanOrEqual(ENEMY_PRESS.backOffShare * top + 1e-6);
           if (manoeuvre!.kind === "stand") {
