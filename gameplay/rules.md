@@ -2680,8 +2680,8 @@ These are approved design rules; source presence does not establish rendered
 acceptance or delivery.
 Discovery rewards use cargo and Stardust pickups. A discovery cache is one
 pickup drawn with the lit discovery cache art, so it never looks like an
-ordinary Stardust bundle, and pays the cache payout in the feedback table
-below. It uses normal contact
+ordinary Stardust bundle, and pays its galaxy's
+[cache payout](economy.md#earning-stardust). It uses normal contact
 collection and the tractor beam. It is not special: Penny does not sense it,
 and it has no edge marker or map chip. Like other ordinary chunk contents, a
 collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Every
@@ -2712,15 +2712,15 @@ and settles flush before fading. Another hit restarts the border at full
 opacity in its initial pose while an active shake finishes.
 See [Hit flash](../art/layout.md#hit-flash).
 
-| Value        | Setting                         | Used by         |
-| ------------ | ------------------------------- | --------------- |
-| 6 CSS pixels | Red border width                | Hit feedback    |
-| 36 ms        | Initial border hold             | Hit feedback    |
-| 166 ms       | Border settles at the edge      | Hit feedback    |
-| 360 ms       | Red flash including 195 ms peak | Hit feedback    |
-| 8 CSS pixels | Shake amplitude                 | Hit feedback    |
-| 150 ms       | Shake duration                  | Hit feedback    |
-| 10 Stardust  | Discovery cache payout          | Discovery cache |
+| Value                                    | Setting                         | Used by         |
+| ---------------------------------------- | ------------------------------- | --------------- |
+| 6 CSS pixels                             | Red border width                | Hit feedback    |
+| 36 ms                                    | Initial border hold             | Hit feedback    |
+| 166 ms                                   | Border settles at the edge      | Hit feedback    |
+| 360 ms                                   | Red flash including 195 ms peak | Hit feedback    |
+| 8 CSS pixels                             | Shake amplitude                 | Hit feedback    |
+| 150 ms                                   | Shake duration                  | Hit feedback    |
+| [By galaxy](economy.md#earning-stardust) | Discovery cache payout          | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in

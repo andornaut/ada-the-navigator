@@ -125,10 +125,22 @@ at times an upgrade pickup. A discovery cache pays its cache payout.
 | ------------------------------------------- | ---------------------: |
 | Pickup collection distance                  |         20 world units |
 | Environmental wreck payout                  |      15 to 25 Stardust |
-| Discovery cache payout                      |            10 Stardust |
+| Discovery cache payout                      |       By galaxy, below |
 | Finale flagship payout (with last holodisk) |           100 Stardust |
 | Asteroid drop delay after destruction       |                 240 ms |
 | Asteroid drop spread from the rock's centre | up to 7.68 world units |
+
+A discovery cache pays a whole number of Stardust from its galaxy's range, each equally likely. Both
+ends go up by 2 with each later galaxy.
+
+| Galaxy    | Discovery cache payout |
+| --------- | ---------------------: |
+| Sunflower |                  20–30 |
+| Whirlpool |                  22–32 |
+| Needle    |                  24–34 |
+| Andromeda |                  26–36 |
+| Cartwheel |                  28–38 |
+| Phantom   |                  30–40 |
 
 Discovery caches are rare. The table gives their frequency.
 
