@@ -8,7 +8,7 @@ import type { FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDelta } from "../world/index.ts";
 
 /** The enemy releases that sound apart, in the order the later plays over the earlier. */
-const ENEMY_RELEASE_CUES = ["other", "rapidMissile", "heavyMissile"] as const;
+const ENEMY_RELEASE_CUES = ["other", "phaser", "rapidMissile", "heavyMissile"] as const;
 type EnemyReleaseCue = (typeof ENEMY_RELEASE_CUES)[number];
 
 /** Whose missile exploded. */
@@ -125,7 +125,7 @@ export function enemyRelease(
   muzzle: Vec,
   weapon?: EnemyWeapon,
 ): void {
-  const cue = weapon === "heavyMissile" || weapon === "rapidMissile" ? weapon : "other";
+  const cue = ENEMY_RELEASE_CUES.find((own) => own === weapon) ?? "other";
   const heard = receipts.get(flight)?.enemyRelease;
   if (heard && ENEMY_RELEASE_CUES.indexOf(heard) >= ENEMY_RELEASE_CUES.indexOf(cue)) {
     return;

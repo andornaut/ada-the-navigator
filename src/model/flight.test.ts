@@ -112,6 +112,8 @@ describe("flight boundaries", () => {
     };
     expect(heard("laser", "rapidMissile", "multiLaser")).toBe("rapidMissile");
     expect(heard("rapidMissile", "heavyMissile", "rapidMissile")).toBe("heavyMissile");
+    expect(heard("laser", "phaser", "multiLaser")).toBe("phaser");
+    expect(heard("phaser", "rapidMissile", "phaser")).toBe("rapidMissile");
   });
 
   it("receipts rock breaks and mine pops in view, however a mine pops", () => {

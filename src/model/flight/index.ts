@@ -1060,10 +1060,15 @@ export function stepFlight(
     stepPlayerBeams(playerBeamContact, content, flight, events);
     if (!enemyFireEnds(flight)) {
       if (flight.enemyBeams?.length) {
-        stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth, (id) => {
+        stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth, (id, kind) => {
           const source = flight.objects.find((object) => object.id === id);
           if (source && liveEnemy(source) && !withheld?.has(source)) {
-            enemyRelease(viewExtent(viewport, input.safeArea), flight, source);
+            enemyRelease(
+              viewExtent(viewport, input.safeArea),
+              flight,
+              source,
+              kind === "phaser" ? kind : undefined,
+            );
           }
         });
       }

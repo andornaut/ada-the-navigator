@@ -103,7 +103,7 @@ function stepEnemyPhaser(
   content: GameContent,
   flight: FlightState,
   beam: EnemyBeam,
-  onRelease: (ownerId: string) => void,
+  onRelease: (ownerId: string, kind: EnemyBeam["kind"]) => void,
 ): void {
   const muzzle =
     beam.fired && beam.age >= endsAt("phaser") ? null : firingMuzzle(content, flight, beam);
@@ -121,7 +121,7 @@ function stepEnemyPhaser(
   }
   if (!beam.fired) {
     beam.fired = true;
-    onRelease(beam.ownerId);
+    onRelease(beam.ownerId, beam.kind);
   }
   beam.drawn = shownBeam(flight, muzzle, beam.end);
   beam.end = beam.drawn.to;
@@ -176,7 +176,7 @@ export function stepEnemyBeams(
   flight: FlightState,
   dt: number,
   viewportWidth: number,
-  onRelease: (ownerId: string) => void,
+  onRelease: (ownerId: string, kind: EnemyBeam["kind"]) => void,
 ): void {
   const beams = flight.enemyBeams;
   if (!beams) {
@@ -219,7 +219,7 @@ export function stepEnemyBeams(
     let reach = stop;
     if (beam.age >= BEAM_TIMING.lance.fires) {
       beam.fired = true;
-      onRelease(beam.ownerId);
+      onRelease(beam.ownerId, beam.kind);
       const strike = sampleBeam(beam.muzzle, beam.direction, 0, stop, (point) =>
         contact.touchesAda(flight, point, LANCE_HIT_RADIUS) ? true : null,
       );

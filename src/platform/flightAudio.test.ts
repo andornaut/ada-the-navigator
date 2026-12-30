@@ -15,10 +15,10 @@ afterEach(() => vi.unstubAllGlobals());
 const SPEC = readFileSync(new URL("../../art/flight-sound.md", import.meta.url), "utf8");
 const ADA_HEAVY = { missile: "heavyMissile", owner: "player" } as const;
 
-/** The gains of the tone and the click that Ada's other weapons share. */
-const phaserGains = () => {
+/** The gains of the Scattershot's tone and click. */
+const scattershotGains = () => {
   const cues = tableRecords(markdownTable(markdownSection(SPEC, "## Cue set"), "Cue"));
-  const shape = cues.find(({ Cue }) => Cue === "Ada's other weapons")!["Audible shape"]!;
+  const shape = cues.find(({ Cue }) => Cue === "Ada's Scattershot")!["Audible shape"]!;
   return Array.from(shape.matchAll(/gain (0\.\d+)/gu), ([, gain]) => Number(gain));
 };
 
@@ -212,7 +212,7 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
   expectCut(oldGroup, 0.05);
   advance(0.075);
   sound.playFlight([], { playerRelease: "scattershot" });
-  expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(phaserGains()[0]);
+  expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(scattershotGains()[0]);
 
   advance(0.1);
   sound.playFlight([], { defeats: ["fighter"] });
@@ -257,7 +257,7 @@ function played(audio: FlightAudio, kinds: FeedbackKind[] = []): FakeAudio {
   return contexts[0]!;
 }
 
-it("plays the documented zap for lasers and enemies, and the triangle for other weapons", () => {
+it("plays the documented zap for lasers and enemies, and the triangle for the Scattershot", () => {
   const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Laser voices"), "Cue"));
   const [player, enemy] = ["Ada's lasers", "Enemy fires"].map((name) => {
     const row = rows.find(({ Cue }) => Cue === name)!;
@@ -305,17 +305,59 @@ it("plays the documented zap for lasers and enemies, and the triangle for other 
     context.advanceTo(1);
     expect([source, filter].map((node) => node!.outputs)).toEqual([[], []]);
   }
-  for (const playerRelease of ["phaser", "scattershot"] as const) {
-    const context = played({ playerRelease });
-    const { sources } = context;
-    // The tone peaks 8 ms after its start and the click 4 ms after.
-    expect([context.level(sources[0]!, 0.008), context.level(sources[1]!, 0.004)]).toEqual(
-      phaserGains(),
-    );
-    expect(sources.map(({ frequency, kind, type }) => [kind, type, frequency.at(0)])).toEqual([
-      ["wave", "triangle", 850],
-      ["buffer", "sine", 350],
-    ]);
+  const context = played({ playerRelease: "scattershot" });
+  const { sources } = context;
+  // The tone peaks 8 ms after its start and the click 4 ms after.
+  expect([context.level(sources[0]!, 0.008), context.level(sources[1]!, 0.004)]).toEqual(
+    scattershotGains(),
+  );
+  expect(sources.map(({ frequency, kind, type }) => [kind, type, frequency.at(0)])).toEqual([
+    ["wave", "triangle", 850],
+    ["buffer", "sine", 350],
+  ]);
+});
+
+it("plays the documented hum for a Phaser, an enemy's lower than Ada's", () => {
+  const section = markdownSection(SPEC, "## Phaser voice");
+  const partials = tableRecords(markdownTable(section, "Pitch")).map((row) => [
+    Number(row.Pitch),
+    Number(row.Share),
+  ]);
+  const sides = tableRecords(markdownTable(section, "Cue"));
+  expect(partials).toHaveLength(6);
+  for (const [name, audio] of [
+    ["Ada's Phaser", { playerRelease: "phaser" }],
+    ["Enemy Phaser", { enemyRelease: "phaser" }],
+  ] as const) {
+    const row = sides.find(({ Cue }) => Cue === name)!;
+    const gain = Number(row["Peak gain"]);
+    const pitch = Number(row["Pitch share"]);
+    const context = played(audio);
+    const waves = context.sources.filter(({ type }) => type === "sawtooth");
+    const [wobble, ...others] = context.sources.filter(({ type }) => type === "sine");
+    expect(others).toEqual([]);
+    expect([wobble!.frequency.value, wobble!.outputs[0]!.gain.value]).toEqual([58, 0.22]);
+    expect(wobble!.outputs[0]!.modulates).toHaveLength(1);
+    expect(waves).toHaveLength(partials.length);
+    waves.forEach((wave, index) => {
+      const [settled, share] = partials[index]! as [number, number];
+      expect(wave.frequency.at(0)).toBeCloseTo(settled * pitch * 0.72);
+      expect(wave.frequency.at(0.3)).toBeCloseTo(settled * pitch, 0);
+      expect(wave.stopAt).toBeCloseTo(0.65);
+      expect(context.level(wave, 0)).toBe(0);
+      expect(context.level(wave, 0.015)).toBeCloseTo(gain * share, 8);
+      expect(context.level(wave, 0.299)).toBeCloseTo(gain * share, 8);
+      expect(context.level(wave, 0.35)).toBeCloseTo((gain * share) / Math.E, 8);
+    });
+    const [band] = waves[0]!.outputs[0]!.outputs;
+    expect([band!.type, band!.Q.value]).toEqual(["bandpass", 0.53]);
+    expect(band!.frequency.value).toBeCloseTo(815 * pitch);
+    const lowered = played({ ...audio, collision: true });
+    const [wave] = lowered.sources.filter(({ type }) => type === "sawtooth");
+    expect(lowered.level(wave!, 0.1)).toBeCloseTo(gain * partials[0]![1]! * 0.55, 8);
+    context.advanceTo(1);
+    expect(waves.every(({ outputs }) => outputs.length === 0)).toBe(true);
+    expect([wobble!.outputs, band!.outputs]).toEqual([[], []]);
   }
 });
 
