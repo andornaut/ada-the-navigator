@@ -21,7 +21,7 @@ import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
 import { explosionCue, minePopCue, rockBreakCue } from "./flightAudio.ts";
-import { queueHostileStationReward } from "./hostileStationReward.ts";
+import { creditHostileStation } from "./hostileStationReward.ts";
 import {
   recordBlastFlash,
   recordProjectileImpact,
@@ -168,9 +168,6 @@ export function hit(
         }
       }
     }
-    if (object.hp <= 0) {
-      queueHostileStationReward(flight, events, object, content);
-    }
   } else {
     object.hp -= amount;
   }
@@ -178,7 +175,7 @@ export function hit(
     return;
   }
   if (object.kind === "enemy") {
-    destroyEnemy(object, flight);
+    destroyEnemy(object, flight, creditHostileStation(flight, events, object));
     events.push({ id: object.id, type: "enemyDestroyed" });
   }
   if (object.asteroid) {

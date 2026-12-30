@@ -1,6 +1,5 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyActorKind } from "./enemyActors.ts";
-import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { type DefeatProfile, ENEMY_DEFEAT } from "./enemyDefeat.ts";
 import type { RoutePosition } from "./galaxies.ts";
 import type { LabelKey } from "./labels.ts";
@@ -160,7 +159,7 @@ export interface EconomyCatalog {
    * Each archetype's destruction, from Art's destruction guide: the wreck releases its drops
    * at `releaseSeconds`, spread up to `spread` world units, and is gone at `durationSeconds`.
    */
-  destruction: Readonly<Record<EnemyArchetype, Destruction>>;
+  destruction: Readonly<Record<EnemyActorKind, Destruction>>;
   /** Destroyed asteroid drops: release delay in seconds and spread in world units. */
   rockRelease: { releaseSeconds: number; spread: number };
   stardustPickupGap: number;
@@ -305,6 +304,7 @@ export const ECONOMY: EconomyCatalog = {
     capital: shipDestruction(ENEMY_DEFEAT.large, 40, 16),
     fighter: shipDestruction(ENEMY_DEFEAT.small, 16.8, 6.72),
     frigate: shipDestruction(ENEMY_DEFEAT.large, 30, 12),
+    hostileStation: shipDestruction(ENEMY_DEFEAT.large, 40, 16),
     interceptor: shipDestruction(ENEMY_DEFEAT.small, 24, 9.6),
     platform: {
       durationSeconds: 0.6,

@@ -108,13 +108,13 @@ export function wreckId(enemyId: string): string {
   return `${WRECK_ID_PREFIX}${enemyId}`;
 }
 
-/** A defeated enemy is replaced by a wreck that breaks apart, then releases its drops. */
-export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
+/**
+ * A defeated enemy is replaced by a wreck that breaks apart, then releases its drops, or none when
+ * `drops` is false.
+ */
+export function destroyEnemy(object: SpaceObject, flight: FlightState, drops = true): void {
   object.hp = 0;
   const archetype = object.enemy?.archetype ?? "fighter";
-  if (archetype === "hostileStation") {
-    return;
-  }
   const id = wreckId(object.id);
   if (flight.objects.some((other) => other.id === id)) {
     return;
@@ -140,6 +140,7 @@ export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
             })),
           }
         : {}),
+      ...(drops ? {} : { released: true }),
     },
     x: object.x,
     y: object.y,

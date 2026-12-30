@@ -843,7 +843,8 @@ as it fires.
 
 Hostile stations use all eight weapon mounts in every galaxy
 ([Enemy weapons](#enemy-weapons)). Their hull HP is set by [Difficulty](#difficulty).
-A hostile station takes hull damage and is destroyed at 0 hull HP.
+A hostile station takes hull damage and is destroyed at 0 hull HP, with a capital
+ship's [explosion and defeat sound](../art/destruction.md#profiles).
 Friendly stations retain one HP.
 
 Each galaxy has one hostile station design: two six-sided decks in Andromeda, an

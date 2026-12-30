@@ -387,6 +387,7 @@ it("plays each defeat's beats as documented and fades its tail under the next de
     ["fighter", "Small"],
     ["retaliator", "Medium"],
     ["frigate", "Large"],
+    ["hostileStation", "Large"],
   ] as const) {
     const row = timing!.find((entry) => entry["Ship size"] === size)!;
     const starts = list(row["Beat starts (ms)"]!);

@@ -27,7 +27,6 @@ import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY, upgradeLevelCap } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { enemyActorAvailable, isEnemyActorKind } from "../data/enemyActors.ts";
-import { enemyCatalog } from "../data/enemyCatalog.ts";
 import {
   AMBIENT_PACK_PREFIX,
   type HeavyHullProfile,
@@ -537,11 +536,11 @@ function combatState(
         (value.huntingPacks as string[]).every((id) => HUNTING_PACKS.destinations.includes(id))))
   );
 }
-function wreckState(id: string, value: unknown): boolean {
+function wreckState(galaxy: GalaxyNumber, id: string, value: unknown): boolean {
   return (
     isRecord(value) &&
     isEnemyActorKind(value.archetype) &&
-    Object.hasOwn(enemyCatalog, value.archetype) &&
+    enemyActorAvailable(galaxy, value.archetype) &&
     (value.hullProfile === undefined ||
       isHeavyHullProfile(
         { archetype: value.archetype, id: wreckEnemyId(id) },
@@ -587,7 +586,9 @@ function spaceObject(
     OBJECT_KINDS.includes(String(value.kind)) &&
     (value.kind !== "station" ||
       (value.id !== HUB_STATION && namesSavedStation(layout, ECONOMY, galaxy, value.id))) &&
-    (value.kind === "wreck" ? wreckState(value.id, value.wreck) : value.wreck === undefined) &&
+    (value.kind === "wreck"
+      ? wreckState(galaxy, value.id, value.wreck)
+      : value.wreck === undefined) &&
     (value.release === undefined ||
       (value.kind === "pickup" &&
         isRecord(value.release) &&

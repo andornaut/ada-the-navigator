@@ -96,15 +96,16 @@ export function rollHeavyDefeatUpgrade(
 export function rollEnemyDrop(
   catalog: EconomyCatalog,
   identity: DefeatIdentity,
-  archetype: EnemyArchetype,
+  archetype: EnemyActorKind,
   next: () => number,
 ): Drop {
-  if (HEAVIES.includes(archetype) && rollHeavyDefeatUpgrade(catalog, identity, archetype)) {
+  const heavy = archetype === "hostileStation" || HEAVIES.includes(archetype);
+  if (heavy && rollHeavyDefeatUpgrade(catalog, identity, archetype)) {
     return { stardust: 0, upgrade: true };
   }
   return {
     stardust: enemyStardust(identity, archetype),
-    upgrade: !HEAVIES.includes(archetype) && chance(next, catalog.upgradeDropChance[archetype]),
+    upgrade: !heavy && chance(next, catalog.upgradeDropChance[archetype]),
   };
 }
 
