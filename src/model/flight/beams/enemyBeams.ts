@@ -8,8 +8,9 @@ import { enemyEquipmentDefinition } from "../../enemyEquipment.ts";
 import { shipBody } from "../../shipBody.ts";
 import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldPoint } from "../../world/index.ts";
+import { shownBeam } from "../impactFeedback.ts";
 import { arrivalGraceActive } from "../lifecycle.ts";
-import { beamPoint, outlineBeamStrike, sampleBeam, shownBeam } from "./beamContact.ts";
+import { beamPoint, outlineBeamStrike, sampleBeam } from "./beamContact.ts";
 
 /** A unit world heading's length on screen. */
 export function projectedLength(heading: Vec): number {

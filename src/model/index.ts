@@ -5,7 +5,6 @@ export { rollAsteroidLoot } from "./asteroidLoot.ts";
 export { ASTEROID_SHAPES, drawnSilhouette, rockFrame, scenerySilhouette } from "./asteroids.ts";
 export { galaxyRoute, newGameState } from "./campaignState.ts";
 export { validCartwheelApproach } from "./cartwheel/approach/index.ts";
-export { drawnOreFields, oreFieldHasRock, oreFieldMinedOut } from "./cartwheel/fields/index.ts";
 export { chartingDashesNear } from "./chartingLine.ts";
 export { chartsQuestId } from "./chartSales.ts";
 export { type ChunkCache, planChunkCaches } from "./chunkCaches.ts";

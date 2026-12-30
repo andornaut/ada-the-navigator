@@ -4,7 +4,6 @@ import { nosePoint } from "../nose.ts";
 import type { FlightState } from "../types.ts";
 import type { ImpactFamily, WeaponImpact } from "../weaponImpacts.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
-import { shownBeam } from "./beams/beamContact.ts";
 
 /** Where Ada's beam met one target, the beam's direction then and the seconds since. */
 export interface BeamImpact extends Vec {
@@ -23,6 +22,14 @@ export interface BeamFlash {
   readonly to: Vec;
   readonly impacts: BeamImpact[];
   age: number;
+}
+
+/**
+ * The line a shown Phaser beam draws and hits along, Ada's or an enemy's: from the gun's current
+ * muzzle to its fire-time endpoint, which stays fixed in the world.
+ */
+export function shownBeam(flight: FlightState, muzzle: Vec, end: Vec): { from: Vec; to: Vec } {
+  return { from: muzzle, to: worldPoint(flightWorldContext(flight), muzzle, end) };
 }
 
 /** The line a beam draws and hits along: Ada's current nose to its fire-time endpoint. */

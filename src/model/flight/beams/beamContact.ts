@@ -11,14 +11,6 @@ export function beamPoint(origin: Vec, direction: Vec, at: number): Vec {
   return { x: origin.x + direction.x * at, y: origin.y + direction.y * at };
 }
 
-/**
- * The line a shown Phaser beam draws and hits along, Ada's or an enemy's: from the gun's current
- * muzzle to its fire-time endpoint, which stays fixed in the world.
- */
-export function shownBeam(flight: FlightState, muzzle: Vec, end: Vec): { from: Vec; to: Vec } {
-  return { from: muzzle, to: worldPoint(flightWorldContext(flight), muzzle, end) };
-}
-
 /** Use the same two-unit samples for beam bodies, including the exact end of the segment. */
 export function sampleBeam<T>(
   origin: Vec,

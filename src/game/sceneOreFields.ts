@@ -30,10 +30,12 @@ import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import {
   drawnOreFields,
-  type FlightState,
-  type OreField,
   oreFieldHasRock,
   oreFieldMinedOut,
+} from "../model/cartwheel/fields/index.ts";
+import {
+  type FlightState,
+  type OreField,
   type SpaceObject,
 } from "../model/index.ts";
 import { flightWorldContext, worldCoordinate, worldDistance } from "../model/world/index.ts";
