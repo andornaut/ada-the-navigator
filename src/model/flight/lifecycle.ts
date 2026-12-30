@@ -53,7 +53,7 @@ export function createUnpopulatedFlight(
     seed,
     shield: shipTuning(ECONOMY, content, levels).shieldMax,
     shots: [],
-    sinceDamage: content.tuning.shieldRechargeDelay,
+    sinceDamage: content.tuning.difficulty.shieldRechargeDelay,
     time: 0,
     // Arriving tracks the next step of the galaxy's story quest (gameplay/quests.md "Tracked
     // quest objective"); with no story step to follow, it tracks nothing.

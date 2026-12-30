@@ -9,7 +9,7 @@ import {
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
-import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
+import type { FlightEvent, FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const BOSSES: Readonly<Record<GalaxyNumber, string>> = {
@@ -43,6 +43,15 @@ export function bossEngaged({ galaxy, objects }: Pick<FlightState, "galaxy" | "o
     bossFights(boss),
   );
 }
+
+/** Whether Ada is in a galaxy's boss battle now, the finale's waves before its flagship included. */
+export const bossBattle = (flight: FlightState): boolean =>
+  bossEngaged(flight) || (flight.galaxy === 6 && flight.phantom?.phase === "waves");
+
+/** Whether an event is the galaxy's boss beaten: destroyed, or the flagship's surrender. */
+export const beatsBoss = (galaxy: GalaxyNumber, event: FlightEvent): boolean =>
+  (event.type === "enemyDestroyed" || event.type === "enemySurrendered") &&
+  event.id === BOSSES[galaxy];
 
 /** Seconds each boss has fought with no enemy ship on screen or shot in flight, never saved. */
 const gaps = new WeakMap<SpaceObject, number>();

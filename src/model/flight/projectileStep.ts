@@ -19,7 +19,7 @@ import { projectileContact, projectileSceneryContact, shotRadius } from "./proje
 
 interface ProjectileStepContext {
   readonly blast: Parameters<typeof strikeMines>[0]["blast"];
-  readonly damage: (amount: number, flight: FlightState) => void;
+  readonly damage: (content: GameContent, amount: number, flight: FlightState) => void;
   readonly scenery: Parameters<typeof projectileContact>[0] & { readonly kinds: readonly string[] };
   readonly strike: (
     content: GameContent,
@@ -53,7 +53,7 @@ export function createProjectileStep({
    * An enemy shot spent on Ada, an obstacle or the end of its reach: a missile's blast shows and
    * damages Ada within its radius, and a direct hit damages her; either way, once.
    */
-  function enemyImpact(shot: Shot, struck: "ada" | "obstacle" | null, flight: FlightState): void {
+  function enemyImpact(content: GameContent, shot: Shot, struck: "ada" | "obstacle" | null, flight: FlightState): void {
     if (shot.blast === undefined && shot.effectFamily && shot.life <= 0) {
       recordProjectileImpact(flight, {
         ...shot,
@@ -75,7 +75,7 @@ export function createProjectileStep({
       }
     }
     if (hitsAda) {
-      damage(shot.damage, flight);
+      damage(content, shot.damage, flight);
     }
   }
 
@@ -145,7 +145,7 @@ export function createProjectileStep({
           shot.x = point.x;
           shot.y = point.y;
           shot.life = 0;
-          enemyImpact(shot, struck ? "ada" : "obstacle", flight);
+          enemyImpact(content, shot, struck ? "ada" : "obstacle", flight);
           continue;
         }
         if (shot.damage === undefined) {
@@ -163,7 +163,7 @@ export function createProjectileStep({
       shot.life = Math.max(0, shot.life - elapsed);
       if (reachEnd && shot.blast !== undefined) {
         if (shot.enemy) {
-          enemyImpact(shot, null, flight);
+          enemyImpact(content, shot, null, flight);
         } else {
           blast(content, shot.damage, shot.blast, shot, null, flight, events);
         }

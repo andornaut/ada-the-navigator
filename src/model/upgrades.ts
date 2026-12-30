@@ -78,7 +78,7 @@ export function shipTuning(
       turnSeconds: engineLevel("turnSeconds"),
     },
     shieldMax: capacity,
-    shieldRechargeDelay: content.tuning.shieldRechargeDelay,
+    shieldRechargeDelay: content.tuning.difficulty.shieldRechargeDelay,
     // The shield refills from empty in its fill time whatever its capacity.
     shieldRechargeRate: capacity / content.tuning.shieldFillSeconds,
     tractorRadius: leveledValue(catalog.tractorRadius, levels.tractor),

@@ -65,7 +65,7 @@ export function armed(mine: Mine): boolean {
  * harmless. Each goes once its fizzle or pop has played.
  */
 export function stepMines(
-  damage: (amount: number, flight: FlightState) => void,
+  damage: (amount: number) => void,
   dt: number,
   flight: FlightState,
 ): void {
@@ -83,7 +83,7 @@ export function stepMines(
       armed(mine) &&
       mineTouches(mine, body, worldPoint(flightWorldContext(flight), mine, flight.player))
     ) {
-      damage(mine.damage, flight);
+      damage(mine.damage);
       mine.end = { age: 0, kind: "pop" };
       minePopCue(flight, mine);
     }

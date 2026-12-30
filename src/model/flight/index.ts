@@ -105,7 +105,6 @@ import { firstStorySites } from "./firstStoryPlace.ts";
 import {
   arrivalPoints,
   combat,
-  damage,
   drawnOf,
   frameOf,
   pendingRequiredRoutes,
@@ -119,6 +118,7 @@ import {
   solidScenery,
   strike,
 } from "./flightShared.ts";
+import { damage } from "./shieldDamage.ts";
 import {
   canonicalObject,
   clearLayoutObjects,
@@ -1108,13 +1108,13 @@ export function stepFlight(
     }
     releasePendingPellets(strike, content, slice, flight, events, shotDelays);
     shots(content, slice, flight, events, shotDelays, playerTravel);
-    stepMines(damage, slice, flight);
+    stepMines((amount) => damage(content, amount, flight), slice, flight);
     stepWrecks(content, slice, input.reducedMotion ?? false, flight);
     for (const object of flight.objects) {
       if (object.kind === "hazard" && touchesAda(flight, object, object.radius)) {
         object.cooldown = Math.max(0, (object.cooldown ?? 0) - slice);
         if (!object.cooldown) {
-          damage(content.tuning.hazardDamage, flight);
+          damage(content, content.tuning.hazardDamage, flight);
           object.cooldown = content.tuning.flight.damageInterval;
         }
       }

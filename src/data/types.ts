@@ -1,3 +1,4 @@
+import type { DifficultyTuning } from "./difficulty.ts";
 import type { Labels } from "./labels.ts";
 import type { ShipPhysics } from "./shipPhysics.ts";
 
@@ -168,8 +169,8 @@ export interface GameContent {
     physics: ShipPhysics;
     /** The shield's capacity at its base level, in HP; 1 damage removes 1 HP. */
     shieldMax: number;
-    /** Seconds after Ada was last hit before the shield recharges, at every shield level. */
-    shieldRechargeDelay: number;
+    /** The shares and recharge delay of the difficulty played. */
+    difficulty: DifficultyTuning;
     /** Seconds the base shield takes to refill from empty, whatever its capacity. */
     shieldFillSeconds: number;
     /** Damage a traveling debris rock or a marked hazard deals per hit. */

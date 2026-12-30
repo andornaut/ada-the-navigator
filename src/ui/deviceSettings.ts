@@ -1,6 +1,8 @@
 import type { PageStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { decodeSwitch, encodeSwitch } from "@andornaut/game-kit/runtime/web/save/switchSetting";
 
+import { DEFAULT_DIFFICULTY, DIFFICULTIES, type Difficulty } from "../data/difficulty.ts";
+
 // The settings a player keeps on this device, each under its own localStorage key:
 // - move and aim: whether each on-screen joystick is drawn (Chibi's Move controls). Each is shown
 //   unless the player hides it; hiding one hides only its drawing and its input still works.
@@ -35,6 +37,8 @@ export const DEVICE_STORAGE_KEYS: Readonly<Record<DeviceSetting, string>> = {
   sound: "ada-the-navigator.sound",
 };
 
+const DIFFICULTY_STORAGE_KEY = "ada-the-navigator.difficulty";
+
 /** Where the device settings live: pageLocalStore(window) in play. */
 export type DeviceStorage = Pick<PageStore, "read" | "write">;
 
@@ -67,6 +71,16 @@ export function readDeviceSettings(
     reducedMotion,
     sound: read(storage, "sound") ?? true,
   };
+}
+
+/** The device's difficulty: the stored choice, or Normal on a device without one. */
+export function readDifficulty(storage: DeviceStorage): Difficulty {
+  const stored = storage.read(DIFFICULTY_STORAGE_KEY);
+  return DIFFICULTIES.find((difficulty) => difficulty === stored) ?? DEFAULT_DIFFICULTY;
+}
+
+export function writeDifficulty(storage: DeviceStorage, difficulty: Difficulty): void {
+  storage.write(DIFFICULTY_STORAGE_KEY, difficulty);
 }
 
 // Damage shakes the screen and flashes the hit line only while motion is not reduced.

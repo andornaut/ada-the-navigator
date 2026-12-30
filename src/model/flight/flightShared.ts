@@ -18,10 +18,9 @@ import {
 } from "../requiredWorldReservations.ts";
 import { SceneryFrames } from "../sceneryFrames.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import { flightAudio } from "./flightAudio.ts";
 import { createHitResolution } from "./hitResolution.ts";
-import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { createProjectileStep } from "./projectileStep.ts";
+import { damage } from "./shieldDamage.ts";
 import { bounceShips as bounceAdaShips } from "./shipContact.ts";
 
 // Whether the current step runs under reduced motion, which holds every rock on frame 0.
@@ -117,26 +116,6 @@ export function arrivalPoints(flight: FlightState): Vec[] {
 
 /** The origin: a first flight's start, which every layout is measured from. */
 export const FLIGHT_START: Vec = { x: 0, y: 0 };
-
-/**
- * Removes `amount` HP from Ada's shield unless she is protected (adaProtected). `sound` names the
- * audio receipt of a shield that fell: a bump's own cue stands for its damage.
- */
-export function damage(
-  amount: number,
-  flight: FlightState,
-  sound: "collisionDamage" | "ordinaryDamage" = "ordinaryDamage",
-): void {
-  if (adaProtected(flight)) {
-    return;
-  }
-  const shield = flight.shield;
-  flight.shield = Math.max(0, shield - amount);
-  if (flight.shield < shield) {
-    flightAudio(flight)[sound] = true;
-  }
-  flight.sinceDamage = 0;
-}
 
 /**
  * Loaded enemies not engaged with Ada and beyond the galaxy's enemy perception (enemyPerception),

@@ -1,4 +1,5 @@
 import { ANDROMEDA_CHAPTER } from "./andromeda.ts";
+import { DIFFICULTY_TUNING } from "./difficulty.ts";
 import { LABELS } from "./labels.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
 import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
@@ -385,6 +386,8 @@ export const CONTENT: GameContent = {
     // The battle square reaches 424 from Ada on the 720-wide view.
     battleMargin: 64,
     chunkSize: 512,
+    // Every value here is the Hard one; the game plays at the device's choice.
+    difficulty: DIFFICULTY_TUNING.hard,
     encounterFreshDistance: 600,
     exclusionRadius: DESTINATION_EXCLUSION_RADIUS,
     flight: {
@@ -426,7 +429,6 @@ export const CONTENT: GameContent = {
     physics: SHIP_PHYSICS.ada,
     shieldFillSeconds: 20,
     shieldMax: 10,
-    shieldRechargeDelay: 15,
     speedCurveExponent: 2,
     // A relaunch spaces destinations at least this far apart, beyond the Map's 1020; a
     // chapter's story places keep their wider spacing (storyPlaces.ts).

@@ -47,6 +47,7 @@ import {
 } from "../../data/conversations.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
+import { type Difficulty, DIFFICULTY_HINT_LOSSES } from "../../data/difficulty.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../../data/flightGuidance.ts";
 import {
@@ -141,7 +142,7 @@ import {
   takeAndromedaCourierWarning,
   takeAndromedaSearchLine,
 } from "../andromeda/index.ts";
-import { bossPursuit } from "../bossPursuit.ts";
+import { beatsBoss, bossBattle, bossPursuit } from "../bossPursuit.ts";
 import { bountyDestroyed } from "../bounty.ts";
 import { calfHome, calfRouteMidpoint, placedCalf, stepCalf } from "../calf.ts";
 import { galaxyRoute, newGameState } from "../campaignState.ts";
@@ -186,6 +187,7 @@ import {
   interactionCopy,
 } from "../conversations/interaction/index.ts";
 import { worldInCurrent } from "../currents.ts";
+import { atDifficulty } from "../difficulty.ts";
 import { carriesStardust, type Drop, isDiscoveryCache } from "../drops.ts";
 import { FIRST_LANCE_CUE, markTaughtLance } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
@@ -880,7 +882,7 @@ export class GameModel {
     FlightState,
     { readonly key: string; readonly places: ReadonlySet<string> }
   >();
-  private readonly content: GameContent;
+  private content: GameContent;
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
   private readonly talk: ConversationDirector;
@@ -903,6 +905,7 @@ export class GameModel {
   private jobMoments: (JobMoment | "jobComplete")[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
   private chartedForSale = false;
+  private difficulty: Difficulty = "hard";
   /** Ada has docked in this campaign, which skips the dock lesson. */
   private hasDocked = false;
   // The docked station keeper's greeting: the keeper, this docking's lines and the one on show.
@@ -2607,6 +2610,14 @@ export class GameModel {
       { stardust: this.state.economy.stardust > 0 },
       randomStream(this.state.flight?.seed ?? 1, "line-pools"),
     );
+    if (
+      this.difficulty !== "relaxed" &&
+      Object.values(this.state.progress).some(
+        ({ bossLosses }) => (bossLosses ?? 0) >= DIFFICULTY_HINT_LOSSES,
+      )
+    ) {
+      this.talk.suggestDifficulty();
+    }
     const flight = this.state.flight;
     // A guard is cued once, so a flight saved with its guard only sensed identifies it here.
     for (const id of flight?.guardCues ?? []) {
@@ -3782,6 +3793,18 @@ export class GameModel {
           ? this.label("settlement")
           : (this.chapter.dialogue[dialogueKeys[id] ?? id]?.speaker ?? this.chapter.name)))
     );
+  }
+  /**
+   * Plays every fight at the device's difficulty from now on (gameplay/ships.md "Difficulty
+   * setting"). The save never holds it. A model plays at Hard, the data's own values, until told.
+   */
+  setDifficulty(difficulty: Difficulty): void {
+    this.difficulty = difficulty;
+    this.content = atDifficulty(difficulty, this.content);
+  }
+  /** Seconds after Ada's last damage before the shield recharges. */
+  get shieldRechargeDelay(): number {
+    return this.content.tuning.difficulty.shieldRechargeDelay;
   }
   /** Ada's shield capacity with bought upgrades. */
   get shieldMax(): number {
@@ -5843,6 +5866,9 @@ export class GameModel {
     if (defeated) {
       recordCombatDefeats(this.state.achievements, defeated.size);
     }
+    if (events.some((event) => beatsBoss(f.galaxy, event))) {
+      delete this.current.bossLosses;
+    }
     const bounty = this.held;
     if (bounty?.type === "bounty" && bountyDestroyed(f, bounty)) {
       this.finishJob(f);
@@ -5932,6 +5958,9 @@ export class GameModel {
       if (event.type === "depleted") {
         if (finishedMap || defeated) {
           this.achievementCelebrations.sync();
+        }
+        if (bossBattle(f)) {
+          this.current.bossLosses = (this.current.bossLosses ?? 0) + 1;
         }
         this.jumpHome();
         return null;

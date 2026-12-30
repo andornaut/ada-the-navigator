@@ -646,6 +646,11 @@ export class ConversationDirector {
     return this.latestFacts?.achievementCovered ? undefined : this.active?.achievement?.name;
   }
 
+  /** Astra tells Ada about the difficulty setting, once a save. */
+  suggestDifficulty(): void {
+    this.request((trigger) => trigger.kind === "difficultyHint");
+  }
+
   /** Astra relays the galaxy's projects message, once a save (data/projects.ts). */
   introduceProjects(galaxy: GalaxyNumber): void {
     this.request((trigger) => trigger.kind === "projects" && trigger.galaxy === galaxy);

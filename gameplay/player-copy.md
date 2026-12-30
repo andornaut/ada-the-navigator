@@ -1664,6 +1664,13 @@ Phantom:
 - Quiet stretch: Astra: "Whatever is waiting, I'm not running this time." Ada:
   "Neither am I."
 
+### Difficulty hint
+
+After a second loss to the same boss ([difficulty setting](ships.md#difficulty-setting)), once per save:
+
+- Astra: "That was a tough one. I can make fights easier. Try Difficulty in
+  Settings." Ada: "Good to know. Thanks, Astra."
+
 ### Contextual flight quips
 
 Choose one exchange from a matching pool. Play it once per save, marking it
@@ -2361,6 +2368,10 @@ or replay rewards.
   - Sound: "Plays gameplay sounds."
   - Music: "Plays background music."
   - Reduced motion: "Reduces motion and flashes."
+  - Difficulty: Relaxed, Normal or Hard. Its note follows the choice:
+    - Relaxed: "Drones break easily. Your shield lasts longest."
+    - Normal: "Drones and captains put up a fair fight."
+    - Hard: "Tough drones that hit hard."
   - Footer buttons: Install when eligible, and Back.
 - Storybook pages use the shared dialogue buttons. Ada's room page, before boarding:
   Narration: "Ada's rock glows softly on her desk." then Pick up the rock.
@@ -2429,14 +2440,14 @@ or replay rewards.
 
 Exact values for the list above:
 
-| Item                                       | Value              |
-| ------------------------------------------ | ------------------ |
-| Trade immediate amounts (units bought)     | 1, 10 and 100      |
-| Trade price to buy ore                     | 2 Stardust per ore |
-| Trade price to buy Stardust                | 2 ore per Stardust |
-| Shield `{delay}` (seconds)                 | 15                 |
-| Shield `{freePercent}` (percent)           | 20                 |
-| Map distance at half the galaxy width (km) | 1,000,000          |
+| Item                                       | Value                                                     |
+| ------------------------------------------ | --------------------------------------------------------- |
+| Trade immediate amounts (units bought)     | 1, 10 and 100                                             |
+| Trade price to buy ore                     | 2 Stardust per ore                                        |
+| Trade price to buy Stardust                | 2 ore per Stardust                                        |
+| Shield `{delay}` (seconds)                 | 5, 10 or 15, by [difficulty](ships.md#difficulty-setting) |
+| Shield `{freePercent}` (percent)           | 20                                                        |
+| Map distance at half the galaxy width (km) | 1,000,000                                                 |
 
 | Map distance in kilometers | Display rule                         | Examples                |
 | -------------------------: | ------------------------------------ | ----------------------- |

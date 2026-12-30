@@ -1744,6 +1744,8 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     !stationIds(layout, id as GalaxyNumber, p.stations) ||
     !donations(id as GalaxyNumber, p.donated) ||
     !greetingCounts(layout, id as GalaxyNumber, p.greetings) ||
+    (p.bossLosses !== undefined &&
+      !(isNonnegativeSafeInteger(p.bossLosses) && Number(p.bossLosses) > 0)) ||
     (p.stageGreetings !== undefined && !validStageGreetingCounts(layout, id, p.stageGreetings)) ||
     (p.talks !== undefined && !stationTalks(layout, id as GalaxyNumber, p.talks)) ||
     (p.conversations !== undefined && !conversationReads(p.conversations)) ||

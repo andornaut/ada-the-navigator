@@ -76,7 +76,6 @@ import { enemyRelease, flightAudio } from "./flightAudio.ts";
 import {
   bounceShips,
   combat,
-  damage,
   drawnOf,
   enemyRadiusForFlight,
   OFFSCREEN_STEP_SECONDS,
@@ -84,6 +83,7 @@ import {
   requiredPopulation,
   sceneryResolution,
 } from "./flightShared.ts";
+import { damage } from "./shieldDamage.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { minerInput } from "./minerPatrol.ts";
@@ -814,7 +814,7 @@ export function enemies(
     ) {
       flight.lastShipImpact = flight.time;
       flightAudio(flight).shipContact = true;
-      damage(SHIP_IMPACT_SHIELD_DAMAGE, flight, "collisionDamage");
+      damage(content, SHIP_IMPACT_SHIELD_DAMAGE, flight, "collisionDamage");
       hit(content, SHIP_IMPACT_HULL_DAMAGE, null, object, flight, events, "collision");
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;

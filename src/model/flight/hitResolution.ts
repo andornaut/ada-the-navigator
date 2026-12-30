@@ -12,6 +12,7 @@ import {
   unprovoked,
 } from "../ai/index.ts";
 import { shareCombat } from "../combatBegun.ts";
+import { storedHullDamage } from "../difficulty.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { escortPackId, liveEnemy } from "../geography.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
@@ -115,7 +116,7 @@ export function hit(
     const after = damageEnemy(
       definition,
       {
-        amount,
+        amount: storedHullDamage(content, definition.hp, before.hp, amount),
         begins: source === "attack",
         from: flight.player,
         hardpointId: part,

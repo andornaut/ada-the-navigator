@@ -414,6 +414,8 @@ export interface GalaxyProgress {
    * greeting, then one more per later line (model/keepers.ts). Restart clears it.
    */
   greetings: Record<string, number>;
+  /** Times Ada's shield has failed against the galaxy's boss; absent at none and once it is beaten. */
+  bossLosses?: number;
   /** Visits within the last greeted stage of a galaxy's staged welcome. */
   stageGreetings?: { readonly minimumBroken: number; readonly visits: Record<string, number> };
   /**

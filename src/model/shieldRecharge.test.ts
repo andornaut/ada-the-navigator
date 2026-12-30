@@ -314,7 +314,7 @@ describe("shield recharge ore guidance", () => {
     flight.shield = model.shieldMax * 0.5;
     flight.cargo = 0;
     flight.shieldRechargeCredit = 0.01;
-    flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+    flight.sinceDamage = CONTENT.tuning.difficulty.shieldRechargeDelay;
     model.step(0.05, idle);
     expect(model.conversation?.text).not.toBe(guidance);
     model.step(0.2, idle);
@@ -351,7 +351,7 @@ describe("shield recharge ore guidance", () => {
       const flight = model.state.flight!;
       flight.cargo = 0;
       flight.shield = model.shieldMax * 0.5;
-      flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+      flight.sinceDamage = CONTENT.tuning.difficulty.shieldRechargeDelay;
       flight.dangerFor = 1;
       model.returnHome();
       expect(REFUSAL_LINES.danger).toContain(model.state.notice);
@@ -383,7 +383,7 @@ describe("Second Wind", () => {
     const flight = model.state.flight!;
     calm(flight);
     flight.cargo = 60;
-    flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+    flight.sinceDamage = CONTENT.tuning.difficulty.shieldRechargeDelay;
     model.step(CONTENT.tuning.shieldFillSeconds, idle);
     expect(flight.shield).toBe(model.shieldMax);
   }

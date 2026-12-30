@@ -1304,7 +1304,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   f.request.mockReturnValueOnce({
     action: f.labels.confirmBuy,
     item: upgradeableItemDetail({ id: "shield", kind: "equipment" }, 5, {
-      shieldHealth: { capacity: 15, shield: 8 },
+      shieldHealth: { capacity: 15, rechargeDelay: 15, shield: 8 },
     }),
     kind: "confirm",
     price: 10,

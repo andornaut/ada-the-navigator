@@ -68,6 +68,8 @@ export type ConversationTrigger =
   | { readonly kind: "stationMapped" }
   /** The save's first unsold chart, after its mapped line (gameplay/quests.md "Chart sales"). */
   | { readonly kind: "chartHint" }
+  /** After repeated losses to a boss (gameplay/ships.md "Difficulty setting"). */
+  | { readonly kind: "difficultyHint" }
   /** Ada back in range of a station mapped before, once per station each flight. */
   | { readonly kind: "stationReturn" }
   | { readonly kind: "frigate" }
@@ -402,6 +404,19 @@ export const CONVERSATIONS: readonly Conversation[] = [
     priority: "lore",
     repeat: "never",
     trigger: { kind: "chartHint" },
+  },
+  {
+    id: "hint:difficulty",
+    lines: [
+      line(
+        "astra",
+        "That was a tough one. I can make fights easier. Try Difficulty in Settings.",
+      ),
+      line("ada", "Good to know. Thanks, Astra."),
+    ],
+    priority: "lore",
+    repeat: "never",
+    trigger: { kind: "difficultyHint" },
   },
   ...pool(
     "reaction:station",

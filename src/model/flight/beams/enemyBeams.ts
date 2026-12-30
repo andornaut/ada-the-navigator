@@ -22,7 +22,7 @@ export function activeEnemyBeams(flight: FlightState): readonly EnemyBeam[] {
 }
 
 interface EnemyBeamContact {
-  readonly damage: (amount: number, flight: FlightState) => void;
+  readonly damage: (content: GameContent, amount: number, flight: FlightState) => void;
   readonly obstacleStop: (
     flight: FlightState,
     origin: Vec,
@@ -146,7 +146,7 @@ function stepEnemyPhaser(
   if (!arrivalGraceActive(flight)) {
     beam.impact = strike.point;
     beam.impactAge = 0;
-    contact.damage(beam.damage, flight);
+    contact.damage(content, beam.damage, flight);
   }
 }
 
@@ -225,7 +225,7 @@ export function stepEnemyBeams(
       );
       if (strike) {
         reach = strike.at;
-        contact.damage(beam.damage, flight);
+        contact.damage(content, beam.damage, flight);
       }
     }
     beam.stopped = reach < beam.range;

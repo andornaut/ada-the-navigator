@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch } from "../testing/launch.ts";
-import { damage } from "./flight/flightShared.ts";
+import { damage } from "./flight/shieldDamage.ts";
 import { GameModel } from "./game/gameModel.ts";
 import type { FlightInput } from "./index.ts";
 
@@ -33,7 +33,7 @@ function fly(seconds: number, input: FlightInput, model: GameModel): void {
 function hurts(model: GameModel): boolean {
   const flight = model.state.flight!;
   const before = flight.shield;
-  damage(1, flight);
+  damage(CONTENT, 1, flight);
   return flight.shield < before;
 }
 

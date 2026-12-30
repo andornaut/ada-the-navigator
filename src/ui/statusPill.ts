@@ -39,6 +39,7 @@ import {
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import { createLevelPips, setLevelPips } from "./levelPips.ts";
+import { shownShield } from "./shieldDetails.ts";
 import { createShieldDrawing } from "./shieldDrawing.ts";
 
 // The HUD status pill (art/layout.md "Status pill", art/controls.md "Status pill"): one ink pill
@@ -1064,7 +1065,7 @@ export function createStatusPill(
       recharge.style.width = pixels((raster.timer.width * (bar.recharge ?? 0)) / density);
       drawing.update(raster, bar.fill / shieldFillWidth(Number(level)), bar);
       writeAttribute("aria-valuemax", String(view.capacity), meter);
-      writeAttribute("aria-valuenow", String(Math.max(0, Math.round(view.shield))), meter);
+      writeAttribute("aria-valuenow", String(shownShield(view.shield)), meter);
       const cost = view.visitCost;
       const costOf = (kind: "ore" | "stardust") =>
         cost && { amount: cost[kind], id: cost.id, settled: cost.settled };

@@ -431,14 +431,43 @@ One tuning value, `difficultyScale`, multiplies every enemy hit point and the
 encounter rate at every position. Weapon cadence uses the explicit intervals
 and shares in [Enemy weapons](#enemy-weapons). Enemy Stardust payouts follow
 [Economy](economy.md#earning-stardust), independently of hull HP and mount
-counts. There is one forgiving difficulty with no player setting.
+counts. The player chooses how hard every fight is with the [difficulty setting](#difficulty-setting).
 
 | Value             | Setting |
 | ----------------- | ------- |
 | `difficultyScale` | 1       |
 
 Damage and hit points share one unit: 1 damage removes 1 HP. A level 1 Laser shot
-deals 1 damage.
+deals 1 damage. Every hull HP, damage and recharge delay in these documents is the Hard
+value unless it says otherwise.
+
+### Difficulty setting
+
+Difficulty is a row in [Settings](rules.md#flight-and-combat) with three choices:
+
+| Value                                  |   Relaxed | Normal (default) |       Hard |
+| -------------------------------------- | --------: | ---------------: | ---------: |
+| Enemy hull HP                          |       50% |              75% |       100% |
+| Damage Ada's shield takes              |       50% |              75% |       100% |
+| Recharge delay after Ada's last damage | 5 seconds |       10 seconds | 15 seconds |
+
+- **Same rule for all:** the hull share covers every enemy, from swarm drones to hostile stations,
+  bosses and the flagship included. The damage share covers everything that hurts Ada's
+  shield: weapons, blasts, mines, rams and scenery bumps. No weapon, ship or boss has a share of its own.
+- **Rounding:** full hull HP rounds to the nearest whole number, at least 1. Damage does not round.
+  Where the shield shows as a number, it rounds up.
+- **Unchanged:** weapon values, aim, group sizes, spawns, behaviour, enemy hull recovery, the
+  flagship's surrender share, Ada's own weapons and shield capacity, ore costs, drops,
+  Stardust, story and achievements.
+- **Any time:** Ada can change it in Menu or Pause, in a fight too. It applies at once. Every
+  enemy keeps the share of its hull it had left, and never drops to 0 by the change. A running recharge delay counts
+  from Ada's last damage by the new value.
+- **Kept:** it is a device setting, so it stays through Restart. A device without a choice
+  uses Normal, with old saves too.
+- **Astra's hint:** the second time Ada's shield fails against the same boss, Astra tells her about the
+  setting on her next flight, with the [difficulty hint](player-copy.md#difficulty-hint). It plays once per save, and
+  never on Relaxed. Phantom's fleet battle and flagship count as one boss. Beating the boss
+  clears its count. The game never changes the setting itself.
 
 The tables list Sunflower, Whirlpool, Needle, Andromeda, Cartwheel and Phantom
 in route order. Fighter hull HP also applies to escorts.
@@ -965,7 +994,7 @@ from the start, and more that come in one to three waves.
   [fight limit](#ambient-admission). They drop what an ordinary ship of their
   kind drops.
 - **Kept:** released waves and lost escorts are saved with the boss and never come
-  back, also when its hull recovers. A finale that restarts in full brings them all
+  back, also when its hull recovers. A flagship fight that starts over brings them all
   again.
 
 | Boss                      | Opening group | First wave | Second wave | Third wave |
@@ -1340,14 +1369,14 @@ his fleet.
   then the flagship [recovers its hull](rules.md#flight-and-combat)
   like every enemy, and never after.
 
-| Value                | Setting                              |
-| -------------------- | ------------------------------------ |
-| Hull HP              | 160                                  |
-| Turret mounts        | 6                                    |
-| Surrender threshold  | 8 HP (5% of hull HP)                 |
-| Fight speed          | Its [fight speed](#heavy-manoeuvres) |
-| Waypoint leash       | 1000 world units                     |
-| Stardust on handover | 100                                  |
+| Value                | Setting                                                 |
+| -------------------- | ------------------------------------------------------- |
+| Hull HP              | 160 on Hard ([difficulty setting](#difficulty-setting)) |
+| Turret mounts        | 6                                                       |
+| Surrender threshold  | 5% of its full hull HP                                  |
+| Fight speed          | Its [fight speed](#heavy-manoeuvres)                    |
+| Waypoint leash       | 1000 world units                                        |
+| Stardust on handover | 100                                                     |
 
 ## Friendly flight
 
@@ -1396,7 +1425,7 @@ Needle or Cartwheel at least once makes its quest ally:
   when the battle begins, each from the side of its place round her. Allies fly out when the
   flagship surrenders. At most the ally cap below fly with her at once, not counting
   those on their way out. The rest rotate in: at
-  the start of each later wave and of the flagship fight, allies that have not
+  the start of each later wave and of the flagship fight, a [retry at the flagship](rules.md#galaxy-six-phantom-the-finale) included, allies that have not
   yet flown fly in and replace ones that have, so every ally takes part. Those
   that have flown longest leave first; Marlo never rotates out, so the song
   never stops.

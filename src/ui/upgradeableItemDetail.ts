@@ -41,7 +41,7 @@ export interface UpgradeableItemDetail {
 }
 
 export type DetailShieldHealth = Parameters<typeof shieldQuantity>[0] & {
-  readonly rechargeDelay?: number;
+  readonly rechargeDelay: number;
 };
 
 type DetailContext = {
@@ -92,7 +92,8 @@ export function upgradeableItemDetail(
       ...(track === "shield"
         ? [
             shieldDescription(
-              context.shieldHealth?.rechargeDelay ?? CONTENT.tuning.shieldRechargeDelay,
+              context.shieldHealth?.rechargeDelay ??
+                CONTENT.tuning.difficulty.shieldRechargeDelay,
               catalog,
             ),
           ]

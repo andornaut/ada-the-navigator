@@ -518,7 +518,7 @@ export function shipView(scene: UiContext): ShipView {
       ? {
           shieldHealth: {
             capacity: scene.model.shieldMax,
-            rechargeDelay: CONTENT.tuning.shieldRechargeDelay,
+            rechargeDelay: scene.model.shieldRechargeDelay,
             shield: flight.shield,
           },
         }
@@ -585,7 +585,7 @@ export function renderStatus(scene: UiContext): void {
     ),
     ore: scene.model.ship.ore,
     oreLabel: CONTENT.labels.ore,
-    rechargeDelay: CONTENT.tuning.shieldRechargeDelay,
+    rechargeDelay: scene.model.shieldRechargeDelay,
     recharging: scene.model.shieldRecharging,
     shield: state.flight?.shield ?? 0,
     shieldOreSpent: flight?.shieldOreSpent ?? 0,

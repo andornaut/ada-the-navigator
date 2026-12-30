@@ -481,7 +481,7 @@ describe("flight boundaries", () => {
     expect(flight.shield).toBe(hit);
     flight.objects = [];
     flight.cargo = 100;
-    stepFlight(CONTENT, CONTENT.tuning.shieldRechargeDelay + 1, idle, flight);
+    stepFlight(CONTENT, CONTENT.tuning.difficulty.shieldRechargeDelay + 1, idle, flight);
     expect(flight.shield).toBeGreaterThan(hit);
   });
 
@@ -1215,7 +1215,7 @@ describe("shield in battle", () => {
     const flight = withEnemy({ x: 300, y: 0 }, {});
     flight.shield = 4;
     flight.cargo = 100;
-    flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+    flight.sinceDamage = CONTENT.tuning.difficulty.shieldRechargeDelay;
     // Battle alone never holds the recharge: with its shots cleared before they land, the
     // shield refills at 5% per second beside the attacker.
     for (let step = 0; step < 30; step++) {
@@ -1228,7 +1228,7 @@ describe("shield in battle", () => {
     flight.shots = [];
     flight.sinceDamage = 0;
     const held = flight.shield;
-    stepFlight(CONTENT, CONTENT.tuning.shieldRechargeDelay - 0.1, idle, flight);
+    stepFlight(CONTENT, CONTENT.tuning.difficulty.shieldRechargeDelay - 0.1, idle, flight);
     expect(flight.shield).toBeCloseTo(held, 3);
     stepFlight(CONTENT, 0.1 + 6, idle, flight);
     expect(flight.shield).toBeCloseTo(held + (10 / 20) * 6, 1);

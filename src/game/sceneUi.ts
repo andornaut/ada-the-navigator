@@ -724,7 +724,11 @@ export function buildScene(scene: UiContext): void {
       const detail = shopItemDetail(ECONOMY, labels, offer, {
         ownedWeapon: (weapon) => scene.model.weapons().find(({ id }) => id === weapon),
         ...(flight && offer.item.kind === "track" && offer.item.track === "shield"
-          ? { shieldHealth: { capacity: scene.model.shieldMax, shield: flight.shield } }
+          ? { shieldHealth: {
+                capacity: scene.model.shieldMax,
+                rechargeDelay: scene.model.shieldRechargeDelay,
+                shield: flight.shield,
+              }, }
           : {}),
       });
       const detailTitle =

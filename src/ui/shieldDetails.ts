@@ -11,10 +11,14 @@ export function shieldDescription(rechargeDelay: number, catalog = ECONOMY): str
     .replace("{freePercent}", groupedCount(Math.round(catalog.shieldRecharge.freeCapacity * 100)));
 }
 
-/** Uses the HUD meter's current-HP rounding. */
+/** A shield value as shown: rounded up, so a shield that holds never shows 0. */
+export function shownShield(shield: number): number {
+  return Math.max(0, Math.ceil(shield - 1e-9));
+}
+
 export function shieldQuantity(view: Pick<StatusView, "capacity" | "shield">): string {
   return SHIELD_DETAILS.quantity
-    .replace("{current}", groupedCount(Math.max(0, Math.round(view.shield))))
+    .replace("{current}", groupedCount(shownShield(view.shield)))
     .replace("{maximum}", groupedCount(Math.round(view.capacity)));
 }
 

@@ -15,8 +15,8 @@ import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { isExplorationWreck } from "./destruction.ts";
 import { flightAudio } from "./flightAudio.ts";
 import { hit } from "./hitResolution.ts";
-import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { reflectPilotHeading } from "./pilotMovement.ts";
+import { damage } from "./shieldDamage.ts";
 import {
   resolveScenery,
   type SceneryContactOf,
@@ -129,16 +129,8 @@ export function bumpAda(
     return;
   }
   flight.lastBump = flight.time;
-  const audio = flightAudio(flight);
-  audio.collision = true;
-  if (!adaProtected(flight)) {
-    const shield = flight.shield;
-    flight.shield = Math.max(0, flight.shield - impact.amount);
-    if (flight.shield < shield) {
-      audio.collisionDamage = true;
-    }
-    flight.sinceDamage = 0;
-  }
+  flightAudio(flight).collision = true;
+  damage(content, impact.amount, flight, "collisionDamage");
   if (impact.damageObstacle) {
     hit(content, impact.amount, null, object, flight, events);
   }

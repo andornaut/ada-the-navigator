@@ -348,14 +348,14 @@ for credit consumed; this adds no resource or player-facing counter. Without
 ore, free recharge stops at the free recharge limit; it does not reduce a
 shield already above that threshold.
 
-| Shield recharge value              |                            Amount |
-| ---------------------------------- | --------------------------------: |
-| Recharge starts after the last hit |                        15 seconds |
-| Recharge rate                      | 5% of maximum capacity per second |
-| Shield capacity funded by each ore |            2% of maximum capacity |
-| Five ore fund                      |                               10% |
-| Ore that funds a full bar          |                                50 |
-| Free recharge limit without ore    |                   20% of capacity |
+| Shield recharge value              |                                                            Amount |
+| ---------------------------------- | ----------------------------------------------------------------: |
+| Recharge starts after the last hit | 5, 10 or 15 seconds, by [difficulty](ships.md#difficulty-setting) |
+| Recharge rate                      |                                 5% of maximum capacity per second |
+| Shield capacity funded by each ore |                                            2% of maximum capacity |
+| Five ore fund                      |                                                               10% |
+| Ore that funds a full bar          |                                                                50 |
+| Free recharge limit without ore    |                                                   20% of capacity |
 
 Ore deposited during the mining hub's story counts toward its story goal.
 After the chapter, the [Mining contract](quests.md#repeatable-activities) buys
