@@ -1179,7 +1179,7 @@ time.
 
 | Value                                                     | Setting                                                    |
 | --------------------------------------------------------- | ---------------------------------------------------------- |
-| Rocks per field                                           | 6 to 10                                                    |
+| Rocks per field                                           | 10 to 14                                                   |
 | Field extent                                              | About 900 world units across                               |
 | Distance between fields                                   | At least 3000 world units                                  |
 | Distance from the hub, stations and quantum jump arrivals | At least 1500 world units                                  |

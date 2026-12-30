@@ -1123,6 +1123,20 @@ story ships and markers, so it covers a passing ship only for a moment.
 
 They keep their seeded places from flight to flight and stay when a field is mined out.
 
+#### Ore at the holding points
+
+The miner's and the visitors' holding points also have real ore rocks, the same as those of an ore
+field, crystals and doubled ore included.
+
+| Value                           | Setting                      |
+| ------------------------------- | ---------------------------- |
+| Ore rocks at each holding point | 5 to 7, of which 2 are large |
+| Radius around the holding point | 450 world units              |
+
+- The rocks keep clear of the waiting ships, their buoys and the way from the hub to them.
+- They return at the start of the next flight, not when Ada leaves and comes back.
+- A holding point has no ore field label, guard or platform, and claim jumpers do not gather there.
+
 ### Species and greeters
 
 Each galaxy's people are one kid-friendly alien species: animal folk in
@@ -2756,14 +2770,14 @@ pattern changes none of its rock count, loot, guards or saved identity.
 
 | Value         | Setting                                              | Used by         |
 | ------------- | ---------------------------------------------------- | --------------- |
-| 6 to 10       | Rocks per ore field                                  | `ORE_FIELDS`    |
+| 10 to 14      | Rocks per ore field                                  | `ORE_FIELDS`    |
 | 5             | HP of a medium ore-field rock (ordinary asteroid HP) | Ore-field rocks |
 | 10            | HP of a large ore-field rock (ordinary asteroid HP)  | Ore-field rocks |
 | 40            | Count-specific catalog records                       | Variety catalog |
 | 450           | Catalog radius, world units                          | Variety catalog |
 | 55            | Footprint gap, world units                           | Variety catalog |
 | 610           | Guard distance from the field, world units           | Field guards    |
-| 2, 2, 3, 3, 3 | Large rocks at rock counts 6, 7, 8, 9 and 10         | Variety catalog |
+| 3, 3, 4, 4, 5 | Large rocks at rock counts 10, 11, 12, 13 and 14     | Variety catalog |
 
 Spawn targets do not apply to ore fields; their rock counts and guard
 coupling stay as above.

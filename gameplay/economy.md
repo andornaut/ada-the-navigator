@@ -334,7 +334,7 @@ Every static rock is an ordinary asteroid. Its contents are decided by this
 roll when it is destroyed: ore and Stardust, an ammo pack or nothing. Ore comes
 from destroyed asteroids in every galaxy. Cartwheel's ore fields are clusters of
 crystal rocks that give the ore-field multiple of their ore (see the asteroid resource table above), which makes Cartwheel richest in ore. The multiple applies last, after the
-ore guarantee, floor and cap, and leaves Stardust as it is. A field gives about 26 ore on average. A crystal rock shows
+ore guarantee, floor and cap, and leaves Stardust as it is. A field gives about 39 ore on average. A crystal rock shows
 purple ore crystals and is medium or larger: every ore-field rock, and the
 crystal share of medium-or-larger ordinary asteroids in other galaxies (see the
 asteroid resource table above), chosen once per rock by its seed so it never
