@@ -377,8 +377,8 @@ job's action and target in its title.
 The compact board descriptions are “Scan nearby.”, “Tow to safety.”,
 “Look for a glint.” and “A capital ship with escorts.” for Survey, Rescue, Search and Bounty. Use the existing job-type labels.
 Place status marks alongside the row title so the description uses the full
-text column beneath it. Show the mining contract's shipment rule as
-“Deliver {need} ore in one load.” Keep the offer title, actual quantities,
+text column beneath it. A repeatable activity's row follows the same
+structure ([Repeatable activities](#repeatable-activities)). Keep the offer title, actual quantities,
 linked details and checklist visible in their existing views.
 
 ### Player strings
@@ -1293,14 +1293,13 @@ accepted activity keeps the amount it was offered at.
   pointer, which draws above them. The Talk offer page's heading is the
   activity's name from the table below, with the Repeatable mark after it.
   Station jobs carry no repeat mark.
-- On a board, put the Repeatable mark beside the activity name above the
-  description. The description uses the full text column and fits its goal
-  in at most two lines. An active activity keeps its activity icon and
+- On a board, an activity's row has the same two lines as a job's: its goal title, then its type and one detail.
+  The type is the activity's name from the table below, and the detail is the Repeatable mark, as in
+  “**Mining contract** · Repeatable” under “Deliver 100 ore in one load”. An active activity keeps its activity icon and
   Active status. Its goal title is "Carry supplies to a station", "Guide a whale
   calf home", "Clear the 6 rings of the long course", "Fly a parcel with
   Pip", "Deliver {need} ore in one load" or "Deliver repair parts to
-  {destination}"; the board description shows it as a sentence with a closing
-  period.
+  {destination}".
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
 
