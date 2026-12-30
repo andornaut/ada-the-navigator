@@ -41,16 +41,16 @@ export const ENEMY_STEERING = {
 } as const;
 
 /**
- * The ring a swarm flies around Ada (gameplay/ships.md "Swarm ring"). Ships within `joinDistance`
- * world units of her share it. It turns at `turnRadiansPerSecond`, and a ship closes on its place
- * at `closingPerSecond` of the angle left. One inside its range that Ada flies at moves aside by
- * `slip` times her speed toward it.
+ * How a swarm loosens around Ada (gameplay/ships.md "Swarm spread"). A ship drifts from swarm ships
+ * within `bearing` radians of its own bearing from her: it holds up to `rangeShift` world units
+ * wider or tighter, and leans round her by up to `sideways` of its course. Each ship takes a seeded
+ * share of both, at least `leastShare`.
  */
-export const ENEMY_SWARM_RING = {
-  closingPerSecond: 2,
-  joinDistance: 300,
-  slip: 1.5,
-  turnRadiansPerSecond: 0.9,
+export const ENEMY_SWARM_SPREAD = {
+  bearing: 2.1,
+  leastShare: 0.3,
+  rangeShift: 15,
+  sideways: 0.3,
 } as const;
 
 /**

@@ -31,7 +31,6 @@ import {
   recordVelocity,
   type StationGuardAnchor,
   stepEnemy,
-  swarmRing,
   type VelocitySample,
   type ViewExtent,
   viewExtent,
@@ -426,7 +425,6 @@ export function enemies(
   }
   Object.freeze(loadedPackMembers);
   const peers = loadedPeers.filter((peer) => peer.hp > 0 && !peer.disabled);
-  const swarmPlaces = swarmRing(flightWorldContext(flight), peers);
   const visibility = new Map(
     objects.map(
       (object) =>
@@ -644,7 +642,6 @@ export function enemies(
         ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),
         ...(stationGuardAnchor ? { stationGuardAnchor } : {}),
         summoned,
-        swarmPlaces,
         // The flagship keeps its fight speed and leash, so it does not close.
         ...(summoned || (pursuit && !(pursuit === "knows" && state.archetype === "capital"))
           ? {

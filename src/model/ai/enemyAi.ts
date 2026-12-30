@@ -1,7 +1,7 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
-import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01, clampFromMinimum, lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
 import {
@@ -31,7 +31,7 @@ import {
   ENEMY_SIGHT_LOSS,
   ENEMY_STEERING,
   ENEMY_STRAFE,
-  ENEMY_SWARM_RING,
+  ENEMY_SWARM_SPREAD,
   type ForwardGuns,
   MINING_HULLS,
   NOSE_BEAM,
@@ -86,7 +86,6 @@ import {
   stationGuardPatrol,
   stationGuardPatrolRadius,
 } from "./stationGuardPatrol.ts";
-import { type RingPlace, swarmRing } from "./swarmRing.ts";
 
 export interface HardpointState {
   /** Smoothed weapon aim; null until the weapon first has a target direction. */
@@ -283,8 +282,6 @@ export interface EnemyContext extends WorldContext {
    * observations still use her actual position.
    */
   summonTarget?: Point;
-  /** Each swarm ship's place on the ring around Ada (swarmRing); absent, it is found from `peers`. */
-  swarmPlaces?: ReadonlyMap<string, RingPlace>;
   targetable: boolean;
   /**
    * The visible game area inside the device-safe insets around Ada: its edge caps each preferred
@@ -1478,12 +1475,10 @@ function steering(
     // to it. A fighting boss's escorts fly their own behaviour.
     const hull = spacingRadius(context.routePosition, leader);
     const reach = worldDistance(context, leader.position, context.player);
-    if (reach > escortTuning.interceptRadius + hull) {
-      return escortRing(definition, context, maxSpeed, leader, state);
-    }
-    if (behaviour.kind !== "swarm") {
+    if (reach <= escortTuning.interceptRadius + hull) {
       return hold();
     }
+    return escortRing(definition, context, maxSpeed, leader, state);
   }
   switch (behaviour.kind) {
     case "chase":
@@ -1494,17 +1489,15 @@ function steering(
         Math.sin(state.age * ENEMY_STEERING.swarmWobbleRadiansPerSecond + state.phase) *
         definition.steering.wobble;
       // Off screen it only closes in.
-      const place =
-        range && !context.passes && state.lastSeenAge === 0
-          ? (context.swarmPlaces ?? swarmRing(context, context.peers)).get(state.id)
-          : undefined;
-      if (range && place) {
-        return ringCourse(definition, context, maxSpeed, range, place, aim, distance, push, state);
-      }
-      const held = range ? holdRange(range, aim, gap, side) : aim;
+      const drift = context.passes ? 0 : swarmDrift(definition, context, aim, distance, state);
+      // Circling away from a neighbour it flies tighter, so it gains bearing; toward one, wider.
+      const held = range
+        ? holdRange(range, aim, gap - drift * side * ENEMY_SWARM_SPREAD.rangeShift, side)
+        : aim;
+      const sideways = drift * ENEMY_SWARM_SPREAD.sideways;
       return unit({
-        x: held.x - held.y * wobble + push.x,
-        y: held.y + held.x * wobble + push.y,
+        x: held.x - held.y * wobble + push.x + aim.y * sideways,
+        y: held.y + held.x * wobble + push.y - aim.x * sideways,
       });
     }
     case "hitAndRun":
@@ -1556,50 +1549,34 @@ function steering(
 }
 
 /**
- * A swarm ship's course to its `place` on the ring around Ada, `distance` away along `aim`: with
- * her, round her at her `range` and never through her, weaving by its steering wobble. Inside its
- * range on her path it slips aside, since it cannot back off as fast as she flies.
+ * How far a swarm ship drifts round Ada, `distance` away along `aim`, from the swarm ships close
+ * beside it in bearing: from -1 to 1, positive toward increasing angle, by its own seeded share.
  */
-function ringCourse(
+function swarmDrift(
   definition: EnemyDefinition,
   context: EnemyContext,
-  speed: number,
-  range: PreferredRange,
-  place: RingPlace,
   aim: Point,
   distance: number,
-  push: Point,
   state: EnemyState,
-): Point {
-  /** The ring's direction of increasing angle at the ship. */
-  const round = { x: aim.y, y: -aim.x };
-  const approach = subtract(state.velocity, context.playerVelocity);
-  const closing = aim.x * approach.x + aim.y * approach.y;
-  const half = Math.max(1, (range.max - range.min) / 2);
-  const gap = distance - closing * definition.physics.accelerationSeconds;
-  const hold = clamp(-1, 1, (gap - range.min - half) / half);
-  const weave = state.age * ENEMY_STEERING.swarmWobbleRadiansPerSecond + state.phase;
-  const radial = hold + Math.sin(weave) * definition.steering.wobble;
-  const rate =
-    place.side * ENEMY_SWARM_RING.turnRadiansPerSecond +
-    place.turn * ENEMY_SWARM_RING.closingPerSecond;
-  const travel = scale(1 / speed, context.playerVelocity);
-  // Beyond its range it closes in more than it goes round.
-  const along =
-    clamp(-1, 1, (rate * distance) / speed) * Math.min(1, range.max / Math.max(1, distance));
-  /** How fast Ada flies at the ship, as a share of its speed. */
-  const ahead = Math.max(0, -(travel.x * aim.x + travel.y * aim.y));
-  const slip =
-    ahead *
-    Math.max(0, -hold) *
-    (travel.x * round.x + travel.y * round.y > 0 ? -1 : 1) *
-    ENEMY_SWARM_RING.slip;
-  const course = {
-    x: aim.x * radial + round.x * (along + slip) + push.x + travel.x,
-    y: aim.y * radial + round.y * (along + slip) + push.y + travel.y,
-  };
-  const size = magnitude(course);
-  return size > 1 ? scale(1 / size, course) : course;
+): number {
+  const player = add(state.position, scale(distance, aim));
+  const reach = fightingRange(definition);
+  let drift = 0;
+  for (const peer of context.peers) {
+    if (peer.id === state.id || peer.archetype !== "swarm" || !peer.engaged || peer.fleeing) {
+      continue;
+    }
+    const out = worldDelta(context, player, peer.position);
+    if (magnitude(out) > reach) {
+      continue;
+    }
+    const angle = Math.atan2(aim.y * out.x - aim.x * out.y, -(aim.x * out.x + aim.y * out.y));
+    const near = 1 - Math.abs(angle) / ENEMY_SWARM_SPREAD.bearing;
+    if (near > 0) {
+      drift += angle > 0 ? -near : near;
+    }
+  }
+  return clamp(-1, 1, drift) * lerp(ENEMY_SWARM_SPREAD.leastShare, 1, seeded(state.id, 22));
 }
 
 /**

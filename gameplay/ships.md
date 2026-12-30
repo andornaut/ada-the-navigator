@@ -255,7 +255,7 @@ smallest on-screen distance.
 | `chase`      | Closes to its preferred range, then holds there, strafing sideways and firing.                                  |
 | `hitAndRun`  | Rushes into the near half of its range, fires a burst, pulls out past the far edge, comes back.                 |
 | `strafe`     | Makes firing passes beside Ada, carried by momentum, then loops back for another pass.                          |
-| `swarm`      | Holds its range with erratic wobble; a pack spreads all round Ada ([Swarm ring](#swarm-ring)).                  |
+| `swarm`      | Holds its range with erratic wobble; a pack drifts loosely apart ([Swarm spread](#swarm-spread)).               |
 | `flee`       | Bounded morale retreat after low hull or pack losses, followed by gated recovery.                               |
 | `retaliate`  | Patrols without attacking Ada until hit, then switches to its attack behaviour.                                 |
 | `escort`     | Stays near its leader and intercepts Ada when she comes close to it.                                            |
@@ -347,31 +347,23 @@ An engaged fighter that uses `chase` holds its range for a time drawn from the m
 above, then makes one `hitAndRun` attack and returns to its hold. Each fighter keeps its own
 clock, so a group does not attack in step.
 
-### Swarm ring
+### Swarm spread
 
-Swarm ships that see Ada and attack her within the joining distance share one ring around her,
-whatever their packs.
+Each swarm ship circles Ada on its own side at its own time, and drifts from the swarm ships close
+beside it in bearing. A pack so comes at her from more than one side, loosely and with gaps.
 
-| Value              | Setting                             |
-| ------------------ | ----------------------------------- |
-| Joining distance   | 300 world units from Ada            |
-| Ring turn          | 0.9 radians per second              |
-| Closing on a place | 2 per second of the angle           |
-| Slip aside         | 1.5 times her speed toward the ship |
+| Value             | Setting                                  |
+| ----------------- | ---------------------------------------- |
+| Close in bearing  | Within 2.1 radians (120°) round Ada      |
+| Range shift       | Up to 15 world units wider or tighter    |
+| Sideways lean     | Up to 0.3 of its course                  |
+| Each ship's share | 0.3 to 1 of both, by the ship's own seed |
 
-- **Places:** evenly spaced over the full circle, in the order of the ships' own bearings and
-  turned to lie nearest to them, so ships do not trade places. When a ship joins or leaves, the
-  others move to the new spacing.
-- **Flight:** each ship flies round Ada at the middle of its preferred range, never through her,
-  while its wobble carries it in and out. The ring moves with her, within each ship's speed and
-  [nose fire](#nose-fire) limits, so an Ada at top speed stretches it out behind her. A ship on
-  her path inside its range slips aside.
-- **Direction:** the ring turns one way, fixed by the first of its packs in ID order.
-- **Alone:** a single swarm ship circles Ada on its own circling side.
-- **Escorts:** swarm escorts take places while they intercept Ada, and keep their leader's station
-  ring otherwise.
-- A ship that loses sight of Ada, flees or returns home leaves the ring, and an off-screen ship
-  only closes in.
+- A ship circling away from its neighbour flies tighter and gains on it; one circling toward it
+  flies wider and falls back. The nearer the neighbour, the stronger the drift.
+- Only swarm ships attacking within their fighting range count, whatever their packs.
+- An off-screen ship only closes in. A swarm escort with a live leader does not drift, except a
+  fighting boss's.
 
 ## Difficulty
 
@@ -1883,8 +1875,8 @@ enemies and keep their own waiting behaviour.
   its strafe carries it back out of the shadow.
 - **Range holds:** a forward-gun ship (swarm, fighter, interceptor or retaliator)
   holding its preferred range keeps its nose on Ada and strafes on its circling
-  side, or toward its place on the [swarm ring](#swarm-ring), at least at the
-  minimum speed, moving in or out only to regain the range. When peer separation
+  side, a swarm ship with its [drift](#swarm-spread), at least at the minimum speed,
+  moving in or out only to regain the range. When peer separation
   would cancel its request below the floor, it strafes on its circling side at the
   floor.
 - **Escort stations:** an escort with a live leader circles it on its station

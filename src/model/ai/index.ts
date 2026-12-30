@@ -53,4 +53,3 @@ export { FIGHTER_MANOEUVRES, HEAVY_MANOEUVRES, type ManoeuvreState } from "./man
 export { steerAroundObstacles } from "./obstacleNavigation.ts";
 export { packSlot } from "./packRoute.ts";
 export type { StationGuardAnchor } from "./stationGuardPatrol.ts";
-export { swarmRing } from "./swarmRing.ts";

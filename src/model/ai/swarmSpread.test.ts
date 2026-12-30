@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { enemyCatalog, type Point } from "../../data/enemyCatalog.ts";
 import { createEnemy, type EnemyState, stepEnemy } from "./enemyAi.ts";
-import { swarmRing } from "./swarmRing.ts";
 
 const dt = 1 / 60;
 const definition = enemyCatalog.swarm;
@@ -77,51 +76,43 @@ function fly(
   }
 }
 
-describe("a swarm's ring", () => {
-  it.each([3, 5, 8])("puts a pack of %i all round Ada, firing from every side", (size) => {
+describe("a swarm's spread", () => {
+  // The least and most median share of a full turn that stays empty: open, but never an even ring.
+  it.each([
+    [3, 0.4, 0.68],
+    [5, 0.25, 0.48],
+    [8, 0.16, 0.32],
+  ])("loosens a pack of %i round Ada without spacing it evenly", (size, even, bunched) => {
     const ships = pack(size);
     const player = { x: 0, y: 0 };
-    const quarters = new Set<string>();
+    const gaps: number[] = [];
     let closest = Infinity;
-    let covered = 0;
-    let steps = 0;
-    fly(ships, 20, { x: 40, y: 0 }, player, (shots) => {
+    fly(ships, 60, { x: 0, y: 0 }, player, () => {
+      gaps.push(largestGap(ships, player) / FULL_TURN);
       closest = Math.min(
         closest,
         ...ships.map(({ position }) => Math.hypot(position.x - player.x, position.y - player.y)),
       );
-      for (const { x, y } of shots) {
-        quarters.add(`${x > player.x} ${y > player.y}`);
-      }
-      steps++;
-      covered += largestGap(ships, player) < (1.5 * FULL_TURN) / size ? 1 : 0;
     });
-    expect(covered / steps).toBeGreaterThan(0.7);
-    expect(quarters.size).toBe(4);
-    // Nobody crosses her to reach the far side.
+    const median = gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]!;
+    expect(median).toBeGreaterThan(even);
+    expect(median).toBeLessThan(bunched);
+    // Nobody crosses her.
     expect(closest).toBeGreaterThan(definition.preferredRange.min * 0.6);
   });
 
-  it("closes the gap a lost ship leaves", () => {
-    const ships = pack(5);
+  it("parts two ships circling the same way side by side", () => {
+    // Both phases circle the same way; 100 units apart they are beyond peer separation.
+    const ships = [0, 1].map((index) => ({
+      ...pack(2)[index]!,
+      phase: 0.7,
+      position: { x: 115 * Math.cos(index * 0.9), y: 115 * Math.sin(index * 0.9) },
+    }));
     const player = { x: 0, y: 0 };
-    const still = { x: 0, y: 0 };
-    fly(ships, 8, still, player, () => {});
-    ships.splice(2, 1);
-    expect(largestGap(ships, player)).toBeGreaterThan((1.5 * FULL_TURN) / 4);
-    fly(ships, 3, still, player, () => {});
-    expect(largestGap(ships, player)).toBeLessThan((1.25 * FULL_TURN) / 4);
-  });
-
-  it("leaves out ships that flee, have lost sight of Ada or are far from her", () => {
-    const player = { x: 0, y: 0 };
-    const seeing = pack(6).map((ship) => ({ ...ship, lastSeen: player }));
-    seeing[0]!.fleeing = true;
-    seeing[1]!.lastSeenAge = 0.1;
-    seeing[2]!.position = { x: 900, y: 0 };
-    for (const ship of seeing.slice(3)) {
-      ship.position = { x: 200, y: 0 };
-    }
-    expect([...swarmRing({}, seeing).keys()].sort()).toEqual(["swarm:3", "swarm:4", "swarm:5"]);
+    const apart = () => FULL_TURN - largestGap(ships, player);
+    fly(ships, 1, { x: 0, y: 0 }, player, () => {});
+    const before = apart();
+    fly(ships, 10, { x: 0, y: 0 }, player, () => {});
+    expect(apart()).toBeGreaterThan(before + 0.3);
   });
 });
