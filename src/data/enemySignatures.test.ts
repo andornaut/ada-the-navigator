@@ -148,8 +148,8 @@ it("uses explicit station hull HP without early station tiers", () => {
     undefined,
     undefined,
     150,
+    155,
     160,
-    170,
   ]);
 });
 

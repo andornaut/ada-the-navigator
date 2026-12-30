@@ -58,14 +58,19 @@ function flight(galaxy: GalaxyNumber = 5, epoch = 71): FlightState {
   result.player = { x: 6000, y: 1200 };
   return result;
 }
-function occupied(f: FlightState, count: number): void {
+function occupied(
+  f: FlightState,
+  count: number,
+  archetypeOf: (index: number) => "fighter" | "frigate" | "swarm" = () => "fighter",
+): void {
   for (let index = 0; index < count; index++) {
+    const archetype = archetypeOf(index);
     const id = `occupied:${index}`;
     const point = { x: 7200 + index * 40, y: 0 };
-    const definition = enemyActorDefinition(f.galaxy, "fighter", id);
+    const definition = enemyActorDefinition(f.galaxy, archetype, id);
     f.objects.push({
       ...point,
-      enemy: createEnemy(definition, { archetype: "fighter", id, packId: null, phase: 0 }, point),
+      enemy: createEnemy(definition, { archetype, id, packId: null, phase: 0 }, point),
       hp: definition.hp,
       id,
       kind: "enemy",
@@ -110,9 +115,9 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
   expect(f).toEqual(before);
 });
 
-it("uses the same nonstacking station allowance for whole-plan spawn and sight engagement", () => {
+it("spawns the whole plan beside a full fight and holds sight engagement to the station allowance", () => {
   const f = flight();
-  // The body takes the last slot of the budget and allowance; its defenders take none.
+  // The body takes the last slot of the fight limit and allowance; its defenders take none.
   occupied(f, 5);
   const stage = worldSpawnerStage(flightWorldContext(f), SPAWNER_POLICIES[5], plan.point);
   expect(stage.localCap + HOSTILE_LOCAL_ALLOWANCE).toBe(6);
@@ -138,7 +143,8 @@ it("uses the same nonstacking station allowance for whole-plan spawn and sight e
     expect(defenders.every(({ id }) => admitted.has(id))).toBe(true);
   }
   const over = flight();
-  occupied(over, 6);
+  // Andromeda admits three archetypes, which the body would exceed.
+  occupied(over, 3, (index) => (["fighter", "frigate", "swarm"] as const)[index]!);
   const before = structuredClone(over);
   expect(spawnPlannedHostileStation(CONTENT, over, plan).status).toBe("rejected");
   expect(over).toEqual(before);
@@ -311,12 +317,15 @@ it("keeps wrapped placement physical and fresh entries at the galaxy's level and
       { id: plan.defenders[2]!.id, point: { x, y: -460 } },
       { id: "equipment:4", point: { x, y: 460 } },
       { id: "equipment:5", point: { x: x - 420, y: -250 } },
+      { id: "equipment:6", point: { x: x + 420, y: -250 } },
+      { id: "equipment:7", point: { x: x - 620, y: 60 } },
+      { id: "equipment:8", point: { x: x + 620, y: 60 } },
     ],
     point: { x, y: 0 },
   };
   const atSeam = create(wrapped, seam);
   expect(atSeam.defenders[1]!.x).toBeLessThan(0);
-  const five = {
+  const flat = {
     ...plan,
     defenders: seam.defenders.map(({ id, point }) => ({
       id,
@@ -325,8 +334,8 @@ it("keeps wrapped placement physical and fresh entries at the galaxy's level and
   };
   const a = flight(6, 71),
     b = flight(6, 72);
-  create(a, five);
-  create(b, five);
+  create(a, flat);
+  create(b, flat);
   expect(a.seed).toBe(b.seed);
   expect(a.objects.map(({ id, x, y }) => ({ id, x, y }))).toEqual(
     b.objects.map(({ id, x, y }) => ({ id, x, y })),

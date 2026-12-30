@@ -42,8 +42,8 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
       const total = roster.reduce((sum, { weight }) => sum + weight, 0);
       shares[ROUTE_POSITION[galaxy]] = capital!.weight / total;
     }
-    // 3% of Needle's and Andromeda's groups, 4% of Cartwheel's and 5% of Phantom's.
-    expect(Object.values(shares).map((share) => Math.round(share * 100))).toEqual([3, 3, 4, 5]);
+    // 4% of Needle's groups, 3% of Andromeda's, 4% of Cartwheel's and 5% of Phantom's.
+    expect(Object.values(shares).map((share) => Math.round(share * 100))).toEqual([4, 3, 4, 5]);
   });
 
   it("draws each ambient capital's hull with equal weight from the earlier bosses' hulls", () => {
@@ -94,11 +94,11 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
     // Hammer to Forked fortress: positions 1 to 6, HP and turrets from the Difficulty table.
     const stats = [
       ["capital", 90, 4],
-      ["capitalManta", 100, 4],
-      ["capitalCrossbow", 110, 6],
-      ["capitalBroad", 120, 6],
-      ["capitalOutrigger", 130, 6],
-      ["capitalForked", 140, 6],
+      ["capitalManta", 95, 4],
+      ["capitalCrossbow", 100, 6],
+      ["capitalBroad", 105, 6],
+      ["capitalOutrigger", 110, 6],
+      ["capitalForked", 115, 6],
     ] as const;
     const phantom = GALAXY_ID[6];
     for (const [hull, hp, turrets] of stats) {

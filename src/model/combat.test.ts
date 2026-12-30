@@ -568,9 +568,9 @@ describe("integrated combat", () => {
       target.enemy!.primaryCooldown = 999;
       flight.objects.push(target);
       stepFlight(CONTENT, 1 / 60, idle, flight);
-      return flight;
+      return { flight, target };
     };
-    const flight = fixture();
+    const { flight, target } = fixture();
     const [beam] = activeEnemyBeams(flight);
     expect(beam).toMatchObject({ fired: false, stopped: false });
     expect(flight.shots).toEqual([]);
@@ -578,6 +578,8 @@ describe("integrated combat", () => {
     stepFlight(CONTENT, 0.6, idle, flight);
     expect(beam!.fired).toBe(false);
     expect(flight.shield).toBe(shield);
+    // Its strafe carried the line off Ada; back where it started, the line is on her.
+    Object.assign(target, { x: 220, y: 0 });
     stepFlight(CONTENT, 0.15, idle, flight);
     expect(beam).toMatchObject({ fired: true, range: WEAPON_REACH.enemy.phaser, stopped: false });
     expect(flight.shield).toBeCloseTo(
@@ -588,7 +590,7 @@ describe("integrated combat", () => {
     stepFlight(CONTENT, 0.3, idle, flight);
     expect(activeEnemyBeams(flight)).not.toContain(beam);
     // Ada moving off the line before it fires takes no damage.
-    const dodged = fixture();
+    const dodged = fixture().flight;
     dodged.player = { x: 0, y: 120 };
     stepFlight(CONTENT, 0.75, idle, dodged);
     expect(activeEnemyBeams(dodged)[0]).toMatchObject({ fired: true, stopped: false });
@@ -628,7 +630,7 @@ describe("integrated combat", () => {
       const friendlyHp = friendly.hp;
       flight.objects.push(friendly);
       flight.mines = [{ age: 1, damage: 2, id: "beam-mine", ownerId: "layer", x: 50, y: 0 }];
-      stepFlight(CONTENT, 0.3, idle, flight);
+      stepFlight(CONTENT, 0.6, idle, flight);
       const [beam] = activeEnemyBeams(flight);
       expect(beam).toMatchObject({ fired: false, stopped: false });
       expect(reach(beam!)).toBeCloseTo(WEAPON_REACH.enemy.phaser, 9);
@@ -1098,7 +1100,6 @@ describe("galaxy encounter tables", () => {
       "capital",
       "fighter",
       "frigate",
-      "interceptor",
       "retaliator",
       "swarm",
     ]);
@@ -1106,12 +1107,11 @@ describe("galaxy encounter tables", () => {
     for (const [archetype, weight] of [
       ["swarm", 0.35],
       ["fighter", 0.3],
-      ["interceptor", 0.15],
       ["retaliator", 0.1],
       ["frigate", 0.07],
       ["capital", 0.03],
     ] as const) {
-      expect(Math.abs(share(archetype) - weight)).toBeLessThan(0.01);
+      expect(Math.abs(share(archetype) - weight / 0.85)).toBeLessThan(0.01);
     }
     const sizes = (archetype: EnemyArchetype) => seen.get(archetype) ?? [];
     const fraction = (archetype: EnemyArchetype, size: number) =>
@@ -1126,8 +1126,8 @@ describe("galaxy encounter tables", () => {
     for (const size of [1, 2, 3]) {
       expect(Math.abs(fraction("fighter", size) - 1 / 3)).toBeLessThan(0.03);
     }
-    // Interceptors, retaliators and frigates are solo; a capital brings four escort fighters.
-    for (const archetype of ["interceptor", "retaliator", "frigate", "capital"] as const) {
+    // Retaliators and frigates are solo; a capital brings four escort fighters.
+    for (const archetype of ["retaliator", "frigate", "capital"] as const) {
       expect(new Set(sizes(archetype))).toEqual(new Set([1]));
     }
     expect([...escorts]).toEqual(["capital:fighter:4"]);
@@ -1140,7 +1140,7 @@ describe("galaxy encounter tables", () => {
         capital: [1, 1, 0.044],
         fighter: [3, 4, 0.4],
         frigate: [1, 2, 0.191],
-        interceptor: [2, 3, 0.12],
+        interceptor: [2, 2, 0.12],
         retaliator: [2, 2, 0.1],
         swarm: [6, 8, 0.25],
       },

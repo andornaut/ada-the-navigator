@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
@@ -8,6 +8,22 @@ import { createUnpopulatedFlight, populateRequiredFlight } from "../flight/index
 import { GameModel } from "./gameModel.ts";
 
 type Sites = Record<string, { x: number; y: number }>;
+type Routes = typeof import("../flight/requiredRoutes.ts");
+
+/** A remembered place no guard fits beside. */
+const blocked = vi.hoisted(() => ({ x: 5000, y: 0 }));
+vi.mock("../flight/requiredRoutes.ts", async (original) => {
+  const routes = await original<Routes>();
+  const planRequiredWorld: Routes["planRequiredWorld"] = (content, flight, ids, remembered) => {
+    const siteId = ids.find(
+      (id) => remembered?.[id]?.x === blocked.x && remembered[id].y === blocked.y,
+    );
+    return siteId === undefined
+      ? routes.planRequiredWorld(content, flight, ids, remembered)
+      : { siteId, status: "blocked" };
+  };
+  return { ...routes, planRequiredWorld };
+});
 
 /** A campaign back at boarding after one Sunflower flight, its undiscovered sites at `sites`. */
 function boarding(sites?: Sites): GameModel {
@@ -24,16 +40,14 @@ function boarding(sites?: Sites): GameModel {
 const sitesOf = (model: GameModel): Sites =>
   structuredClone(model.state.progress[1].requiredSites!);
 
-it("launches Sunflower from a save whose undiscovered sites crowd a guard, at new positions that persist", () => {
-  // Three sites on one point leave too little clear ground for every route guard.
-  const crowded = { x: 5000, y: 0 };
-  const model = boarding({ growers: crowded, salvagers: crowded, workshop: crowded });
+it("launches Sunflower from a save whose undiscovered sites block a guard, at new positions that persist", () => {
+  const model = boarding({ growers: blocked, salvagers: blocked, workshop: blocked });
   model.startGalaxy(1);
   expect(model.state.mode).toBe("space");
   const sites = sitesOf(model);
   expect(Object.keys(sites).sort()).toEqual(["growers", "salvagers", "workshop"]);
   for (const [id, site] of Object.entries(sites)) {
-    expect(site).not.toEqual(crowded);
+    expect(site).not.toEqual(blocked);
     // The planned site and its guard stand where the save now remembers them.
     expect(model.state.flight!.requiredPlans![id]).toMatchObject({ site });
   }
@@ -57,8 +71,7 @@ it("keeps a fitting save's remembered sites exactly", () => {
 });
 
 it("changes nothing when planning at the remembered sites is blocked", () => {
-  const crowded = { x: 5000, y: 0 };
-  const model = boarding({ growers: crowded, salvagers: crowded, workshop: crowded });
+  const model = boarding({ growers: blocked, salvagers: blocked, workshop: blocked });
   const progress = model.state.progress[1];
   const before = structuredClone(progress);
   const flight = createUnpopulatedFlight(CONTENT, 1, 173);

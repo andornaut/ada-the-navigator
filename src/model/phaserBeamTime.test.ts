@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, PHASER_AIM_SECONDS } from "../data/enemyCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { BEAM } from "../data/weaponCatalog.ts";
+import { GALAXY_SIDE } from "../data/world.ts";
 import { endArrivalGrace, protectAda } from "../testing/arrivalGrace.ts";
 import { heavyRoster } from "../testing/heavyRoster.ts";
 import { createEnemy, enemyFireLine } from "./ai/index.ts";
@@ -295,7 +296,8 @@ describe("an enemy Phaser beam while it shows", () => {
   it("hits Ada across the world seam on the line from the moved muzzle to the fixed end", () => {
     const hit = (onLine: boolean) => {
       const { beam, flight, shooter } = aiming(SHOOTERS[0]);
-      const side = flight.topology!.side;
+      const side = GALAXY_SIDE;
+      flight.topology = { kind: "torus", side, version: 1 };
       const at = { x: side / 2 - 100, y: 0 };
       beam.direction = { x: 1, y: 0 };
       flight.player = { x: -side / 2 + 200, y: 400 };

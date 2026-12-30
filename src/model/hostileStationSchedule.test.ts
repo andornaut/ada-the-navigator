@@ -21,7 +21,7 @@ import { flightWorldContext, worldPoint } from "./world/index.ts";
 
 const identities = {
   bodyId: "authoritative-body",
-  defenderIds: ["authoritative-left", "authoritative-right", "authoritative-rear"],
+  defenderIds: Array.from({ length: 5 }, (_, index) => `authoritative-${index}`),
 };
 
 it("uses authoritative IDs and actual assembled bodies for evenly spread defender slots, including wrapping", () => {

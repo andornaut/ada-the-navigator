@@ -8,12 +8,12 @@ import type { SHIP_PHYSICS } from "./shipPhysics.ts";
 export const PHANTOM_FLAGSHIP_ID = "phantomFlagship";
 /** Each boss's hull HP by route position (gameplay/ships.md "Enemy weapons"). */
 const BOSS_HULL_HP = {
-  1: 125,
-  2: 135,
-  3: 145,
-  4: 155,
-  5: 165,
-  6: 175,
+  1: 100,
+  2: 110,
+  3: 120,
+  4: 130,
+  5: 140,
+  6: 150,
 } as const satisfies Record<RoutePosition, number>;
 
 /** The hull HP of the boss at a route position, Archie's flagship included. */

@@ -9,8 +9,8 @@ const STATION_WEAPONS = ["heavyMissile", "ringBurst", "phaser", "rapidMissile"] 
 it("arms all eight station mounts in every galaxy, each weapon on opposite mounts", () => {
   for (const [galaxy, hp, partHp, level] of [
     [5, 150, 12, 2],
-    [2, 160, 14, 3],
-    [6, 170, 14, 3],
+    [2, 155, 14, 3],
+    [6, 160, 14, 3],
   ] as const) {
     const definition = enemyActorDefinition(galaxy, "hostileStation", "station");
     expect(definition.hp).toBe(hp);
