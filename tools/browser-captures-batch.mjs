@@ -172,6 +172,16 @@ const { ANDROMEDA_LOST_SHIPS } = await import(new URL("../src/data/andromeda.ts"
 const { laneLamps, nextLamp } = await import(
   new URL("../src/model/andromeda/index.ts", import.meta.url)
 );
+const {
+  besideElderLoom,
+  bobbinOf,
+  calmStep,
+  finishNeedleChapter,
+  leadReed,
+  leadToTalk,
+  talkToReed,
+  waitFor,
+} = await import(new URL("../src/testing/reedStory.fixture.ts", import.meta.url));
 const { besideFriendCraft, friendStoryOver, towToGrowers } = await import(
   new URL("../src/testing/friendStories.fixture.ts", import.meta.url)
 );
@@ -8204,6 +8214,116 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // Reed's last ring (gameplay/quests.md "Friends' stories"): the offer, its Quest Details, Reed at
+  // the green flag, behind Ada after the first ring, the talk, Reed at the last ring's rim, and the
+  // Bobbin with its ribbons and Reed's glider. It fails on a Quest Details body that scrolls.
+  async function friendNeedle() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const offered = () => {
+      const model = flightModel(4);
+      finishNeedleChapter(model);
+      besideElderLoom(model);
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:4:offer", "Talk opens Reed's offer");
+      return model;
+    };
+    const accepted = () => {
+      const model = offered();
+      model.converse("accept");
+      model.closeInteraction();
+      return model;
+    };
+    const flag = () => {
+      const model = accepted();
+      const { path } = bobbinOf(model);
+      calmStep(model, { x: path[0].x - 90, y: path[0].y + 90 });
+      return model;
+    };
+    const following = () => {
+      const model = accepted();
+      leadReed(model, () => model.state.flight.friend?.count === 1);
+      return model;
+    };
+    const waiting = () => {
+      const model = accepted();
+      leadToTalk(model);
+      assert.equal(model.state.progress[4].friendStory.step, 1, "Reed stops for the talk");
+      return model;
+    };
+    const talking = () => {
+      const model = waiting();
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:4:talk:1", "Talk opens with Reed");
+      return model;
+    };
+    const bump = () => {
+      const model = waiting();
+      talkToReed(model);
+      waitFor(model, () => model.state.flight.friend?.count === 1);
+      return model;
+    };
+    const finished = () => {
+      const model = bump();
+      const { progress } = model.state;
+      waitFor(model, () => progress[4].friendStory.step > 2);
+      waitFor(model, () => model.state.dialogue !== null);
+      model.converse("continue");
+      assert.equal(progress[4].friendStory.step, 4, "The call ends the story");
+      withoutEnemies(model.state.flight);
+      return model;
+    };
+    const scenes = {
+      bump,
+      details: accepted,
+      finished,
+      flag,
+      following,
+      offered,
+      talking,
+      waiting,
+    };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `friend-needle-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene(), file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await quests.locator('[data-quest-id="friend:4"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "finished") {
+        // Reed is on the lap round the course, and flies back through its rings.
+        await page.waitForTimeout(6000);
+        await ctx.pageShot(`${file}-lap.png`);
+      }
+      if (name === "details") {
+        const scrolling = await page.evaluate(() =>
+          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+            .filter(
+              (node) =>
+                node.clientHeight > 0 &&
+                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+                node.scrollHeight > node.clientHeight + 1,
+            )
+            .map(({ className }) => String(className)),
+        );
+        assert.deepEqual(scrolling, [], `${file} fits its body`);
+      }
+    });
+  }
+
   // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
   // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
   // and on the notched phone.
@@ -11826,6 +11946,7 @@ export function batchCaptures(ctx) {
     mines,
     "boss-moves-reduced": bossMoves(true),
     "course-clock": courseClock,
+    "friend-needle": friendNeedle,
     "friend-sunflower": friendSunflower,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,

@@ -20,6 +20,25 @@ import type { NeedleTrackedObjective } from "../model/needle/runtime/index.ts";
 import { flightWorldContext, type WorldContext, worldPoint } from "../model/world/index.ts";
 import { COLOURS } from "../ui/layout/index.ts";
 
+/** A ring gate's drawn frame, in display px. */
+export const needleGateSize = NEEDLE.gate.frame * NEEDLE.gate.displayScale;
+
+/**
+ * The depths of a gate's layers drawn at `at`: in its own slot, or round Ada while her drawn ship
+ * can overlap its frame.
+ */
+export function needleGateLayer(
+  ada: { readonly depth: number; readonly point: Vec; readonly size: number },
+  at: Vec,
+): { readonly back: number; readonly front: number } {
+  const threading =
+    Math.max(Math.abs(ada.point.x - at.x), Math.abs(ada.point.y - at.y)) <=
+    (needleGateSize + ada.size) / 2;
+  return threading
+    ? { back: ada.depth - 5e-6, front: ada.depth + 1e-6 }
+    : { back: playDepth(at.y) - 1e-7, front: playDepth(at.y) + 1e-7 };
+}
+
 /** A course uses one local world image for every gate, stitch and lamp. */
 export function needleCourseOffset(
   course: Pick<NeedleCourse, "path">,
@@ -202,6 +221,8 @@ const debrisByCourse = new WeakMap<
 export function needleRenderFrame(
   context: {
     readonly activityLit: number;
+    /** The Bobbin's rings as a friend's story has them, over Ada's own progress. */
+    readonly friendBobbin?: { readonly lit: number; readonly next: boolean } | null;
     readonly playerDepth: number;
     readonly playerSize: number;
     readonly progress: Readonly<NeedleProgress> | undefined;
@@ -240,10 +261,13 @@ export function needleRenderFrame(
     }
   }
   return {
-    activeCourse: unfinishedNeedleCourse(context.progress),
+    activeCourse: context.friendBobbin?.next ? "bobbin" : unfinishedNeedleCourse(context.progress),
     courses,
     debris,
     lit: (course) => {
+      if (course.kind === "bobbin" && context.friendBobbin) {
+        return context.friendBobbin.lit;
+      }
       const story = NEEDLE_CHAIN.find(({ kind }) => kind === course.kind);
       return story ? (context.progress?.[story.lit] ?? 0) : context.activityLit;
     },
@@ -395,17 +419,17 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
         const lit = frame.lit(course);
         course.gates.forEach((gate, index) => {
           const at = context.project(coursePoint(course, gate.point));
-          const size = NEEDLE.gate.frame * NEEDLE.gate.displayScale;
+          const size = needleGateSize;
           if (!visible(at, size / 2)) {
             return;
           }
           const orientation = NEEDLE.gate.orientations.find(
             (o) => o.index === needleGateOrientation(gate),
           )!;
-          // Her drawn ship can overlap the gate's drawn frame.
-          const threading =
-            Math.max(Math.abs(ship.x - at.x), Math.abs(ship.y - at.y)) <=
-            (size + frame.playerSize) / 2;
+          const depths = needleGateLayer(
+            { depth: frame.playerDepth, point: ship, size: frame.playerSize },
+            at,
+          );
           const next =
             index === lit && (course.kind === frame.activeCourse || course.kind === "activity");
           const { dark, lit: litPair } = orientation.files;
@@ -432,11 +456,8 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
             if (!context.textures.exists(texture)) {
               continue;
             }
-            const depth = threading
-              ? frame.playerDepth + (layer === "front" ? 1e-6 : -5e-6)
-              : playDepth(at.y) + (layer === "front" ? 1e-7 : -1e-7);
             const id = `gate:${course.kind}:${index}:${layer}`;
-            const image = place(id, texture, at, size, size, { x: 0.5, y: 0.5 }, depth, 1);
+            const image = place(id, texture, at, size, size, { x: 0.5, y: 0.5 }, depths[layer], 1);
             image.setTint(tint);
             context.keyline?.("needleGate", `needle:${id}`, image, targetId);
           }

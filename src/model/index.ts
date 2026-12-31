@@ -78,7 +78,9 @@ export {
   trailLayout,
   type TrailPlace,
 } from "./featureTrails.ts";
+export { flyAlong, type FlyingShip } from "./friendlyFlight.ts";
 export type { FriendSceneView } from "./friendStories/index.ts";
+export { friendBobbinRings, reedFacing } from "./friendStories/needle.ts";
 export { validFriendProgress } from "./friendStories/saved.ts";
 export { requiredFrigateEscortId } from "./frigateEscorts.ts";
 export { freshGalaxyGeography, layoutContext, validGalaxyGeography } from "./galaxyGeography.ts";

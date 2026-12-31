@@ -55,7 +55,9 @@ export interface FriendGalaxyRules<
   Step extends FriendStepBase & { readonly kind: string } = never,
 > {
   /** What the story waits for beyond its chapter. */
-  readonly due?: (progress: Pick<GalaxyProgress, "phantom" | "questComplete">) => boolean;
+  readonly due?: (
+    progress: Pick<GalaxyProgress, "phantom" | "questComplete" | "requiredSites">,
+  ) => boolean;
   /** The story's own point, where it is not drawn at a distance from the friend's place. */
   readonly place?: (flight: FlightState, progress: GalaxyProgress) => Vec;
   readonly steps: {

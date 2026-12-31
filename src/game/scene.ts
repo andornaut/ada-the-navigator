@@ -149,6 +149,7 @@ import {
   type Current,
   type FlightInput,
   type FlightState,
+  friendBobbinRings,
   type GainSnapshot,
   type GameSave,
   heldActivity,
@@ -1646,6 +1647,7 @@ export class GameScene extends Scene {
         ? needleRenderFrame(
             {
               activityLit: activity?.id === "threadNeedle" ? (activity.lit ?? 0) : 0,
+              friendBobbin: friendBobbinRings(this.model.state.progress[4], flight),
               playerDepth: this.ship.depth,
               playerSize: Math.max(this.ship.displayWidth, this.ship.displayHeight),
               progress: this.model.state.progress[4].needle,
