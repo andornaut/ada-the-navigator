@@ -58,15 +58,23 @@ describe("Reed's last ring", () => {
 
     let farthest = 0;
     let last = { ...reed(model) };
+    let across = Infinity;
+    const { point, tangent } = bobbinOf(model).gates[2]!;
     const seconds = waitFor(model, () => {
       const now = model.state.flight!.friend?.follower;
       if (now) {
         farthest = Math.max(farthest, Math.hypot(now.x - last.x, now.y - last.y));
         last = { ...now };
+        const off = { x: now.x - point.x, y: now.y - point.y };
+        if (Math.abs(off.x * tangent.x + off.y * tangent.y) < 8) {
+          across = Math.abs(off.y * tangent.x - off.x * tangent.y);
+        }
       }
       return story(model).step > 2;
     });
     expect(seconds).toBeLessThanOrEqual(15);
+    // Reed goes through the middle in the end.
+    expect(across).toBeLessThan(12);
     // No step moves Reed farther than they can fly in it.
     expect(farthest).toBeLessThan(15);
     expect(heard(model)).toEqual(CUES);

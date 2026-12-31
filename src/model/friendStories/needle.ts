@@ -9,7 +9,7 @@ import type {
 import { NEEDLE } from "../../data/needle.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { add, distance, dot, magnitude, scale, subtract } from "../../lib/index.ts";
-import { type FlyingShip, flyTo } from "../friendlyFlight.ts";
+import { flyAlong, type FlyingShip, flyTo } from "../friendlyFlight.ts";
 import { type NeedleCourse, needleCourses, stepNeedleCourse } from "../needle/index.ts";
 import type { FlightState, GuidedCalf } from "../types.ts";
 import { shipTuning } from "../upgrades.ts";
@@ -33,8 +33,22 @@ const REED = {
   touch: 14,
 } as const;
 
-/** Reed's flight at the last ring, counted in `flight.friend.count`. */
-const PHASE = { atRim: 0, comingRound: 1, through: 2 } as const;
+/**
+ * Reed's own flight at the last ring, in world units along and across its way in from its middle.
+ * `flight.friend.count` is 0 up to the bump, then one more than the points of the turn passed.
+ */
+const ATTEMPT = {
+  /** How far ahead on the ring's middle line Reed steers. */
+  ahead: 60,
+  bounce: -90,
+  near: 30,
+  speed: 100,
+  turn: [
+    [-50, -40],
+    [-140, -40],
+    [-190, 0],
+  ],
+} as const;
 
 /** The way Reed last faced. A reloaded flight takes it from their course. */
 const facings = new WeakMap<GuidedCalf, Vec>();
@@ -96,22 +110,30 @@ function reedAt(flight: FlightState, start: Vec): GuidedCalf {
 export const reedFacing = (reed: GuidedCalf): Vec | undefined =>
   facings.get(reed) ?? (magnitude(reed.velocity) > 1 ? reed.velocity : undefined);
 
-/** Flies Reed to a point as every friendly ship flies, facing along `facing` at rest. */
-function flyReed(content: GameContent, dt: number, at: Vec, facing: Vec, reed: GuidedCalf): void {
-  const { accelerationSeconds, maxSpeed } = content.tuning.physics;
-  const ship: FlyingShip = {
-    facing: facings.get(reed) ?? (magnitude(reed.velocity) > 1 ? reed.velocity : facing),
+/** Moves Reed as `fly` moves a friendly ship, facing along `facing` when nothing else tells. */
+function moveReed(facing: Vec, reed: GuidedCalf, fly: (ship: FlyingShip) => void): void {
+  const way = facings.get(reed) ?? (magnitude(reed.velocity) > 1 ? reed.velocity : facing);
+  const ship = {
+    facing: scale(1 / magnitude(way), way),
     velocity: reed.velocity,
     x: reed.x,
     y: reed.y,
   };
-  const size = magnitude(ship.facing);
-  ship.facing = scale(1 / size, ship.facing);
-  flyTo({ acceleration: maxSpeed / accelerationSeconds, maxSpeed }, dt, { at, facing }, ship);
+  fly(ship);
   reed.velocity = ship.velocity;
   reed.x = ship.x;
   reed.y = ship.y;
   facings.set(reed, ship.facing);
+}
+
+const limits = ({ tuning }: GameContent) => ({
+  acceleration: tuning.physics.maxSpeed / tuning.physics.accelerationSeconds,
+  maxSpeed: tuning.physics.maxSpeed,
+});
+
+/** Flies Reed to rest at a point. */
+function flyReed(content: GameContent, dt: number, at: Vec, facing: Vec, reed: GuidedCalf): void {
+  moveReed(facing, reed, (ship) => flyTo(limits(content), dt, { at, facing }, ship));
 }
 
 /** Ada's place in the course's own part of the world. */
@@ -164,10 +186,7 @@ const lead: FriendStepRules<NeedleLeadStep> = {
 };
 
 const watch: FriendStepRules<NeedleWatchStep> = {
-  cue: ({ flight, step }) =>
-    (flight.friend?.count ?? PHASE.atRim) > PHASE.atRim
-      ? { id: "bump", line: step.bump }
-      : undefined,
+  cue: ({ flight, step }) => (flight.friend?.count ? { id: "bump", line: step.bump } : undefined),
   step: ({ content, flight }, dt, { onScreen }) => {
     const course = bobbin(flight);
     if (!course) {
@@ -181,32 +200,37 @@ const watch: FriendStepRules<NeedleWatchStep> = {
       flyReed(content, dt, { x: reed.x, y: reed.y }, tangent, reed);
       return false;
     }
-    const across = { x: -tangent.y, y: tangent.x };
+    const side = { x: -tangent.y, y: tangent.x };
+    const at = (along: number, across: number) =>
+      add(point, add(scale(along, tangent), scale(across, side)));
+    const steer = (goal: Vec) => {
+      const way = subtract(goal, reed);
+      const wanted = scale(ATTEMPT.speed / Math.max(1, magnitude(way)), way);
+      moveReed(tangent, reed, (ship) => flyAlong(limits(content).acceleration, dt, wanted, ship));
+      return dot(subtract(reed, point), tangent);
+    };
+    const passed = friend.count ?? 0;
     const { depth, inner, outer } = NEEDLE.gate.rim;
-    const rim = add(
-      add(point, scale((inner + outer) / 2, across)),
-      scale(-depth / 2 - REED.touch, tangent),
-    );
-    const phase = friend.count ?? PHASE.atRim;
-    if (phase === PHASE.atRim) {
-      // Aims past the rim, so that Reed meets it at speed.
-      flyReed(content, dt, add(rim, scale(REED.touch, tangent)), tangent, reed);
-      if (dot(subtract(reed, rim), tangent) >= 0) {
-        reed.velocity = add(scale(-50, tangent), scale(-20, across));
-        friend.count = PHASE.comingRound;
+    if (passed === 0) {
+      // Aims beyond the rim, so that Reed meets it at speed.
+      const rim = (inner + outer) / 2;
+      if (steer(at(ATTEMPT.ahead, rim)) >= -depth / 2 - REED.touch) {
+        reed.velocity = scale(ATTEMPT.bounce, facings.get(reed)!);
+        friend.count = 1;
       }
       return false;
     }
-    if (phase === PHASE.comingRound) {
-      const back = beforeLastRing(course, REED.hold);
-      flyReed(content, dt, back, tangent, reed);
-      if (distance(reed, back) < 12) {
-        friend.count = PHASE.through;
+    const next = ATTEMPT.turn[passed - 1];
+    if (next) {
+      const goal = at(...next);
+      steer(goal);
+      if (distance(reed, goal) < ATTEMPT.near) {
+        friend.count = passed + 1;
       }
       return false;
     }
-    flyReed(content, dt, add(point, scale(REED.hold, tangent)), tangent, reed);
-    return dot(subtract(reed, point), tangent) > REED.short;
+    const along = dot(subtract(reed, point), tangent);
+    return steer(at(along + ATTEMPT.ahead, 0)) > REED.short;
   },
 };
 
