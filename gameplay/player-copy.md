@@ -1253,6 +1253,253 @@ Objectives, in order:
 
 Objective 6 completes automatically.
 
+## Friends' stories
+
+The side quests of [Friends' stories](quests.md#friends-stories), one for each galaxy. Every talk follows
+[Returning to the topic list](rules.md#returning-to-the-topic-list). The offer's last page has two choices: the one
+given, which accepts the story, and "Not now".
+
+| Galaxy    | Title                | Objectives, in order                                                               |
+| --------- | -------------------- | ---------------------------------------------------------------------------------- |
+| Sunflower | Clover's sunflower   | Tow the seed pod to the growers                                                    |
+| Whirlpool | The calf's song      | Lead the calf to the Echo Stone; Talk by the Echo Stone                            |
+| Needle    | Reed's last ring     | Lead Reed through two rings; Talk to Reed; Watch Reed fly the last ring            |
+| Andromeda | The late letter      | Light the lamps to the Last Lamp; Give Glim the letter                             |
+| Cartwheel | The pilot in trouble | Fly out to the pilot with Mica; Talk to the pilot; Tow the pilot's ship to the hub |
+| Phantom   | The Admiral's ball   | Find the ball in the marked area; Take the ball to Archie                          |
+
+### Clover's sunflower
+
+Call, Clover: "Ada, it's Clover! Come by when you can. I need help with something big. Really big."
+
+Offer, PARTY Clover:
+
+- Clover: "My grandma grew the biggest sunflower in the galaxy. Ships used it to find their way home."
+- Ada: "What happened to it?"
+- Clover: "A storm took it. All we saved was one seed pod, and then that drifted off, too."
+- Clover: "Patch just spotted it! It's too heavy for our barge. Could you tow it home?"
+- Accept: "I'll bring it home."
+
+Optional topics:
+
+- "What was your grandma like?" Clover: "She hummed to her plants. She said they grew faster, to hear how the song
+  ended."
+- "How big is big?" Clover: "Taller than the outpost! I used to sit under it when it rained."
+
+In flight:
+
+- Astra, as the pod comes on screen: "There's the seed pod. Those drones are awfully close to it."
+- Ada, once it is on the tow line: "Penny, no chewing. That's somebody's grandma's flower."
+
+Deliver at the growers' outpost, PARTY Clover:
+
+- Ada: "One seed pod, special delivery!"
+- Clover: "It's really hers. Come on, little one. Open up... Nothing."
+- Ada: "Didn't your grandma hum to them?"
+- Clover: "She did. But everyone hummed along, back then. There's only a few of us now."
+- Ada: "Then let's call the neighbors."
+- Rivet: "I can't hum. I can rattle a wrench."
+- Patch: "I only know half a tune. It's the good half, though."
+- Narration: "Clover starts. Rivet rattles along. Patch comes in late, and Penny howls. With a pop, the pod splits open."
+- Clover: "Look at that, Grandma. The whole neighborhood came."
+
+Leaving line, Ada: "It's already taller than the outpost! Grandma would love this."
+
+### The calf's song
+
+Call, Marlo: "Ada, it's Marlo. Our smallest calf won't sing. Could you come and see us?"
+
+Offer, PARTY Marlo:
+
+- Marlo: "When our calves are ready, they sing to the Echo Stone. This one is ready, but won't make a sound."
+- Ada: "Are they scared?"
+- Marlo: "They think their voice is wrong. But they like your ship. They swim along behind it when you're not looking."
+- Marlo: "Would you take them to the stone? They might sing for you."
+- Accept: "Come on, little one."
+
+Optional topics:
+
+- "What's the Echo Stone?" Marlo: "It sings back whatever you sing to it. It still remembers my first song."
+- "What if they don't sing?" Marlo: "Then they'll have had a nice swim with a friend."
+
+In flight:
+
+- Ada, as the calf starts to follow: "Stay close, little one. We'll go slowly."
+- Astra, as the Echo Stone comes on screen: "That must be the Echo Stone. It's humming a little."
+
+Talk at the Echo Stone, PARTY Whale calf:
+
+- Narration: "The calf looks at the stone. Then at Ada. Not a sound."
+- Ada: "You don't have to. We can just look at it."
+- Narration: "Penny tips back her head and howls. 'Awoooo,' the stone howls back."
+- Ada: "Penny! That's not a whale song!"
+- Narration: "The calf wiggles all over. Out comes a small, wobbly howl."
+- Narration: "The stone sings it back. The calf does it again, louder."
+- Ada: "That's your song! Nobody else has one like it."
+
+Story call, once the calf has swum off:
+
+- Marlo: "Ada? We could hear it from here. Why is our smallest calf howling?"
+- Ada: "Penny might have helped a little. Is that all right?"
+- Marlo: "All right? The whole family is learning it."
+
+### Reed's last ring
+
+Call, Elder Loom: "Young pilot, someone here has a question for you. Come when you can."
+
+Offer, PARTY Reed:
+
+- Reed: "You're Ada! You threaded the Eye! I can't even finish the Bobbin."
+- Ada: "What goes wrong?"
+- Reed: "I get to the last ring and my wings start to shake. Then I turn around. Every time."
+- Reed: "Could I fly behind you? Just to see how you do it?"
+- Accept: "Follow me, Reed."
+
+Optional topics:
+
+- "Does Elder Loom help?" Reed: "Elder Loom says, 'One ring at a time.' But the last ring is always the last ring!"
+- "Can I tell you a secret?" Ada: "I flew at my first ring much too fast. I had to go back and do it again."
+
+In flight:
+
+- Reed, after the first ring: "That's one! I'm right behind you!"
+- Reed, after the second ring: "Two! My wings are fine. Mostly fine."
+
+Talk before the last ring, PARTY Reed:
+
+- Reed: "This is it. This is where I turn around. You go on without me."
+- Ada: "Do you want to go first this time? I'll wait right here."
+- Reed: "What if I miss?"
+- Ada: "Then you'll miss one ring, and I'll still be here."
+- Reed: "Okay. One ring."
+
+In flight, Reed, bumping the rim: "Ow! That was the edge. I'm going again!"
+
+Story call, once Reed is through:
+
+- Reed: "I did it! Did you see? I went right through the middle!"
+- Ada: "I saw the whole thing!"
+- Elder Loom: "So did I."
+- Reed: "Elder Loom! How long have you been watching?"
+- Elder Loom: "Since the first time you turned around. I knew you'd turn back."
+
+### The late letter
+
+Call, Pip: "Ada! I found something behind the mail rack. It's old. Really old! Can you come?"
+
+Offer, PARTY Pip:
+
+- Pip: "It's a letter! It must have slipped down there before I was even built."
+- Ada: "Who's it for?"
+- Pip: "Glim, at the Last Lamp. No one flies out there anymore. The lamps on the way all went dark."
+- Pip: "Late mail is still mail. Will you take it? You're good with lamps."
+- Accept: "I'll deliver it."
+
+Optional topics:
+
+- "Who's it from?" Pip: "It doesn't say. And I didn't peek! I held it up to the light. A little."
+- "Will Glim still be there?" Pip: "I don't know. But a courier has to try."
+
+In flight, Astra uses the lamp lines of [Lighting the lamps](#lighting-the-lamps), with this one at the last lamp:
+"That's the end of the lane. And look, someone's kept a light on."
+
+Talk at the Last Lamp, PARTY Glim:
+
+- Glim: "A visitor? Oh, my. You'll have to excuse the mess. It's been years."
+- Ada: "I've got your mail. It's a little late."
+- Narration: "Glim reads the letter. Then reads it again, more slowly."
+- Glim: "It's from Wick. 'We've kept your chair for you. Come home whenever you like.'"
+- Glim: "I thought they'd forgotten me. And all this time, Wick's been waiting for an answer."
+- Ada: "The lamps are lit now. You could go and give Wick one."
+- Glim: "I could, couldn't I? That chair had better be comfortable."
+
+Optional topics:
+
+- "Why did you stay out here?" Glim: "Someone had to keep a lamp lit, in case a ship came. And look, one did."
+- "Weren't you lonely?" Glim: "I named the stars. That one's Gerald. He's a good listener."
+
+Story call, once Glim's ship has flown out of view:
+
+- Wick: "Glim! You got my letter!"
+- Glim: "Just now."
+- Wick: "I sent that ages ago!"
+- Glim: "Then I'd better hurry. Is that my chair?"
+- Pip: "See? Late mail is still mail!"
+
+### The pilot in trouble
+
+Call, Mica: "Ada, it's Mica. Someone's calling for help out past the hub. I know that ship. Come and find me."
+
+Offer in the hub's Talk tab, PARTY Mica:
+
+- Mica: "It's the pilot who used to block me. Their engine's dead, and there are drones out there."
+- Ada: "Is anyone going to help?"
+- Mica: "Everyone heard the call. No one's moved."
+- Ada: "What do you want to do?"
+- Mica: "We're not friends. But no one should be stuck out there alone. Will you fly with me?"
+- Accept: "I'll fly with you."
+
+Optional topics:
+
+- "Are you still upset?" Mica: "Yes. I can be upset and still go."
+- "What if they're mean to you?" Mica: "Then you'll be there. That helps."
+
+In flight, Astra, as the ship comes on screen: "There's the ship. The drones have found it, too."
+
+Talk at the ship, PARTY Pilot:
+
+- Pilot: "It's you? I thought they'd send a tug."
+- Mica: "You got us."
+- Pilot: "But I cut you off every single day."
+- Mica: "I know. I was there."
+- Pilot: "I wanted to be first. That's all it was. I'm sorry."
+- Mica: "Okay. Hook up the line. Let's get you in."
+
+Deliver at the hub, PARTY Quartz:
+
+- Quartz: "I've got one berth open. Who's docking first?"
+- Narration: "The pilot looks at the berth. Then at Mica."
+- Pilot: "Mica is. I'll wait."
+- Mica: "Thanks. You're next."
+
+Leaving line, Ada: "They waited, Penny! All the way to the end of the line."
+
+### The Admiral's ball
+
+Call, Dollop: "Blub! Navigator? It's Dollop. The Admiral's sad, and he won't say why."
+
+Offer, PARTY Dollop:
+
+- Dollop: "He mends our docks all day. Then he sits at the end of one and stares at nothing."
+- Ada: "Did you ask him what's wrong?"
+- Dollop: "He said, 'An Admiral does not lose things.' So we think he lost something."
+- Astra: "I remember! He had a ball. A red one. He kept it by his chair, where he thought no one could see."
+- Ada: "It must have fallen out in the battle. Penny, can you sniff out a ball?"
+- Penny: "Woof! Woof!"
+- Accept: "Let's find that ball."
+
+Optional topics:
+
+- "Do you like having him here?" Dollop: "He's bossy. But the docks don't leak anymore!"
+- "What's the ball like, Astra?" Astra: "Round and squeaky. He listed it as navigation equipment."
+
+In flight, once Ada has the ball and it has squeaked:
+
+- Ada: "Got it! Penny, give it back. It isn't ours."
+
+Talk at the settlement, PARTY Admiral Archie:
+
+- Ada: "We found something of yours, Admiral."
+- Admiral Archie: "That is navigation equipment."
+- Narration: "Ada gives it a squeeze. It squeaks."
+- Admiral Archie: "...I've had it since I was a pup."
+- Narration: "Penny bows, tail wagging."
+- Admiral Archie: "No. An Admiral does not play fetch."
+- Blurbs: "Blub? What's fetch?"
+- Admiral Archie: "You've never... Stand back, everyone. Someone has to show you how it's done."
+
+Leaving line, Astra: "That's the best order he's ever given."
+
 ## Astra’s next-step lines
 
 After the step acknowledgement, use one short line from this set when it
