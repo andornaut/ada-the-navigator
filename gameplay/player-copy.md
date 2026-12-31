@@ -1845,7 +1845,7 @@ launch lines are those of the story fights. Every approach plays its line once p
 | Captain Redact  | "Our last meeting never happened. Strike it from the log."         | "I'm keeping this one in our log. Twice."           |
 | Captain Claim   | "I am reclaiming this space. I have the forms."                    | "The carrier's gone. So much for the forms."        |
 
-The keeper's brief in Accept and Drop is the same in every galaxy: "The drone yards built {ship} again. Are you
+The keeper's brief in Accept and Drop is the same in every galaxy: "The drones built {ship} again. Are you
 up for another go?"
 
 ## Ring course clock

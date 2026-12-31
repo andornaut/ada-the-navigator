@@ -162,8 +162,8 @@ visible and preserve existing quest and job identities.
 
 ### Captain rematches
 
-Once Phantom's chapter is complete, the drone yards have rebuilt the captains, and Ada can fight each
-one again, as often as she likes.
+Once Phantom's chapter is complete, the [rogue drones](rules.md#galaxy-six-phantom-the-finale) have rebuilt
+their captains, and Ada can fight each one again, as often as she likes.
 
 - Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. It
   follows every rule of a station job: one held job per galaxy, Drop, tracking and Continue.
