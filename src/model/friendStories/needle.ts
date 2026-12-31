@@ -16,7 +16,7 @@ import { shipTuning } from "../upgrades.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { friendPlaceTarget } from "./places.ts";
 import { reedFacing, turnReed } from "./reed.ts";
-import type { FriendGalaxyRules, FriendRun, FriendStepRules } from "./types.ts";
+import type { FriendGalaxyRules, FriendStepRules } from "./types.ts";
 
 // Reed's last ring (gameplay/quests.md "Friends' stories"). Reed keeps to the middle of the Bobbin's
 // channel, so that they pass each ring as Ada does, however she comes back to them.

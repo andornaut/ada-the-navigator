@@ -130,6 +130,10 @@ describe("Reed's last ring", () => {
     rests();
     expect(story(model).step).toBe(2);
     calmStep(model, back);
+    waitFor(model, () => model.state.flight!.friend?.count === 4);
+    expect(relaunch(CONTENT, model.save()).state.flight!.friend).toEqual(
+      model.state.flight!.friend,
+    );
     waitFor(model, () => story(model).step > 2);
     expect(story(model).step).toBe(3);
   });
