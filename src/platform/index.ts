@@ -84,6 +84,45 @@ const combatCues = ["explosion", "minePop", "rockBreak"] as const;
 type CombatCue = (typeof combatCues)[number];
 type EventCue = Exclude<Cue, CombatCue | "criticalShield">;
 
+// art/flight-sound.md "Squeak voice", in Hz and seconds: the toy's press and its release, each part
+// after its start.
+const squeakReed = {
+  attack: 0.004,
+  harmonics: [
+    [1, 1],
+    [2, 0.55],
+    [3, 0.35],
+    [4, 0.2],
+  ],
+  release: 0.02,
+} as const;
+const squeakVoice: readonly (readonly [number, Tone])[] = [
+  [
+    0,
+    {
+      ...squeakReed,
+      decay: 0.16,
+      duration: 0.13,
+      from: 900,
+      gain: 0.0039,
+      pitchDecay: 0.022,
+      to: 2100,
+    },
+  ],
+  [
+    0.15,
+    {
+      ...squeakReed,
+      decay: 0.1,
+      duration: 0.16,
+      from: 1850,
+      gain: 0.0033,
+      pitchDecay: 0.05,
+      to: 1000,
+    },
+  ],
+];
+
 const criticalShieldSeconds =
   Math.max(...cueVoices.criticalShield.map(([, start, , , , , fade]) => start + fade)) / 1000;
 
@@ -487,6 +526,18 @@ export class FeedbackSound {
       this.lastSound = context.currentTime;
     }
     this.playVoices(context, this.cueOutput(context), cue, context.currentTime);
+  }
+
+  /** A squeaky toy's squeeze, which sounds beside every other cue. */
+  playSqueak(): void {
+    const context = this.runningContext();
+    if (!context) {
+      return;
+    }
+    const output = this.cueOutput(context);
+    for (const [start, tone] of squeakVoice) {
+      playTone(context, output, context.currentTime + start, tone);
+    }
   }
 
   /** Phases that come while sound cannot play stay silent, and end what still sounds. */

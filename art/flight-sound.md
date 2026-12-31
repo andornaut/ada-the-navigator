@@ -74,7 +74,7 @@ new or changed cue within 0.5 dB of its level.
 | Tones   | Pickup, credit, deposit and teleport                                                            | -4 dB    |
 | Hits    | Enemy hit, weapon destroyed and Ada hit                                                         | -7 dB    |
 | Impacts | Collision, ship contact and defeat of every size                                                | -1 dB    |
-| Notices | Scan, transaction, upgrade pickup, achievement                                                  | -1 dB    |
+| Notices | Scan, transaction, upgrade pickup, achievement, squeak                                          | -1 dB    |
 | Alarms  | Critical shield and the warp                                                                    | 1.5 dB   |
 
 - A missile explosion is quieter than its launch, because it is common and
@@ -329,6 +329,7 @@ voice ends. A noise voice lists its filter frequency and duration.
 | Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                                          |
 | Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher                     |
 | Achievement      | An achievement's celebration line first shows                                                                        | Four rising notes, the last held                                         |
+| Squeak           | Ada picks up Archie's ball, or squeezes it in the talk with Archie                                                   | A toy's [squeak](#squeak-voice), up then down                            |
 
 ### Event cue voices
 
@@ -411,6 +412,20 @@ Every part is pitched: no noise.
 - When a second warp's jump sounds during the first one's, the first fades out
   over 100 ms.
 - A warp that is cancelled fades its sound out over 100 ms.
+
+### Squeak voice
+
+Archie's ball is a squeaky toy: a short squeak up as it is pressed, then one down as
+it fills again. It plays when Ada picks up the ball, in place of the pickup tone, and
+when she squeezes it in the talk with Archie, as that page opens.
+
+| Part    | Start  | Pitch           | Pitch time constant | Gain   | Decay time constant | Duration |
+| ------- | ------ | --------------- | ------------------- | ------ | ------------------- | -------- |
+| Press   | 0      | 900 to 2100 Hz  | 22 ms               | 0.0039 | 160 ms              | 130 ms   |
+| Release | 150 ms | 1850 to 1000 Hz | 50 ms               | 0.0033 | 100 ms              | 160 ms   |
+
+Each part is a sine with its second, third and fourth harmonics at 0.55, 0.35 and
+0.2 of the gain. It fades in over 4 ms and out over its last 20 ms.
 
 ### Rock break voice
 
