@@ -560,8 +560,10 @@ export function noticeGains(scene: UiContext): void {
 /** Baselines a new or loaded flight before the pill observes its cumulative paid ore. */
 export function renderStatus(scene: UiContext): void {
   const state = scene.model.state;
-  scene.courseClock?.show(scene.model.courseClock());
-  scene.bossHud?.show(scene.model.bossHud());
+  const boss = scene.model.bossHud();
+  // A boss's bar needs the clock's place; the time still counts.
+  scene.courseClock?.show(boss ? null : scene.model.courseClock());
+  scene.bossHud?.show(boss);
   const flight = state.mode === "space" ? state.flight : null;
   if (!shieldOreFlights.has(scene) || shieldOreFlights.get(scene) !== flight) {
     scene.controls.resetShieldOreSpent(flight?.shieldOreSpent ?? 0);

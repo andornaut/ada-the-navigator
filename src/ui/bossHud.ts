@@ -137,9 +137,7 @@ export function createBossHud(parent: HTMLElement): {
   root.append(heading, meter);
   parent.append(root);
 
-  const left = Array.from(
-    parent.querySelectorAll<HTMLElement>(".ada-pause,.ada-status,.ada-course-clock"),
-  );
+  const left = Array.from(parent.querySelectorAll<HTMLElement>(".ada-pause,.ada-status"));
   const weapons = parent.querySelector<HTMLElement>(".ada-weapon-selector");
   const fit = () => {
     if (root.hidden) {
@@ -152,16 +150,7 @@ export function createBossHud(parent: HTMLElement): {
       0,
       ...left
         .filter((node) => node.offsetWidth > 0)
-        .map(
-          (node) =>
-            node.offsetLeft +
-            node.offsetWidth +
-            gap +
-            // The course clock hangs from the status pill.
-            (node.offsetParent instanceof HTMLElement && node.offsetParent !== parent
-              ? node.offsetParent.offsetLeft
-              : 0),
-        ),
+        .map((node) => node.offsetLeft + node.offsetWidth + gap),
     );
     const rightEdge = weapons?.offsetWidth ? width - weapons.offsetLeft + gap : 0;
     root.toggleAttribute("data-compact", width - leftEdge - rightEdge < bars[1] * unit);
