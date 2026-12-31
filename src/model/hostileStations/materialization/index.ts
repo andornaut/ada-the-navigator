@@ -61,6 +61,7 @@ export function materializeGeneratedHostileStations(
     (!phantom ||
       (phantom.phase !== "flagship" &&
         phantom.phase !== "salvaged" &&
+        phantom.phase !== "departed" &&
         !readPendingPhantomEncounter(flight)))
   ) {
     return;

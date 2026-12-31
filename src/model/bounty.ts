@@ -45,26 +45,3 @@ export function bountyDestroyed(
 ): boolean {
   return flight.world.notables[bountyShipId(job)] === null;
 }
-
-/** Whether Phantom's drones have stood down: its flagship is salvaged. */
-export function phantomStoodDown(flight: Pick<FlightState, "galaxy" | "phantom">): boolean {
-  return flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
-}
-
-/** Whether a ship patrols home and never fires: every drone but a held bounty's formation. */
-export function standsDown(
-  flight: Pick<FlightState, "galaxy" | "phantom">,
-  object: SpaceObject,
-): boolean {
-  return phantomStoodDown(flight) && !heldBounty(object);
-}
-
-/** Whether no loaded enemy may fire, so enemy shots, mines and beams clear. */
-export function enemyFireEnds(
-  flight: Pick<FlightState, "galaxy" | "objects" | "phantom">,
-): boolean {
-  return (
-    phantomStoodDown(flight) &&
-    !flight.objects.some((object) => heldBounty(object) && liveEnemy(object))
-  );
-}

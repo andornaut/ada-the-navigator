@@ -20,7 +20,6 @@ import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { createEnemy } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
-import { phantomStoodDown } from "../bounty.ts";
 import { holdingField } from "../cartwheel/holding/index.ts";
 import { cartwheelRequiredSites } from "../cartwheel/sites/index.ts";
 import { layoutZoneRadius } from "../exclusionZones.ts";
@@ -36,6 +35,7 @@ import {
   phantomFutureFlagshipGeometry,
   phantomRequiredActors,
 } from "../phantom/reservations/index.ts";
+import { phantomTruce } from "../phantomDeparture.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import {
@@ -239,11 +239,11 @@ const ambientRules = new Map<string, SpawnRules>();
 
 /**
  * The spawn rules for a flight's galaxy and world: the target catalog, with capitals in every
- * cleared galaxy and no enemy groups once Phantom's flagship is salvaged.
+ * cleared galaxy and no enemy groups from the flagship's surrender until its talks end.
  */
 export function flightSpawnRules(flight: FlightState): SpawnRules {
   const { worldSide } = flightWorldContext(flight);
-  const quiet = phantomStoodDown(flight);
+  const quiet = phantomTruce(flight);
   const cleared = clearedGalaxies.has(flight);
   const key = `${flight.galaxy}:${worldSide}:${quiet}:${cleared}`;
   return getOrInsertComputed(

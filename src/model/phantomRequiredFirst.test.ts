@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../data/phantom.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createUnpopulatedFlight, populateRequiredChapterFlight } from "./flight/index.ts";
@@ -59,10 +59,17 @@ it("keeps disabled initial members in required population and respects explicit 
   expect(phantomRequiredActors(flight).some(({ id }) => id === actor.id)).toBe(false);
 });
 
-it("reserves completed hulk geometry while represented and respects canonical paging removal", () => {
+it("reserves the surrendered flagship while represented and respects canonical paging removal", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const progress = model.state.progress[6];
   progress.questComplete = true;
+  progress.holodisk = true;
+  progress.phantom = {
+    broken: [...PHANTOM_DESTINATIONS],
+    flagshipKnown: true,
+    freed: [...PHANTOM_DESTINATIONS],
+    surrenderAftermathDue: true,
+  };
   const flight = createUnpopulatedFlight(CONTENT, 6, 173, model.state.economy, 301);
   populateRequiredChapterFlight(CONTENT, progress, flight, () => {
     initPhantom({ content: CONTENT, flight, progress });
@@ -72,7 +79,7 @@ it("reserves completed hulk geometry while represented and respects canonical pa
       blockades: {},
       enemyIds: [],
       phase: "salvaged",
-      wave: 0,
+      wave: PHANTOM_TUNING.waves,
     });
   });
   expect(flight.world.notables[PHANTOM_FLAGSHIP]).toBeNull();

@@ -61,6 +61,7 @@ import {
   worldOreFieldsNear,
 } from "../oreFields.ts";
 import { nextPhantomBatchReserved } from "../phantom/reservations/index.ts";
+import { phantomTruce } from "../phantomDeparture.ts";
 import { discoveryCacheReach } from "../pickupBody.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
@@ -1140,7 +1141,7 @@ function siteGuardPackId(siteId: string): string {
 /**
  * Needle's and Phantom's environmental wrecks: each wreck that has loaded since the last call
  * rolls its platform, placed the wreck's footprint, the platform's and a guard gap from the
- * wreck at a seeded angle. Phantom places none once its chapter is complete.
+ * wreck at a seeded angle. Phantom places none during its truce.
  */
 function ensureWreckGuards(content: GameContent, flight: FlightState): void {
   if (!PLATFORM_GUARDS.wreckGalaxies.includes(flight.galaxy)) {
@@ -1151,7 +1152,7 @@ function ensureWreckGuards(content: GameContent, flight: FlightState): void {
     loaded = new Set();
     loadedWrecks.set(flight, loaded);
   }
-  const quiet = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
+  const quiet = phantomTruce(flight);
   const present = new Set<string>();
   let existing: Set<string> | undefined;
   for (const object of flight.objects) {

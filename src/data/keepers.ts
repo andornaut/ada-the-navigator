@@ -9,7 +9,7 @@ export interface KeeperGreetings {
   /** The full greeting on a station's first docking, shown a line at a time. */
   readonly first: readonly [string, string, string];
   /** One line on each later docking, in turn. */
-  readonly later: readonly [string, string, string];
+  readonly later: readonly [string, string, string, ...string[]];
 }
 
 export interface GalaxyKeepers {
@@ -123,6 +123,7 @@ export const PHANTOM_KEEPER_GREETINGS: KeeperGreetings = {
     "Welcome back, Navigator.",
     "I'm learning to take my time with these docks.",
     "Astra still flies with you, I see. Good.",
+    "I built those drones to obey. Now they obey no one. I'm sorry, Navigator.",
   ],
 };
 

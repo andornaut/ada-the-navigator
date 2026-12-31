@@ -35,6 +35,7 @@ import {
 } from "../flight/index.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { optionalAlly } from "../phantomAllyRoster.ts";
+import { archieGone, stepPhantomLeavers } from "../phantomDeparture.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import type {
   DialogueState,
@@ -129,9 +130,12 @@ export function settlePhantomSurrender(context: ChapterContext): boolean {
     return false;
   }
   changeAllies(context.flight, state);
-  state.phase = "salvaged";
   delete progressOf(context).wavesGone;
-  if (!context.progress.holodisk) {
+  // With the holodisk already held no talk follows, so Archie leaves at once.
+  if (context.progress.holodisk) {
+    state.phase = "departed";
+  } else {
+    state.phase = "salvaged";
     progressOf(context).surrenderAftermathDue = true;
   }
   return true;
@@ -291,6 +295,8 @@ export function initPhantom(context: PhantomContext): void {
       ensureRememberedDestination(context.content, context.progress, id, context.flight),
     );
   }
+  const { questComplete } = context.progress;
+  const gone = archieGone(context.progress);
   const state: PhantomFlight = {
     allies: [],
     allyTurn: 0,
@@ -299,17 +305,23 @@ export function initPhantom(context: PhantomContext): void {
     chatter: [],
     disabledCued: false,
     enemyIds: [],
-    phase: context.progress.questComplete
-      ? "salvaged"
-      : progress.flagshipKnown
-        ? "approach"
-        : "blockades",
+    phase: gone
+      ? "departed"
+      : questComplete
+        ? "salvaged"
+        : progress.flagshipKnown
+          ? "approach"
+          : "blockades",
     resolvedIds: [],
-    wave: progress.wavesGone && !context.progress.questComplete ? T.waves : 0,
+    // A surrendered flagship's waves are gone too, which marks the flight Archie leaves in.
+    wave: !gone && (questComplete || progress.wavesGone) ? T.waves : 0,
     waypoint: phantomFlagshipPoint(context.flight, settlements),
   };
   (context.flight as ChapterFlight).phantom = state;
-  if (context.progress.questComplete) {
+  if (gone) {
+    return;
+  }
+  if (questComplete) {
     const hulk = spawnChapterEnemy(
       context.content,
       "capital",
@@ -538,6 +550,7 @@ function prepareNextPhantomEncounter(context: PhantomContext): void {
     context.progress.questComplete ||
     state.phase === "flagship" ||
     state.phase === "salvaged" ||
+    state.phase === "departed" ||
     readPendingPhantomEncounter(context.flight)
   ) {
     return;
@@ -712,6 +725,7 @@ export function beforeStepPhantom(context: PhantomContext, seconds = 0): void {
   const state = stateOf(context);
   if (state) {
     stepDepartures(seconds, context.flight, state);
+    stepPhantomLeavers(context.content, seconds, context.flight);
   }
   prepareNextPhantomEncounter(context);
   if (!state || context.progress.questComplete || !progressOf(context).flagshipKnown) {
@@ -860,8 +874,11 @@ export function phantomObjective(context: ChapterContext): string | null {
     (progress.flagshipKnown ? PHANTOM_FLAGSHIP : null)
   );
 }
+/** The flagship's waypoint, from the last settlement's word of it until Archie leaves. */
 export function phantomWaypoint(context: ChapterContext): Vec | null {
-  return progressOf(context).flagshipKnown ? (stateOf(context)?.waypoint ?? null) : null;
+  return progressOf(context).flagshipKnown && !archieGone(context.progress)
+    ? (stateOf(context)?.waypoint ?? null)
+    : null;
 }
 /**
  * Whether Phantom's quest has started (gameplay/rules.md "First story place"). `introduced`
@@ -979,6 +996,7 @@ export function choosePhantom(
     const state = stateOf(context)!;
     changeAllies(context.flight, state);
     state.phase = "salvaged";
+    progressOf(context).surrenderAftermathDue = true;
     return { complete: true, holodisk: {} };
   }
   return {};

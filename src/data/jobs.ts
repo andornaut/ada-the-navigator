@@ -172,7 +172,7 @@ export const JOB_POOL: Readonly<
     lost: ["courier's badge", "lantern"],
   },
   6: {
-    bounty: "last patrol ship",
+    bounty: "rogue patrol ship",
     craft: ["a traveler's pod"],
     delivery: [],
     lost: [],

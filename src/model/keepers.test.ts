@@ -146,10 +146,11 @@ describe("station keepers", () => {
       "I'm helping fix their docks. Slower than conquering. I prefer it.",
       "Trade, or take a job. The Blurbs insist I say please.",
     ]);
-    expect([1, 2, 3, 4].map((visits) => greetingLines(greetings, visits))).toEqual([
+    expect([1, 2, 3, 4, 5].map((visits) => greetingLines(greetings, visits))).toEqual([
       ["Welcome back, Navigator."],
       ["I'm learning to take my time with these docks."],
       ["Astra still flies with you, I see. Good."],
+      ["I built those drones to obey. Now they obey no one. I'm sorry, Navigator."],
       ["Welcome back, Navigator."],
     ]);
     expect(context).toEqual({ phantomComplete: true });
@@ -605,7 +606,7 @@ describe("a keeper's greeting at the station card", () => {
         keeper: "archie",
       });
       expect(model.dockWelcome()!.displayName).toBe("Admiral Archie");
-      expect([other, other, station, other].map((site) => dockAt(model, site))).toEqual([
+      expect([other, other, station, other, station].map((site) => dockAt(model, site))).toEqual([
         ...later,
         later[0],
       ]);

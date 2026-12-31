@@ -13,6 +13,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { bountyMember, bountyShip, bountyShipId } from "./bounty.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { type BoardContext, type JobBook, stationBoard } from "./jobs.ts";
@@ -252,9 +253,9 @@ describe("a held bounty's ship", () => {
     expect(formation(near.flight, near.job)).toEqual([]);
   });
 
-  it("still fights in Phantom, whose other drones have stood down", () => {
+  it("still fights during Phantom's truce, which holds every other drone's fire", () => {
     const { flight, job, model } = held(6);
-    expect(flight.phantom?.phase).toBe("salvaged");
+    flight.phantom!.phase = "salvaged";
     const ship = beside(model, job);
     let engaged = false;
     for (let time = 0; time < 5; time += 0.05) {
@@ -266,6 +267,29 @@ describe("a held bounty's ship", () => {
     model.dropJob();
     model.step(0.05, idle);
     expect(flight.objects.filter(({ enemy }) => enemy?.engaged)).toEqual([]);
+  });
+});
+
+describe("a saved bounty", () => {
+  it("shows the pool's current name in every place that names it", () => {
+    const { job, model } = held(6);
+    const old = "last patrol ship";
+    const document = model.saveDocument();
+    const offer = { ...job, id: "job:8", item: old } as Partial<HeldJob>;
+    delete offer.kind;
+    (document.tasks[6] as HeldJob).item = old;
+    document.jobs.boards[6] = { [job.station]: [offer as HeldJob] };
+    document.flight!.track = { id: `job:6:${job.id}`, kind: "quest" };
+    const resumed = relaunch(CONTENT, JSON.stringify(document));
+    const name = JOB_POOL[6]!.bounty;
+    const task = resumed.state.tasks[6] as HeldJob;
+    const posted = resumed.state.jobs.boards[6]![job.station]![0]!;
+    expect([task.item, posted.item]).toEqual([old, old]);
+    expect(resumed.jobText(task).title).toBe(`Destroy the ${name}`);
+    expect(resumed.jobText(posted).title).toBe(`Destroy the ${name}`);
+    const shown = JSON.stringify([resumed.map, resumed.quests, resumed.targetMarkers(GAME_AREA)]);
+    expect(shown).toContain(name);
+    expect(shown).not.toContain(old);
   });
 });
 
