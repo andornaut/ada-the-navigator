@@ -147,6 +147,8 @@ visible and preserve existing quest and job identities.
   - When the job is dropped or complete, whatever is left of the group stays as
     ordinary drones if any of it is near the view. Otherwise it leaves.
 
+- **Rematch**: fight a galaxy's captain again. See [Captain rematches](#captain-rematches).
+
 | Parameter                                | Value                    |
 | ---------------------------------------- | ------------------------ |
 | Delivery minimum distance                | 3000 world units         |
@@ -157,6 +159,36 @@ visible and preserve existing quest and job identities.
 | Search distance from the issuing station | 3000 to 7000 world units |
 | Glint range                              | 160 world units          |
 | Bounty distance from the issuing station | 3000 to 7000 world units |
+
+### Captain rematches
+
+Once Phantom's chapter is complete, the [rogue drones](rules.md#galaxy-six-phantom-the-finale) have rebuilt
+their captains, and Ada can fight each one again, as often as she likes.
+
+- Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. It
+  follows every rule of a station job: one held job per galaxy, Drop, tracking and Continue.
+- The rebuilt captain comes with the ship, hull, weapons, [escorts](ships.md#boss-escorts) and meter badge
+  of the story fight, on the difficulty in force. It is never stronger. Friends who
+  joined the story fight do not come, but [project allies](ships.md#project-ally-visits) can visit.
+- Its place, its marker and what each event keeps follow the Bounty's rules. A shield failure keeps the
+  job, and the captain waits whole again.
+- Destroying it pays the job's reward and a named boss's
+  [ordinary heavy reward](economy.md#earning-stardust). The rematch is back on the boards after that.
+- It changes nothing in the galaxy's story: no ore cache, no relay, no transmission, no holodisk, no ore field.
+- Its defeat counts as an enemy defeated and as a station job for
+  [achievements](#achievements). The captain achievements count each captain once, as before.
+- Admiral Archie has given up fighting, so Phantom has no rematch.
+
+| Galaxy    | Captain         | Ship              | Reward |
+| --------- | --------------- | ----------------- | -----: |
+| Sunflower | Captain Tally   | Hammer            |    100 |
+| Whirlpool | Captain Sounder | Manta Dreadnought |    140 |
+| Needle    | Captain Cadence | Crossbow          |    180 |
+| Andromeda | Captain Redact  | Broad Wing        |    220 |
+| Cartwheel | Captain Claim   | Outrigger Carrier |    260 |
+
+The rewards are 100 Stardust times the [job pay multiplier](#rewards). The lines are in the
+[player copy](player-copy.md#captain-rematches).
 
 ### Tow handling
 
@@ -324,14 +356,14 @@ Each galaxy's pool fills job titles with its own items.
 
 Each galaxy's Bounty has one target name:
 
-| Galaxy    | Bounty target    |
-| --------- | ---------------- |
-| Sunflower | seed raider      |
-| Whirlpool | whale chaser     |
-| Needle    | channel raider   |
-| Andromeda | mail raider      |
-| Cartwheel | ore raider       |
-| Phantom   | last patrol ship |
+| Galaxy    | Bounty target     |
+| --------- | ----------------- |
+| Sunflower | seed raider       |
+| Whirlpool | whale chaser      |
+| Needle    | channel raider    |
+| Andromeda | mail raider       |
+| Cartwheel | ore raider        |
+| Phantom   | rogue patrol ship |
 
 Job lore lines, said by Astra after a job completes, one unseen line per job:
 
@@ -372,7 +404,7 @@ job's action and target in its title.
 | Needle    | Bounty   | It circles a practice channel. Learners can't fly there now.    |
 | Andromeda | Bounty   | Couriers fly the long way around it. The mail's always late.    |
 | Cartwheel | Bounty   | It takes ore right off our haulers. The crews have had enough.  |
-| Phantom   | Bounty   | The other drones stood down. This one never got the order.      |
+| Phantom   | Bounty   | This one won't listen to the Admiral. It chases our ships.      |
 
 The compact board descriptions are “Scan nearby.”, “Tow to safety.”,
 “Look for a glint.” and “A capital ship with escorts.” for Survey, Rescue, Search and Bounty. Use the existing job-type labels.
@@ -417,6 +449,10 @@ linked details and checklist visible in their existing views.
 | `questSearchDetail`   | Find the {item} in the marked area.                  |
 | `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.        |
 | `bountyTitle`         | Destroy the {target}                                 |
+| `jobTypeRematch`      | Rematch                                              |
+| `rematchTitle`        | Beat {captain} again                                 |
+| `rematchAbout`        | {ship} has been rebuilt.                             |
+| `questRematchDetail`  | {ship} is back with its escorts. Follow the marker.  |
 | `bountyAbout`         | A capital ship with escorts.                         |
 | `questBountyDetail`   | It's a capital ship with escorts. Follow the marker. |
 
@@ -1384,7 +1420,7 @@ accepted activity keeps the amount it was offered at.
   “Clean run! Every ring on the first try.” Keep the result through Continue
   for the current attempt. A new run starts a new attempt. A missed ring
   clears the clean-run goal for this attempt and leaves completion and payout
-  available.
+  available. Every run is [timed](#ring-course-clock).
 
 | Parameter                                | Value                                                |
 | ---------------------------------------- | ---------------------------------------------------- |
@@ -1466,6 +1502,23 @@ the next galaxy is locked, and `questHomeDetail` otherwise, as in Phantom.
 | `questLampsDetail`      | Fly to each dark lamp and light it. The lost ship follows the lamps home.            |
 | `questHomeDetail`       | Astra's holodisk is safe aboard. Open Galaxies on the Map and jump to Earth.         |
 | `questHomeUnlockDetail` | Open Galaxies on the Map and jump to Earth. The next galaxy opens after your visit.  |
+
+### Ring course clock
+
+Each Thread the needle run is timed, and Ada's best time is kept.
+
+- The clock starts as Ada clears the first ring and stops as she clears the last. It shows on
+  screen for the whole run, at zero until it starts, with the best time beside it once there is one.
+- Only a cleared ring counts, so going back to a ring she took too fast costs time.
+- It counts time in play. It stands still on any page or pause, and Continue resumes it.
+- Times show in seconds with one decimal. A run that beats the best time says so in place of the ordinary
+  finish line. The first finished run sets the best time and says it plainly.
+- There is no time limit, and a slow run pays the same reward.
+- The best time belongs to the course, so it lasts as long as the galaxy's layout does: a galaxy reset or
+  Restart clears it. A dropped or unfinished run leaves it alone.
+- Elder Loom's offer and Quest Details show the best time once there is one.
+
+The lines are in the [player copy](player-copy.md#ring-course-clock).
 
 ### Opening clues
 
