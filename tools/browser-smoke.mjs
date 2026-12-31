@@ -16,6 +16,7 @@ import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
 import { asLaterFlight } from "../src/testing/arrivalGrace.ts";
 import { BASE_VIEW, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { friendStoryOver } from "../src/testing/friendStories.fixture.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
   assertStationConfirmOnTop,
@@ -3827,6 +3828,7 @@ try {
   }
   hubInput.state.unlocked = [1, 2];
   Object.assign(hubInput.state.progress[2], {
+    ...friendStoryOver(2),
     holodisk: true,
     introduced: true,
     questComplete: true,
@@ -5375,6 +5377,7 @@ try {
   const cargoSetup = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   cargoSetup.state.unlocked = [1, 2];
   Object.assign(cargoSetup.state.progress[2], {
+    ...friendStoryOver(2),
     holodisk: true,
     introduced: true,
     questComplete: true,
