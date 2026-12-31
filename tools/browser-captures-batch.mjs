@@ -8311,6 +8311,8 @@ export function batchCaptures(ctx) {
     const offered = () => {
       const model = hubModel([]);
       Object.assign(model.state.progress[2], {
+        // The carrier was beaten in the chapter, so none comes to a scene without enemies.
+        captainReleased: true,
         holodisk: true,
         questComplete: true,
         resolved: true,
@@ -8340,6 +8342,8 @@ export function batchCaptures(ctx) {
       const model = accepted();
       besideFriendCraft(model);
       calm(model, 3);
+      // Drifting debris can have pushed her off.
+      besideFriendCraft(model);
       assert.equal(model.state.progress[2].friendStory.step, 1, "Ada has reached the pilot");
       return model;
     };
@@ -8363,7 +8367,7 @@ export function batchCaptures(ctx) {
       const hub = flight.objects.find(({ id }) => id === "hub");
       beside(flight, hub, { x: -60, y: 60 });
       flight.friend.tow = { x: flight.player.x - 60, y: flight.player.y + 20 };
-      calm(model, 2);
+      calm(model, 0.05);
       assert.equal(model.contextAction, "deliver", "The hub takes the ship");
       return model;
     };
@@ -8789,7 +8793,7 @@ export function batchCaptures(ctx) {
       }
       await page.waitForTimeout(600);
       await ctx.pageShot(`${file}.png`);
-      if (name === "finished") {
+      if (name === "finished" && insets) {
         // Reed is on the lap round the course, and flies back through its rings.
         await page.waitForTimeout(6000);
         await ctx.pageShot(`${file}-lap.png`);
