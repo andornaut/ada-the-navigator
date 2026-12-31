@@ -501,13 +501,12 @@ export function keylineSilhouette(
   if (scene.textures.exists(key)) {
     return key;
   }
-  const width = Math.max(1, frame.cutWidth);
-  const height = Math.max(1, frame.cutHeight);
   const context = alphaContext();
   if (!context) {
     return undefined;
   }
   const pixels = frameAlpha(frame, context);
+  const { height, width } = pixels;
   const bounds = thresholdSilhouette(LIGHT_FIELD.ink, KEYLINE_ALPHA, pixels);
   // Its texels upload from an array, so no silhouette holds a canvas: a phone limits canvas memory.
   const row = bounds.width * 4;

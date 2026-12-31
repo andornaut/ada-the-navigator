@@ -87,3 +87,10 @@ it("reads a frame's alpha without a canvas once its texture gave up its pixels",
   const { data } = frameAlpha(frame(1, 1), undefined as unknown as CanvasRenderingContext2D);
   expect([data[3], data[7]]).toEqual([255, 255]);
 });
+
+it("reads whole rows of a frame whose strip gives it a fraction of a texel", () => {
+  const cut = { ...frame(1.5, 1.5), cutWidth: 1.5 } as unknown as Textures.Frame;
+  const pixels = frameAlpha(cut, undefined as unknown as CanvasRenderingContext2D);
+  expect(pixels).toMatchObject({ height: 1, width: 1 });
+  expect([...pixels.data]).toEqual([0, 0, 0, 255]);
+});

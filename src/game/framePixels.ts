@@ -4,25 +4,18 @@ import { type AlphaPixels, TextureAlpha } from "../art/index.ts";
 
 /** The frame's alpha, drawn on `context`, which it resizes, unless its texture kept that alone. */
 export function frameAlpha(frame: Textures.Frame, context: CanvasRenderingContext2D): AlphaPixels {
-  const width = Math.max(1, frame.cutWidth);
-  const height = Math.max(1, frame.cutHeight);
+  // A strip cut into equal frames can give one a fraction of a texel.
+  const x = Math.round(frame.cutX);
+  const y = Math.round(frame.cutY);
+  const width = Math.max(1, Math.floor(frame.cutWidth));
+  const height = Math.max(1, Math.floor(frame.cutHeight));
   const image: unknown = frame.source.image;
   if (image instanceof TextureAlpha) {
-    return image.read(frame.cutX, frame.cutY, width, height);
+    return image.read(x, y, width, height);
   }
   context.canvas.width = width;
   context.canvas.height = height;
-  context.drawImage(
-    image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    width,
-    height,
-    0,
-    0,
-    width,
-    height,
-  );
+  context.drawImage(image as CanvasImageSource, x, y, width, height, 0, 0, width, height);
   return context.getImageData(0, 0, width, height);
 }
 
