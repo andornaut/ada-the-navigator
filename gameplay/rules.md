@@ -1340,6 +1340,7 @@ copy uses:
 | Needle    | Avi (the elder)               | Elder Loom        |
 | Needle    | Avi (a young pilot)           | Reed              |
 | Andromeda | Settler (the story's settler) | Wick              |
+| Andromeda | Settler (at the Last Lamp)    | Glim              |
 | Cartwheel | Station (the hub's voice)     | Quartz            |
 | Cartwheel | Miner                         | Mica              |
 | Cartwheel | Regular visitor               | Opal, then Jasper |
@@ -1563,13 +1564,23 @@ The battle starts whenever Ada reaches the waypoint, however near she started th
 arrival calm never holds it back. Where a ship's place is blocked, its group enters at the
 nearest clear place in the battle's reach.
 
-Once the chapter is complete, Phantom's drones stand down: it places no new
-encounters, and Archie helps mend the Blurbs' docks. A held
-[Bounty](quests.md#job-types)'s ship is the exception: it and its escorts never
-got the order. Ambient drones, capitals included, still stay away. Drones in the other
-galaxies are beyond his signal and keep their last orders, so their space stays
-as dangerous as before. After the aftermath, the flagship remains at the
-waypoint as a passable hulk with its lights on. The Blurb settlements' docks show cracks from the blockades
+**Archie leaves.** The surrendered flagship stays only for the surrender and the map and docks talk. When that
+talk ends, however Ada closes it, Archie flies the flagship off screen, and it is gone from the
+game for good, with its waypoint, marker and map entry. A save that has already finished the talk
+has no flagship. Archie then helps mend the Blurbs' docks.
+
+**The drones go rogue.** Archie can no longer command his drones: his captains give their own orders, so drones
+in every galaxy, Phantom included, stay as hostile as before.
+
+- When the flagship surrenders, the drones still in the battle stop firing and fly away, so nothing
+  attacks during the talks.
+- Once the map and docks talk ends, Phantom places [ambient encounters](ships.md#ambient-admission) by the
+  same rules as before the chapter's end. Its broken blockades stay broken.
+- Archie [says so](player-copy.md#chapter-six-the-garden-party) in the map and docks talk. On Ada's next
+  flight in any galaxy, Astra [says it again](player-copy.md#rogue-drones), once per save. A save that
+  finished the chapter earlier hears her too.
+
+The Blurb settlements' docks show cracks from the blockades
 until the chapter is complete, then show mended, Archie's work. The "dark nebula"
 in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
