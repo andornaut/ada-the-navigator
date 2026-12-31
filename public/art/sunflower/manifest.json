@@ -248,6 +248,21 @@
       "project": "salvageBeacons"
     },
     {
+      "id": "friend-sunflower",
+      "path": "/art/sunflower/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 264,
+      "height": 456,
+      "displayWidth": 115.5,
+      "displayHeight": 199.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.8508771929824561
+      },
+      "facing": "fixed",
+      "story": "sunflower"
+    },
+    {
       "id": "landmark-seed-cloud-motes",
       "path": "/art/sunflower/landmarks-sheet.svg",
       "svgSheet": true,

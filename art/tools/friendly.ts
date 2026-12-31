@@ -53,6 +53,7 @@ import {
   whaleSheetFile,
 } from "./friendly-whales.ts";
 import { PROJECTS, WHIRLPOOL_PROJECTS, WHIRLPOOL_PROJECTS_FILE } from "./friendly-projects.ts";
+import { friendStoryObjects } from "./friend-stories.ts";
 import { galaxyLandmarks } from "./galaxy-landmarks.ts";
 import {
   linkData,
@@ -215,9 +216,10 @@ export function draw(object: FriendlyObject): DrawnObject {
   };
 }
 
-// The friendly objects, then each galaxy's own landmarks (art/landmarks.md).
+// The friendly objects, the friends' stories' changes (art/friend-stories.md), then each galaxy's
+// own landmarks (art/landmarks.md).
 export const drawnObjects = (): DrawnObject[] =>
-  [...friendlyObjects(), ...galaxyLandmarks()].map(draw);
+  [...friendlyObjects(), ...friendStoryObjects(), ...galaxyLandmarks()].map(draw);
 
 // ------------------------------------------------------------------ ring gates
 
