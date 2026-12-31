@@ -3,6 +3,7 @@ export {
   chipFace,
   chipGlyph,
   createMapScreen,
+  heartBadgeStyle,
   MAP_SCREEN_STYLE,
   MAP_THREAT_OUTLINE,
   mapDistance,

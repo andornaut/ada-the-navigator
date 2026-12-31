@@ -24,7 +24,7 @@ import type {
   JobTarget,
   SpaceObject,
 } from "./types.ts";
-import { type WorldContext, worldDistance, wrapPoint } from "./world/index.ts";
+import { type WorldContext, worldDistance, worldPoint, wrapPoint } from "./world/index.ts";
 
 // Station job boards (gameplay/quests.md "Station jobs"): each station's three offers, the held
 // job and how it comes along. A held job fills the galaxy's one optional task slot, which other
@@ -554,6 +554,13 @@ export function pullTow(player: Vec, tow: Vec): void {
     tow.x = player.x + ((tow.x - player.x) / length) * line;
     tow.y = player.y + ((tow.y - player.y) / length) * line;
   }
+}
+
+/** Where a towed craft trails after Ada has moved, on her side of the world's seam. */
+export function followTowLine(world: WorldContext, player: Vec, tow: Vec): Vec {
+  const next = { ...worldPoint(world, player, tow) };
+  pullTow(player, next);
+  return world.worldSide === undefined ? next : wrapPoint(world.worldSide, next);
 }
 
 /** The nearest of a rescue's safe places to a point: its issuing station or a known outpost. */

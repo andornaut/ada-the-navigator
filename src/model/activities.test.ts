@@ -19,6 +19,7 @@ import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { giveHubOreFixture } from "../testing/cartwheel.fixture.ts";
 import { exploreAround } from "../testing/explored.ts";
+import { friendStoryOver } from "../testing/friendStories.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   acceptActivity,
@@ -109,6 +110,7 @@ function atPlace(galaxy: GalaxyNumber, place: string, chapterOpen = false) {
   }
   const progress = model.state.progress[galaxy];
   Object.assign(progress, {
+    ...friendStoryOver(galaxy),
     holodisk: !chapterOpen,
     introduced: true,
     questComplete: true,

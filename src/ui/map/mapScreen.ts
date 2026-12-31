@@ -164,6 +164,7 @@ export interface MapScreenLabels {
   readonly next: string;
   readonly page: string;
   readonly questsStoryHeading?: string;
+  readonly questsFriendsHeading?: string;
   readonly questsJobsHeading?: string;
   readonly questFrom?: string;
   readonly questTo?: string;
@@ -215,6 +216,7 @@ export function mapScreenLabels(strings: Labels): MapScreenLabels {
         "questOutcome",
         "questReward",
         "questTo",
+        "questsFriendsHeading",
         "questsJobsHeading",
         "questsStoryHeading",
         "repeatable",
@@ -442,6 +444,41 @@ ${selector}{
 }`;
 }
 
+/** The heart of a friend waiting with a story, in the repeat badge's corner. */
+export function heartBadgeStyle(selector: string) {
+  const { offset, size } = MAP_SYMBOL.repeat;
+  return `
+${selector}{
+  position:absolute;
+  left:calc(50% + ${units(offset.x - size / 2)});
+  top:calc(50% + ${units(offset.y - size / 2)});
+  width:${units(size)};
+  height:${units(size)};
+  z-index:1;
+  border-radius:50%;
+  background:${COLOURS.ink};
+  box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.repeat.rim)} ${COLOURS.supporting};
+  pointer-events:none
+}
+${selector}::before{
+  content:"";
+  position:absolute;
+  inset:${units(2 * MAP_SYMBOL.repeat.rim)};
+  background:${TASK_COLORS.story};
+  -webkit-mask:url('${uiIconUrl("icon-heart")}') center / 100% 100% no-repeat;
+  mask:url('${uiIconUrl("icon-heart")}') center / 100% 100% no-repeat
+}
+@media (forced-colors:active){
+  ${selector}{
+    forced-color-adjust:none;
+    background:ButtonText
+  }
+  ${selector}::before{
+    background:ButtonFace
+  }
+}`;
+}
+
 // The map tools' press area reaches from each disc to its 48 target (HUD_BUTTON).
 const HUD_TOOL_REACH = (HUD_BUTTON.target - HUD_BUTTON.disc) / 2;
 // Kit's integer action-group ports use half units to keep the 7.5 reach whole.
@@ -540,8 +577,9 @@ export const MAP_SCREEN_STYLE = `
   content:none
 }
 ${chipBadgeStyle(".ada-controls .ada-map-screen .ada-map-repeat")}
+${heartBadgeStyle(".ada-controls .ada-map-screen .ada-map-friend")}
 /* The place panel's chip names the place; its badges stay on the map. */
-.ada-controls .ada-map-row .ada-map-repeat{
+.ada-controls .ada-map-row :is(.ada-map-repeat,.ada-map-friend){
   display:none
 }
 /* Landmarks draw under their peers. Selection raises one chip inside the places layer. */
@@ -1055,6 +1093,7 @@ function dressChip(chip: HTMLElement, place: MapPlace): string | null {
   }
   // An offering place keeps the repeat badge while its activity is offered or active.
   dressChipBadge("ada-map-repeat", place.repeatable === true, chip);
+  dressChipBadge("ada-map-friend", place.friend === true, chip);
   return glyph;
 }
 

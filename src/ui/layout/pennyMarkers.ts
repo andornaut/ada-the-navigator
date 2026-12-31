@@ -53,11 +53,12 @@ export function badgeExtent(bearing: number): {
 
 /** The chip badges a target badge carries (art/space-palette.md "Chip badges on edge markers"). */
 export interface ChipBadges {
+  readonly friend?: boolean;
   readonly repeat?: boolean;
 }
 
 /**
- * A badge's drawn extent includes the repeat badge in the upper-left corner when present.
+ * A badge's drawn extent includes the repeat badge or the heart in the upper-left corner when present.
  */
 export function chipBadgeExtent(
   badges: ChipBadges,
@@ -68,7 +69,7 @@ export function chipBadgeExtent(
   let right = base.offset.x + base.width / 2;
   let top = base.offset.y - base.height / 2;
   let bottom = base.offset.y + base.height / 2;
-  if (badges.repeat) {
+  if (badges.friend || badges.repeat) {
     const { offset, size } = MAP_SYMBOL.repeat;
     left = Math.min(left, offset.x - size / 2);
     right = Math.max(right, offset.x + size / 2);

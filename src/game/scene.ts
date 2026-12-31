@@ -440,6 +440,7 @@ export class GameScene extends Scene {
   strandedCraft = new Map<GalaxyNumber, ReadonlyMap<string, StrandedCraftArt<Asset>>>();
   towInk!: GameObjects.Graphics;
   towSprite!: GameObjects.Image;
+  friendTowSprite!: GameObjects.Image;
   // The guided calf's heading, kept while it rests.
   calfHeading = 0;
   // Cartwheel's claim jumpers; a claim archetype without loaded art draws the coral family's.
@@ -1536,6 +1537,7 @@ export class GameScene extends Scene {
     this.indicatorInk.clear();
     this.towInk.clear();
     this.towSprite.setVisible(false);
+    this.friendTowSprite.setVisible(false);
     this.keyed = [];
     for (const sprite of [
       ...this.enemySprites.values(),

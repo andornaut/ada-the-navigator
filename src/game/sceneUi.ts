@@ -55,6 +55,7 @@ import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
+import { isFriendContext } from "../data/friendStories/index.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import type { LabelKey, Labels } from "../data/labels.ts";
 import { friendSpeaker, PROJECT_FRIENDS } from "../data/projectAllies.ts";
@@ -255,6 +256,7 @@ export function buildScene(scene: UiContext): void {
   scene.ship = scene.add.image(0, 0, "ship").setDepth(10);
   scene.towInk = scene.add.graphics().setDepth(TOW_LINE_DEPTH);
   scene.towSprite = scene.add.image(0, 0, "ship").setVisible(false);
+  scene.friendTowSprite = scene.add.image(0, 0, "ship").setVisible(false);
   const manifest = scene.cache.json.get("art-manifest") as CoreManifest<Asset> | undefined;
   // Sunflower's outposts come from Sunflower's manifest, loaded with the boot set.
   const sunflower = readGalaxyManifest<Asset>(scene.cache.json.get(galaxyManifestKey(1)));
@@ -1488,11 +1490,14 @@ export function aboardResource(scene: UiContext) {
     return null;
   }
   const kind = scene.model.carrying || scene.model.towing ? "job" : "story";
-  const quest = scene.model.map?.quests.find((entry) => entry.kind === kind);
-  if (!quest || (quest.kind !== "job" && quest.kind !== "story")) {
+  const questId = scene.model.aboardQuestId;
+  const quest =
+    questId && isFriendContext(questId)
+      ? scene.model.quests.find(({ id }) => id === questId)?.line
+      : scene.model.map?.quests.find((entry) => entry.kind === kind);
+  if (!quest || !("text" in quest)) {
     return null;
   }
-  const questId = scene.model.aboardQuestId;
   return {
     kind: aboard.kind,
     ...(questId ? { questId } : {}),

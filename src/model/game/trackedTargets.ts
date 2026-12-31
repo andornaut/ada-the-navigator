@@ -3,6 +3,7 @@
  * Ada, as a place, a revealed place or a waypoint, read from GameModel through a context.
  */
 import { CAST } from "../../data/cast.ts";
+import { friendQuestId } from "../../data/friendStories/index.ts";
 import type { JobType } from "../../data/jobs.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
@@ -13,6 +14,7 @@ import {
   cartwheelApproachWaypoint,
 } from "../cartwheel/approach/index.ts";
 import { chartsQuestId } from "../chartSales.ts";
+import type { FriendTarget } from "../friendStories/index.ts";
 import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
 import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
@@ -50,6 +52,8 @@ export interface TrackedTargetContext {
   /** The selected galaxy's progress. */
   readonly current: () => GalaxyProgress;
   readonly destinationLabel: (id: string) => string;
+  /** Where the accepted friend's story sends Ada. */
+  readonly friendTarget: (flight: FlightState) => FriendTarget | undefined;
   readonly label: (key: LabelKey) => string;
   readonly manualTrack: (
     flight: FlightState,
@@ -84,6 +88,15 @@ export function trackedMarkers(
   }
   if (quest.story) {
     const target = storyTrackTarget(model, f, known, storyTargets, needle, () => revealed);
+    return target ? [{ ...target, category: "story", questId: quest.id }] : [];
+  }
+  if (quest.id === friendQuestId(f.galaxy)) {
+    const friend = model.friendTarget(f);
+    const target =
+      friend &&
+      (friend.label === undefined
+        ? trackedPlace(model, f, known, () => revealed, friend.id)
+        : trackedWaypoint(friend.id, friend, "destination", friend.label));
     return target ? [{ ...target, category: "story", questId: quest.id }] : [];
   }
   const target = taskTrackTarget(model, f, quest.id, known, job, revealed);

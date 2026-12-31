@@ -343,6 +343,7 @@ export interface FlightState {
   levels: UpgradeLevels;
   /** Shots left per upgrade weapon, mirrored from the economy; granted weapons keep their own. */
   ammo: AmmoCounts;
+  friend?: FriendFlight;
   /** The towed craft's position while a rescue job's tow line is attached. */
   tow?: Vec;
   /** Guide a calf's calf in this flight, once placed at its start (model/calf.ts). */
@@ -383,6 +384,8 @@ export interface MinedOreField {
 }
 
 export interface GalaxyProgress {
+  /** The friend's story here, absent until Ada accepts it. */
+  friendStory?: FriendProgress;
   /** Cartwheel's ore fields with mined rocks that have yet to return. */
   minedOre?: MinedOreField[];
   /** The spare-parts approach still guides Ada to the Growers before the Workshop. */
@@ -476,6 +479,20 @@ export interface GalaxyProgress {
   replayScene?: StorySceneId;
   /** Guides of the calf accepted so far, which seed the next calf's start; absent before one. */
   guides?: number;
+}
+/** A friend's story Ada has accepted (gameplay/quests.md "Friends' stories"). */
+export interface FriendProgress {
+  /** Where the story sends Ada, drawn as she accepts. */
+  readonly place: Vec;
+  /** Finished steps; all of them, and the story is over. */
+  step: number;
+}
+/** A friend's story in one flight, whose step starts over when the flight ends. */
+export interface FriendFlight {
+  /** The step's drones have been placed. */
+  pack?: true;
+  /** The towed craft's position while the tow line is attached. */
+  tow?: Vec;
 }
 /** A job's fixed place: a station, outpost or landmark by id, or a spot ("" id). */
 export interface JobTarget extends Vec {

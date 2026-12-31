@@ -36,6 +36,7 @@ import { readViewUnit, viewEpoch } from "./layoutDom/index.ts";
 import {
   chipBadgeStyle,
   chipGlyph,
+  heartBadgeStyle,
   MAP_COLORS,
   MAP_MINED_OUT_FACE,
   MAP_SYMBOL,
@@ -108,6 +109,7 @@ button.ada-penny-marker{appearance:none;padding:0;overflow:visible;pointer-event
 top:${units(RADIUS - PENNY_MARKER.pointer.apex)};width:${units(2 * PENNY_MARKER.pointer.apex)};
 height:${units(2 * PENNY_MARKER.pointer.apex)};overflow:visible;pointer-events:none}
 ${chipBadgeStyle(".ada-penny-marker>.ada-penny-repeat")}
+${heartBadgeStyle(".ada-penny-marker>.ada-penny-friend")}
 /* The pointer outside the disc's rim draws again over the chip badges, so it stays whole. */
 .ada-penny-pointer{z-index:2;
 -webkit-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)});
@@ -240,8 +242,9 @@ export function pennyMarkerInkExtent(marker: PennyMarker, bearing = 0) {
   return chipBadgeExtent(chipBadges(marker), bearing);
 }
 /** The chip badges a target badge carries: none on a threat disc. */
-function chipBadges(marker: PennyMarker): { repeat: boolean } {
-  return { repeat: !threatDisc(marker) && marker.repeat === true };
+function chipBadges(marker: PennyMarker): { friend: boolean; repeat: boolean } {
+  const chip = !threatDisc(marker);
+  return { friend: chip && marker.friend === true, repeat: chip && marker.repeat === true };
 }
 type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen" | "trackedLabel">;
 
@@ -535,7 +538,12 @@ export function createPennyMarkerLayer(
         }
         const badge = badges.get(node);
         if (badge) {
-          writeHidden(!chipBadges(marker).repeat, badge);
+          const { friend, repeat } = chipBadges(marker);
+          writeHidden(!friend && !repeat, badge);
+          const name = friend ? "ada-penny-friend" : "ada-penny-repeat";
+          if (badge.className !== name) {
+            badge.className = name;
+          }
         }
         if (marker.identified) {
           writeData("target", marker.id, node);

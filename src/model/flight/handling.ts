@@ -45,8 +45,8 @@ export function towing<
     maxSpeed: number;
     turnSeconds: number;
   },
->(flight: Pick<FlightState, "tow">, physics: T): T {
-  if (!flight.tow) {
+>(flight: Pick<FlightState, "friend" | "tow">, physics: T): T {
+  if (!flight.tow && !flight.friend?.tow) {
     return physics;
   }
   const { responseScale, topSpeedScale, turnScale } = JOB_TUNING.tow;

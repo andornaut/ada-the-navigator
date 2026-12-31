@@ -7,6 +7,7 @@ import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { friendStoryOver } from "../testing/friendStories.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import {
   besideSunflowerPlace,
@@ -27,6 +28,8 @@ function sunflower(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.startGalaxy(1);
   model.state.dialogue = null;
+  // Clover's own story, whose offer comes ahead of the growers' supply run, is over.
+  Object.assign(model.state.progress[1], friendStoryOver(1));
   return model;
 }
 

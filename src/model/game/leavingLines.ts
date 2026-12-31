@@ -2,6 +2,7 @@ import type { ConversationLine } from "../../data/conversations.ts";
 import { LEAVING_LINES, LEAVING_STORY_LINES, LEAVING_TUNING } from "../../data/leavingLines.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
+import { finishedFriendStory } from "../friendStories/index.ts";
 import { talkedWithMarlo } from "../progress.ts";
 import { taskQuestId } from "../questDetails.ts";
 import { dueCaptain } from "../requiredCaptains.ts";
@@ -15,6 +16,7 @@ interface VisitFacts {
   readonly begun: boolean;
   readonly deposited: number;
   readonly donated: number;
+  readonly friendDone: boolean;
   readonly stage: number;
   readonly task: OptionalTask | undefined;
 }
@@ -66,6 +68,7 @@ function visitFacts(galaxy: GalaxyNumber, state: VisitState): VisitFacts {
     begun: begun(galaxy, progress),
     deposited: progress.deposited,
     donated: Object.values(progress.donated).reduce((sum, amount) => sum + amount, 0),
+    friendDone: finishedFriendStory(galaxy, progress) !== undefined,
     stage: progress.stage,
     task: state.tasks[galaxy],
   };
@@ -125,7 +128,12 @@ export function leavingLines(
 ): readonly LeavingLine[] {
   const { oreGoals, state, storyStep, taskTitle } = context;
   const now = visitFacts(galaxy, state);
-  const lines: (LeavingLine | undefined)[] = [];
+  const friend = finishedFriendStory(galaxy, state.progress[galaxy]);
+  const lines: (LeavingLine | undefined)[] = [
+    friend && !before.friendDone
+      ? { category: "story", line: friend.leaving, relevant: () => true }
+      : undefined,
+  ];
 
   const own = storyLine(
     galaxy,
