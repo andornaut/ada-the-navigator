@@ -1834,7 +1834,6 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     (p.conversations !== undefined && !conversationReads(p.conversations)) ||
     (p.archieGreetings !== undefined &&
       (id !== 6 || !Number.isSafeInteger(p.archieGreetings) || Number(p.archieGreetings) < 1)) ||
-    p.lastCompletedStationJob === "rematch" ||
     (p.lastCompletedStationJob !== undefined &&
       !STATION_JOB_TYPES.includes(
         p.lastCompletedStationJob as (typeof STATION_JOB_TYPES)[number],

@@ -16,8 +16,9 @@ import { bountyMember, bountyShip } from "./bounty.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { dockedJobRows } from "./game/jobBoard.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
-import type { FlightState, GalaxyProgress, HeldJob, SpaceObject } from "./types.ts";
+import type { FlightState, GalaxyProgress, HeldJob, JobOffer, SpaceObject } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -141,6 +142,38 @@ describe("a rematch's offer", () => {
   });
 });
 
+it("a rematch beyond the pane's rows takes the last ordinary offer's row", () => {
+  const offer = (id: string, type: JobOffer["type"] = "survey", station = "here"): JobOffer => ({
+    id,
+    item: "",
+    reward: 100,
+    rewardIsFinal: true,
+    station,
+    target: { id: "", x: 0, y: 0 },
+    type,
+  });
+  const lead = offer("lead:poi:2:0,0:0", "rescue");
+  const board = [offer("a"), offer("b"), offer("c"), offer("captain", "rematch"), lead];
+  const shown = (held?: JobOffer) =>
+    dockedJobRows(
+      {
+        activity: { held: false, id: "contract", reward: 50 },
+        busy: held !== undefined,
+        galaxy: 2,
+        held,
+        jobText: () => ({ detail: "", title: "" }),
+        label: (key) => key,
+      },
+      board,
+    )
+      .slice(0, JOB_TUNING.paneRows)
+      .map(({ id }) => id);
+  expect(shown()).toEqual(["contract", lead.id, "a", "captain"]);
+  expect(shown(board[3])).toEqual(["contract", lead.id, "a", "captain"]);
+  expect(shown(board[2])).toEqual(["contract", lead.id, "captain", "c"]);
+  expect(shown(offer("far", "survey", "there"))).toEqual(["far", "contract", lead.id, "captain"]);
+});
+
 describe("a held rematch", () => {
   it.each(GALAXIES)(
     "brings galaxy %i's captain back whole, saves mid-fight, pays and can be taken again",
@@ -172,6 +205,7 @@ describe("a held rematch", () => {
       const places = objects.filter(({ kind }) => kind === "destination").length;
       beatBossFixture(CONTENT, rematch.id, model);
       expect(model.state.tasks[galaxy]).toBeUndefined();
+      expect(progress[galaxy].lastCompletedStationJob).toBe("rematch");
       expect(economy.stardust).toBeGreaterThanOrEqual(stardust + PAY[galaxy]);
       expect(model.state.achievements.defeats).toBe(defeats + 1);
       expect(model.state.achievements.jobs).toBe(jobs + 1);
@@ -180,7 +214,6 @@ describe("a held rematch", () => {
         "claim",
         "holodisk",
         "known",
-        "lastCompletedStationJob",
         "redact",
         "sounder",
         "stage",

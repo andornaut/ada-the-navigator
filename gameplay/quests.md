@@ -165,7 +165,8 @@ visible and preserve existing quest and job identities.
 Once Phantom's chapter is complete, the [rogue drones](rules.md#galaxy-six-phantom-the-finale) have rebuilt
 their captains, and Ada can fight each one again, as often as she likes.
 
-- Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. It
+- Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. When
+  the board's rows are full, the rematch takes the last ordinary offer's row, so it always shows. It has the Bounty's icon. It
   follows every rule of a station job: one held job per galaxy, Drop, tracking and Continue.
 - The rebuilt captain comes with the ship, hull, weapons, [escorts](ships.md#boss-escorts) and meter badge
   of the story fight, on the difficulty in force. It is never stronger. Friends who
@@ -451,8 +452,8 @@ linked details and checklist visible in their existing views.
 | `bountyTitle`         | Destroy the {target}                                 |
 | `jobTypeRematch`      | Rematch                                              |
 | `rematchTitle`        | Beat {captain} again                                 |
-| `rematchAbout`        | {ship} has been rebuilt.                             |
-| `questRematchDetail`  | {ship} is back with its escorts. Follow the marker.  |
+| `rematchAbout`        | {captain} has a new ship.                            |
+| `questRematchDetail`  | {captain} is back with escorts. Follow the marker.   |
 | `bountyAbout`         | A capital ship with escorts.                         |
 | `questBountyDetail`   | It's a capital ship with escorts. Follow the marker. |
 

@@ -10,13 +10,14 @@ export function projectJobText(
   poiName: (id: string) => string | undefined,
   job: Readonly<Pick<JobOffer, "item" | "target" | "type">>,
 ): { readonly detail: string; readonly title: string } {
+  const captain = job.type === "rematch" ? (rematchOf(job.item)?.captain ?? "") : "";
   const titles: Record<JobType, string> = {
     bounty: fill(label("bountyTitle"), { target: job.item }),
     delivery: fill(label("deliveryTitle"), {
       item: job.item,
       place: placeLabel(job.target.id),
     }),
-    rematch: fill(label("rematchTitle"), { captain: rematchOf(job.item)?.captain ?? "" }),
+    rematch: fill(label("rematchTitle"), { captain }),
     rescue: fill(label("rescueTitle"), { craft: job.item }),
     search: fill(label("searchTitle"), { item: job.item }),
     survey: fill(label("surveyTitle"), {
@@ -24,7 +25,7 @@ export function projectJobText(
     }),
   };
   return {
-    detail: fill(label(`${job.type}About`), { ship: job.item }),
+    detail: fill(label(`${job.type}About`), { captain }),
     title: titles[job.type],
   };
 }

@@ -5,7 +5,7 @@
     "rescue": "A crew's stuck away from the dock. The workshop can look at the ship once someone brings it in.",
     "search": "The crew that lost this sent a note around the outposts. Maybe a fresh pair of eyes will help.",
     "bounty": "A drone ship keeps stopping our seed barges. Can you help?",
-    "rematch": "The drones built Hammer again. Are you up for another go?"
+    "rematch": "Captain Tally is back with a new ship. Are you up for another go?"
   },
   "2": {
     "survey": "Haulers disagree about this spot. A fresh chart would help.",
@@ -13,7 +13,7 @@
     "rescue": "A pilot's ship stopped. We've got a berth for them here.",
     "search": "A crew came in short one item. They checked the hold twice before asking us to put this up.",
     "bounty": "It takes ore right off our haulers. The crews have had enough.",
-    "rematch": "The drones built Outrigger Carrier again. Are you up for another go?"
+    "rematch": "Captain Claim is back with a new ship. Are you up for another go?"
   },
   "3": {
     "survey": "Pilots only know this spot from afar. Can you chart it?",
@@ -21,7 +21,7 @@
     "rescue": "A pilot called for a tow. Good call, with these currents.",
     "search": "A rider lost something on the way in. They marked the area.",
     "bounty": "It follows the whales around. They've gone quiet out here.",
-    "rematch": "The drones built Manta Dreadnought again. Are you up for another go?"
+    "rematch": "Captain Sounder is back with a new ship. Are you up for another go?"
   },
   "4": {
     "survey": "An instructor needs a better chart to teach this route.",
@@ -29,7 +29,7 @@
     "rescue": "A pilot called before taking a risk. Can you tow them in?",
     "search": "A pilot retraced their route with an instructor. Try this area.",
     "bounty": "It circles a practice channel. Learners can't fly there now.",
-    "rematch": "The drones built Crossbow again. Are you up for another go?"
+    "rematch": "Captain Cadence is back with a new ship. Are you up for another go?"
   },
   "5": {
     "survey": "The couriers have notes on either side of this spot. One good look could help them join up their charts.",
@@ -37,7 +37,7 @@
     "rescue": "A courier passed along a call for help. The pilot still needs a ship that can tow them in.",
     "search": "A courier left a note. It narrows down where to look.",
     "bounty": "Couriers fly the long way around it. The mail's always late.",
-    "rematch": "The drones built Broad Wing again. Are you up for another go?"
+    "rematch": "Captain Redact is back with a new ship. Are you up for another go?"
   },
   "6": {
     "survey": "Two settlements charted from both sides. The middle is blank.",

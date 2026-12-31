@@ -253,6 +253,10 @@ export const STATION_KEEPER_COPY = {
       "We heard your delivery made it through.",
       "The crew at the other end sends their thanks.",
     ],
+    rematch: [
+      "That captain won't be bothering anyone for a while.",
+      "The whole station heard about your fight with that captain.",
+    ],
     rescue: [
       "Word got back that you brought a stranded crew to safety.",
       "The rescue crews were glad to hear you got there in time.",

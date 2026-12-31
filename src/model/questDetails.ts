@@ -5,6 +5,7 @@ import { huntsShip, type JobType } from "../data/jobs.ts";
 import type { LabelKey } from "../data/labels.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
+import { rematchOf } from "../data/rematches.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { questItemPlace } from "./indicators.ts";
@@ -317,12 +318,12 @@ export function questDetails(
           : undefined;
       const template = context.label(key);
       const values = {
+        captain: task.type === "rematch" ? (rematchOf(task.item)?.captain ?? "") : "",
         craft: task.item.replace(/^(?:a|an)\s+/iu, ""),
         item: task.item,
         landmark: landmark ?? context.label("questExplore"),
         // The same name as the title; only the endpoint lines withhold unmapped places.
         place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
-        ship: task.item,
       };
       const description =
         task.type === "survey" || huntsShip(task.type)
