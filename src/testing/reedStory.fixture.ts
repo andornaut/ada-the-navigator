@@ -100,7 +100,7 @@ export function leadToTalk(model: GameModel): void {
   leadReed(model, () => story.step > 0 || model.state.flight!.friend?.count === 2);
   const { x, y } = story.place;
   const ring = bobbinOf(model).gates[1]!.point;
-  const beside = add(ring, scale(0.6, subtract({ x, y }, ring)));
+  const beside = add(ring, scale(0.8, subtract({ x, y }, ring)));
   waitFor(model, () => distance(model.state.flight!.friend!.follower!, beside) < 100, 5);
   calmStep(model, beside);
   waitFor(model, () => story.step > 0);
