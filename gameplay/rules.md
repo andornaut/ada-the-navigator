@@ -1111,8 +1111,7 @@ and shows the recovered hull on re-entry.
 [Redact's exchange](player-copy.md#captain-redact-and-broad-wing) covers the
 approach and resolution.
 
-Destroy Broad Wing's hull to open Talk with the lost ship's pilot, reveal one "Hidden
-relay" waypoint on the local map and add one matching flight log entry. The
+Destroy Broad Wing's hull to open Talk with the lost ship's pilot, and reveal one "Hidden relay" waypoint on the local map. The
 relay is a navigation marker. The [ordinary heavy reward](economy.md#earning-stardust) and
 relay discovery each occur once. Continue preserves encounter and damage
 state. Returning to Andromeda preserves the encounter's progress and the
@@ -1748,8 +1747,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   The local map's header shows the galaxy name with its landmark pips and
   "{percent}% mapped" below them, then a "Galaxies" button.
   Quests opens an icon-and-summary list of all accepted story quests, station
-  jobs and activities, grouped as "Story quests" and "Station jobs". When the
-  flight log has entries, the main Quests list offers "Flight log". Back returns
+  jobs and activities, grouped as "Story quests" and "Station jobs". Back returns
   to the list. A quest row opens one full-page detail with its complete
   approved description, actual next step,
   known From/To locations, the canonical final payout derived once from the

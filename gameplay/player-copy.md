@@ -706,18 +706,14 @@ Objectives, in order:
 ### Captain Cadence and Crossbow
 
 These [Needle boss cues](quests.md#captain-cadence) appear in the small
-conversation box. The flight log uses the attribution appropriate to the
-current memory progress.
+conversation box. Astra's transmission line uses the attribution appropriate to the current memory progress.
 
 - Approach, Captain Cadence: "Hold at the channel mouth. Fire when they come
   through."
 - Wave launch, Captain Cadence: "Escorts, launch! Fire on my count!"
-- Resolved, Astra: "Crossbow's gone, and there's my disk!" Then: "I picked up a transmission. I've saved it to our flight
-  log."
-- Flight log before the third holodisk memory: "Orders from fleet command:
-  Hold the exits. Recover every disk."
-- Flight log after the third holodisk memory: "Admiral Archie's orders: Hold
-  the exits. Recover every disk."
+- Resolved, Astra: "Crossbow's gone, and there's my disk!" Then one of the two lines below.
+- Transmission before the third holodisk memory, Astra: "I picked up a transmission. Orders from fleet command. Hold the exits. Recover every disk."
+- Transmission after the third holodisk memory, Astra: "I picked up a transmission. Admiral Archie's orders. Hold the exits. Recover every disk."
 
 ## Chapter four: the beacon
 
@@ -925,7 +921,7 @@ it leaves current-objective guidance available on a later marked approach.
 ### Captain Redact and Broad Wing
 
 These [Andromeda boss cues](rules.md#captain-redact) appear in the small
-conversation box. The relay entry and local map label are both "Hidden relay".
+conversation box. The local map label is "Hidden relay".
 
 - Approach, Captain Redact: "No one finds the way home from here. All patrols, keep that beacon
   dark."
@@ -2707,8 +2703,7 @@ or replay rewards.
   Existing icons and detail return paths remain.
 - Pause: Pause (button label), Paused, Cheats, Map, Quests / Jobs, Ship, Achievements,
   Settings, Back to title, Resume. Pause is used only during active pausable gameplay.
-- Quests: Flight log (button and page title when entries exist), Back to return
-  to the main Quests list.
+- Quests: Back to return to the main Quests list.
 - Menu (three-line entry): Achievements, Cheats, Settings and Close, with Back
   to title above Close outside Start. The separate Start button Exit shows
   where it closes the installed app.
@@ -2828,7 +2823,6 @@ kilometer scale unchanged.
 | `untrack`                | Untrack                                   | Tracking button when the target is tracked                                                   |
 | `goHome`                 | Go home                                   | Accessible name of Use when it offers [Go home](rules.md#go-home)                            |
 | `objectives`             | Objectives                                | Accessible name of the objective list in Quest details                                       |
-| `flightLog`              | Flight log                                | Quests button, page title and accessible name of the scrolling log                           |
 | `exchangeAmountOre`      | Spend {cost} Stardust to get {amount} ore | Accessible name and tooltip of a Buy ore amount                                              |
 | `exchangeAmountStardust` | Spend {cost} ore to get {amount} Stardust | Accessible name and tooltip of a Buy Stardust amount                                         |
 
