@@ -65,19 +65,30 @@ export function acceptAdmiralsBall(model: GameModel): void {
 
 /** Flies over the search area until the ball glints beside Ada. */
 export function besideBall(model: GameModel): void {
+  const flight = model.state.flight!;
   const { x, y } = model.state.progress[6].friendStory!.place;
   for (let across = -900; across <= 900; across += 150) {
     for (let down = -900; down <= 900; down += 150) {
-      flyTo(model, { x: x + across, y: y + down });
-      if (model.friendGlint) {
+      flight.player = { x: x + across, y: y + down };
+      const glint = model.friendGlint;
+      if (glint) {
+        // Near enough to see it glint, and too far to pick it up.
+        flyTo(model, { x: glint.x + 20, y: glint.y - 90 });
         return;
       }
+      flyTo(model, flight.player);
     }
   }
   throw new Error("The search area holds no ball");
 }
 
-/** Flies onto the ball that glints beside Ada. */
+/** Flies onto the ball that glints beside Ada, with no asteroid over it to push her off. */
 export function takeBall(model: GameModel): void {
-  flyTo(model, model.friendGlint!);
+  const flight = model.state.flight!;
+  const glint = model.friendGlint!;
+  flight.objects = flight.objects.filter(
+    ({ kind, x, y }) =>
+      !["debris", "rock"].includes(kind) || Math.hypot(x - glint.x, y - glint.y) > 300,
+  );
+  flyTo(model, glint);
 }

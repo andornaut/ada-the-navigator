@@ -3,7 +3,13 @@ import { CONTENT } from "../../data/content.ts";
 import { friendQuestId } from "../../data/friendStories/index.ts";
 import type { Vec } from "../../data/types.ts";
 import { add, distance, magnitude, scale, subtract } from "../../lib/index.ts";
-import { type FlightState, flyAlong, type FlyingShip, reedFacing } from "../../model/index.ts";
+import {
+  type FlightState,
+  flyAlong,
+  type FlyingShip,
+  friendPointId,
+  reedFacing,
+} from "../../model/index.ts";
 import {
   type NeedleCourse,
   needleCourses,
@@ -143,6 +149,14 @@ function reedNow(
   return reed.ship;
 }
 
+/** The marker that stands on Reed: the Bobbin's while they wait at its flag, then their own. */
+function markerOn({ path }: NeedleCourse, reed: Vec, step: number): string | null {
+  if (step === 0) {
+    return distance(reed, path[0]!) < LAP.reach ? "needleBobbin" : null;
+  }
+  return step < LAP.fromStep ? friendPointId(4) : null;
+}
+
 /** Reed's glider, and once the story is over the ribbons on the Bobbin's rings. */
 export const drawNeedleStory: DrawFriendStory = (scene, { finished, flight, place, step }) => {
   const course = needleCourses(flight)?.bobbin;
@@ -192,7 +206,8 @@ export const drawNeedleStory: DrawFriendStory = (scene, { finished, flight, plac
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
     .setDepth(depth);
-  keylineSprite(scene, "storyCraft", key, sprite, ring ? undefined : depth - 2e-6, null);
+  const marker = markerOn(course, reed, step);
+  keylineSprite(scene, "storyCraft", key, sprite, ring ? undefined : depth - 2e-6, marker);
   const thrust = Math.min(1, magnitude(reed.velocity) / CONTENT.tuning.physics.maxSpeed);
   drawCraftJets(scene, "storyCraft", key, point, depth, enemyJetTriangles(art, frame, thrust));
 };

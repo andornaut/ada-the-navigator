@@ -2,10 +2,10 @@ import { enemyJetTriangles, partKey, playDepth, selectEnemyFrame } from "../../a
 import { friendQuestId } from "../../data/friendStories/index.ts";
 import { STORY_DRAWN_HALF } from "../../data/storyShips.ts";
 import type { Vec } from "../../data/types.ts";
-import { GLIM_MOORED, glimHome, glimShip, shipInView } from "../../model/index.ts";
+import { friendPointId, GLIM_MOORED, glimHome, glimShip, shipInView } from "../../model/index.ts";
 import { flightWorldContext, worldPoint } from "../../model/world/index.ts";
 import type { GameScene } from "../scene.ts";
-import { drawCraftJets, keylineSprite } from "../sceneHud.ts";
+import { drawCraftJets, keylineReach, keylineSprite, recordPoiSpriteTop } from "../sceneHud.ts";
 import { objectSprite } from "../sceneSprites.ts";
 import { drawFriendSprite, type DrawFriendStory } from "./sprites.ts";
 
@@ -47,7 +47,10 @@ export const drawAndromedaStory: DrawFriendStory = (scene, { finished, flight, p
   const near = (at: Vec) => worldPoint(world, flight.player, at);
   const lamp = near(place);
   if (shipInView(flight.player, LAMP_REACH, lamp)) {
-    drawFriendSprite(scene, "last-lamp", "friend-last-lamp", lamp);
+    const sprite = drawFriendSprite(scene, "last-lamp", "friend-last-lamp", lamp);
+    if (sprite) {
+      recordPoiSpriteTop(scene, friendPointId(5), sprite, keylineReach(scene, "outpost"));
+    }
   }
   if (finished) {
     const home = glimHome(flight, scene.model.state.progress[5]);
