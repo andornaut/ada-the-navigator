@@ -120,26 +120,27 @@ it("needs one missile for all three defeats", () => {
   expect(earned(model, "threeForOne")).toBe(false);
 });
 
-it("earns Quick Work on the tenth defeat within ten seconds of flight time", () => {
+it("earns Quick Work on the eighth defeat within ten seconds of flight time", () => {
   const flight = createUnpopulatedFlight(CONTENT, 1, 123);
   const defeatsAt = (time: number, count: number) => {
     flight.time = time;
     return quickDefeats(flight, count);
   };
   expect(defeatsAt(1, 1)).toBe(false);
-  expect(defeatsAt(5, 8)).toBe(false);
-  // The first defeat is more than ten seconds old, so these are nine and then ten.
+  expect(defeatsAt(5, 6)).toBe(false);
+  // The first defeat is more than ten seconds old, so these are seven and then eight.
   expect(defeatsAt(11.1, 1)).toBe(false);
   expect(defeatsAt(15, 1)).toBe(true);
 });
 
 it("counts the flight's defeats toward Quick Work across Continue", () => {
+  // A save from before the goal was lowered holds up to nine.
   const model = flying();
   model.state.flight!.time = 20;
   model.state.flight!.recentDefeats = Array.from({ length: 9 }, () => 15);
   const continued = relaunch(CONTENT, model.save());
   endArrivalGrace(continued.state.flight!);
-  const ship = place(continued, "swarm", "tenth", { x: 200, y: 0 });
+  const ship = place(continued, "swarm", "last", { x: 200, y: 0 });
   shoot(continued, ship, { damage: 99 });
   expect(earned(continued, "quickWork")).toBe(true);
 });
