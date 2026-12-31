@@ -8,6 +8,7 @@ import {
   completeCartwheelHubIntroductionFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
 import { topicConversationVisits } from "../testing/topicConversations.ts";
@@ -220,7 +221,11 @@ it("keeps a finished Talk and its checkmarks at its station until the quest is h
   expect(model.stationTalk).toBeNull();
   expect(model.useTarget?.action).not.toBe("talk");
   // Quartz's kept welcome shows again once the hub wants no more ore.
-  Object.assign(model.state.progress[2], { holodisk: true, questComplete: true });
+  Object.assign(model.state.progress[2], {
+    ...friendStoryOver(2),
+    holodisk: true,
+    questComplete: true,
+  });
   model.interact();
   const kept = model.stationTalk!.panel!;
   expect(kept).toMatchObject({ choices: [], context: "hub", finished: {} });

@@ -51,7 +51,7 @@ const STEP_RULES = {
 };
 
 const GALAXY_RULES: Partial<
-  Record<GalaxyNumber, Pick<FriendGalaxyRules, "due" | "place" | "story">>
+  Record<GalaxyNumber, Pick<FriendGalaxyRules, "due" | "over" | "place" | "story">>
 > = {
   2: cartwheelFriendRules,
   3: whirlpoolFriendRules,
@@ -70,6 +70,10 @@ const storyOf = (
 /** The rules of a run's step kind, which take that kind's run. */
 export const friendRules = ({ step }: FriendRun): FriendStepRules =>
   STEP_RULES[step.kind] as FriendStepRules;
+
+/** What the galaxy's story leaves in the flight as a step ends. */
+export const leaveFriendStep = (run: FriendRun): void =>
+  GALAXY_RULES[run.flight.galaxy]?.over?.(run);
 
 /** Where the story sends Ada now, if anywhere. */
 export function friendTarget(run: FriendRun): FriendTarget | undefined {

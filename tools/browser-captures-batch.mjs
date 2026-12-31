@@ -8272,6 +8272,146 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The pilot in trouble (gameplay/quests.md "Friends' stories"): the offer in the hub's Talk tab, its
+  // Quest Details, the ship among its drones with Mica beside Ada, the talk with the pilot, the ship
+  // on the tow line, Deliver at the hub, its talk and the ship waiting behind the miner's. It fails on
+  // a Quest Details body that scrolls.
+  async function friendCartwheel() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const calm = (model, seconds) => {
+      const { flight } = model.state;
+      const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+      for (let time = 0; time < seconds; time += 0.05) {
+        withoutEnemies(flight);
+        flight.dangerFor = 0;
+        model.step(0.05, idle);
+      }
+      withoutEnemies(flight);
+      flight.dangerFor = 0;
+    };
+    const offered = () => {
+      const model = hubModel([]);
+      Object.assign(model.state.progress[2], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+        stage: 5,
+      });
+      delete model.state.progress[2].friendStory;
+      model.state.docked = "hub";
+      assert.equal(model.stationTalk?.panel?.context, "friend:2:offer", "Talk holds Mica's offer");
+      return model;
+    };
+    const accepted = () => {
+      const model = offered();
+      model.chooseStationTalk(model.stationTalk.panel, "accept");
+      model.undock();
+      calm(model, 2);
+      return model;
+    };
+    const guarded = () => {
+      const model = accepted();
+      beside(model.state.flight, model.state.progress[2].friendStory.place, { x: 120, y: 60 });
+      // The calm flight there has cleared the drones, so they are placed again.
+      delete model.state.flight.friend.pack;
+      model.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+      return model;
+    };
+    const reached = () => {
+      const model = accepted();
+      besideFriendCraft(model);
+      calm(model, 3);
+      assert.equal(model.state.progress[2].friendStory.step, 1, "Ada has reached the pilot");
+      return model;
+    };
+    const talking = () => {
+      const model = reached();
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:2:talk:1", "Use opens the pilot's talk");
+      return model;
+    };
+    const towed = () => {
+      const model = talking();
+      model.converse("continue");
+      model.closeInteraction();
+      model.interact();
+      assert.ok(model.state.flight.friend?.tow, "Use takes the ship on the tow line");
+      return model;
+    };
+    const arrived = () => {
+      const model = towed();
+      const { flight } = model.state;
+      const hub = flight.objects.find(({ id }) => id === "hub");
+      beside(flight, hub, { x: -60, y: 90 });
+      flight.friend.tow = { x: flight.player.x - 60, y: flight.player.y + 20 };
+      calm(model, 2);
+      assert.equal(model.contextAction, "deliver", "The hub takes the ship");
+      return model;
+    };
+    const delivering = () => {
+      const model = arrived();
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:2:talk:2", "Deliver opens the talk");
+      return model;
+    };
+    const finished = () => {
+      const model = delivering();
+      model.converse("continue");
+      model.closeInteraction();
+      assert.equal(model.state.progress[2].friendStory.step, 3, "The talk ends the story");
+      calm(model, 15);
+      return model;
+    };
+    const scenes = {
+      arrived,
+      delivering,
+      details: accepted,
+      finished,
+      guarded,
+      offered,
+      reached,
+      talking,
+      towed,
+    };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `friend-cartwheel-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene(), file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "offered") {
+        await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+      }
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await quests.locator('[data-quest-id="friend:2"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "details") {
+        const scrolling = await page.evaluate(() =>
+          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+            .filter(
+              (node) =>
+                node.clientHeight > 0 &&
+                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+                node.scrollHeight > node.clientHeight + 1,
+            )
+            .map(({ className }) => String(className)),
+        );
+        assert.deepEqual(scrolling, [], `${file} fits its body`);
+      }
+    });
+  }
+
   // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
   // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
   // and on the notched phone.
@@ -11895,6 +12035,7 @@ export function batchCaptures(ctx) {
     "boss-moves-reduced": bossMoves(true),
     "course-clock": courseClock,
     "friend-phantom": friendPhantom,
+    "friend-cartwheel": friendCartwheel,
     "friend-sunflower": friendSunflower,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,

@@ -2,6 +2,7 @@ import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtim
 
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
+import { readCraftNose } from "./cartwheelArt.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 import type { StationFrame } from "./stationArt.ts";
 
@@ -17,7 +18,11 @@ export const STRANDED_CRAFT: Readonly<
   Partial<Record<GalaxyNumber, Readonly<Record<string, string>>>>
 > = {
   1: { "a scrap barge": "stranded-scrap-barge", "a seed pod": "stranded-seed-pod" },
-  2: { "a stuck hauler": "stranded-hauler", "an ore pod": "stranded-ore-pod" },
+  2: {
+    "a stuck hauler": "stranded-hauler",
+    "an ore pod": "stranded-ore-pod",
+    "the pilot's ship": "blocker",
+  },
   3: { "a current skimmer": "stranded-current-skimmer", "a pod": "stranded-whirlpool-pod" },
   4: {
     "a pod": "stranded-needle-pod",
@@ -156,6 +161,24 @@ export function readStrandedCraft<T extends TowFrame>(
     }
   }
   return craft;
+}
+
+/**
+ * A story craft on the tow line, held by its nose (art/cartwheel.md "Nose"): undefined until its
+ * 16 headings and its jets file have loaded.
+ */
+export function readTowedStoryCraft<T extends TowFrame>(
+  id: string,
+  jets: unknown,
+  assets: readonly T[],
+): StrandedCraftArt<T> | undefined {
+  const frames = Array.from({ length: ENEMY_HEADINGS }, (_, k) =>
+    assets.filter(({ craft, directionIndex }) => craft === id && directionIndex === k).slice(0, 1),
+  );
+  const nose = readCraftNose(jets);
+  return nose && frames.every(({ length }) => length > 0)
+    ? { frameMs: 0, frames, tow: nose.map(({ tip }) => tip) }
+    : undefined;
 }
 
 /** The craft's heading toward Ada: k faces world angle 22.5k degrees. */

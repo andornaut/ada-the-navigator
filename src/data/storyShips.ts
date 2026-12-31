@@ -169,6 +169,8 @@ export const CARTWHEEL_STORY_SHIPS: {
   readonly hold: Readonly<Record<Exclude<StoryShipId, "blocker">, Vec>>;
   readonly scenes: Readonly<Record<StorySceneId, StoryScene>>;
   readonly galaxy: GalaxyNumber;
+  /** How far behind the docked miner the pilot of the friends' story waits. */
+  readonly queued: number;
   /** The story destination the waiting ships hold beside, which stands for them on the Map. */
   readonly station: string;
 } = {
@@ -180,6 +182,7 @@ export const CARTWHEEL_STORY_SHIPS: {
   },
   galaxy: 2,
   hold: { miner: MINER, "visitor-1": VISITOR_1, "visitor-2": VISITOR_2 },
+  queued: 48,
   scenes: {
     // The blocking pilot cuts across the miner's approach and the miner turns away.
     blocked: {

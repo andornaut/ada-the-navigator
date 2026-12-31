@@ -7,6 +7,7 @@ import type { Speaker } from "./conversations.ts";
 // place of the copy's role labels (gameplay/rules.md "Species and greeters").
 
 export type CastKey =
+  | "blocking-pilot"
   | "blurb-settler"
   | "dollop"
   | "loom"
@@ -84,6 +85,7 @@ const COMMUNITY_CAST = {
 
 /** Published chapter portraits, with their own sheet dimensions and neutral indices. */
 const CHAPTER_CAST = {
+  "blocking-pilot": { home: "cartwheel", name: "Pilot", tab: "#c7d63a" },
   "blurb-settler": { home: "phantom", name: "Blurbs", tab: "#b0c4ff" },
   dollop: { home: "phantom", name: "Dollop", tab: "#f2a6e6" },
   loom: { frames: 2, home: "needle", name: "Elder Loom", neutral: 1, tab: "#e9e3da" },

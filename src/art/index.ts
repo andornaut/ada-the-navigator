@@ -399,6 +399,7 @@ export {
   craftFrame,
   craftHeading,
   readStrandedCraft,
+  readTowedStoryCraft,
   readTowLine,
   STRANDED_CRAFT,
   type StrandedCraftArt,

@@ -8,6 +8,7 @@ import { ECONOMY } from "../data/economy.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { declineFriendStory } from "../testing/cartwheel.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   activateRequiredRoute,
@@ -410,6 +411,7 @@ describe("galaxy two's holodisk", () => {
     // It is given once: the hub docks as usual and keeps the finished conversation.
     expect(model.contextAction).toBe("dock");
     model.interact();
+    declineFriendStory(model);
     expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: {} });
     model.undock();
     resolveAtHome(model);

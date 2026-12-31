@@ -65,6 +65,8 @@ export interface FriendGalaxyRules<
     progress: Pick<GalaxyProgress, "phantom" | "questComplete">,
     flight?: FlightState | null,
   ) => boolean;
+  /** What a step leaves in the flight as it ends. */
+  readonly over?: (run: FriendRun) => void;
   /** The story's own point, where it is not drawn at a distance from the friend's place. */
   readonly place?: (flight: FlightState, progress: GalaxyProgress) => Vec | undefined;
   /** The story, where its friend's place depends on how the chapter went. */

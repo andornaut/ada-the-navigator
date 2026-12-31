@@ -273,6 +273,7 @@ import {
   type FriendTarget,
   friendTarget,
   type FriendUse,
+  leaveFriendStep,
 } from "../friendStories/index.ts";
 import { drawGalaxyGeographies, layoutContext } from "../galaxyGeography.ts";
 import { acknowledgeHostileStationIdentification } from "../hostileStations/index.ts";
@@ -3257,6 +3258,11 @@ export class GameModel {
     }
   }
 
+  /** Whether Mica flies with Ada in the friends' story (gameplay/quests.md "Friends' stories"). */
+  private micaFlies(flight: FlightState): boolean {
+    return flight.galaxy === 2 && this.friendRun(flight) !== undefined;
+  }
+
   /**
    * Mica and Pip in the Captain Claim fight, and their arrival's lines after Claim's own
    * (gameplay/ships.md "Cartwheel allies").
@@ -3267,6 +3273,7 @@ export class GameModel {
     stepClaimAllies(
       {
         claim,
+        company: this.micaFlies(flight),
         farewellOver: () => seen(STORY_CALL_SEEN.claimFarewell),
         // Pip's confession, at stage 3, is where Ada meets Pip.
         roster: () => claimAllyRoster(this.state.progress[5].stage >= 3, SHIP_REACH),
@@ -3302,6 +3309,7 @@ export class GameModel {
       flight.galaxy === 2 &&
       this.current.claim?.phase === "resolved" &&
       friends.length &&
+      !this.micaFlies(flight) &&
       this.callAhead("claimFarewell") &&
       this.state.seenConversations.includes(farewell) &&
       !this.talk.pending(farewell)
@@ -3497,9 +3505,11 @@ export class GameModel {
   }
 
   /** Ends the current step, and pays for the story after its last. */
-  private finishFriendStep({ flight, progress }: FriendRun): void {
+  private finishFriendStep(run: FriendRun): void {
+    const { flight, progress } = run;
     const { galaxy } = flight;
     const follower = flight.friend?.follower;
+    leaveFriendStep(run);
     progress.step++;
     delete flight.friend;
     if (this.friendRun(flight)) {
@@ -4902,7 +4912,9 @@ export class GameModel {
     if (this.state.docked && this.state.flight) {
       undockFlight(this.content, this.state.flight);
       delete this.state.flight.stationWelcome;
-      awaitAda(this.allyVisitHost(this.state.flight), this.state.docked, this.state.flight);
+      if (!this.micaFlies(this.state.flight)) {
+        awaitAda(this.allyVisitHost(this.state.flight), this.state.docked, this.state.flight);
+      }
       this.notices.endDockedPayout();
     }
     this.state.docked = null;
