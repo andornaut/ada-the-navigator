@@ -11,6 +11,7 @@ import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { beatCrossbowFixture } from "../testing/needle.fixture.ts";
 import { scenarioStages } from "../testing/stages.ts";
@@ -535,6 +536,7 @@ describe("mounted Needle interactions", () => {
     learn(model);
     model.choose("independent");
     Object.assign(model.state.progress[4], {
+      ...friendStoryOver(4),
       holodisk: true,
       questComplete: true,
       resolved: true,
@@ -942,7 +944,11 @@ describe("mounted Needle interactions", () => {
     const model = launch();
     learn(model);
     model.choose("feedback");
-    Object.assign(model.state.progress[4], { holodisk: true, questComplete: true });
+    Object.assign(model.state.progress[4], {
+      ...friendStoryOver(4),
+      holodisk: true,
+      questComplete: true,
+    });
     Object.assign(model.state.progress[4].needle!, {
       bobbinLit: 3,
       braidLit: 5,
@@ -967,7 +973,12 @@ describe("mounted Needle interactions", () => {
     const model = launch();
     learn(model);
     model.choose("feedback");
-    Object.assign(model.state.progress[4], { holodisk: true, questComplete: true, resolved: true });
+    Object.assign(model.state.progress[4], {
+      ...friendStoryOver(4),
+      holodisk: true,
+      questComplete: true,
+      resolved: true,
+    });
     Object.assign(model.state.progress[4].needle!, {
       bobbinLit: 3,
       braidLit: 5,

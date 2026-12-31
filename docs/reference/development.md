@@ -467,6 +467,9 @@ objective with Drop and Keep activity, on the notched phone and at 720x360
 the middle one, the Last Lamp with Glim's ship, the talk, the ship on its way, and the lamp and the
 settlers' station once the story is over, on the notched phone and at 720x360. It fails if Quest
 Details scrolls.
+`friend-needle` takes Reed's story at Needle's Bobbin: the offer, Quest Details, Reed at the green
+flag and behind Ada, the talk, the bump at the last ring, and the ribbons with Reed's glider, on the
+notched phone and at 720x360. It fails if Quest Details scrolls.
 `friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
 Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
 notched phone and at 720x360. It fails if Quest Details scrolls.

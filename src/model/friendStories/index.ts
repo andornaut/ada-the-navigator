@@ -81,7 +81,10 @@ export function friendTarget(run: FriendRun): FriendTarget | undefined {
   return target ? target(run) : run.step.at && friendPlaceTarget(run, run.step.at);
 }
 
-type StoryProgress = Pick<GalaxyProgress, "friendStory" | "holodisk" | "phantom" | "questComplete">;
+type StoryProgress = Pick<
+  GalaxyProgress,
+  "friendStory" | "holodisk" | "phantom" | "questComplete" | "requiredSites"
+>;
 
 /** The galaxy's story while its friend waits for Ada to accept it. */
 export function friendStoryDue(

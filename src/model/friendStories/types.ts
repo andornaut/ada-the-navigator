@@ -71,7 +71,7 @@ export interface FriendGalaxyRules<
 > {
   /** What the story waits for beyond its chapter. */
   readonly due?: (
-    progress: Pick<GalaxyProgress, "phantom" | "questComplete">,
+    progress: Pick<GalaxyProgress, "phantom" | "questComplete" | "requiredSites">,
     flight?: FlightState | null,
   ) => boolean;
   /** What a step leaves in the flight as it ends. */
