@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { FRIEND_STORIES } from "../data/friendStories/index.ts";
 import { CLOVERS_SUNFLOWER } from "../data/friendStories/sunflower.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { besideFriendCraft, towToGrowers } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { gameplayDoc } from "../testing/markdownTable.ts";
 import {
   besideSunflowerPlace,
   completeSunflowerChapter,
@@ -73,6 +76,48 @@ describe("Clover's sunflower", () => {
     expect(model.map!.places.find(({ id }) => id === "growers")?.friend).toBe(true);
     accept(model);
     expect(model.map!.places.find(({ id }) => id === "growers")?.friend).toBeUndefined();
+  });
+
+  it("waits in Quests from the call, tracked while nothing else is, until Ada accepts", () => {
+    const model = finished();
+    delete model.state.flight!.track;
+    const row = () => model.quests.find(({ id }) => id === QUEST);
+    expect(row()).toBeUndefined();
+    besideSunflowerPlace(model, "growers");
+    wait(model, 40);
+    expect(row()).toMatchObject({
+      line: {
+        description: CLOVERS_SUNFLOWER.description,
+        destination: "growers",
+        objectives: [{ checked: false, label: CLOVERS_SUNFLOWER.waiting }],
+        reward: "100 Stardust",
+        text: CLOVERS_SUNFLOWER.title,
+      },
+      locations: [{ id: "growers" }],
+    });
+    expect(model.trackedQuest).toBe(QUEST);
+    expect(model.map!.places.find(({ id }) => id === "growers")?.tracked).toBe("story");
+    talkAtGrowers(model);
+    model.converse("skip");
+    expect(row()).toBeDefined();
+    expect(model.stopTrackingQuest(QUEST)).toBe(true);
+    expect(model.canTrackQuest(QUEST)).toBe(true);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.quests.some(({ id }) => id === QUEST)).toBe(true);
+  });
+
+  it("leaves what Ada tracks alone as the friend calls", () => {
+    const model = finished();
+    const point = { id: "workshop", kind: "point" } as const;
+    model.state.flight!.track = point;
+    wait(model, 40);
+    expect(model.state.seenConversations).toContain(CALL);
+    expect(model.state.flight!.track).toEqual(point);
+  });
+
+  it.each(GALAXY_NUMBERS)("waits with Gameplay's objective in galaxy %i", (galaxy) => {
+    const copy = gameplayDoc("player-copy.md").replace(/\s+/gu, " ");
+    expect(copy).toContain(`| ${FRIEND_STORIES[galaxy]!.waiting} |`);
   });
 
   it("offers the story, tracks it once accepted and draws its place in reach", () => {

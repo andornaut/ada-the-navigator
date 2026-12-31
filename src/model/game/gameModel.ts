@@ -256,9 +256,10 @@ import {
   drawFriendPlace,
   finishedFriendStory,
   friendAboard,
+  friendCalled,
+  friendCallTarget,
   type FriendCraft,
   friendCraft,
-  friendHeartPlace,
   friendObjective,
   friendOfferPanel,
   friendQuestEntry,
@@ -1093,7 +1094,7 @@ export class GameModel {
       current: () => this.current,
       destinationLabel: (id) => this.destinationLabel(id),
       destinations: () => this.destinations(),
-      friendHeart: (flight) => friendHeartPlace(flight.galaxy, this.state),
+      friendHeart: (flight) => friendCalled(flight.galaxy, this.state)?.place,
       friendTarget: (flight) => this.friendTarget(flight),
       jobMapTarget: (flight) => this.jobMapTarget(flight),
       jobObjective: () => this.jobObjective,
@@ -1119,7 +1120,7 @@ export class GameModel {
     this.markerProjection = {
       current: () => this.current,
       flightIndicators: (flight, job, needle) => this.flightIndicators(flight, job, needle),
-      friendHeart: (flight) => friendHeartPlace(flight.galaxy, this.state),
+      friendHeart: (flight) => friendCalled(flight.galaxy, this.state)?.place,
       jobIndicator: (flight) => this.jobIndicator(flight),
       localMap: this.localMap,
       markerPoint: (flight, id) => this.markerPoint(flight, id),
@@ -3334,6 +3335,11 @@ export class GameModel {
     if (story) {
       if (this.calmFor >= STORY_CALLS.calmSeconds && !heard(callId)) {
         this.talk.authoredCue(callId, story.call, {
+          onFirstShowing: () => {
+            if (this.state.flight === flight && !this.tracking(flight)) {
+              this.setQuestTrack(flight, friendQuestId(galaxy));
+            }
+          },
           relevant: () =>
             this.state.flight === flight &&
             !this.current.friendStory &&
@@ -3364,7 +3370,7 @@ export class GameModel {
 
   private friendTarget(flight: FlightState): FriendTarget | undefined {
     const run = this.friendRun(flight);
-    return run && friendTarget(run);
+    return run ? friendTarget(run) : friendCallTarget(flight, this.state);
   }
 
   private friendSight(run: FriendRun): FriendSight {
@@ -4022,7 +4028,7 @@ export class GameModel {
     const storyStep =
       this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
     const friend =
-      track === friendQuestId(flight.galaxy) && friendObjective(flight.galaxy, this.current);
+      track === friendQuestId(flight.galaxy) && friendObjective(flight.galaxy, this.state);
     return (
       sentence(friend || this.taskObjective(flight.galaxy) || storyStep) ||
       TASK_GUIDANCE_COPY.explore
@@ -7991,7 +7997,9 @@ export class GameModel {
     return [
       ...(task ? [taskQuestId(galaxy, task)] : []),
       ...(this.state.progress[galaxy].unsoldCharts?.length ? [chartsQuestId(galaxy)] : []),
-      ...(friendStep(galaxy, this.state.progress[galaxy]) ? [friendQuestId(galaxy)] : []),
+      ...(friendStep(galaxy, this.state.progress[galaxy]) || friendCalled(galaxy, this.state)
+        ? [friendQuestId(galaxy)]
+        : []),
     ];
   }
   /**
@@ -8136,12 +8144,8 @@ export class GameModel {
       ),
       ...GALAXY_NUMBERS.flatMap(
         (galaxy) =>
-          friendQuestEntry(
-            label,
-            (id) => this.questPlaceLabelIn(galaxy, id),
-            galaxy,
-            this.state.progress[galaxy],
-          ) ?? [],
+          friendQuestEntry(label, (id) => this.questPlaceLabelIn(galaxy, id), galaxy, this.state) ??
+          [],
       ),
     ];
   }

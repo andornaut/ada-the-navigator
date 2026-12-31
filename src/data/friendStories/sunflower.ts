@@ -100,4 +100,5 @@ export const CLOVERS_SUNFLOWER: FriendStory<SharedFriendStep> = {
     },
   ],
   title: "Clover's sunflower",
+  waiting: "Talk to Clover at the growers' outpost",
 };

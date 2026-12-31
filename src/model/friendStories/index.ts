@@ -25,7 +25,7 @@ import { andromedaFriendRules } from "./andromeda.ts";
 import { cartwheelFriendRules } from "./cartwheel.ts";
 import { needleFriendRules } from "./needle.ts";
 import { phantomFriendRules } from "./phantom.ts";
-import { friendPlaceTarget } from "./places.ts";
+import { friendPlaceTarget, knownPlaceTarget } from "./places.ts";
 import { talkRules } from "./talk.ts";
 import { towRules } from "./tow.ts";
 import {
@@ -99,13 +99,22 @@ export function friendStoryDue(
     : undefined;
 }
 
-/** The place that carries the heart: the friend has called and the story has yet to start. */
-export function friendHeartPlace(
-  galaxy: GalaxyNumber,
-  state: Pick<GameState, "flight" | "progress" | "seenConversations">,
-): string | undefined {
-  const story = friendStoryDue(galaxy, state.progress[galaxy], state.flight);
-  return story && state.seenConversations.includes(friendCallId(galaxy)) ? story.place : undefined;
+/** Where Ada finds the friend who has called, until she accepts. */
+export const friendCallTarget = (
+  flight: FlightState,
+  state: CallState,
+): FriendTarget | undefined => {
+  const story = friendCalled(flight.galaxy, state);
+  return story && knownPlaceTarget(flight, story.place);
+};
+
+type CallState = Pick<GameState, "flight" | "progress" | "seenConversations">;
+
+/** The story whose friend has called and which Ada has yet to accept: its place carries the heart. */
+export function friendCalled(galaxy: GalaxyNumber, state: CallState): FriendStory | undefined {
+  return state.seenConversations.includes(friendCallId(galaxy))
+    ? friendStoryDue(galaxy, state.progress[galaxy], state.flight)
+    : undefined;
 }
 
 /** The accepted story's current step, until its last page. */
@@ -214,25 +223,30 @@ export const friendTalkPanel = (
 const objectiveStep = (story: FriendStory, step: number): number =>
   story.steps.findLastIndex(({ objective }, index) => objective !== undefined && index <= step);
 
-/** The accepted story's objective, for Astra's hints. */
-export function friendObjective(galaxy: GalaxyNumber, progress: StoryStage): string | undefined {
+/** The story's objective now, for Astra's hints: a called friend's, or the accepted story's. */
+export function friendObjective(galaxy: GalaxyNumber, state: CallState): string | undefined {
+  const progress = state.progress[galaxy];
   const story = acceptedStory(galaxy, progress);
-  return story?.steps[objectiveStep(story, progress.friendStory!.step)]?.objective;
+  return story
+    ? story.steps[objectiveStep(story, progress.friendStory!.step)]?.objective
+    : friendCalled(galaxy, state)?.waiting;
 }
 
-/** The accepted story's Quests row, with the places its steps name. */
+/** The story's Quests row from the friend's call to its last step, with the place it sends Ada. */
 export function friendQuestEntry(
   label: (key: LabelKey) => string,
   placeLabel: (id: string) => string,
   galaxy: GalaxyNumber,
-  progress: StoryStage,
+  state: CallState,
 ): QuestEntry | null {
-  const story = acceptedStory(galaxy, progress);
+  const progress = state.progress[galaxy];
+  const accepted = acceptedStory(galaxy, progress);
+  const story = accepted ?? friendCalled(galaxy, state);
   if (!story) {
     return null;
   }
-  const current = objectiveStep(story, progress.friendStory!.step);
-  const at = story.steps[current]?.at;
+  const current = accepted ? objectiveStep(story, progress.friendStory!.step) : 0;
+  const at = accepted ? story.steps[current]?.at : { id: story.place };
   const location =
     at &&
     ("id" in at
@@ -249,9 +263,11 @@ export function friendQuestEntry(
       description: story.description,
       ...(location ? { destination: location.id } : {}),
       kind: "friend",
-      objectives: story.steps.flatMap(({ objective }, index) =>
-        objective === undefined ? [] : [{ checked: index < current, label: objective }],
-      ),
+      objectives: accepted
+        ? story.steps.flatMap(({ objective }, index) =>
+            objective === undefined ? [] : [{ checked: index < current, label: objective }],
+          )
+        : [{ checked: false, label: story.waiting }],
       reward: fill(label("jobReward"), { amount: friendReward(galaxy) }),
       target: null,
       text: story.title,

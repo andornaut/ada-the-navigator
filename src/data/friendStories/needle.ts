@@ -120,4 +120,5 @@ export const NEEDLE_FRIEND_STORY: FriendStory<NeedleFriendStep | SharedFriendSte
     },
   ],
   title: "Reed's last ring",
+  waiting: "Talk to Elder Loom",
 };

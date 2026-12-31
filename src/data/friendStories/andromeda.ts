@@ -156,4 +156,5 @@ export const ANDROMEDA_FRIEND_STORY: FriendStory<SharedFriendStep | AndromedaFri
     },
   ],
   title: "The late letter",
+  waiting: "Talk to Pip",
 };

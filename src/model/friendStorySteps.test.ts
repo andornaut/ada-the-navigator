@@ -35,6 +35,7 @@ vi.mock("../data/friendStories/cartwheel.ts", () => {
       { kind: "call", lines: [{ speaker: "miner", text: "Thank you." }] },
     ],
     title: "A test story",
+    waiting: "Talk to a friend",
   };
   return { CARTWHEEL_FRIEND_STORY: story };
 });

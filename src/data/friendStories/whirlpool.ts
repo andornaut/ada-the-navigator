@@ -118,6 +118,7 @@ export const WHIRLPOOL_FRIEND_STORY: FriendStory<SharedFriendStep | WhirlpoolFri
     },
   ],
   title: "The calf's song",
+  waiting: "Talk to Marlo with the whale family",
 };
 
 /** Where the calf rests, from the family: its place in Art's family (friendly-whales.json). */

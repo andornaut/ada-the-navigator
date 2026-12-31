@@ -67,4 +67,6 @@ export interface FriendStory<Step extends FriendStepBase & { readonly kind: stri
   readonly place: string;
   readonly steps: readonly [Step, ...Step[]];
   readonly title: string;
+  /** Its one objective from the friend's call until Ada accepts. */
+  readonly waiting: string;
 }

@@ -107,6 +107,7 @@ const admiralsBall = (place: string): PhantomStory => ({
     },
   ],
   title: "The Admiral's ball",
+  waiting: "Talk to Dollop at the settlement",
 });
 
 const [first, second, third] = PHANTOM_DESTINATIONS;

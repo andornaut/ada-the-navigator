@@ -21,7 +21,9 @@ export const CARTWHEEL_FRIEND_STORY: FriendStory<SharedFriendStep | CartwheelFri
   accept: "I'll fly with you.",
   call: {
     speaker: "miner",
-    text: "Ada, it's Mica. Someone's calling for help out past the hub. I know that ship. Come and find me.",
+    text:
+      "Ada, it's Mica. Someone's calling for help out past the hub. I know that ship. " +
+      "Come see me at the mining hub.",
   },
   description: "Mica wants to help the pilot who used to block the way.",
   galaxy: 2,
@@ -108,4 +110,5 @@ export const CARTWHEEL_FRIEND_STORY: FriendStory<SharedFriendStep | CartwheelFri
     },
   ],
   title: "The pilot in trouble",
+  waiting: "Talk to Mica at the mining hub",
 };
