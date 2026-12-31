@@ -14,6 +14,7 @@ import { type NeedleCourse, needleCourses, stepNeedleCourse } from "../needle/in
 import type { FlightState, GuidedCalf } from "../types.ts";
 import { shipTuning } from "../upgrades.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { friendPlaceTarget } from "./places.ts";
 import type { FriendGalaxyRules, FriendRun, FriendStepRules } from "./types.ts";
 
 // Reed's last ring (gameplay/quests.md "Friends' stories"). Reed keeps to the middle of the Bobbin's
@@ -25,7 +26,9 @@ const REED = {
   /** Reed keeps this far behind Ada along the channel. */
   gap: 90,
   /** Reed stops this far short of the last ring. */
-  hold: 150,
+  hold: 110,
+  /** Reed has cleared the last ring this far beyond it, with Ada still in reach of both. */
+  out: 30,
   release: 340,
   /** Reed waits this far short of a ring Ada has yet to clear. */
   short: 60,
@@ -222,7 +225,7 @@ const watch: FriendStepRules<NeedleWatchStep> = {
     }
     const next = ATTEMPT.turn[passed - 1];
     if (next) {
-      const goal = at(...next);
+      const goal = at(next[0], next[1]);
       steer(goal);
       if (distance(reed, goal) < ATTEMPT.near) {
         friend.count = passed + 1;
@@ -230,7 +233,12 @@ const watch: FriendStepRules<NeedleWatchStep> = {
       return false;
     }
     const along = dot(subtract(reed, point), tangent);
-    return steer(at(along + ATTEMPT.ahead, 0)) > REED.short;
+    return steer(at(along + ATTEMPT.ahead, 0)) > REED.out;
+  },
+  target: (run) => {
+    const place = run.step.at && friendPlaceTarget(run, run.step.at);
+    const reed = run.flight.friend?.follower;
+    return place && reed ? { ...place, x: reed.x, y: reed.y } : place;
   },
 };
 
