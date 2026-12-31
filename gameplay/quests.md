@@ -1556,6 +1556,10 @@ The rewards are 100 Stardust times the [job pay multiplier](#rewards), paid once
   the next flight there.
 - **The call:** the friend calls Ada in flight, once per save, at the first quiet moment after the story is due.
   The friend's place then carries a heart on its map chip and edge marker until the story starts.
+- **Waiting in Quests:** from the call until Ada accepts, the story has a row in the Quests list under "Friends", with
+  its title, description, reward and one objective, to talk to the friend. The friend's place is its destination, and it
+  can be tracked. The call tracks it if Ada tracks nothing. The row stays after Not now. A save whose friend has already
+  called shows the row at once.
 - **The offer:** Talk at the friend's place opens the story, before any repeatable activity there. Its last
   choice accepts it, or says Not now. After Not now, the place makes its ordinary offer.
   At the mining hub, a Mining contract that Ada can hand in comes before Mica's offer.
