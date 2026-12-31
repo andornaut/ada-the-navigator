@@ -1,4 +1,4 @@
-// Friendly craft models (art/friendly-redesign.md): the 32 craft as connected solids in mesh
+// Friendly craft models (art/friendly-redesign.md): the craft as connected solids in mesh
 // space (forward +x, port +y, up +z) in display px. A model is built per heading, because a
 // rounded part splits its two tones on the light as that heading sees it.
 import { wedge } from "./fleet-models.ts";
@@ -1137,6 +1137,33 @@ export const LAMP_BUOY_FIT = [28, 28] as const;
 export const LAMP_BUOY_RIM = { radius: 20, height: 2.5 } as const;
 const lampBuoy: Model = (_light, lit) => ({ mesh: guideBeacon(lit ? "lit" : "dim"), mouths: [] });
 
+// Glim's ship: a small round cabin on a navy float ring, with a big front window, a patched roof
+// and a lantern on a short mast at the stern.
+const GLIM: Palette = { ...AN, body: mat("#e6d3ac", "#bda680", "#94805f") };
+const COPPER = mat("#c98d5e", "#a06c45", "#7a5033");
+const glim: Model = (light) => {
+  const pal = GLIM,
+    m = new Yard(light);
+  meshRing(m.mesh, [0, 0], 1.4, 4.4, 11.5, 6, pal.trim, 32);
+  m.ball([0, 0, 6], [9, 8.2, 6.8], pal.body);
+  m.body(
+    [
+      [3.4, 7, 5.3, 6.6],
+      [7, 5.4, 4.2, 6.4],
+      [9.8, 3, 2.4, 6],
+    ],
+    GLASS,
+    20,
+  );
+  m.box(-4.4, 0.4, 1, 5.4, 9.8, 12.2, COPPER);
+  for (const s of [1, -1]) m.port(-13.4, -7, s * 4, 4.6, 2.3, pal.trim);
+  m.drum(-6.4, 0, 9, 15.4, 0.9, pal.trim, 10);
+  m.drum(-6.4, 0, 15, 16, 2.6, pal.trim);
+  m.drum(-6.4, 0, 16, 19, 1.9, pal.lamp);
+  meshTube(m.mesh, [-6.4, 0, 19], [-6.4, 0, 21.4], 3, 0.6, pal.trim, 12);
+  return m.built(1.12);
+};
+
 export type CraftGalaxy = FriendlyManifest | "phantom";
 export type FriendlyCraft = {
   // The craft's name in its ids, `craft-{name}-{k}`.
@@ -1195,6 +1222,14 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
     folder: "andromeda",
     galaxy: "andromeda",
     model: courier(AN, 1.1),
+  },
+  {
+    name: "glim",
+    title: "Glim's ship",
+    manifest: "andromeda",
+    folder: "andromeda",
+    galaxy: "andromeda",
+    model: glim,
   },
   stranded("scrap-barge", "scrap barge", "sunflower", barge(SCRAP, 1, true)),
   lifeboat("seed-pod", "seed pod", "sunflower", seedPod),

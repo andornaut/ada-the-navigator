@@ -156,6 +156,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "time"
     | "towInk"
     | "towLine"
+    | "friendTowSprite"
     | "towSprite"
     | "trailArt"
     | "useCallout"
@@ -700,6 +701,10 @@ export function drawJobs(scene: WorldContext): void {
   if (scenery.craft) {
     drawTow(scene, scenery.craft, scenery.towing);
   }
+  const friend = scene.model.friendCraft;
+  if (friend) {
+    drawTow(scene, friend, friend.towing, 1, "friendTowSprite");
+  }
   if (scenery.glint) {
     const glint = scene.project(scenery.glint);
     const sprite = art?.glint;
@@ -803,6 +808,7 @@ export function drawTow(
   craft: Vec & { readonly id?: string; readonly item: string },
   towing: boolean,
   alpha = 1,
+  slot: "friendTowSprite" | "towSprite" = "towSprite",
 ): void {
   const flight = scene.model.state.flight!;
   const point = scene.project(craft);
@@ -821,7 +827,8 @@ export function drawTow(
     }
   }
   if (frame) {
-    scene.towSprite
+    const sprite = scene[slot];
+    sprite
       .setTexture(frame.id)
       .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
       .setOrigin(frame.pivot.x, frame.pivot.y)
@@ -829,9 +836,9 @@ export function drawTow(
       .setDepth(TOW_DEPTH)
       .setAlpha(alpha)
       .setVisible(true);
-    keylineSprite(scene, "strandedCraft", "tow-craft", scene.towSprite);
+    keylineSprite(scene, "strandedCraft", slot, sprite);
     if (craft.id) {
-      recordPoiSpriteTop(scene, craft.id, scene.towSprite, keylineReach(scene, "strandedCraft"));
+      recordPoiSpriteTop(scene, craft.id, sprite, keylineReach(scene, "strandedCraft"));
     }
     return;
   }

@@ -3,6 +3,7 @@
  * lines and the task colour of each place, read from GameModel through a context.
  */
 import { CARTWHEEL_CLAIM, SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
+import { friendQuestId } from "../../data/friendStories/index.ts";
 import { nextGalaxyLocked } from "../../data/galaxies.ts";
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { LabelKey } from "../../data/labels.ts";
@@ -15,6 +16,7 @@ import { oreFieldLabel, oreFieldMinedOut, oreFieldPlace } from "../cartwheel/fie
 import { exploredCurrents } from "../currents.ts";
 import { knownPlacesRadius } from "../explored.ts";
 import { exploredStations } from "../exploredStations.ts";
+import type { FriendTarget } from "../friendStories/index.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
 import { questItemDestination, sunflowerApproachWaypoint } from "../indicators.ts";
 import { type LandmarkSite, landmarkSites } from "../landmarks.ts";
@@ -73,6 +75,8 @@ export interface LocalMapContext
   /** The index of a galaxy's current story objective in its chapter's objectives. */
   readonly objectiveIndex: (galaxy: GalaxyNumber) => number;
   readonly placeLabel: (id: string) => string;
+  readonly friendHeart: (flight: FlightState) => string | undefined;
+  readonly friendTarget: (flight: FlightState) => FriendTarget | undefined;
   readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
@@ -356,6 +360,10 @@ function mapTrackFace(
   if (quest?.story) {
     return (place) => (place.objective ? "story" : null);
   }
+  if (quest?.id === friendQuestId(f.galaxy)) {
+    const target = context.friendTarget(f)?.id;
+    return (place) => (place.id === target ? "story" : null);
+  }
   if (quest) {
     const task = context.state().tasks[f.galaxy];
     const held = task !== undefined && taskQuestId(f.galaxy, task) === quest.id;
@@ -477,6 +485,8 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const chartStation = chartTrackStation(f);
   const trackFace = mapTrackFace(context, f);
   const repeatable = context.repeatablePlaces(f);
+  const heart = context.friendHeart(f);
+  const friendTarget = context.friendTarget(f)?.id;
   const projectedMap: LocalMap = {
     ...map,
     ...(CURRENTS.galaxies.includes(f.galaxy)
@@ -500,10 +510,15 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       return {
         ...place,
         ...(questLinks.length ? { questLinks } : {}),
-        ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
+        ...(place.id === heart
+          ? { friend: true as const }
+          : repeatable.has(place.id)
+            ? { repeatable: true as const }
+            : {}),
         ...(tracked ? { tracked } : {}),
         taskCategory:
-          storyBoss(f.galaxy, place.id) && !storyBossOver(f.galaxy, context.current())
+          (storyBoss(f.galaxy, place.id) && !storyBossOver(f.galaxy, context.current())) ||
+          place.id === friendTarget
             ? "story"
             : place.id === chartStation && category === "generic"
               ? "job"

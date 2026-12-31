@@ -16,7 +16,7 @@ export interface QuestFlightLogEntry {
 }
 
 /** A Quests list group, which also tints its heading. */
-type QuestGroupCategory = Exclude<TaskCategory, "generic">;
+type QuestGroupCategory = Exclude<TaskCategory, "generic"> | "friend";
 
 export type QuestsBodyData =
   | {

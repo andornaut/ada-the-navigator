@@ -7,6 +7,7 @@ import { JOB_TUNING } from "../data/jobs.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
@@ -87,6 +88,7 @@ function growersCard() {
   model.state.unlocked = [1, 2, 3];
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], {
+    ...friendStoryOver(1),
     holodisk: true,
     introduced: true,
     known: ["growers"],

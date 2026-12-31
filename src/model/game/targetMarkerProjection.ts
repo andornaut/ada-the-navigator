@@ -105,6 +105,7 @@ export interface TargetMarkerContext {
   readonly needleMarkerObjective: (flight: FlightState) => NeedleTrackedObjective | null;
   /** The running projection's loaded objects by id, when one is indexing them. */
   readonly projection: () => { readonly objects?: ReadonlyMap<string, SpaceObject> } | null;
+  readonly friendHeart: (flight: FlightState) => string | undefined;
   readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scanLeads: WeakMap<FlightState, ScanActionLead & { origin: Vec }>;
@@ -126,6 +127,7 @@ export function projectTargetMarkers(
 ) {
   const progress = model.state().progress[f.galaxy];
   const store = model.markerStore(f);
+  const heart = model.friendHeart(f);
   const repeatable = model.repeatablePlaces(f);
   // Every target, or only those that can change between frames (markerSensing).
   const { departed, examined, sensing } = readOnly
@@ -292,8 +294,9 @@ export function projectTargetMarkers(
     }
   }
   const points = new Map<string, PennyPoint>();
-  // The Search waypoint and the holodisk’s waypoint move without a load or a knowledge write.
-  const moving = (id: string) => id === "holodisk" || id.startsWith("job:");
+  // These waypoints move or end without a load or a knowledge write.
+  const moving = (id: string) =>
+    id === "holodisk" || id.startsWith("job:") || id.startsWith("friend:");
   const place = (point: Vec | null, keep: boolean, id: string) => {
     if (sensing) {
       placeTarget(sensing, point, keep, id);
@@ -396,7 +399,11 @@ export function projectTargetMarkers(
         {
           ...point,
           ...marker,
-          ...(repeatable.has(marker.id) ? { repeat: true as const } : {}),
+          ...(marker.id === heart
+            ? { friend: true as const }
+            : repeatable.has(marker.id)
+              ? { repeat: true as const }
+              : {}),
         },
       ];
     });

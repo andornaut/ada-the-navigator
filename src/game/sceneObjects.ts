@@ -436,6 +436,7 @@ export function drawOutpost(
   const after = all.filter((project) => !unseen.includes(project));
   const before = after.filter((project) => !fading.has(project));
   drawOutpostParts(scene, object.id, outpostParts(art, changeArt(before), index), point);
+  drawFriendDecoration(scene, object.id, point);
   if (elapsed.length === 0) {
     scene.revealGroups.get(object.id)?.destroy();
     scene.revealGroups.delete(object.id);
@@ -443,6 +444,23 @@ export function drawOutpost(
   }
   const alpha = revealAlpha(revealMs, Math.min(...elapsed.map(({ ms }) => ms)));
   drawRevealGroup(scene, object.id, outpostParts(art, changeArt(after), index), point, alpha);
+}
+
+/** What a finished friend's story leaves beside its place, in its own depth slot below Ada. */
+function drawFriendDecoration(scene: ObjectsContext, id: string, point: Vec): void {
+  const decoration = scene.model.friendDecoration(id);
+  const frame = decoration && scene.shipAssets.find((asset) => asset.id === decoration.art);
+  if (!frame) {
+    return;
+  }
+  const key = partKey(id, "friend");
+  const y = point.y + decoration.offset.y;
+  const sprite = objectSprite(scene, key, frame.id)
+    .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
+    .setOrigin(frame.pivot.x, frame.pivot.y)
+    .setPosition(point.x + decoration.offset.x, y)
+    .setDepth(playDepth(y));
+  keylineSprite(scene, "outpost", key, sprite, undefined, null);
 }
 
 /**

@@ -15,6 +15,7 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
+import { friendConversation } from "../../../data/friendStories/index.ts";
 import { isStoryCall, storyCallCopy } from "../../../data/storyCalls.ts";
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import { phantomSettlementCopy } from "../../phantom/authored/index.ts";
@@ -737,6 +738,10 @@ export function interactionCopy(
   }
   if (isStoryCall(panel.context)) {
     return storyCallCopy(panel.context);
+  }
+  const friend = friendConversation(panel.context);
+  if (friend) {
+    return friend;
   }
   const galaxy = typeof context === "number" ? context : context.galaxy;
   const chapter = /^andromeda:([A-Za-z]+)$/u.exec(panel.context)?.[1];

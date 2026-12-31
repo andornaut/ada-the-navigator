@@ -125,25 +125,27 @@ galaxy's manifest. Station keepers wear the same headset with a mic; keepers
 of one people differ in silhouette, colour and accessory. Tab colours are in
 [Controls](controls.md#conversation-box).
 
-| Speaker      | Galaxy, generator                   | Key       | Crop   | Look                                                                 |
-| ------------ | ----------------------------------- | --------- | ------ | -------------------------------------------------------------------- |
-| Clover       | Sunflower, `sunflower-portraits.ts` | `clover`  | (5, 1) | Bumble grower: a leaf cap with a clover, green overalls              |
-| Rivet        | Sunflower                           | `rivet`   | (5, 3) | Bumble workshop: goggles up, a riveted orange apron, a wrench        |
-| Patch        | Sunflower                           | `patch`   | (5, 3) | Bumble salvager: a patched red bandana, a scrap backpack             |
-| Saffron      | Sunflower                           | `saffron` | (5, 2) | Bumble keeper: saffron fur, a wide head, a crocus, a green vest      |
-| Bramble      | Sunflower                           | `bramble` | (5, 2) | Bumble keeper: a tall head, curled antennae, a berry beret           |
-| Nectar       | Sunflower                           | `nectar`  | (5, 2) | Bumble keeper: a small lemon head, heart antennae, a pink bow        |
-| Marlo        | Whirlpool, `whirlpool-portraits.ts` | `marlo`   | (5, 5) | The trapped whale: a broad face, a grooved throat, crown glow spots  |
-| Whale family | Whirlpool                           | `family`  | (5, 5) | An adult of the family: paler and rounder than Marlo, blushing       |
-| Ripple       | Whirlpool                           | `ripple`  | (5, 2) | Voron keeper: seafoam, a round mantle, a sailor collar, ripple rings |
-| Coral        | Whirlpool                           | `coral`   | (5, 2) | Voron keeper: pink, a wide mantle, low fins, a shell clip, pearls    |
-| Brine        | Whirlpool                           | `brine`   | (5, 2) | Voron keeper: deep blue, a pointed mantle, a captain's cap           |
-| Quartz       | Cartwheel, `cartwheel-portraits.ts` | `quartz`  | (5, 2) | Cobble keeper and the hub's voice: pale tall stone, a quartz crown   |
-| Slate        | Cartwheel                           | `slate`   | (5, 4) | Cobble keeper: a wide flat slab with layered seams                   |
-| Garnet       | Cartwheel                           | `garnet`  | (5, 3) | Cobble keeper: red-brown stone with garnet crystals                  |
-| Mica         | Cartwheel                           | `mica`    | (5, 3) | Cobble miner: a hard hat with its lamp, silver mica flakes           |
-| Opal         | Cartwheel                           | `opal`    | (5, 4) | Cobble visitor: pale tall stone, opal shimmer, a rose scarf          |
-| Jasper       | Cartwheel                           | `jasper`  | (5, 3) | Cobble visitor: ochre-banded stone, a green bucket hat, a bag strap  |
+| Speaker      | Galaxy, generator                   | Key              | Crop   | Look                                                                                                                    |
+| ------------ | ----------------------------------- | ---------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
+| Clover       | Sunflower, `sunflower-portraits.ts` | `clover`         | (5, 1) | Bumble grower: a leaf cap with a clover, green overalls                                                                 |
+| Rivet        | Sunflower                           | `rivet`          | (5, 3) | Bumble workshop: goggles up, a riveted orange apron, a wrench                                                           |
+| Patch        | Sunflower                           | `patch`          | (5, 3) | Bumble salvager: a patched red bandana, a scrap backpack                                                                |
+| Saffron      | Sunflower                           | `saffron`        | (5, 2) | Bumble keeper: saffron fur, a wide head, a crocus, a green vest                                                         |
+| Bramble      | Sunflower                           | `bramble`        | (5, 2) | Bumble keeper: a tall head, curled antennae, a berry beret                                                              |
+| Nectar       | Sunflower                           | `nectar`         | (5, 2) | Bumble keeper: a small lemon head, heart antennae, a pink bow                                                           |
+| Marlo        | Whirlpool, `whirlpool-portraits.ts` | `marlo`          | (5, 5) | The trapped whale: a broad face, a grooved throat, crown glow spots                                                     |
+| Whale family | Whirlpool                           | `family`         | (5, 5) | An adult of the family: paler and rounder than Marlo, blushing                                                          |
+| Ripple       | Whirlpool                           | `ripple`         | (5, 2) | Voron keeper: seafoam, a round mantle, a sailor collar, ripple rings                                                    |
+| Coral        | Whirlpool                           | `coral`          | (5, 2) | Voron keeper: pink, a wide mantle, low fins, a shell clip, pearls                                                       |
+| Brine        | Whirlpool                           | `brine`          | (5, 2) | Voron keeper: deep blue, a pointed mantle, a captain's cap                                                              |
+| Quartz       | Cartwheel, `cartwheel-portraits.ts` | `quartz`         | (5, 2) | Cobble keeper and the hub's voice: pale tall stone, a quartz crown                                                      |
+| Slate        | Cartwheel                           | `slate`          | (5, 4) | Cobble keeper: a wide flat slab with layered seams                                                                      |
+| Garnet       | Cartwheel                           | `garnet`         | (5, 3) | Cobble keeper: red-brown stone with garnet crystals                                                                     |
+| Mica         | Cartwheel                           | `mica`           | (5, 3) | Cobble miner: a hard hat with its lamp, silver mica flakes                                                              |
+| Opal         | Cartwheel                           | `opal`           | (5, 4) | Cobble visitor: pale tall stone, opal shimmer, a rose scarf                                                             |
+| Jasper       | Cartwheel                           | `jasper`         | (5, 3) | Cobble visitor: ochre-banded stone, a green bucket hat, a bag strap                                                     |
+| Pilot        | Cartwheel                           | `blocking-pilot` | (5, 4) | Cobble who used to block Mica: dark basalt, a chartreuse flying cap, goggles up, on sheets of their own                 |
+| Glim         | Andromeda, `andromeda-portraits.ts` | `glim`           | (5, 2) | Elderly Munix: a yellowed shell, a bent antenna, half-moon spectacles, amber eyes, a plum shawl, on sheets of their own |
 
 - Bumbles: fuzzy yellow heads `#fee761`, ink antennae, glassy wings and a
   striped body (`#4a2e2a`).
@@ -151,5 +153,5 @@ of one people differ in silhouette, colour and accessory. Tab colours are in
   freckles of glowing ink `#2ce8f5`.
 - Whales: the [Whirlpool whales](friendly-redesign.md#stage-4-output-whales); the
   family is `#c9c4f2` with a pale throat `#eeeafb`.
-- Cobbles: speckled warm stone with pebble hands, the right one waving, set
+- Cobbles: speckled stone, warm but for the pilot's basalt, with pebble hands, the right one waving, set
   apart from the grey asteroids by their faces, hands and warm tint.

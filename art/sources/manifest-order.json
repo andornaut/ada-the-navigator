@@ -279,6 +279,7 @@
       "outpost-workshop-crane-b",
       "outpost-salvagers-beacon-a",
       "outpost-salvagers-beacon-b",
+      "friend-sunflower",
       "landmark-seed-cloud-motes",
       "landmark-seed-cloud-seeds",
       "landmark-sunstone",
@@ -491,7 +492,9 @@
       ["spent-rock-large-", 0, 5, 1, ""],
       ["spent-rock-medium-", 0, 7, 1, ""],
       ["spent-rock-small-", 0, 6, 1, ""],
-      ["spent-rock-crumb-", 0, 5, 1, ""]
+      ["spent-rock-crumb-", 0, 5, 1, ""],
+      "blocking-pilot-portrait",
+      "blocking-pilot-portrait-compact"
     ]
   },
   "whirlpool": {
@@ -592,6 +595,8 @@
       "whirlpool-current-buoy-b",
       "whirlpool-quiet-crossing-a",
       "whirlpool-quiet-crossing-b",
+      "friend-echo-stone-dark",
+      "friend-echo-stone-lit",
       "landmark-ice-comet-tail",
       "landmark-ice-comet-head",
       "landmark-eddy-a",
@@ -796,13 +801,17 @@
       ["enemy-garnet-hostileStation-dish-top-", 0, 16, 1, ""],
       "andromeda-route-exchange-a",
       "andromeda-route-exchange-b",
+      "friend-last-lamp",
       "landmark-star-nursery-outer",
       "landmark-star-nursery-middle",
       "landmark-star-nursery-core",
       "landmark-star-nursery-stars",
       "landmark-rogue-moon",
+      ["craft-glim-", 0, 16, 1, ""],
       ["enemy-garnet-frigate-prow-intact-", 0, 16, 1, ""],
-      ["enemy-garnet-frigate-prow-destroyed-", 0, 16, 1, ""]
+      ["enemy-garnet-frigate-prow-destroyed-", 0, 16, 1, ""],
+      "glim-portrait",
+      "glim-portrait-compact"
     ]
   },
   "needle": {
@@ -842,6 +851,7 @@
       "needle-gate-lit-3-front",
       "needle-gate-lit-4-back",
       "needle-gate-lit-4-front",
+      ["friend-gate-ribbons-", 0, 5, 1, ""],
       ["needle-debris-plate-", 0, 8, 1, ""],
       ["needle-debris-girder-", 0, 8, 1, ""],
       ["enemy-needle-swarm-", 0, 16, 1, ""],
@@ -978,6 +988,8 @@
       "dollop-portrait",
       "blurb-settler-portrait-compact",
       "dollop-portrait-compact",
+      "friend-ball",
+      ["friend-ball-game-", 0, 12, 1, ""],
       "landmark-ghost-light-a",
       "landmark-ghost-light-b",
       "landmark-echo-shell-a",

@@ -123,7 +123,7 @@ export function drawUseCallout(
     view?.targetId === undefined
       ? undefined
       : { glyph: view.glyph, id: view.targetId, label: view.label };
-  // A loaded object or landmark, a rescue's stranded craft, the guided calf or a lamp.
+  // A loaded object or landmark, a stranded craft, the guided calf or a lamp.
   const findObject = (id: string): Vec | undefined => {
     if (!flight) {
       return undefined;
@@ -135,7 +135,7 @@ export function drawUseCallout(
     const scenery = scene.model.jobScenery;
     const place =
       scenery.landmarks.find((entry) => entry.id === id) ??
-      (scenery.craft?.id === id ? scenery.craft : undefined) ??
+      [scenery.craft, scene.model.friendCraft].find((craft) => craft?.id === id) ??
       (id === "activity:calf" ? scene.model.guidedCalf : undefined);
     if (place) {
       return place;

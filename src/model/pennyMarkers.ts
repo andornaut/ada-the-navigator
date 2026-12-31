@@ -19,6 +19,8 @@ export interface PennyMarker extends PennyPoint {
   readonly identified: boolean;
   /** Its target's activity is offered or active: the repeat badge, upper left. */
   readonly repeat?: true;
+  /** A friend here waits to tell Ada their story: the heart, in the repeat badge's place. */
+  readonly friend?: true;
   readonly onScreen?: boolean;
   /** A hit target for visible Use artwork only, independent of tracker eligibility. */
   readonly useCalloutOnly?: true;

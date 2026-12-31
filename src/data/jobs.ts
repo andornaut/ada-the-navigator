@@ -85,11 +85,15 @@ const BASE_JOB_REWARDS = {
 /** Each route position after Sunflower's adds this percentage of Sunflower's job pay. */
 const JOB_PAY_STEP_PERCENT = 40;
 
+/** Job pay at a route position, as a percentage of Sunflower's. */
+export const jobPayPercent = (position: RoutePosition): number =>
+  100 + JOB_PAY_STEP_PERCENT * (position - 1);
+
 /** A job's range at a route position, both ends rounded to the nearest reward step, halves up. */
 function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRange {
   const [low, high] = BASE_JOB_REWARDS[kind];
   // Whole percentages keep a half exact, which a fractional multiplier can miss.
-  const percent = 100 + JOB_PAY_STEP_PERCENT * (position - 1);
+  const percent = jobPayPercent(position);
   const scaled = (amount: number) =>
     REWARD_STEP * Math.round((amount * percent) / (100 * REWARD_STEP));
   return [scaled(low), scaled(high)];

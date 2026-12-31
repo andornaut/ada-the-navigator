@@ -143,6 +143,8 @@ export interface MapPlace {
    * carries the repeat badge.
    */
   readonly repeatable?: true;
+  /** A friend here waits to tell Ada their story: the chip carries the heart. */
+  readonly friend?: true;
   readonly symbol: MapSymbol;
   readonly taskCategory?: TaskCategory;
   /** The tracked item's kind when it is the tracked point, filling its indicator; else absent. */
@@ -189,7 +191,7 @@ export interface QuestDetails {
 
 export type QuestLine =
   | (QuestDetails & {
-      readonly kind: "job" | "story";
+      readonly kind: "friend" | "job" | "story";
       readonly target: string | null;
       readonly text: string;
     })

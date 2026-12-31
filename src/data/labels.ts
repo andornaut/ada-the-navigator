@@ -424,6 +424,7 @@ export const LABELS = {
   questTowLineAttached: "Tow line attached",
   quests: "Quests",
   questsEmpty: "Explore to find something to do.",
+  questsFriendsHeading: "Friends",
   questsJobs: "Quests / Jobs",
   questsJobsHeading: "Jobs",
   questsStoryHeading: "Story quests",

@@ -17,6 +17,7 @@ export const LOOP_TOPS: Readonly<Record<string, number>> = {
   "craft-crane": 0.1585,
   "craft-driller": 0.2179,
   "craft-glider": 0.2642,
+  "craft-glim": 0.0906,
   "craft-grower": 0.2609,
   "craft-loomship": 0.1096,
   "craft-miner": 0.1889,

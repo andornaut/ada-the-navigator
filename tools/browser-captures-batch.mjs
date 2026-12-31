@@ -172,6 +172,9 @@ const { ANDROMEDA_LOST_SHIPS } = await import(new URL("../src/data/andromeda.ts"
 const { laneLamps, nextLamp } = await import(
   new URL("../src/model/andromeda/index.ts", import.meta.url)
 );
+const { besideFriendCraft, towToGrowers } = await import(
+  new URL("../src/testing/friendStories.fixture.ts", import.meta.url)
+);
 const { besideLostShip, besideNextLamp, searching } = await import(
   new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url)
 );
@@ -8108,6 +8111,98 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // Clover's sunflower (gameplay/quests.md "Friends' stories"): the offer's last page, its Quest
+  // Details, the pod at rest and on the tow line, Deliver at the growers, the talk that takes the pod
+  // and the giant sunflower beside the outpost. It fails on a Quest Details body that scrolls.
+  async function friendSunflower() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const offered = () => {
+      const { growers, model } = supplyModel({ x: -40, y: -10 });
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:1:offer", "Talk opens Clover's offer");
+      return { growers, model };
+    };
+    const accepted = () => {
+      const scene = offered();
+      scene.model.converse("accept");
+      scene.model.closeInteraction();
+      return scene;
+    };
+    const found = () => {
+      const scene = accepted();
+      besideFriendCraft(scene.model);
+      return scene;
+    };
+    const towed = () => {
+      const scene = found();
+      scene.model.interact();
+      assert.ok(scene.model.state.flight.friend?.tow, "Use takes the pod on the tow line");
+      return scene;
+    };
+    const arrived = () => {
+      const scene = towed();
+      towToGrowers(scene.model);
+      return scene;
+    };
+    const talking = () => {
+      const scene = arrived();
+      scene.model.interact();
+      assert.equal(
+        scene.model.state.dialogue?.context,
+        "friend:1:talk:0",
+        "Deliver opens the talk",
+      );
+      return scene;
+    };
+    const finished = () => {
+      const scene = talking();
+      const { flight } = scene.model.state;
+      scene.model.converse("continue");
+      scene.model.closeInteraction();
+      assert.equal(scene.model.state.progress[1].friendStory?.step, 1, "The talk ends the story");
+      beside(flight, scene.growers, { x: -70, y: -90 });
+      withoutEnemies(flight);
+      return scene;
+    };
+    const scenes = { arrived, details: accepted, finished, found, offered, talking, towed };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `friend-sunflower-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene().model, file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${file}-list.png`);
+        await quests.locator('[data-quest-id="friend:1"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "details") {
+        const scrolling = await page.evaluate(() =>
+          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+            .filter(
+              (node) =>
+                node.clientHeight > 0 &&
+                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+                node.scrollHeight > node.clientHeight + 1,
+            )
+            .map(({ className }) => String(className)),
+        );
+        assert.deepEqual(scrolling, [], `${file} fits its body`);
+      }
+    });
+  }
+
   // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
   // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
   // and on the notched phone.
@@ -11729,6 +11824,7 @@ export function batchCaptures(ctx) {
     mines,
     "boss-moves-reduced": bossMoves(true),
     "course-clock": courseClock,
+    "friend-sunflower": friendSunflower,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,
     markers,

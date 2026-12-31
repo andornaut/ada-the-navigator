@@ -206,6 +206,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> 
     | "textures"
     | "towInk"
     | "towLine"
+    | "friendTowSprite"
     | "towSprite"
     | "trailArt"
     | "upgradePickupArt"

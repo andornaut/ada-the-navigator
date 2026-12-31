@@ -118,6 +118,7 @@ import {
   validExplorationSites,
   validExplorationState,
   validExploredRecord,
+  validFriendProgress,
   validGalaxyGeography,
   validMarkerActors,
   validMetAllies,
@@ -1779,6 +1780,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
       )) ||
     (p.leftAt !== undefined && !vector(p.leftAt)) ||
     (p.leftTrack !== undefined && !validTrack(p.leftTrack)) ||
+    (p.friendStory !== undefined && !validFriendProgress(id as GalaxyNumber, p.friendStory)) ||
     (p.minedOre !== undefined && (id !== 2 || !validMinedOre(p.minedOre))) ||
     !validHostileStationSites(id, p.hostileSites) ||
     (isRecord(p.hostileSites) &&
@@ -1960,6 +1962,12 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
       (f.lastBump !== undefined && !Number.isFinite(f.lastBump)) ||
       (f.lastShipImpact !== undefined && !Number.isFinite(f.lastShipImpact)) ||
       (f.tow !== undefined && !vector(f.tow)) ||
+      (f.friend !== undefined &&
+        !(
+          isRecord(f.friend) &&
+          (f.friend.pack === undefined || f.friend.pack === true) &&
+          (f.friend.tow === undefined || vector(f.friend.tow))
+        )) ||
       (f.calf !== undefined &&
         !(
           isRecord(f.calf) &&

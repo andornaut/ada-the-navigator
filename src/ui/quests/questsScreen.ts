@@ -57,6 +57,9 @@ import {
 export type QuestOrigin = "flight" | "list" | "ship";
 
 const questCategory = (entry: QuestEntry) => entry.line.kind;
+/** A friend's story takes the story tint. */
+const categoryTint = (category: TaskCategory | "friend"): TaskCategory =>
+  category === "friend" ? "story" : category;
 
 const PAUSE_QUEST_LIST_PAGE_SIZE = 4;
 
@@ -197,7 +200,11 @@ export function questObjectiveFace(entry: QuestEntry, objective: QuestObjective)
   }
   const location = objectiveLocation(entry, objective);
   return location?.symbol
-    ? chipFace({ job: false, symbol: location.symbol, taskCategory: questCategory(entry) })
+    ? chipFace({
+        job: false,
+        symbol: location.symbol,
+        taskCategory: categoryTint(questCategory(entry)),
+      })
     : chipFace({ job: true, symbol: "job", taskCategory: "job" });
 }
 
@@ -224,6 +231,9 @@ export function questContextIcon(
   }
   const [entry] = context.quests;
   if (context.quests.length === 1 && entry) {
+    if (entry.line.kind === "friend") {
+      return uiIconUrl("icon-heart");
+    }
     if (entry.jobType) {
       return uiIconUrl(chipGlyph({ identified: true, jobType: entry.jobType, symbol: "job" })!);
     }
@@ -349,7 +359,7 @@ export function createQuestsScreen(
     image.className = "ada-quest-icon ada-quest-chip";
     image.alt = "";
     const job = symbol === undefined && Boolean(entry.jobType);
-    const taskCategory = symbol === undefined ? questCategory(entry) : category;
+    const taskCategory = symbol === undefined ? categoryTint(questCategory(entry)) : category;
     const shape = {
       job,
       ...(job && entry.jobType ? { jobType: entry.jobType } : {}),
@@ -394,7 +404,7 @@ export function createQuestsScreen(
     action && `${action.stop ? "stop" : "track"}:${action.id}`;
   /** A tracked quest's badge, in its task tint (gameplay/quests.md "Tracked quest objective"). */
   const trackedFace = (entry: QuestEntry): string | null =>
-    tracking?.isTracked(entry.id) ? TASK_COLORS[questCategory(entry)] : null;
+    tracking?.isTracked(entry.id) ? TASK_COLORS[categoryTint(questCategory(entry))] : null;
   const back = () => {
     if (showingFlightLog) {
       showingFlightLog = false;
@@ -440,6 +450,7 @@ export function createQuestsScreen(
             (entry) =>
               entry.galaxy === galaxy &&
               (entry.line.kind === "story" ||
+                entry.line.kind === "friend" ||
                 entry.id.startsWith("job:") ||
                 entry.id === chartsQuestId(galaxy) ||
                 activityQuestId(entry.id)),
@@ -569,9 +580,10 @@ export function createQuestsScreen(
           render();
         });
       }
-      const categories = ["story", "job"] as const;
+      const categories = ["story", "friend", "job"] as const;
       const groups: QuestList["groups"][number][] = [];
       const headings = {
+        friend: labels.questsFriendsHeading,
         job: labels.questsJobsHeading,
         story: labels.questsStoryHeading,
       };
@@ -606,7 +618,7 @@ export function createQuestsScreen(
             create(initial) {
               const heading = document.createElement("h3");
               heading.textContent = initial.text;
-              heading.style.color = TASK_COLORS[initial.category];
+              heading.style.color = TASK_COLORS[categoryTint(initial.category)];
               return { dispose() {}, element: heading, slots: {}, update() {} };
             },
             slots: [],
