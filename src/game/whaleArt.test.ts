@@ -123,13 +123,11 @@ describe("whale art", () => {
     expect(readMarloArt(malformed, frames)).toBeUndefined();
   });
 
-  it("omits the family's calf while it is guided, keeping the others, and restores it on return", () => {
-    const kinds = (away: boolean) => familyMembers(away, art.family).map(({ kind }) => kind);
-    expect(art.family.map(({ kind }) => kind)).toContain("calf");
-    expect(kinds(true)).not.toContain("calf");
-    expect(familyMembers(true, art.family)).toEqual(
-      art.family.filter(({ kind }) => kind !== "calf"),
-    );
-    expect(kinds(false)).toEqual(art.family.map(({ kind }) => kind));
+  it("omits each of the family's calves while it is away, keeping the others", () => {
+    const kinds = (calf: boolean, youngCalf: boolean) =>
+      familyMembers({ calf, youngCalf }, art.family).map(({ kind }) => kind);
+    expect(kinds(false, false)).toEqual(["adult", "calf", "youngCalf"]);
+    expect(kinds(true, false)).toEqual(["adult", "youngCalf"]);
+    expect(kinds(false, true)).toEqual(["adult", "calf"]);
   });
 });

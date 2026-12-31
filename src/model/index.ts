@@ -80,6 +80,7 @@ export {
 } from "./featureTrails.ts";
 export type { FriendSceneView } from "./friendStories/index.ts";
 export { validFriendProgress } from "./friendStories/saved.ts";
+export { friendPointId } from "./friendStories/types.ts";
 export { requiredFrigateEscortId } from "./frigateEscorts.ts";
 export { freshGalaxyGeography, layoutContext, validGalaxyGeography } from "./galaxyGeography.ts";
 export {

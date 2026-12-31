@@ -169,14 +169,14 @@ function readWhaleKinds<T extends WhaleFrame>(
 }
 
 /**
- * The family members drawn at the family destination: all of them, or without the `calf` while
- * it is away being guided, so a calf never shows twice (art/friendly-redesign.md "Whale motion and placement").
+ * The family members drawn at the family destination: all but those `away`, which are drawn
+ * elsewhere, so a calf never shows twice (art/friendly-redesign.md "Whale motion and placement").
  */
 export function familyMembers(
-  calfAway: boolean,
+  away: { readonly calf: boolean; readonly youngCalf: boolean },
   family: WhaleArt["family"],
 ): WhaleArt["family"][number][] {
-  return family.filter(({ kind }) => !calfAway || kind !== "calf");
+  return family.filter(({ kind }) => !(kind === "calf" || kind === "youngCalf") || !away[kind]);
 }
 
 /** A stable start phase per whale, so a family never beats in step. */

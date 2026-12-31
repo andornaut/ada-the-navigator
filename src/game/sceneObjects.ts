@@ -590,11 +590,15 @@ export function drawDestination(
   if (object.id === "whale" && drawWhale(scene, "whale", object.id, object)) {
     return;
   }
-  // The family: the smaller adult at the destination with its calves at their offsets.
+  // The family: the smaller adult at the destination with its calves at their offsets. The friend's
+  // story draws the young calf from its start on.
   if (
     object.id === "family" &&
     scene.whaleArt &&
-    familyMembers(scene.model.calfAway, scene.whaleArt.family).every(({ kind, offset }) =>
+    familyMembers(
+      { calf: scene.model.calfAway, youngCalf: Boolean(scene.model.friendScene) },
+      scene.whaleArt.family,
+    ).every(({ kind, offset }) =>
       drawWhale(scene, kind, partKey(object.id, kind), {
         x: object.x + offset.x,
         y: object.y + offset.y,

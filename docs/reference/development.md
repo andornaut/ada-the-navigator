@@ -471,6 +471,9 @@ area, the ball aboard, the talk and the ball game beside the settlement.
 `friend-cartwheel` takes Mica's story from Cartwheel's hub: the offer in the Talk tab, Quest
 Details, the pilot's ship among its drones, the pilot's talk, the tow, the arrival, the hub's talk
 and the ship waiting behind the miner's, in the same views and with the same check.
+`friend-whirlpool` takes Marlo's story at the whale family in the same views and with the same
+check: the offer, Quest Details, the calf following Ada, the dark Echo Stone, the talk, the swim
+home, Marlo's call, the lit stone and the smallest calf playing in front of the family.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
