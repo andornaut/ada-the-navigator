@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { CLOVERS_SUNFLOWER } from "../data/friendStories/sunflower.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
+import { besideFriendCraft, towToGrowers } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import {
   besideSunflowerPlace,
@@ -57,26 +58,9 @@ const open = (model: GameModel): string | undefined => model.state.dialogue?.con
 
 const story = (model: GameModel) => model.state.progress[1].friendStory;
 
-/** Puts Ada beside the pod, its drones gone. */
-function toPod(model: GameModel): void {
-  const flight = model.state.flight!;
-  const { x, y } = story(model)!.place;
-  flight.player = { x: x + 60, y };
-  flight.velocity = { x: 0, y: 0 };
-  model.step(0.01, IDLE);
-  flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
-  flight.dangerFor = 0;
-}
-
 function tow(model: GameModel): void {
-  toPod(model);
+  besideFriendCraft(model);
   model.interact();
-}
-
-/** Brings Ada and the towed pod to the growers. */
-function toGrowers(model: GameModel): void {
-  const place = besideSunflowerPlace(model, "growers");
-  model.state.flight!.friend!.tow = { x: place.x, y: place.y + 200 };
 }
 
 describe("Clover's sunflower", () => {
@@ -143,7 +127,7 @@ describe("Clover's sunflower", () => {
   it("refuses the tow while another task's craft is on the line, beside a held job", () => {
     const model = finished();
     accept(model);
-    toPod(model);
+    besideFriendCraft(model);
     const flight = model.state.flight!;
     flight.tow = { ...flight.player };
     model.interact();
@@ -186,7 +170,7 @@ describe("Clover's sunflower", () => {
     const model = finished();
     accept(model);
     tow(model);
-    toGrowers(model);
+    towToGrowers(model);
     expect(model.friendDecoration("growers")).toBeUndefined();
     const { stardust } = model.state.economy;
     model.interact();

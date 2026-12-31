@@ -461,6 +461,9 @@ unless each list offers its topics in place of Next and shows no Previous.
 `activity-keep` takes a held supply run's Talk at Sunflower's workshop, Rivet's
 objective with Drop and Keep activity, on the notched phone and at 720x360
 (`activity-keep-<view>.png`).
+`friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
+Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
+notched phone and at 720x360. It fails if Quest Details scrolls.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.

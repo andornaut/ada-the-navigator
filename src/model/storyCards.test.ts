@@ -7,7 +7,7 @@ import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
 import { inRewardRange } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { friendStoryOver } from "../testing/friendStories.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import {
   besideSunflowerPlace,
