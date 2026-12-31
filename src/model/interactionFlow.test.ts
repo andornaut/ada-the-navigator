@@ -5,6 +5,7 @@ import { ECONOMY } from "../data/economy.ts";
 import type { GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
@@ -38,6 +39,7 @@ function offer() {
   model.state.unlocked = [1, 2, 3];
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], {
+    ...friendStoryOver(1),
     holodisk: true,
     introduced: true,
     known: ["growers"],

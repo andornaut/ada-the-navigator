@@ -172,7 +172,7 @@ const { ANDROMEDA_LOST_SHIPS } = await import(new URL("../src/data/andromeda.ts"
 const { laneLamps, nextLamp } = await import(
   new URL("../src/model/andromeda/index.ts", import.meta.url)
 );
-const { besideFriendCraft, towToGrowers } = await import(
+const { besideFriendCraft, friendStoryOver, towToGrowers } = await import(
   new URL("../src/testing/friendStories.fixture.ts", import.meta.url)
 );
 const { besideLostShip, besideNextLamp, searching } = await import(
@@ -8117,6 +8117,7 @@ export function batchCaptures(ctx) {
     const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
     const offered = () => {
       const { growers, model } = supplyModel({ x: -40, y: -10 });
+      delete model.state.progress[1].friendStory;
       model.interact();
       assert.equal(model.state.dialogue?.context, "friend:1:offer", "Talk opens Clover's offer");
       return { growers, model };
@@ -10636,6 +10637,7 @@ export function batchCaptures(ctx) {
   function supplyModel(screen, place = "growers") {
     const model = flightModel(1);
     Object.assign(model.state.progress[1], {
+      ...friendStoryOver(1),
       holodisk: true,
       introduced: true,
       questComplete: true,
