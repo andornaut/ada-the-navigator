@@ -8119,6 +8119,7 @@ export function batchCaptures(ctx) {
     const offered = () => {
       const { growers, model } = supplyModel({ x: -40, y: -10 });
       delete model.state.progress[1].friendStory;
+      model.state.rivetGift = true;
       model.interact();
       assert.equal(model.state.dialogue?.context, "friend:1:offer", "Talk opens Clover's offer");
       return { growers, model };
