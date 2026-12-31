@@ -476,6 +476,86 @@
       "svgSheet": true
     },
     {
+      "id": "friend-gate-ribbons-0",
+      "path": "/art/needle/gate-ribbons-sheet.svg",
+      "width": 400,
+      "height": 400,
+      "displayWidth": 175,
+      "displayHeight": 175,
+      "facing": "axis-0",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "orientation": 0,
+      "story": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "friend-gate-ribbons-1",
+      "path": "/art/needle/gate-ribbons-sheet.svg",
+      "width": 400,
+      "height": 400,
+      "displayWidth": 175,
+      "displayHeight": 175,
+      "facing": "axis-1",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "orientation": 1,
+      "story": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "friend-gate-ribbons-2",
+      "path": "/art/needle/gate-ribbons-sheet.svg",
+      "width": 400,
+      "height": 400,
+      "displayWidth": 175,
+      "displayHeight": 175,
+      "facing": "axis-2",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "orientation": 2,
+      "story": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "friend-gate-ribbons-3",
+      "path": "/art/needle/gate-ribbons-sheet.svg",
+      "width": 400,
+      "height": 400,
+      "displayWidth": 175,
+      "displayHeight": 175,
+      "facing": "axis-3",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "orientation": 3,
+      "story": "needle",
+      "svgSheet": true
+    },
+    {
+      "id": "friend-gate-ribbons-4",
+      "path": "/art/needle/gate-ribbons-sheet.svg",
+      "width": 400,
+      "height": 400,
+      "displayWidth": 175,
+      "displayHeight": 175,
+      "facing": "axis-4",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "orientation": 4,
+      "story": "needle",
+      "svgSheet": true
+    },
+    {
       "id": "needle-debris-plate-0",
       "path": "/art/needle/debris-plate-sheet.svg",
       "width": 80,

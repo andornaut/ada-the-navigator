@@ -266,6 +266,8 @@
   "portraits": [
     "public/art/andromeda/portraits/andromeda-compact.png",
     "public/art/andromeda/portraits/andromeda-full.png",
+    "public/art/cartwheel/portraits/blocking-pilot-compact.png",
+    "public/art/cartwheel/portraits/blocking-pilot.png",
     "public/art/cartwheel/portraits/cartwheel-compact.png",
     "public/art/cartwheel/portraits/cartwheel-full.png",
     "public/art/needle/portraits/needle-compact.png",
@@ -309,6 +311,8 @@
     "public/art/ship-retro-jets.json"
   ],
   "static": [
+    "public/art/andromeda/portraits/glim-compact.png",
+    "public/art/andromeda/portraits/glim.png",
     "public/art/andromeda/portraits/settler-greeter-compact.png",
     "public/art/andromeda/portraits/settler-greeter.png",
     "public/art/portraits/ada.png",
@@ -470,6 +474,8 @@
     "public/art/andromeda/beacons-sheet.svg",
     "public/art/andromeda/friendly-pip-jets.json",
     "public/art/andromeda/friendly-pip-sheet.svg",
+    "public/art/andromeda/friendly-glim-jets.json",
+    "public/art/andromeda/friendly-glim-sheet.svg",
     "public/art/andromeda/friendly-stranded-courier-sheet.svg",
     "public/art/andromeda/friendly-stranded-lamp-buoy-sheet.svg",
     "public/art/andromeda/friendly-tow.json",
@@ -524,6 +530,7 @@
     "public/art/needle/friendly-tow.json",
     "public/art/needle/landmarks-sheet.svg",
     "public/art/needle/manifest.json",
+    "public/art/needle/gate-ribbons-sheet.svg",
     "public/art/needle/ring-gates-sheet.svg",
     "public/art/needle/ring-gates.json",
     "public/art/phantom/allies.json",
@@ -547,6 +554,7 @@
     "public/art/phantom/friendly-voronguide-sheet.svg",
     "public/art/phantom/harbour-triarm-sheet.svg",
     "public/art/phantom/homes-triarm-sheet.svg",
+    "public/art/phantom/beacons-sheet.svg",
     "public/art/phantom/landmarks-sheet.svg",
     "public/art/phantom/manifest.json",
     "public/art/phantom/signal-triarm-sheet.svg",

@@ -25684,6 +25684,21 @@
       "project": "routeExchange"
     },
     {
+      "id": "friend-last-lamp",
+      "path": "/art/andromeda/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 120,
+      "height": 152,
+      "displayWidth": 52.5,
+      "displayHeight": 66.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.7368421052631579
+      },
+      "facing": "fixed",
+      "story": "andromeda"
+    },
+    {
       "id": "landmark-star-nursery-outer",
       "path": "/art/andromeda/star-nursery-outer.svg",
       "width": 190,
@@ -25748,6 +25763,262 @@
         "y": 0.5
       },
       "facing": "fixed"
+    },
+    {
+      "id": "craft-glim-0",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-0",
+      "directionIndex": 0,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-1",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-1",
+      "directionIndex": 1,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-2",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-2",
+      "directionIndex": 2,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-3",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-3",
+      "directionIndex": 3,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-4",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-4",
+      "directionIndex": 4,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-5",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-5",
+      "directionIndex": 5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-6",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-6",
+      "directionIndex": 6,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-7",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-7",
+      "directionIndex": 7,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-8",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-8",
+      "directionIndex": 8,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-9",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-9",
+      "directionIndex": 9,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-10",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-10",
+      "directionIndex": 10,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-11",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-11",
+      "directionIndex": 11,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-12",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-12",
+      "directionIndex": 12,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-13",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-13",
+      "directionIndex": 13,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-14",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-14",
+      "directionIndex": 14,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
+    },
+    {
+      "id": "craft-glim-15",
+      "path": "/art/andromeda/friendly-glim-sheet.svg",
+      "width": 96,
+      "height": 96,
+      "displayWidth": 42,
+      "displayHeight": 42,
+      "facing": "world-15",
+      "directionIndex": 15,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "craft": "glim",
+      "svgSheet": true
     },
     {
       "id": "enemy-garnet-frigate-prow-intact-0",
@@ -26356,6 +26627,40 @@
       "archetype": "frigate",
       "family": "garnet",
       "svgSheet": true
+    },
+    {
+      "id": "glim-portrait",
+      "path": "/art/andromeda/portraits/glim.png",
+      "width": 32,
+      "height": 32,
+      "facing": "front",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "frames": {
+        "neutral": 0
+      }
+    },
+    {
+      "id": "glim-portrait-compact",
+      "path": "/art/andromeda/portraits/glim-compact.png",
+      "width": 22,
+      "height": 22,
+      "displayWidth": 44,
+      "displayHeight": 44,
+      "facing": "front",
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "frameWidth": 22,
+      "frameHeight": 22,
+      "frames": {
+        "neutral": 0
+      }
     }
   ],
   "backdropHaze": "/art/andromeda/haze.json",
@@ -26373,6 +26678,9 @@
     "frigate": {
       "jets": "/art/enemies/fleetFrigateTwin-jets.json",
       "hardpoints": "/art/enemies/fleetFrigateTwin-hardpoints.json"
+    },
+    "glim": {
+      "jets": "/art/andromeda/friendly-glim-jets.json"
     },
     "hostileStation": {
       "hardpoints": "/art/andromeda/enemies/hostileStationGarnet-hardpoints.json"

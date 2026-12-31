@@ -1,5 +1,5 @@
 // Cartwheel's speakers as Cobbles (living rock): Quartz, the hub's voice and a station keeper,
-// the keepers Slate and Garnet, Mica the miner and the regular visitors Opal and Jasper, each one
+// the keepers Slate and Garnet, Mica the miner, the regular visitors Opal and Jasper and the blocking pilot, each one
 // neutral frame in the conversation format. Contract: art/conversation.md (Cast portraits).
 // Usage: node art/tools/cartwheel-portraits.ts
 import type { Frame } from "@andornaut/art-kit/build/grid";
@@ -24,11 +24,12 @@ import {
   union,
   WHITE,
 } from "./bust.ts";
-import type { Portrait } from "./bust-sheets.ts";
+import { type Portrait, writePortraits } from "./bust-sheets.ts";
 import { writeVerticalCast } from "./cast-portrait-pages.ts";
 
 type Stone = { base: string; shade: string; light: string; top: string; edge: string };
 const STONES = {
+  basalt: { base: "6f6b7c", edge: "575364", light: "918da0", shade: "4a4657", top: "aaa6b8" },
   garnet: { base: "a8786a", edge: "8c6052", light: "c69a8a", shade: "77503f", top: "dab4a6" },
   jasper: { base: "b37a5c", edge: "94624a", light: "cf9c7e", shade: "7f523b", top: "e0b496" },
   opal: { base: "c2b2b0", edge: "a59595", light: "ddd0ce", shade: "8f7f80", top: "ece2e0" },
@@ -198,6 +199,42 @@ function jasper(): Frame {
   return frame;
 }
 
+// The pilot who used to block Mica: dark basalt in a chartreuse flying cap, the blocker's colours,
+// with goggles pushed up, looking aside with an awkward mouth and both hands kept low.
+function pilot(): Frame {
+  const frame = cobble(STONES.basalt, "round");
+  hands(frame, STONES.basalt, true);
+  const cap = { base: "9caa22", light: "c7d63a", shade: "74801a" };
+  // The cap's flaps cover the sides of the head, under its crown.
+  for (const x of [2, 26]) paint(frame, rect(x, 10, x + 3, 19), cap);
+  paint(frame, above(ellipse(15.5, 11, 12.6, 8.4), 11), cap);
+  paint(frame, rect(3, 9, 28, 11), { base: "525a6e", light: "6a7388", shade: "3e4556" });
+  for (const x of [10.5, 20.5]) {
+    paint(frame, ellipse(x, 7.6, 4, 3.2), { base: "c0cbdc", shade: "8b9bb4" });
+    fill(frame, ellipse(x, 7.6, 2.3, 1.6), "2585d0");
+    set(frame, Math.trunc(x) - 1, 7, WHITE);
+  }
+  face(frame, 15, 22);
+  // Raised inner brows and a mouth pulled to one side.
+  dots(frame, line([10, 13], [11, 13]), MOUTH);
+  dots(frame, line([20, 13], [21, 13]), MOUTH);
+  dots(
+    frame,
+    [
+      [17, 23],
+      [18, 22],
+    ],
+    MOUTH,
+  );
+  return frame;
+}
+
+// On a sheet of its own, off the packed page.
+export const pilotPortrait: Portrait = {
+  compact: [5, 4],
+  frames: [["neutral", pilot()]],
+  key: "blocking-pilot",
+};
 export const cartwheelPortraits: readonly Portrait[] = [
   { compact: [5, 2], frames: [["neutral", quartz()]], key: "quartz" },
   { compact: [5, 4], frames: [["neutral", slate()]], key: "slate" },
@@ -207,4 +244,9 @@ export const cartwheelPortraits: readonly Portrait[] = [
   { compact: [5, 3], frames: [["neutral", jasper()]], key: "jasper" },
 ];
 
-if (import.meta.main) await writeVerticalCast("cartwheel", cartwheelPortraits);
+if (import.meta.main) {
+  await writeVerticalCast("cartwheel", cartwheelPortraits);
+  await writePortraits("cartwheel", "cartwheel/portraits", [pilotPortrait], (id) =>
+    id.startsWith(`${pilotPortrait.key}-portrait`),
+  );
+}
