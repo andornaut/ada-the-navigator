@@ -1264,6 +1264,17 @@ given, which accepts the story, and "Not now".
 | Cartwheel | The pilot in trouble | Fly out to the pilot with Mica; Talk to the pilot; Tow the pilot's ship to the hub |
 | Phantom   | The Admiral's ball   | Find the ball in the marked area; Take the ball to Archie                          |
 
+From the friend's call until Ada accepts, Quest Details shows one objective in place of those above:
+
+| Galaxy    | Objective                              |
+| --------- | -------------------------------------- |
+| Sunflower | Talk to Clover at the growers' outpost |
+| Whirlpool | Talk to Marlo with the whale family    |
+| Needle    | Talk to Elder Loom                     |
+| Andromeda | Talk to Pip                            |
+| Cartwheel | Talk to Mica at the mining hub         |
+| Phantom   | Talk to Dollop at the settlement       |
+
 Quest Details shows one description for the whole story:
 
 | Story                | Description                                                    |
@@ -1435,7 +1446,7 @@ Story call, once Glim's ship has flown out of view:
 
 ### The pilot in trouble
 
-Call, Mica: "Ada, it's Mica. Someone's calling for help out past the hub. I know that ship. Come and find me."
+Call, Mica: "Ada, it's Mica. Someone's calling for help out past the hub. I know that ship. Come see me at the mining hub."
 
 Offer in the hub's Talk tab, PARTY Mica:
 
@@ -2746,8 +2757,7 @@ or replay rewards.
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies.
 - Quests / Jobs list: Quests / Jobs; Story quests; Jobs; and, when there is nothing
-  to list, Explore to find something to do. Pause → Quests / Jobs lists unresolved
-  story quests, accepted station jobs or repeatable activities, and one row for
+  to list, Explore to find something to do. Pause → Quests / Jobs lists unresolved story quests, a friend's story from the friend's call, accepted station jobs or repeatable activities, and one row for
   unsold charts ([Chart sales](quests.md#chart-sales)) in the current galaxy.
   Unaccepted job offers and projects stay in their own flows.
 - Repeatable: the label on every activity's offer card, board row and Quests
