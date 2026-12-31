@@ -1143,3 +1143,21 @@ it("plays every voice in the event cue table at its documented values", () => {
   });
   expect(played.sort()).toEqual(table.sort());
 });
+
+it("squeaks the ball in the documented press and release, beside other cues", () => {
+  const parts = tableRecords(markdownTable(markdownSection(SPEC, "### Squeak voice"), "Part"));
+  const { sound, tones, unlock } = soundFixture();
+  sound.playSqueak();
+  expect(tones).toEqual([]);
+  unlock();
+  sound.playSqueak();
+  sound.play(["pickup"]);
+  const squeak = parts.flatMap(({ Pitch, Start }) =>
+    [1, 2, 3, 4].map((multiple) => ({
+      at: Number.parseInt(Start!, 10) / 1000,
+      pitch: Number.parseInt(Pitch!, 10) * multiple,
+    })),
+  );
+  expect(squeak).toHaveLength(8);
+  expect(tones).toEqual([...squeak, { at: 0, pitch: 520 }]);
+});
