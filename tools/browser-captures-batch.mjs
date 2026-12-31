@@ -8361,7 +8361,7 @@ export function batchCaptures(ctx) {
       const model = towed();
       const { flight } = model.state;
       const hub = flight.objects.find(({ id }) => id === "hub");
-      beside(flight, hub, { x: -60, y: 90 });
+      beside(flight, hub, { x: -60, y: 60 });
       flight.friend.tow = { x: flight.player.x - 60, y: flight.player.y + 20 };
       calm(model, 2);
       assert.equal(model.contextAction, "deliver", "The hub takes the ship");
@@ -8446,6 +8446,11 @@ export function batchCaptures(ctx) {
         resolved: true,
         stage: 5,
       });
+      // The chapter's own plan for the family ends with the flight it was made for.
+      model.returnHome();
+      model.startGalaxy(3);
+      asLaterFlight(model.state.flight);
+      model.state.dialogue = null;
       const family = located(model, "family");
       progressOf(model).known = [...new Set([...progressOf(model).known, "family"])];
       beside(model.state.flight, family, { x: -40, y: -40 });

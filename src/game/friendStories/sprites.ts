@@ -24,13 +24,14 @@ export function drawFriendSprite(
   at: Vec,
   offset: Vec = { x: 0, y: 0 },
 ): GameObjects.Image | undefined {
-  const frame = scene.shipAssets.find(({ id }) => id === art);
-  if (!frame) {
+  const galaxy = scene.model.state.selectedGalaxy;
+  const frame = scene.galaxyManifests.get(galaxy)?.assets.find(({ id }) => id === art);
+  if (!frame || !scene.textures.exists(art)) {
     return undefined;
   }
   const point = scene.project(at);
   const y = point.y + offset.y;
-  const key = partKey(friendQuestId(scene.model.state.selectedGalaxy), part);
+  const key = partKey(friendQuestId(galaxy), part);
   const sprite = objectSprite(scene, key, frame.id)
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
