@@ -45,7 +45,7 @@ function accepted(): GameModel {
   expect(model.state.docked).toBe("hub");
   model.chooseStationTalk(model.stationTalk!.panel!, "accept");
   model.undock();
-  calm(model);
+  model.step(0.01, IDLE);
   return model;
 }
 
@@ -77,9 +77,6 @@ describe("the pilot in trouble", () => {
     expect(model.state.flight!.allyVisit).toBeUndefined();
     expect(pilotShip(model)).toBeUndefined();
 
-    const { place } = story(model);
-    model.state.flight!.player = { x: place.x + 60, y: place.y };
-    model.step(0.01, IDLE);
     const pack = model.state.flight!.objects.filter(({ enemy }) => enemy?.packId === "friend:2:0");
     expect(new Set(pack.map(({ enemy }) => enemy!.archetype))).toEqual(new Set(["swarm"]));
     reachPilot(model);

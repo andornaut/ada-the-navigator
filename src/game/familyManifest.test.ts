@@ -50,6 +50,7 @@ import {
   readShipJets,
   readSidecars,
   readStrandedCraft,
+  readTowedStoryCraft,
   readWhaleArt,
   storyCraftSets,
   SvgRasters,
@@ -69,6 +70,7 @@ import {
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import { publicJson } from "../testing/publicArt.ts";
 import type { Asset } from "./sceneShared.ts";
 
@@ -252,7 +254,9 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     HAMMER_ART_KEY,
     INDUSTRIAL_BODY_KEYS,
     Loader: PHASER_EVENTS.Loader,
+    CARTWHEEL_STORY_SHIPS,
     PHANTOM_ALLIES_ART,
+    STORY_SHIP_CRAFT,
     Scenes: PHASER_EVENTS.Scenes,
     ambientCapitalHull,
     composedArchetypes,
@@ -295,6 +299,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     readShipJets,
     readSidecars,
     readStrandedCraft,
+    readTowedStoryCraft,
     readWhaleArt,
     storyCraftSets,
     vectorRaster,

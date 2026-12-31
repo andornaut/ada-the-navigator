@@ -8244,6 +8244,8 @@ export function batchCaptures(ctx) {
     const guarded = () => {
       const model = accepted();
       beside(model.state.flight, model.state.progress[2].friendStory.place, { x: 120, y: 60 });
+      // The calm flight there has cleared the drones, so they are placed again.
+      delete model.state.flight.friend.pack;
       model.step(0.05, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
       return model;
     };

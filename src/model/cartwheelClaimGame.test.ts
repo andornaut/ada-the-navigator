@@ -27,6 +27,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import {
   beatCarrierFixture,
   completeCartwheelHubIntroductionFixture,
+  declineFriendStory,
   flyCartwheelApproachFixture,
   giveHubOreFixture,
   shootHull,
@@ -921,6 +922,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   expect(model.contextAction).toBe("dock");
   model.interact();
   expect(model.state.docked).toBe("hub");
+  declineFriendStory(model);
   expect(model.stationTalk?.panel).toMatchObject({ context: "approach", finished: {} });
   expect(model.state.progress[2].claim?.phase).toBe("resolved");
 });

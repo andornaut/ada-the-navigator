@@ -1,4 +1,5 @@
 import { CARTWHEEL_CLAIM } from "../data/capitalBosses.ts";
+import { friendOfferContext } from "../data/friendStories/index.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { capitalBossActor } from "../model/capitalBossEncounter.ts";
@@ -137,11 +138,20 @@ export function beatCarrierFixture(content: GameContent, model: GameModel): void
   beatBossFixture(content, CARTWHEEL_CLAIM.id, model);
 }
 
+/** Test support: answers Not now to the friend's story, where the hub's Talk tab offers it. */
+export function declineFriendStory(model: GameModel): void {
+  const panel = model.stationTalk?.panel;
+  if (panel?.context === friendOfferContext(2)) {
+    model.chooseStationTalk(panel, "skip");
+  }
+}
+
 /** Test support: dock at the hub if need be and press Quartz's ore button, staying docked. */
 export function giveHubOreFixture(model: GameModel): void {
   if (!model.state.docked) {
     model.interact();
   }
+  declineFriendStory(model);
   if (model.stationTalk?.panel?.finished) {
     model.closeStationTalk();
   }
