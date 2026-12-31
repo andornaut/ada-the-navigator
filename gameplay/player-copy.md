@@ -1176,11 +1176,26 @@ Ada's from the moment the flagship surrenders.
 - Admiral Archie: "It just keeps going... No one could control all that."
 - Ada: "You don't have to. Why not start by helping the people here?"
 - Admiral Archie: "The Blurbs' docks. My blockades cracked them. I'll start there."
+- Ada: "What about your drones? Can you call them off?"
+- Admiral Archie: "I tried. They won't answer me. My captains are giving their own orders now."
+- Astra: "Then they've gone rogue. In every galaxy."
+- Ada: "We'll look out for everyone. You go and fix those docks."
+- Admiral Archie: "Aye, Navigator."
 
 Optional topics:
 
 - "What's on the map?" Astra: "Every coordinate I recovered, and routes far beyond these galaxies."
 - "Where will you start?" Admiral Archie: "The Blurbs' docks. My blockades cracked them."
+
+When the talk ends, Archie flies the flagship away ([Galaxy six](rules.md#galaxy-six-phantom-the-finale)).
+
+#### Rogue drones
+
+Astra, in flight, once per save, on the first flight after the one in which Archie leaves:
+
+- Astra: "Be careful, Ada. The drones still aren't answering the Admiral. They've gone rogue."
+- Ada: "All of them?"
+- Astra: "All of them, and the captains, too. They'll attack anyone they see."
 
 Home resolution, by opening answer:
 
@@ -1817,6 +1832,38 @@ conversation box.
   count."
 - Resolved, Astra: "Hammer's gone! The way to the workshop is clear." Then: "Head back to Hammer's patrol point for a cache of 50 Ore."
 
+## Captain rematches
+
+These lines play in the small conversation box during a [rematch](quests.md#captain-rematches). The wave
+launch lines are those of the story fights. Every approach plays its line once per rematch.
+
+| Captain         | Approach                                                           | Resolved, Astra                                     |
+| --------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| Captain Tally   | "New ship. New count. One small pilot, who owes me a Hammer."      | "Hammer's gone again. I make that one more for us." |
+| Captain Sounder | "I know the sound of your engine now. This current is still mine." | "It's quiet again. The whales will be glad."        |
+| Captain Cadence | "You again. Hold formation. This time, wait for my count."         | "Crossbow's down. You had the better timing, Ada."  |
+| Captain Redact  | "Our last meeting never happened. Strike it from the log."         | "I'm keeping this one in our log. Twice."           |
+| Captain Claim   | "I am reclaiming this space. I have the forms."                    | "The carrier's gone. So much for the forms."        |
+
+The keeper's brief in Accept and Drop is the same in every galaxy: "The drones built {ship} again. Are you
+up for another go?"
+
+## Ring course clock
+
+These lines belong to the timed [ring course](quests.md#ring-course-clock) in Needle.
+
+| Use                                      | Text                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| Clock label                              | Time                                                             |
+| Best time label                          | Best                                                             |
+| Quest Details and the offer              | Best time: {time} seconds                                        |
+| Elder Loom, as the first timed run opens | "I'll count for you. Fast between the rings, slow through them." |
+| Finish, the first best time              | "{time} seconds! That's our time to beat."                       |
+| Finish, a new best time                  | "{time} seconds! That's our best yet!"                           |
+| Finish, any other time                   | "{time} seconds. Our best is still {best}."                      |
+
+Astra says the finish lines. On a clean run, "Clean run! Every ring on the first try." comes first.
+
 ## Encounter timing cues
 
 These one-time in-flight Astra cues accompany the
@@ -2226,6 +2273,7 @@ Phantom, Admiral Archie’s post-chapter keeper data:
 - "I'm helping fix their docks. Slower than conquering. I prefer it."
 - "Trade, or take a job. The Blurbs insist I say please."
 - Later: "Welcome back, Navigator." / "I'm learning to take my time with these docks." / "Astra still flies with you, I see. Good."
+  / "I built those drones to obey. Now they obey no one. I'm sorry, Navigator."
 
 His three introduction lines play once a save, at the first Phantom station Ada docks at after the
 aftermath, even if she has docked there before. Every later docking at any Phantom station uses his later lines in turn.
