@@ -3322,7 +3322,7 @@ export class GameModel {
   /** The friend calls once, at the first calm moment after the story is due. */
   private cueFriendStory(flight: FlightState): void {
     const { galaxy } = flight;
-    const story = friendStoryDue(galaxy, this.current);
+    const story = friendStoryDue(galaxy, this.current, flight);
     const callId = friendCallId(galaxy);
     const heard = (id: string) => this.state.seenConversations.includes(id);
     if (story) {
@@ -3361,6 +3361,9 @@ export class GameModel {
   private friendSight(run: FriendRun): FriendSight {
     const { flight } = run;
     return {
+      collect: ({ x, y }) => {
+        this.flightEvents.push({ id: "hunt-glint", lostItem: true, type: "collected", x, y });
+      },
       heard: (cue) => this.state.seenConversations.includes(friendCueId(run, cue)),
       onScreen: (point) =>
         onScreen(this.playView, flight.player, {
@@ -3375,6 +3378,13 @@ export class GameModel {
     const { flight } = this.state;
     const target = flight ? this.friendTarget(flight) : undefined;
     return target?.id === id ? target : undefined;
+  }
+
+  /** The spot of the story's hidden item while it glints. */
+  get friendGlint(): Vec | undefined {
+    const { flight, mode } = this.state;
+    const run = flight && mode === "space" ? this.friendRun(flight) : undefined;
+    return run && friendRules(run).glint?.(run);
   }
 
   /** The story craft in this flight, for the scene. */
@@ -3403,7 +3413,7 @@ export class GameModel {
 
   /** The story due at a place, or in the hub's Talk tab, which Ada docks to reach. */
   private friendOffered(flight: FlightState, place: string): FriendStory | undefined {
-    const story = friendStoryDue(flight.galaxy, this.current);
+    const story = friendStoryDue(flight.galaxy, this.current, flight);
     const declined = this.friendDeclined;
     const reached = place !== HUB_STATION || this.state.docked === place;
     return reached &&
@@ -3470,7 +3480,7 @@ export class GameModel {
       }
       return;
     }
-    const story = friendStoryDue(flight.galaxy, this.current);
+    const story = friendStoryDue(flight.galaxy, this.current, flight);
     if (!story) {
       return;
     }
@@ -4730,7 +4740,7 @@ export class GameModel {
   }
 
   private stationTalkPanel(context: string, flight: FlightState): DialogueState | null {
-    const friend = isFriendContext(context) && friendStoryDue(flight.galaxy, this.current);
+    const friend = isFriendContext(context) && friendStoryDue(flight.galaxy, this.current, flight);
     if (friend) {
       return friendOfferPanel((key) => this.label(key), friend);
     }
@@ -8979,7 +8989,19 @@ export class GameModel {
   }
   /** Landmarks and the held job's craft, search area and glint, for the scene. */
   get jobScenery(): JobScenery {
-    return projectJobScenery(this.jobNavigation, this.state);
+    const scenery = projectJobScenery(this.jobNavigation, this.state);
+    const { flight, mode } = this.state;
+    const target = flight && mode === "space" ? this.friendTarget(flight) : undefined;
+    if (target?.area === undefined) {
+      return scenery;
+    }
+    const { area: radius, id, x, y } = target;
+    const glint = this.friendGlint;
+    return {
+      ...scenery,
+      friendArea: { radius, x, y },
+      glint: glint ? { id, x: glint.x, y: glint.y } : scenery.glint,
+    };
   }
   /** Whether an offered generic continuation opens another page in the current dialogue flow. */
   dialogueContinues(panel: DialogueState): boolean {

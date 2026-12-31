@@ -486,9 +486,13 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const trackFace = mapTrackFace(context, f);
   const repeatable = context.repeatablePlaces(f);
   const heart = context.friendHeart(f);
-  const friendTarget = context.friendTarget(f)?.id;
+  const friend = context.friendTarget(f);
+  const friendTarget = friend?.id;
   const projectedMap: LocalMap = {
     ...map,
+    ...(friend?.area === undefined
+      ? {}
+      : { friendArea: { radius: friend.area, x: friend.x, y: friend.y } }),
     ...(CURRENTS.galaxies.includes(f.galaxy)
       ? { currents: () => exploredCurrents(flightWorldContext(f), f.galaxy, map.explored) }
       : {}),

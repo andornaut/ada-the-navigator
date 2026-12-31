@@ -224,6 +224,8 @@ export interface LocalMap {
   readonly quests: readonly QuestLine[];
   /** The held Search area’s centre and world radius. */
   readonly searchArea: (Vec & { readonly radius: number }) | null;
+  /** The search area of a friend's story. */
+  readonly friendArea?: Vec & { readonly radius: number };
 }
 
 /**
