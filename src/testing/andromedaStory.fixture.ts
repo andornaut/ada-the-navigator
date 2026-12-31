@@ -3,7 +3,8 @@ import { ANDROMEDA_REDACT } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { nextLamp } from "../model/andromeda/index.ts";
+import type { Vec } from "../data/types.ts";
+import { glimLane, nextLamp } from "../model/andromeda/index.ts";
 import { worldNearestSettlerStation } from "../model/andromeda/places/index.ts";
 import { chooseAndromeda, useAndromeda } from "../model/andromeda/runtime.ts";
 import { hit } from "../model/flight/hitResolution.ts";
@@ -79,5 +80,57 @@ export function helpLostShips(model: GameModel): void {
     model.interact();
     model.choose("continue");
     lightLane(model);
+  }
+}
+
+/** Test support: Ada beside Pip in a new flight with the chapter complete and its story due. */
+export function letterDue(): GameModel {
+  const model = searching();
+  helpLostShips(model);
+  Object.assign(model.state.progress[5], {
+    holodisk: true,
+    questComplete: true,
+    questItem: null,
+    resolved: true,
+    stage: 6,
+  });
+  model.returnHome();
+  model.startGalaxy(5);
+  model.state.dialogue = null;
+  besidePlace(model, placedDestination(model.state.flight!, "pip")!);
+  return model;
+}
+
+/** Test support: Ada at rest beside `place` in calm space. */
+export function besidePlace(model: GameModel, { x, y }: Vec): void {
+  const flight = model.state.flight!;
+  flight.player = { x: x + 40, y: y + 40 };
+  flight.velocity = { x: 0, y: 0 };
+  syncFlightRegion(CONTENT, flight);
+  model.step(0.001, idle);
+  flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+  flight.shots = [];
+  flight.dangerFor = 0;
+  model.step(0.001, idle);
+}
+
+/** Test support: Pip has just given Ada the letter. */
+export function letterTaken(): GameModel {
+  const model = letterDue();
+  model.interact();
+  model.converse("accept");
+  model.closeInteraction();
+  model.step(0.001, idle);
+  return model;
+}
+
+/** Test support: lights the lamps to Glim until `lit` of them are lit, or all of them. */
+export function lightGlimLane(model: GameModel, lit = Infinity): void {
+  for (const { index, x, y } of glimLane(model.state.flight!)!.lamps) {
+    if (index >= (model.state.progress[5].friendStory!.lane?.lit ?? 0) && index < lit) {
+      besidePlace(model, { x, y });
+      model.interact();
+      model.step(0.001, idle);
+    }
   }
 }

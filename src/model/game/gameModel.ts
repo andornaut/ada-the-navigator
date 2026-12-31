@@ -3344,7 +3344,10 @@ export class GameModel {
     const id = friendCueId(run, cue.id);
     if (!heard(id)) {
       this.talk.authoredCue(id, cue.line, {
-        relevant: () => this.state.flight === flight && this.friendRun(flight)?.step === run.step,
+        relevant: () =>
+          this.state.flight === flight &&
+          this.friendRun(flight)?.step === run.step &&
+          cue.relevant?.() !== false,
       });
     }
   }

@@ -6,6 +6,7 @@ import { ECONOMY } from "../data/economy.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { giveHubOreFixture } from "../testing/cartwheel.fixture.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { courierScoutTarget } from "./andromeda/courierRun.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -45,6 +46,7 @@ function atPip(): GameModel {
   model.state.prologueSeen = true;
   model.state.unlocked = [1, 5];
   Object.assign(model.state.progress[5], {
+    ...friendStoryOver(5),
     holodisk: true,
     introduced: true,
     known: ["pip"],

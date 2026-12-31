@@ -3,6 +3,7 @@ import {
   ANDROMEDA_LOST_SHIPS,
   ANDROMEDA_PLACES,
   type AndromedaLostShip,
+  GLIM_LANE,
 } from "../../../data/andromeda.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import { CURRENTS } from "../../../data/galaxyFeatures.ts";
@@ -31,20 +32,22 @@ import {
 // Andromeda's lamp lanes (gameplay/rules.md "Lamp lanes"). The flight's generation, enemies and
 // protection read them here, so this module never imports the flight.
 
+/** Whom a lane leads: a lost ship, or Ada to Glim in the friend's story. */
+type LaneId = AndromedaLostShip | typeof GLIM_LANE;
+
 /** One lamp of a lane. */
-export interface LaneLamp extends Vec {
+export interface LaneLamp<Ship extends LaneId = LaneId> extends Vec {
   readonly id: string;
   readonly index: number;
   readonly lit: boolean;
-  readonly ship: AndromedaLostShip;
+  readonly ship: Ship;
   /** Where the lost ship waits, just short of the lamp. */
   readonly wait: Vec;
 }
 
 interface Lane {
   readonly home: Vec;
-  readonly lamps: readonly Omit<LaneLamp, "lit">[];
-  readonly ship: AndromedaLostShip;
+  readonly lamps: readonly Omit<LaneLamp<AndromedaLostShip>, "lit">[];
   readonly site: Vec;
 }
 
@@ -52,14 +55,23 @@ interface FlightLamps {
   readonly lamps: readonly LaneLamp[];
   readonly lights: readonly SpaceObject[];
   /** The dark lamp whose turn it is, while a lane is under way. */
-  readonly next: LaneLamp | undefined;
+  readonly next: LaneLamp<AndromedaLostShip> | undefined;
 }
 
-type LampProgress = Pick<GalaxyProgress, "andromeda" | "requiredSites" | "stage">;
+type LampProgress = Pick<GalaxyProgress, "andromeda" | "friendStory" | "requiredSites" | "stage">;
+
+/** The lane of the friend's story, to the Last Lamp (gameplay/quests.md "Friends' stories"). */
+interface GlimLane {
+  readonly from: Vec;
+  readonly lamps: readonly LaneLamp[];
+  readonly place: Vec;
+}
 
 const NONE: FlightLamps = { lamps: [], lights: [], next: undefined };
 const flightLamps = new WeakMap<FlightState, FlightLamps>();
 const flightLanes = new WeakMap<FlightState, Map<AndromedaLostShip, Lane>>();
+const lostLamps = new WeakMap<FlightState, Omit<FlightLamps, "lights">>();
+const glimLanes = new WeakMap<FlightState, GlimLane>();
 const firedAt = new WeakMap<FlightState, number>();
 
 export const laneLamps = (flight: FlightState): readonly LaneLamp[] =>
@@ -69,8 +81,17 @@ export const laneLamps = (flight: FlightState): readonly LaneLamp[] =>
 export const lampLights = (flight: FlightState): readonly SpaceObject[] =>
   flightLamps.get(flight)?.lights ?? NONE.lights;
 
-export const nextLamp = (flight: FlightState): LaneLamp | undefined =>
+export const nextLamp = (flight: FlightState): LaneLamp<AndromedaLostShip> | undefined =>
   flightLamps.get(flight)?.next;
+
+/** The lane to Glim, once the story has one. */
+export const glimLane = (flight: FlightState): GlimLane | undefined => glimLanes.get(flight);
+
+/** What the lanes stand on, which no rock may take. */
+export const lampGround = (flight: FlightState): readonly Vec[] => {
+  const glim = glimLanes.get(flight);
+  return glim ? [...laneLamps(flight), glim.place] : laneLamps(flight);
+};
 
 export const laneHome = (flight: FlightState, ship: AndromedaLostShip): Vec | undefined =>
   flightLanes.get(flight)?.get(ship)?.home;
@@ -188,43 +209,23 @@ function firstLamp(flight: FlightState, kept: readonly Kept[], site: Vec, toward
   return inView[0]!.point;
 }
 
-/** A lost ship's lane, from its saved position alone. */
-function planLane(
+interface Course<Ship extends LaneId> {
+  /** The unit way from the site to the lane's end. */
+  readonly along: Vec;
+  readonly kept: readonly Kept[];
+  /** From the site to the last lamp. */
+  readonly last: number;
+  readonly ship: Ship;
+  readonly site: Vec;
+}
+
+/** Sets a lane's lamps along its course, in their order from the site. */
+function placeLamps<Ship extends LaneId>(
   flight: FlightState,
-  progress: LampProgress,
-  ship: AndromedaLostShip,
-  others: readonly Lane[],
-): Lane {
+  { along, kept, last, ship, site }: Course<Ship>,
+): Omit<LaneLamp<Ship>, "lit">[] {
   const world = flightWorldContext(flight);
-  const site = progress.requiredSites![ship]!;
-  const station = worldNearestSettlerStation(world, ECONOMY, site);
-  const settlement = nearestSettlement(world, ECONOMY, site);
-  const nearer =
-    worldDistance(world, site, station) <= worldDistance(world, site, settlement)
-      ? { home: station, reach: ECONOMY.station.exclusionRadius }
-      : { home: settlement, reach: DESTINATION_EXCLUSION_RADIUS };
-  const { home } = nearer;
-  const { bend, clearance, count, guard, placeGap, spacing } = ANDROMEDA_LAMPS;
-  const homeward = worldDelta(world, site, home);
-  const along = unit(homeward);
-  const last =
-    Math.hypot(homeward.x, homeward.y) - nearer.reach - clearance - ANDROMEDA_LAMPS.besideHome;
-  const beacon = progress.requiredSites?.[ANDROMEDA_PLACES.beacon];
-  // Pip's place at the settlement lies within the ground every settlement keeps.
-  const search = progress.andromeda?.station;
-  const waits =
-    search && beacon && worldStationById(flightStationContext(flight), ECONOMY, 5, search);
-  const kept = [
-    ...(beacon ? [{ at: beacon, reach: placeGap }] : []),
-    ...(waits
-      ? [{ at: pipPost(world, waits, beacon), reach: DESTINATION_EXCLUSION_RADIUS + clearance }]
-      : []),
-    ...ANDROMEDA_LOST_SHIPS.flatMap((id) => {
-      const at = progress.requiredSites?.[id];
-      return at && id !== ship ? [{ at, reach: id === "secondLostShip" ? guard : placeGap }] : [];
-    }),
-    ...others.flatMap(({ lamps }) => lamps.map((at) => ({ at, reach: placeGap }))),
-  ];
+  const { bend, count, placeGap, spacing } = ANDROMEDA_LAMPS;
   const start = firstLamp(flight, kept, site, along);
   const places = [start];
   const offset = worldDelta(world, site, start);
@@ -248,7 +249,7 @@ function planLane(
     places.push(nearestClear(flight, taken, point));
   }
   let from = site;
-  const lamps = places.map((place, index) => {
+  return places.map((place, index) => {
     const way = unit(worldDelta(world, from, place));
     const wait = {
       x: place.x - way.x * ANDROMEDA_LAMPS.shipGap,
@@ -257,7 +258,114 @@ function planLane(
     from = place;
     return { id: `lamp:${ship}:${index}`, index, ship, wait, x: place.x, y: place.y };
   });
-  return { home, lamps, ship, site };
+}
+
+/** A lost ship's lane, from its saved position alone. */
+function planLane(
+  flight: FlightState,
+  progress: LampProgress,
+  ship: AndromedaLostShip,
+  others: readonly Lane[],
+): Lane {
+  const world = flightWorldContext(flight);
+  const site = progress.requiredSites![ship]!;
+  const station = worldNearestSettlerStation(world, ECONOMY, site);
+  const settlement = nearestSettlement(world, ECONOMY, site);
+  const nearer =
+    worldDistance(world, site, station) <= worldDistance(world, site, settlement)
+      ? { home: station, reach: ECONOMY.station.exclusionRadius }
+      : { home: settlement, reach: DESTINATION_EXCLUSION_RADIUS };
+  const { home } = nearer;
+  const { clearance, guard, placeGap } = ANDROMEDA_LAMPS;
+  const homeward = worldDelta(world, site, home);
+  const along = unit(homeward);
+  const last =
+    Math.hypot(homeward.x, homeward.y) - nearer.reach - clearance - ANDROMEDA_LAMPS.besideHome;
+  const beacon = progress.requiredSites?.[ANDROMEDA_PLACES.beacon];
+  // Pip's place at the settlement lies within the ground every settlement keeps.
+  const search = progress.andromeda?.station;
+  const waits =
+    search && beacon && worldStationById(flightStationContext(flight), ECONOMY, 5, search);
+  const kept = [
+    ...(beacon ? [{ at: beacon, reach: placeGap }] : []),
+    ...(waits
+      ? [{ at: pipPost(world, waits, beacon), reach: DESTINATION_EXCLUSION_RADIUS + clearance }]
+      : []),
+    ...ANDROMEDA_LOST_SHIPS.flatMap((id) => {
+      const at = progress.requiredSites?.[id];
+      return at && id !== ship ? [{ at, reach: id === "secondLostShip" ? guard : placeGap }] : [];
+    }),
+    ...others.flatMap(({ lamps }) => lamps.map((at) => ({ at, reach: placeGap }))),
+  ];
+  return { home, lamps: placeLamps(flight, { along, kept, last, ship, site }), site };
+}
+
+/** Publishes both kinds of lane for the flight, and returns whether it gained lamps. */
+function publish(flight: FlightState): boolean {
+  const lost = lostLamps.get(flight);
+  const glim = glimLanes.get(flight);
+  const before = laneLamps(flight).length;
+  if (!lost && !glim) {
+    flightLamps.delete(flight);
+    return false;
+  }
+  const lamps = [...(lost?.lamps ?? []), ...(glim?.lamps ?? [])];
+  flightLamps.set(flight, {
+    lamps,
+    lights: lamps
+      .filter(({ lit }) => lit)
+      .map(({ id, x, y }) => ({
+        hp: 1,
+        id,
+        kind: "destination",
+        radius: 0,
+        role: ANDROMEDA_LAMPS.lightRole,
+        x,
+        y,
+      })),
+    next: lost?.next,
+  });
+  return lamps.length > before;
+}
+
+/**
+ * Reads the lane to the Last Lamp and its lit lamps into the flight, from where Pip gave Ada the
+ * letter. Every lamp is lit once the story's first step is over. Returns whether the flight
+ * gained lamps.
+ */
+export function syncGlimLane(flight: FlightState, story: GalaxyProgress["friendStory"]): boolean {
+  if (flight.galaxy !== 5 || !story?.lane) {
+    glimLanes.delete(flight);
+    return publish(flight);
+  }
+  const { place } = story;
+  const { from, lit } = story.lane;
+  const known = glimLanes.get(flight);
+  let lamps: readonly Omit<LaneLamp, "lit">[] | undefined =
+    known?.place === place ? known.lamps : undefined;
+  if (!lamps) {
+    const way = worldDelta(flightWorldContext(flight), from, place);
+    // The first lamp stands near Pip, where a lost ship's lane can end.
+    const beside = 2 * ANDROMEDA_LAMPS.clearance;
+    const beacon = flight.world.notables[ANDROMEDA_PLACES.beacon];
+    lamps = placeLamps(flight, {
+      along: unit(way),
+      kept: [
+        { at: place, reach: beside },
+        ...(beacon ? [{ at: beacon, reach: ANDROMEDA_LAMPS.placeGap }] : []),
+        ...(lostLamps.get(flight)?.lamps ?? []).map((at) => ({ at, reach: beside })),
+      ],
+      last: Math.hypot(way.x, way.y) - ANDROMEDA_LAMPS.besideGlim,
+      ship: GLIM_LANE,
+      site: from,
+    });
+  }
+  glimLanes.set(flight, {
+    from,
+    lamps: lamps.map((lamp) => ({ ...lamp, lit: story.step > 0 || lamp.index < lit })),
+    place,
+  });
+  return publish(flight);
 }
 
 /**
@@ -272,8 +380,8 @@ export function syncLamps(flight: FlightState, progress: LampProgress): boolean 
     helped === undefined ||
     ANDROMEDA_LOST_SHIPS.some((id) => !sites?.[id])
   ) {
-    flightLamps.delete(flight);
-    return false;
+    lostLamps.delete(flight);
+    return syncGlimLane(flight, progress.friendStory);
   }
   let lanes = flightLanes.get(flight);
   if (!lanes) {
@@ -281,7 +389,7 @@ export function syncLamps(flight: FlightState, progress: LampProgress): boolean 
     flightLanes.set(flight, lanes);
   }
   const lamps: LaneLamp[] = [];
-  let next: LaneLamp | undefined;
+  let next: LaneLamp<AndromedaLostShip> | undefined;
   for (const [order, ship] of ANDROMEDA_LOST_SHIPS.entries()) {
     const known = lanes.get(ship);
     const lane =
@@ -304,21 +412,6 @@ export function syncLamps(flight: FlightState, progress: LampProgress): boolean 
       }
     }
   }
-  const gained = !flightLamps.has(flight);
-  flightLamps.set(flight, {
-    lamps,
-    lights: lamps
-      .filter(({ lit }) => lit)
-      .map(({ id, x, y }) => ({
-        hp: 1,
-        id,
-        kind: "destination",
-        radius: 0,
-        role: ANDROMEDA_LAMPS.lightRole,
-        x,
-        y,
-      })),
-    next,
-  });
-  return gained;
+  lostLamps.set(flight, { lamps, next });
+  return syncGlimLane(flight, progress.friendStory);
 }

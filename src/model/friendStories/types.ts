@@ -36,11 +36,20 @@ export interface FriendSight {
 export interface FriendStepRules<Step extends FriendStepBase = FriendStep> {
   /** Whether the step's story call may open at the next calm moment. */
   readonly callDue?: (run: FriendRun<Step>) => boolean;
-  /** The step's line due now, by its id in the step. Each plays once a save. */
+  /**
+   * The step's line due now, by its id in the step. Each plays once a save, and is dropped while
+   * it waits once it is no longer `relevant`.
+   */
   readonly cue?: (
     run: FriendRun<Step>,
     sight: FriendSight,
-  ) => { readonly id: string; readonly line: ConversationLine } | undefined;
+  ) =>
+    | {
+        readonly id: string;
+        readonly line: ConversationLine;
+        readonly relevant?: () => boolean;
+      }
+    | undefined;
   /** Moves the step on by one flight step, and returns true once it is over without a talk. */
   readonly step?: (run: FriendRun<Step>, dt: number, sight: FriendSight) => boolean;
   /** Where the step sends Ada now, in place of its `at`. */

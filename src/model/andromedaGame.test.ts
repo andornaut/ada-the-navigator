@@ -16,6 +16,7 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { besideLostShip, helpLostShips, lightLane } from "../testing/andromedaStory.fixture.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { scenarioStages } from "../testing/stages.ts";
 import { damageEnemy } from "./ai/index.ts";
@@ -456,6 +457,7 @@ describe("mounted Andromeda chapter", () => {
     const model = launch();
     const progress = model.state.progress[5];
     Object.assign(progress, { holodisk: true, introduced: true, questComplete: true, stage: 6 });
+    Object.assign(progress, friendStoryOver(5));
     visit(model, "pip");
     expect(model.contextAction).toBe("talk");
     model.step(0.001, { ...idle, use: true });
@@ -579,6 +581,7 @@ describe("mounted Andromeda chapter", () => {
     model.returnHome();
     readStory(model);
     expect(model.state.progress[5].resolved).toBe(true);
+    Object.assign(model.state.progress[5], friendStoryOver(5));
     const { explored, ...completed } = structuredClone(model.state.progress[5]);
     expect(completed.redact?.phase).toBe("resolved");
     model.startGalaxy(5);

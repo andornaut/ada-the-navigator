@@ -20,6 +20,7 @@ export type Speaker =
   | "blurbs"
   | "dollop"
   | "elderLoom"
+  | "glim"
   | "astra"
   | "archie"
   | "grower"
@@ -161,6 +162,7 @@ export const SPEAKERS: Readonly<
   ...CAPITAL_CAPTAINS,
   dollop: { name: "Dollop", side: "right" },
   elderLoom: { name: "Elder Loom", side: "right" },
+  glim: { name: "Glim", side: "right" },
   // The community projects' thank-you speakers (gameplay/economy.md "Donations").
   grower: { name: "Grower", side: "right" },
   lostPilot: { name: "Lost pilot", side: "right" },

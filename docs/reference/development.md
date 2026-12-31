@@ -463,6 +463,10 @@ unless each list offers its topics in place of Next and shows no Previous.
 `activity-keep` takes a held supply run's Talk at Sunflower's workshop, Rivet's
 objective with Drop and Keep activity, on the notched phone and at 720x360
 (`activity-keep-<view>.png`).
+`friend-andromeda` takes Pip's late letter: the offer, Quest Details, the first lamp, the drones at
+the middle one, the Last Lamp with Glim's ship, the talk, the ship on its way, and the lamp and the
+settlers' station once the story is over, on the notched phone and at 720x360. It fails if Quest
+Details scrolls.
 `friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
 Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
 notched phone and at 720x360. It fails if Quest Details scrolls.

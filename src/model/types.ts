@@ -484,6 +484,8 @@ export interface GalaxyProgress {
 }
 /** A friend's story Ada has accepted (gameplay/quests.md "Friends' stories"). */
 export interface FriendProgress {
+  /** Andromeda's lane to the Last Lamp: where Ada took the letter, and how many lamps are lit. */
+  lane?: { readonly from: Vec; readonly lit: number };
   /** Where the story sends Ada, drawn as she accepts. */
   readonly place: Vec;
   /** Finished steps; all of them, and the story is over. */

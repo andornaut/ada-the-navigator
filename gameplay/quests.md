@@ -1600,9 +1600,10 @@ Each story uses rules that exist:
   pilot's ship follows Tow handling, but only the mining hub takes it.
 - **The Admiral's ball:** the search follows the [Search job](#job-types), with its radius and glint range.
 
-| Value                                          | Setting    |
-| ---------------------------------------------- | ---------- |
-| Time for Reed's last ring, from the talk's end | 15 seconds |
+| Value                                           | Setting               |
+| ----------------------------------------------- | --------------------- |
+| Time for Reed's last ring, from the talk's end  | 15 seconds            |
+| The late letter's last lamp, from the Last Lamp | About 200 world units |
 
 What changes for good, from the story's last page on. All of it is solid decoration that never blocks Ada or a
 shot, behind her ship:
