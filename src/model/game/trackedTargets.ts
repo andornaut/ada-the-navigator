@@ -27,7 +27,7 @@ import { taskQuestId } from "../questDetails.ts";
 import { captainWaypoint } from "../requiredCaptains.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
-import { flightWorldContext } from "../world/index.ts";
+import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
 
@@ -93,8 +93,12 @@ export function trackedMarkers(
   }
   if (quest.id === friendQuestId(f.galaxy)) {
     const friend = model.friendTarget(f);
+    const inside =
+      friend?.area !== undefined &&
+      worldDistance(flightWorldContext(f), friend, f.player) <= friend.area;
     const target =
       friend &&
+      !inside &&
       (friend.label === undefined
         ? trackedPlace(model, f, known, () => revealed, friend.id)
         : trackedWaypoint(friend.id, friend, "destination", friend.label));

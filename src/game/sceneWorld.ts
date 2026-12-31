@@ -670,8 +670,11 @@ export function drawJobs(scene: WorldContext): void {
       }
     }
   }
-  if (scenery.area) {
-    const { radius, x, y } = scenery.area;
+  for (const area of [scenery.area, scenery.friendArea]) {
+    if (!area) {
+      continue;
+    }
+    const { radius, x, y } = area;
     const points = Array.from({ length: 96 }, (_, index) => {
       const angle = (index / 96) * Math.PI * 2;
       return scene.project({ x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius });

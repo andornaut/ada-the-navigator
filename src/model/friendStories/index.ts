@@ -50,13 +50,22 @@ const STEP_RULES = {
   ...whirlpoolFriendRules.steps,
 };
 
-const GALAXY_RULES: Partial<Record<GalaxyNumber, Pick<FriendGalaxyRules, "due" | "place">>> = {
+const GALAXY_RULES: Partial<
+  Record<GalaxyNumber, Pick<FriendGalaxyRules, "due" | "place" | "story">>
+> = {
   2: cartwheelFriendRules,
   3: whirlpoolFriendRules,
   4: needleFriendRules,
   5: andromedaFriendRules,
   6: phantomFriendRules,
 };
+
+type StoryStage = Pick<GalaxyProgress, "friendStory" | "phantom">;
+
+const storyOf = (
+  galaxy: GalaxyNumber,
+  progress: Pick<GalaxyProgress, "phantom">,
+): FriendStory | undefined => GALAXY_RULES[galaxy]?.story?.(progress) ?? FRIEND_STORIES[galaxy];
 
 /** The rules of a run's step kind, which take that kind's run. */
 export const friendRules = ({ step }: FriendRun): FriendStepRules =>
@@ -74,55 +83,54 @@ type StoryProgress = Pick<GalaxyProgress, "friendStory" | "holodisk" | "phantom"
 export function friendStoryDue(
   galaxy: GalaxyNumber,
   progress: StoryProgress,
+  flight?: FlightState | null,
 ): FriendStory | undefined {
   return chapterComplete(progress) &&
     !progress.friendStory &&
-    GALAXY_RULES[galaxy]?.due?.(progress) !== false
-    ? FRIEND_STORIES[galaxy]
+    GALAXY_RULES[galaxy]?.due?.(progress, flight) !== false
+    ? storyOf(galaxy, progress)
     : undefined;
 }
 
 /** The place that carries the heart: the friend has called and the story has yet to start. */
 export function friendHeartPlace(
   galaxy: GalaxyNumber,
-  state: Pick<GameState, "progress" | "seenConversations">,
+  state: Pick<GameState, "flight" | "progress" | "seenConversations">,
 ): string | undefined {
-  const story = friendStoryDue(galaxy, state.progress[galaxy]);
+  const story = friendStoryDue(galaxy, state.progress[galaxy], state.flight);
   return story && state.seenConversations.includes(friendCallId(galaxy)) ? story.place : undefined;
 }
 
 /** The accepted story's current step, until its last page. */
-export const friendStep = (
-  galaxy: GalaxyNumber,
-  { friendStory }: Pick<GalaxyProgress, "friendStory">,
-): FriendStep | undefined => friendStory && FRIEND_STORIES[galaxy]?.steps[friendStory.step];
+export const friendStep = (galaxy: GalaxyNumber, progress: StoryStage): FriendStep | undefined =>
+  progress.friendStory && storyOf(galaxy, progress)?.steps[progress.friendStory.step];
 
 /** The accepted story's current step in this flight, until its last page. */
 export function friendRun(
   content: GameContent,
   flight: FlightState,
-  { friendStory: progress }: Pick<GalaxyProgress, "friendStory">,
+  galaxyProgress: StoryStage,
 ): FriendRun | undefined {
-  const story = FRIEND_STORIES[flight.galaxy];
-  const step = friendStep(flight.galaxy, { friendStory: progress! });
+  const { friendStory: progress } = galaxyProgress;
+  const story = storyOf(flight.galaxy, galaxyProgress);
+  const step = friendStep(flight.galaxy, galaxyProgress);
   return progress && step && { content, flight, progress, step, story: story! };
 }
 
 /** The galaxy's story while it is accepted and unfinished, in flight or not. */
-function acceptedStory(
-  galaxy: GalaxyNumber,
-  { friendStory }: Pick<GalaxyProgress, "friendStory">,
-): FriendStory | undefined {
-  const story = FRIEND_STORIES[galaxy];
+function acceptedStory(galaxy: GalaxyNumber, progress: StoryStage): FriendStory | undefined {
+  const { friendStory } = progress;
+  const story = storyOf(galaxy, progress);
   return story && friendStory && friendStory.step < story.steps.length ? story : undefined;
 }
 
 /** The finished story, whose change stays for good. */
 export function finishedFriendStory(
   galaxy: GalaxyNumber,
-  { friendStory }: Pick<GalaxyProgress, "friendStory">,
+  progress: StoryStage,
 ): FriendStory | undefined {
-  const story = FRIEND_STORIES[galaxy];
+  const { friendStory } = progress;
+  const story = storyOf(galaxy, progress);
   return friendStory?.step === story?.steps.length ? story : undefined;
 }
 
@@ -200,10 +208,7 @@ const objectiveStep = (story: FriendStory, step: number): number =>
   story.steps.findLastIndex(({ objective }, index) => objective !== undefined && index <= step);
 
 /** The accepted story's objective, for Astra's hints. */
-export function friendObjective(
-  galaxy: GalaxyNumber,
-  progress: Pick<GalaxyProgress, "friendStory">,
-): string | undefined {
+export function friendObjective(galaxy: GalaxyNumber, progress: StoryStage): string | undefined {
   const story = acceptedStory(galaxy, progress);
   return story?.steps[objectiveStep(story, progress.friendStory!.step)]?.objective;
 }
@@ -213,7 +218,7 @@ export function friendQuestEntry(
   label: (key: LabelKey) => string,
   placeLabel: (id: string) => string,
   galaxy: GalaxyNumber,
-  progress: Pick<GalaxyProgress, "friendStory">,
+  progress: StoryStage,
 ): QuestEntry | null {
   const story = acceptedStory(galaxy, progress);
   if (!story) {
@@ -250,7 +255,7 @@ export function friendQuestEntry(
 /** What a story has aboard Ada's ship: its craft on the tow line, or an item she carries. */
 export function friendAboard(
   flight: FlightState | null,
-  progress: Pick<GalaxyProgress, "friendStory">,
+  progress: StoryStage,
 ): { readonly item: string; readonly kind: "carrying" | "towing" } | undefined {
   const step = flight ? friendStep(flight.galaxy, progress) : undefined;
   if (step?.craft !== undefined && flight?.friend?.tow) {

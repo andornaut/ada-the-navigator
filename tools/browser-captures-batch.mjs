@@ -175,6 +175,8 @@ const { laneLamps, nextLamp } = await import(
 const { besideFriendCraft, friendStoryOver, towToGrowers } = await import(
   new URL("../src/testing/friendStories.fixture.ts", import.meta.url)
 );
+const { acceptAdmiralsBall, besideBall, besideDollops, phantomAfterChapter, takeBall } =
+  await import(new URL("../src/testing/phantomFriendStory.fixture.ts", import.meta.url));
 const { besideLostShip, besideNextLamp, searching } = await import(
   new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url)
 );
@@ -8111,6 +8113,19 @@ export function batchCaptures(ctx) {
     );
   }
 
+  /** The open dialogs' bodies that scroll, by class. */
+  const scrollingBodies = (page) =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+        .filter(
+          (node) =>
+            node.clientHeight > 0 &&
+            ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+            node.scrollHeight > node.clientHeight + 1,
+        )
+        .map(({ className }) => String(className)),
+    );
+
   // Clover's sunflower (gameplay/quests.md "Friends' stories"): the offer's last page, its Quest
   // Details, the pod at rest and on the tow line, Deliver at the growers, the talk that takes the pod
   // and the giant sunflower beside the outpost. It fails on a Quest Details body that scrolls.
@@ -8189,17 +8204,69 @@ export function batchCaptures(ctx) {
       await page.waitForTimeout(600);
       await ctx.pageShot(`${file}.png`);
       if (name === "details") {
-        const scrolling = await page.evaluate(() =>
-          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
-            .filter(
-              (node) =>
-                node.clientHeight > 0 &&
-                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
-                node.scrollHeight > node.clientHeight + 1,
-            )
-            .map(({ className }) => String(className)),
-        );
-        assert.deepEqual(scrolling, [], `${file} fits its body`);
+        assert.deepEqual(await scrollingBodies(page), [], `${file} fits its body`);
+      }
+    });
+  }
+
+  // Phantom's The Admiral's ball, as friendSunflower.
+  async function friendPhantom() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const scenes = {
+      details: acceptAdmiralsBall,
+      offered: (model) => {
+        besideDollops(model);
+        model.interact();
+        assert.equal(model.state.dialogue?.context, "friend:6:offer", "Talk opens Dollop's offer");
+      },
+      search: (model) => {
+        acceptAdmiralsBall(model);
+        besideBall(model);
+      },
+      aboard: (model) => {
+        scenes.search(model);
+        takeBall(model);
+        assert.equal(model.state.progress[6].friendStory?.step, 1, "Ada has the ball");
+      },
+      talking: (model) => {
+        scenes.aboard(model);
+        besideDollops(model);
+        model.interact();
+        assert.equal(model.state.dialogue?.context, "friend:6:talk:1", "Talk opens Archie's talk");
+      },
+      finished: (model) => {
+        scenes.talking(model);
+        model.converse("continue");
+        model.closeInteraction();
+        assert.equal(model.state.progress[6].friendStory?.step, 2, "The talk ends the story");
+      },
+    };
+    const items = Object.entries(scenes).flatMap(([name, arrange]) =>
+      views.map((view) => ({ ...view, arrange, name })),
+    );
+    await inTurn(items, async ({ arrange, insets, name, viewport }) => {
+      const file = `friend-phantom-${name}-${sizeName(insets, viewport)}`;
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+      phantomAfterChapter(model);
+      model.state.seenConversations.push("warning:rogueDrones");
+      arrange(model);
+      await open(canonical(model, file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await quests.locator('[data-quest-id="friend:6"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "details") {
+        assert.deepEqual(await scrollingBodies(page), [], `${file} fits its body`);
       }
     });
   }
@@ -11826,6 +11893,7 @@ export function batchCaptures(ctx) {
     mines,
     "boss-moves-reduced": bossMoves(true),
     "course-clock": courseClock,
+    "friend-phantom": friendPhantom,
     "friend-sunflower": friendSunflower,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,

@@ -466,6 +466,8 @@ objective with Drop and Keep activity, on the notched phone and at 720x360
 `friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
 Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
 notched phone and at 720x360. It fails if Quest Details scrolls.
+`friend-phantom` takes The Admiral's ball the same way: the offer, Quest Details, the glint in the search
+area, the ball aboard, the talk and the ball game beside the settlement.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.

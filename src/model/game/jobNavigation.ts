@@ -36,6 +36,8 @@ export interface JobScenery {
   readonly towing: boolean;
   /** The marked Search area. */
   readonly area: (Vec & { readonly radius: number }) | null;
+  /** The search area of a friend's story. */
+  readonly friendArea?: Vec & { readonly radius: number };
   /** A search's lost item while it glints, within glint range of Ada. */
   readonly glint: JobTarget | null;
 }

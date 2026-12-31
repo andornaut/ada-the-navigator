@@ -17,6 +17,8 @@ export interface FriendTarget extends Vec {
   readonly id: string;
   /** Set for the story's own point, which no known place names. */
   readonly label?: string;
+  /** The radius of the search area centred here, whose marker hides while Ada is inside. */
+  readonly area?: number;
 }
 
 /** What Use does for a step. Talk and Deliver wait until Ada is out of danger. */
@@ -25,8 +27,10 @@ export interface FriendUse {
   readonly id: string;
 }
 
-/** What a step reads beside its run. */
+/** What a step reads and reports beside its run. */
 export interface FriendSight {
+  /** Reports an item collected at a point, with a pickup's sound and zip. */
+  readonly collect: (point: Vec) => void;
   /** Whether the step's line of this id has been said. */
   readonly heard: (cue: string) => boolean;
   readonly onScreen: (point: Vec) => boolean;
@@ -41,6 +45,8 @@ export interface FriendStepRules<Step extends FriendStepBase = FriendStep> {
     run: FriendRun<Step>,
     sight: FriendSight,
   ) => { readonly id: string; readonly line: ConversationLine } | undefined;
+  /** A hidden item's spot while it glints. */
+  readonly glint?: (run: FriendRun<Step>) => Vec | undefined;
   /** Moves the step on by one flight step, and returns true once it is over without a talk. */
   readonly step?: (run: FriendRun<Step>, dt: number, sight: FriendSight) => boolean;
   /** Where the step sends Ada now, in place of its `at`. */
@@ -55,9 +61,14 @@ export interface FriendGalaxyRules<
   Step extends FriendStepBase & { readonly kind: string } = never,
 > {
   /** What the story waits for beyond its chapter. */
-  readonly due?: (progress: Pick<GalaxyProgress, "phantom" | "questComplete">) => boolean;
+  readonly due?: (
+    progress: Pick<GalaxyProgress, "phantom" | "questComplete">,
+    flight?: FlightState | null,
+  ) => boolean;
   /** The story's own point, where it is not drawn at a distance from the friend's place. */
-  readonly place?: (flight: FlightState, progress: GalaxyProgress) => Vec;
+  readonly place?: (flight: FlightState, progress: GalaxyProgress) => Vec | undefined;
+  /** The story, where its friend's place depends on how the chapter went. */
+  readonly story?: (progress: Pick<GalaxyProgress, "phantom">) => FriendStory;
   readonly steps: {
     readonly [Kind in Step["kind"]]: FriendStepRules<Extract<Step, { readonly kind: Kind }>>;
   };

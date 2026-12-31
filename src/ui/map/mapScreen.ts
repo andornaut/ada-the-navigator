@@ -1119,18 +1119,17 @@ export function placeName(place: Pick<MapPlace, "identified" | "label">): string
 const MAP_AREA = readMapArea(JOBS);
 
 /**
- * The held Search area: the 900-unit world circle projected to an ellipse, orange dots over
- * ink dots on the same path, over the fog and under every chip, hidden while it is smaller than
- * the selection ring. Sizes are logical px, `px` canvas px each.
+ * The search area of a held job or a friend's story: the 900-unit world circle projected to an
+ * ellipse, orange dots over ink dots on the same path, over the fog and under every chip, hidden
+ * while it is smaller than the selection ring. Sizes are logical px, `px` canvas px each.
  */
 function drawSearchArea(
   context: CanvasRenderingContext2D,
   inner: Parameters<typeof toScreen>[0],
   view: MapView,
-  map: Pick<LocalMap, "searchArea">,
+  area: LocalMap["searchArea"] | undefined,
   px: number,
 ): void {
-  const area = map.searchArea;
   if (!area || !MAP_AREA) {
     return;
   }
@@ -1788,7 +1787,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       drawMapCurrents(context, inner, current, steps, map, px);
     }
     drawMapSurveyOutline(context, inner, current, px);
-    drawSearchArea(context, inner, current, map, px);
+    drawSearchArea(context, inner, current, map.searchArea, px);
+    drawSearchArea(context, inner, current, map.friendArea, px);
     // The field is the CSS background. Cover only the canvas outside the playable diamond,
     // after the fog and its reveals, while leaving the separate map content and chrome above it.
     const [top, ...tips] = mapWorldDiamond(inner, current);
