@@ -7,6 +7,9 @@ import { STATUS_COLOURS } from "./statusPill.ts";
 
 const { padding, pill } = STATUS_PILL;
 
+// With a best time: the space above the lines and each line's box, which center the figures.
+const BEST_CLOCK = { bestLine: 11, timeLine: 18, top: 1 } as const;
+
 // The ring course clock (art/layout.md "HUD and overlays"): beside the status pill in the HUD's top
 // row, whose height it keeps, with the best time on a second line.
 export const COURSE_CLOCK_STYLE = `
@@ -33,7 +36,12 @@ export const COURSE_CLOCK_STYLE = `
 .ada-controls .ada-course-clock[data-best]{
   top:${units((pill.height - HUD_BUTTON.disc) / 2)};
   height:${units(HUD_BUTTON.disc)};
-  line-height:${units(HUD_BUTTON.disc / 2)}
+  padding-top:${units(BEST_CLOCK.top)};
+  align-content:start;
+  line-height:${units(BEST_CLOCK.timeLine)}
+}
+.ada-controls .ada-course-clock-best{
+  font:${font({ ...TYPE.count, lineHeight: BEST_CLOCK.bestLine })}
 }
 .ada-controls .ada-course-clock-time{
   text-align:right;
@@ -56,8 +64,8 @@ export function createCourseClock(status: HTMLElement): {
   root.setAttribute("role", "timer");
   root.hidden = true;
   const time = part("ada-course-clock-time");
-  const bestLabel = part("ada-course-clock-label", NEEDLE_COURSE_COPY.bestLabel);
-  const best = part("ada-course-clock-time");
+  const bestLabel = part("ada-course-clock-best", NEEDLE_COURSE_COPY.bestLabel);
+  const best = part("ada-course-clock-time ada-course-clock-best");
   root.append(part("ada-course-clock-label", NEEDLE_COURSE_COPY.timeLabel), time, bestLabel, best);
   status.append(root);
 

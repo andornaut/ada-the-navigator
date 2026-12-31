@@ -13,6 +13,7 @@ vi.mock("../data/friendStories/cartwheel.ts", () => {
   const story: FriendStory = {
     accept: "Yes.",
     call: { speaker: "miner", text: "Come and see me." },
+    description: "A story at the hub.",
     galaxy: 2,
     offer: talk,
     place: "hub",

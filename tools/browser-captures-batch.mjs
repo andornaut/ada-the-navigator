@@ -8162,7 +8162,7 @@ export function batchCaptures(ctx) {
       scene.model.converse("continue");
       scene.model.closeInteraction();
       assert.equal(scene.model.state.progress[1].friendStory?.step, 1, "The talk ends the story");
-      beside(flight, scene.growers, { x: -70, y: -90 });
+      beside(flight, scene.growers, { x: 40, y: 10 });
       withoutEnemies(flight);
       return scene;
     };
