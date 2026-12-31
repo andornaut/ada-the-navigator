@@ -6,22 +6,32 @@ import {
   SUNFLOWER_CAPITAL_BOSS,
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
+import { REMATCHES } from "../../data/rematches.ts";
 import { capitalBossActor, encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext } from "../chapterProtocol.ts";
+import { liveEnemy } from "../geography.ts";
 import { phantomBossHud } from "../phantom/index.ts";
+import { storyBossOver } from "../requiredCaptains.ts";
 
 /** Whether the living boss is engaged with Ada, or stays alive out of the fight. */
 export type BossFight = "alive" | "engaged";
 
-/** Sunflower's boss until its progress records its defeat, wherever it is; otherwise null. */
+/**
+ * Sunflower's boss until its progress records its defeat, or its rematch's ship, wherever it is;
+ * otherwise null.
+ */
 export function projectBossFight({
   flight,
   progress,
 }: Pick<ChapterContext, "flight" | "progress">): BossFight | null {
-  if (flight.galaxy !== 1 || progress.capitalBoss?.phase !== "active") {
+  if (flight.galaxy !== 1) {
     return null;
   }
   const actor = capitalBossActor(flight, SUNFLOWER_CAPITAL_BOSS.id);
+  const rebuilt = storyBossOver(1, progress) && actor && liveEnemy(actor);
+  if (progress.capitalBoss?.phase !== "active" && !rebuilt) {
+    return null;
+  }
   return actor?.enemy?.engaged ? "engaged" : "alive";
 }
 
@@ -31,6 +41,10 @@ export function projectCapitalBossHud(context: ChapterContext): CapitalBossHud |
   const canSalvage = () => false;
   if (flight.galaxy === 6) {
     return phantomBossHud(context, canSalvage);
+  }
+  const rematch = REMATCHES[flight.galaxy];
+  if (rematch && storyBossOver(flight.galaxy, progress)) {
+    return encounterBossHud(rematch, flight, canSalvage);
   }
   if (flight.galaxy === 2) {
     return progress.claim?.phase === "active"

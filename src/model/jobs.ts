@@ -26,7 +26,7 @@ import type {
 } from "./types.ts";
 import { type WorldContext, worldDistance, wrapPoint } from "./world/index.ts";
 
-// Station job boards (gameplay/quests.md "Station jobs"): each station's three offers, the held
+// Station job boards (gameplay/quests.md "Station jobs"): each station's offers, the held
 // job and how it comes along. A held job fills the galaxy's one optional task slot, which other
 // optional task kinds share: while the slot is taken, boards refuse offers. Offers are made from the
 // station's site and a running job count, so a board never changes until a job on it is taken and
@@ -55,6 +55,16 @@ export interface BoardContext {
    * offer one.
    */
   readonly bountyClear?: (spot: Vec) => boolean;
+  /**
+   * The captain every board offers again (quests.md "Captain rematches"): its ship, its opening
+   * escorts, and whether it may wait at a spot with at least so many of them. Absent while the
+   * galaxy offers none.
+   */
+  readonly rematch?: {
+    readonly clear: (spot: Vec, escorts: number) => boolean;
+    readonly escorts: number;
+    readonly ship: string;
+  };
 }
 
 /** The held job in a galaxy's optional task slot, if the slot holds a job. */
@@ -360,9 +370,43 @@ function makeOffer(
   return null;
 }
 
+const isRematch = ({ type }: JobOffer): boolean => type === "rematch";
+
+/** The board's rematch, at a spot with room for the most escorts, or null while there is none. */
+function rematchOffer(
+  { rematch, ...context }: BoardContext,
+  book: JobBook,
+  station: StationSite,
+): JobOffer | null {
+  const range = byPosition(JOB_REWARDS, context.galaxy).rematch;
+  if (!rematch || !range) {
+    return null;
+  }
+  const { made } = book.jobs;
+  const next = randomStream(made, `rematch:${context.galaxy}:${station.id}`);
+  for (let { escorts } = rematch; escorts >= 0; escorts--) {
+    const clear = (spot: Vec) => rematch.clear(spot, escorts);
+    const spot = spotNear(context, next, JOB_TUNING.bounty, station, { clear });
+    if (spot) {
+      book.jobs.made = made + 1;
+      return {
+        id: `job:${made}`,
+        item: rematch.ship,
+        reward: drawReward(range, next),
+        rewardIsFinal: true,
+        station: station.id,
+        target: { id: "", ...spot },
+        type: "rematch",
+      };
+    }
+  }
+  return null;
+}
+
 /**
  * A station's board in slot order, made or topped up as needed. Recorded scans do not expire
- * survey offers; the held job keeps its slot until it completes.
+ * survey offers; the held job keeps its slot until it completes. A rematch follows the ordinary
+ * offers and takes none of their slots.
  */
 export function stationBoard(
   context: BoardContext,
@@ -370,8 +414,12 @@ export function stationBoard(
   station: StationSite,
 ): readonly JobOffer[] {
   const boards = (book.jobs.boards[context.galaxy] ??= {});
-  const board = (boards[station.id] ??= []);
   const held = heldJob(context.galaxy, book);
+  const saved = boards[station.id] ?? [];
+  const rematch =
+    saved.find((offer) => isRematch(offer) && (context.rematch || offer.id === held?.id)) ??
+    rematchOffer(context, book, station);
+  const board = (boards[station.id] = saved.filter((offer) => !isRematch(offer)));
   for (let slot = 0; slot < board.length; slot++) {
     const offer = board[slot]!;
     if (
@@ -400,7 +448,11 @@ export function stationBoard(
     }
     ordinary.push(offer);
   }
-  return (boards[station.id] = [...ordinary, ...board.filter(isPostedLead)]);
+  return (boards[station.id] = [
+    ...ordinary,
+    ...(rematch ? [rematch] : []),
+    ...board.filter(isPostedLead),
+  ]);
 }
 
 /**
@@ -527,6 +579,7 @@ export function completeJob(
   if (board && slot >= 0) {
     const replacement =
       !isPostedLead(held) &&
+      !isRematch(held) &&
       station &&
       makeOffer(
         context,

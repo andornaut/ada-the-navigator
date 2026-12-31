@@ -10,6 +10,7 @@ import { CONVERSATION_BOX, PROJECT_FRIEND, SPACING, TYPE } from "../../data/layo
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
 import { PROJECT_FRIENDS } from "../../data/projectAllies.ts";
 import { galaxyProjects } from "../../data/projects.ts";
+import { REMATCHES } from "../../data/rematches.ts";
 import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
@@ -91,6 +92,13 @@ const GENERATED: readonly (readonly [string, string])[] = [
       `bountyTitle (galaxy ${galaxy})`,
       fill(label("bountyTitle"), { target: pool.bounty }),
     ]);
+    const rematch = REMATCHES[galaxy];
+    if (rematch) {
+      cases.push([
+        `rematchTitle (galaxy ${galaxy})`,
+        fill(label("rematchTitle"), { captain: rematch.captain }),
+      ]);
+    }
     if (pool.lost.length > 0) {
       cases.push([
         `searchTitle (galaxy ${galaxy})`,

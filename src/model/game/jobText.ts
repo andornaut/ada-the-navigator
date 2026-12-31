@@ -1,5 +1,6 @@
 import type { JobType } from "../../data/jobs.ts";
 import type { LabelKey } from "../../data/labels.ts";
+import { rematchOf } from "../../data/rematches.ts";
 import { fill } from "../shop.ts";
 import type { JobOffer } from "../types.ts";
 
@@ -15,6 +16,7 @@ export function projectJobText(
       item: job.item,
       place: placeLabel(job.target.id),
     }),
+    rematch: fill(label("rematchTitle"), { captain: rematchOf(job.item)?.captain ?? "" }),
     rescue: fill(label("rescueTitle"), { craft: job.item }),
     search: fill(label("searchTitle"), { item: job.item }),
     survey: fill(label("surveyTitle"), {
@@ -22,7 +24,7 @@ export function projectJobText(
     }),
   };
   return {
-    detail: label(`${job.type}About`),
+    detail: fill(label(`${job.type}About`), { ship: job.item }),
     title: titles[job.type],
   };
 }

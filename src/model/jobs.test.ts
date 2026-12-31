@@ -354,20 +354,25 @@ describe("job boards", () => {
       Bounty: "bounty",
       "Delivery, long": "deliveryLong",
       "Delivery, short": "deliveryShort",
+      Rematch: "rematch",
       "Rescue and tow": "rescue",
       Search: "search",
       Survey: "survey",
     };
+    const rematches = markdownTable(QUESTS, "Galaxy", "Captain", "Ship", "Reward");
     const table = markdownTable(QUESTS, "Job", "Typical minutes", "Sunflower");
     const documented = Object.fromEntries(
       ([1, 2, 3, 4, 5, 6] as const).map((position) => [
         position,
-        Object.fromEntries(
-          table.rows.flatMap(([job, , ...ranges]) => {
+        Object.fromEntries([
+          ...rematches.rows
+            .slice(position - 1, position)
+            .map(([, , , pay]) => [rows.Rematch!, [Number(pay), Number(pay)]]),
+          ...table.rows.flatMap(([job, , ...ranges]) => {
             const range = ranges[position - 1]!;
             return rows[job!] && range !== "-" ? [[rows[job!], range.split("–").map(Number)]] : [];
           }),
-        ),
+        ]),
       ]),
     );
     expect(table.header.slice(2)).toEqual(ROUTE.map((galaxy) => galaxyCard(galaxy).name));

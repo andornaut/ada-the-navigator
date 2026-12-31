@@ -47,7 +47,7 @@ import {
 import { liveEnemy, worldSyncFlightRegion } from "../geography.ts";
 import { needleCourses } from "../needle/index.ts";
 import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
-import { type CaptainProgress, dueCaptain, placeCaptain } from "../requiredCaptains.ts";
+import { dueCaptain, placeCaptain, storyBossOver } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "../requiredRolePlans.ts";
 import { HUB_STATION } from "../stations/index.ts";
@@ -75,19 +75,20 @@ export const NAMED_CAPITAL_IDS: Partial<Record<GalaxyNumber, string>> = {
 export const storyBoss = (galaxy: GalaxyNumber, id: string): boolean =>
   NAMED_CAPITAL_IDS[galaxy] === id;
 
-/** The galaxies whose boss is always the quest's; another's is while its captain is due. */
+/** The galaxies whose story boss is always the quest's; another's is while its captain is due. */
 const STORY_BOSS_GALAXIES: ReadonlySet<GalaxyNumber> = new Set([3, 6]);
 
 /** The boss marker of a live boss that still fights, or null for every other object. */
 export function bossMarkerKind(
   galaxy: GalaxyNumber,
-  progress: CaptainProgress,
+  progress: Parameters<typeof storyBossOver>[1],
   object: SpaceObject,
 ): BossMarkerKind | null {
   if (!storyBoss(galaxy, object.id) || !liveEnemy(object) || object.enemy?.disabled) {
     return null;
   }
-  return STORY_BOSS_GALAXIES.has(galaxy) || dueCaptain(galaxy, progress)
+  return (STORY_BOSS_GALAXIES.has(galaxy) && !storyBossOver(galaxy, progress)) ||
+    dueCaptain(galaxy, progress)
     ? "storyBoss"
     : "optionalBoss";
 }

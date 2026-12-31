@@ -35,7 +35,7 @@ import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
-import { dueCaptain } from "../requiredCaptains.ts";
+import { dueCaptain, storyBossOver } from "../requiredCaptains.ts";
 import { flightStationContext } from "../stations/index.ts";
 import { storyLeadPlaces } from "../storyLead.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
@@ -502,11 +502,12 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
         ...(tracked ? { tracked } : {}),
-        taskCategory: storyBoss(f.galaxy, place.id)
-          ? "story"
-          : place.id === chartStation && category === "generic"
-            ? "job"
-            : category,
+        taskCategory:
+          storyBoss(f.galaxy, place.id) && !storyBossOver(f.galaxy, context.current())
+            ? "story"
+            : place.id === chartStation && category === "generic"
+              ? "job"
+              : category,
       } satisfies MapPlace;
     }),
   };

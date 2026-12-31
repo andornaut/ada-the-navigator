@@ -1,5 +1,5 @@
 import { ECONOMY } from "../../data/economy.ts";
-import { JOB_TUNING } from "../../data/jobs.ts";
+import { huntsShip, JOB_TUNING } from "../../data/jobs.ts";
 import type { Vec } from "../../data/types.ts";
 import { heldActivity } from "../activities.ts";
 import { bountyShip } from "../bounty.ts";
@@ -78,7 +78,7 @@ export function projectJobScenery(
 /**
  * Where the held job sends Ada now: a survey's landmark; a delivery's destination, or the
  * issuing station to replace a lost item; a stranded craft, then the nearest safe place while
- * towing; a search's area centre while Ada is outside it; a bounty's ship as it flies.
+ * towing; a search's area centre while Ada is outside it; a bounty's or rematch's ship as it flies.
  */
 export function jobIndicator(
   context: JobNavigationContext,
@@ -139,7 +139,7 @@ export function jobTarget(context: JobNavigationContext, f: FlightState): Indica
       : held.target;
     return place ? mark(place) : null;
   }
-  if (held.type === "bounty") {
+  if (huntsShip(held.type)) {
     const { x, y } = bountyShip(f, held) ?? held.target;
     return mark({ id: "", x, y });
   }

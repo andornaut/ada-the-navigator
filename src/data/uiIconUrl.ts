@@ -1,3 +1,5 @@
+import { huntsShip } from "./jobs.ts";
+
 // Checked <view> IDs in the seven static UI sheets. Each key is the original SVG basename.
 export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
   achievements: "icons-20x20.svg",
@@ -138,12 +140,12 @@ export function jobArtKind(type: string): string {
   return type === "search" ? "hunt" : type;
 }
 
-/** The crossed emblem of a hostile station, which a bounty's rows and markers share. */
+/** The crossed emblem of a hostile station, which a bounty's and a rematch's rows and markers share. */
 export const BOUNTY_GLYPH = "map-hostile-station";
 
 /** A held job's glyph on its Map chip, edge marker and quest rows. */
 export function jobMapGlyph(type: string): string {
-  return type === "bounty" ? BOUNTY_GLYPH : `map-job-${jobArtKind(type)}`;
+  return huntsShip(type) ? BOUNTY_GLYPH : `map-job-${jobArtKind(type)}`;
 }
 
 export function uiIconUrl(key: string): string {

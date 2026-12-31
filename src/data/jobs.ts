@@ -7,29 +7,35 @@ import type { GalaxyNumber } from "./types.ts";
 // provisional tuning.
 
 /** A station job's type. */
-export type JobType = "survey" | "delivery" | "rescue" | "search" | "bounty";
-/** The order a board draws its ordinary types in. A bounty has its own draw (JOB_TUNING.bounty). */
+export type JobType = "survey" | "delivery" | "rescue" | "search" | "bounty" | "rematch";
+/**
+ * The order a board draws its ordinary types in. A bounty has its own draw (JOB_TUNING.bounty),
+ * and a rematch is an extra offer.
+ */
 export const JOB_TYPES: readonly JobType[] = ["survey", "delivery", "rescue", "search"];
 /** Every type a station job can have. */
-export const STATION_JOB_TYPES: readonly JobType[] = [...JOB_TYPES, "bounty"];
+export const STATION_JOB_TYPES: readonly JobType[] = [...JOB_TYPES, "bounty", "rematch"];
+/** Whether a job sends Ada after one ship, which the flight keeps while the job is held. */
+export const huntsShip = (type: string): boolean => type === "bounty" || type === "rematch";
 /** Player-facing station-job labels. */
 export const STATION_JOB_TYPE_LABELS = {
   bounty: "Bounty",
   delivery: "Delivery",
+  rematch: "Rematch",
   rescue: "Rescue",
   search: "Search",
   survey: "Survey",
 } as const satisfies Readonly<Record<JobType, string>>;
 /** A rewards row: a delivery pays by its length. */
 export type JobRewardKind =
-  "survey" | "search" | "deliveryShort" | "deliveryLong" | "rescue" | "bounty";
+  "survey" | "search" | "deliveryShort" | "deliveryLong" | "rescue" | "bounty" | "rematch";
 
 export const JOB_TUNING = {
   /** Offers on each board. */
   boardSize: 3,
   /**
    * A cleared galaxy's bounty: the share of full boards that hold one, and its ship's distance
-   * from the issuing station, in world units.
+   * from the issuing station, in world units, which a rematch shares.
    */
   bounty: { boardShare: 1 / 3, max: 7000, min: 3000 },
   /**
@@ -70,6 +76,7 @@ const BASE_JOB_REWARDS = {
   bounty: [40, 60],
   deliveryLong: [50, 60],
   deliveryShort: [35, 45],
+  rematch: [100, 100],
   rescue: [50, 60],
   search: [35, 45],
   survey: [20, 30],
@@ -93,6 +100,7 @@ function jobRewards(position: RoutePosition): Readonly<Record<JobRewardKind, Rew
     bounty: jobRewardRange("bounty", position),
     deliveryLong: jobRewardRange("deliveryLong", position),
     deliveryShort: jobRewardRange("deliveryShort", position),
+    rematch: jobRewardRange("rematch", position),
     rescue: jobRewardRange("rescue", position),
     search: jobRewardRange("search", position),
     survey: jobRewardRange("survey", position),

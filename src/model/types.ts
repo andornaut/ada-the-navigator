@@ -413,7 +413,7 @@ export interface GalaxyProgress {
   /** The last station job completed in this galaxy. Missing legacy history stays unknown. */
   /** Phantom only: dockings Admiral Archie has greeted; absent until his introduction. */
   archieGreetings?: number;
-  lastCompletedStationJob?: JobType;
+  lastCompletedStationJob?: Exclude<JobType, "rematch">;
   stage: number;
   introduced: boolean;
   /** Whirlpool's quest has begun, and Ada has yet to talk with Marlo; absent once she has. */

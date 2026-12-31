@@ -15,7 +15,7 @@ import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
-import { JOB_TUNING } from "../../data/jobs.ts";
+import { huntsShip, JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import { chartSalePayoutRange } from "../../model/chartSales.ts";
@@ -1066,6 +1066,7 @@ function constructedStation(
     focusDefault: (node: InstanceType<typeof Node>) => node.focus(),
     focusTarget: (node: InstanceType<typeof Node>) => node.focus(),
     getComputedStyle,
+    huntsShip,
     inCurrentView,
     itemDetailProse,
     jobArtKind,
