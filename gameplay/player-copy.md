@@ -1832,6 +1832,38 @@ conversation box.
   count."
 - Resolved, Astra: "Hammer's gone! The way to the workshop is clear." Then: "Head back to Hammer's patrol point for a cache of 50 Ore."
 
+## Captain rematches
+
+These lines play in the small conversation box during a [rematch](quests.md#captain-rematches). The wave
+launch lines are those of the story fights. Every approach plays its line once per rematch.
+
+| Captain         | Approach                                                           | Resolved, Astra                                     |
+| --------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
+| Captain Tally   | "New ship. New count. One small pilot, who owes me a Hammer."      | "Hammer's gone again. I make that one more for us." |
+| Captain Sounder | "I know the sound of your engine now. This current is still mine." | "It's quiet again. The whales will be glad."        |
+| Captain Cadence | "You again. Hold formation. This time, wait for my count."         | "Crossbow's down. You had the better timing, Ada."  |
+| Captain Redact  | "Our last meeting never happened. Strike it from the log."         | "I'm keeping this one in our log. Twice."           |
+| Captain Claim   | "I am reclaiming this space. I have the forms."                    | "The carrier's gone. So much for the forms."        |
+
+The keeper's brief in Accept and Drop is the same in every galaxy: "The drone yards built {ship} again. Are you
+up for another go?"
+
+## Ring course clock
+
+These lines belong to the timed [ring course](quests.md#ring-course-clock) in Needle.
+
+| Use                                      | Text                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| Clock label                              | Time                                                             |
+| Best time label                          | Best                                                             |
+| Quest Details and the offer              | Best time: {time} seconds                                        |
+| Elder Loom, as the first timed run opens | "I'll count for you. Fast between the rings, slow through them." |
+| Finish, the first best time              | "{time} seconds! That's our time to beat."                       |
+| Finish, a new best time                  | "{time} seconds! That's our best yet!"                           |
+| Finish, any other time                   | "{time} seconds. Our best is still {best}."                      |
+
+Astra says the finish lines. On a clean run, "Clean run! Every ring on the first try." comes first.
+
 ## Encounter timing cues
 
 These one-time in-flight Astra cues accompany the
