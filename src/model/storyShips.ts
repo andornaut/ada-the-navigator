@@ -1,5 +1,6 @@
 import { hasFiniteFields, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
 
+import { CARTWHEEL_FRIEND_STORY } from "../data/friendStories/cartwheel.ts";
 import { galaxyProjects } from "../data/projects.ts";
 import {
   CARTWHEEL_STORY_SHIPS,
@@ -11,7 +12,7 @@ import {
   type StoryShipId,
 } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
-import { add, distance, headingIndex, magnitude } from "../lib/index.ts";
+import { add, distance, headingIndex, magnitude, scale } from "../lib/index.ts";
 import { type CartwheelApproach, cartwheelApproachElapsed } from "./cartwheel/approach/index.ts";
 import {
   enterFlight,
@@ -147,17 +148,22 @@ function dockingPath(
   return path;
 }
 
+/** Whether the blocking pilot's ship waits its turn at the hub (gameplay/quests.md "Friends' stories"). */
+const pilotWaits = ({ friendStory }: Pick<GalaxyProgress, "friendStory">): boolean =>
+  friendStory?.step === CARTWHEEL_FRIEND_STORY.steps.length;
+
 /**
  * Where Cartwheel's story ships are to be around the hub at flight time `time`, which
  * stepStoryCraft flies them to. They are not flight objects, so shots pass through them and they
  * never fight. The miner and the visitors wait at their
  * holding points until the docking scene, after which they stay docked at their docked spots
  * (dockedSpot), facing into their docks; the docking scene's paths end at those spots, so
- * nothing jumps when it ends. The blocking pilot flies only in its scenes.
+ * nothing jumps when it ends. The blocking pilot flies only in its scenes, until the friends' story
+ * leaves its ship waiting behind the miner's.
  */
 export function storyShips(
   hub: Vec,
-  progress: Pick<GalaxyProgress, "stage">,
+  progress: Pick<GalaxyProgress, "friendStory" | "stage">,
   docking: StoryDocking,
   scene: StorySceneState | undefined,
   time: number,
@@ -193,6 +199,9 @@ export function storyShips(
     } else if (id !== "blocker") {
       const docked = dockedSpot(docking, id);
       place(id, docked.at, docked.heading);
+    } else if (pilotWaits(progress)) {
+      const { at, heading } = dockedSpot(docking, "miner");
+      place(id, add(at, scale(-data.queued, heading)), heading);
     }
   }
   return ships;
@@ -204,7 +213,8 @@ const hubDocking = (progress: ProjectProgress): StoryDocking => ({
   noses: STORY_NOSES,
 });
 
-type StoryProgress = ProjectProgress & Pick<GalaxyProgress, "replayScene" | "stage">;
+type StoryProgress = ProjectProgress &
+  Pick<GalaxyProgress, "friendStory" | "replayScene" | "stage">;
 
 /** Where the ships are to be round `hub`; before a docking scene replays, they still wait. */
 const storyPlaces = (hub: Vec, progress: StoryProgress, flight: StoryFlight): StoryShip[] =>
@@ -279,13 +289,28 @@ export function stepStoryCraft(progress: StoryProgress, dt: number, flight: Flig
       continue;
     }
     if (!body) {
-      const rests = (arriving && id !== "blocker") || !shipInView(ada, STORY_DRAWN_HALF, place);
+      const rests =
+        (arriving && (id !== "blocker" || pilotWaits(progress))) ||
+        !shipInView(ada, STORY_DRAWN_HALF, place);
       body = craft[id] = rests
         ? { facing: place.heading, velocity: { x: 0, y: 0 }, x: place.x, y: place.y }
         : enterFlight(ada, { reach: STORY_DRAWN_HALF, speed: CRAFT_FLIGHT.maxSpeed }, place);
     }
     delete body.leaving;
     flyTo(CRAFT_FLIGHT, dt, { at: place, facing: place.heading, velocity: place.velocity }, body);
+  }
+}
+
+/** Leaves the pilot's ship at the world point where Ada let it go, to come in to its place. */
+export function leavePilotShip(flight: FlightState, point: Vec): void {
+  const hub = storyHub(flight);
+  if (hub) {
+    const world = flightWorldContext(flight);
+    (flight.storyCraft ??= {}).blocker = {
+      facing: unit(worldDelta(world, point, flight.player)),
+      velocity: { x: 0, y: 0 },
+      ...worldDelta(world, hub, point),
+    };
   }
 }
 
@@ -312,14 +337,20 @@ export function drawnStoryShips(
   const { storyCraft } = flight;
   if (!storyCraft) {
     return storyPlaces(hub, progress, flight)
-      .filter(({ id }) => id !== "blocker" && (id !== "miner" || !micaAway(flight)))
+      .filter(({ id }) =>
+        id === "blocker" ? pilotWaits(progress) : id !== "miner" || !micaAway(flight),
+      )
       .map(({ heading, id, x, y }) => ({ at: { x, y }, heading, id, thrust: 0 }));
   }
   return (Object.entries(storyCraft) as [StoryShipId, StoryBody][]).map(([id, body]) => ({
     at: add(hub, body),
     heading: body.facing,
     id,
-    thrust: Math.min(1, magnitude(body.velocity) / CRAFT_FLIGHT.maxSpeed),
+    // The hub brings in the pilot's ship, whose engine is dead.
+    thrust:
+      id === "blocker" && pilotWaits(progress)
+        ? 0
+        : Math.min(1, magnitude(body.velocity) / CRAFT_FLIGHT.maxSpeed),
   }));
 }
 

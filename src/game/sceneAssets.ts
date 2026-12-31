@@ -68,6 +68,7 @@ import {
   readSpentRocks,
   readStrandedCraft,
   readStreakSpec,
+  readTowedStoryCraft,
   readTowLine,
   readWhaleArt,
   readWhirlpoolProjects,
@@ -103,6 +104,7 @@ import type { FeatureName } from "../data/featureTrails.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
+import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import {
   drawnSilhouette,
@@ -1247,10 +1249,15 @@ export function readStoryArt(scene: AssetsContext): void {
     if (stations) {
       scene.galaxyStations.set(galaxy, stations);
     }
-    scene.strandedCraft.set(
-      galaxy,
-      readStrandedCraft(scene.cache.json.get(galaxyTowKey(galaxy)), own),
-    );
+    const craft = readStrandedCraft(scene.cache.json.get(galaxyTowKey(galaxy)), own);
+    if (galaxy === CARTWHEEL_STORY_SHIPS.galaxy) {
+      const id = STORY_SHIP_CRAFT.blocker;
+      const pilot = readTowedStoryCraft(id, scene.cache.json.get(`craft-jets-${id}`), own);
+      if (pilot) {
+        craft.set(id, pilot);
+      }
+    }
+    scene.strandedCraft.set(galaxy, craft);
   }
   scene.hubArt = readHubArt(loaded);
   scene.buoyArt = readBuoyArt(loaded);

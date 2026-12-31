@@ -8,6 +8,7 @@ import {
   keylineWidth,
   LIGHT_FIELD,
   readStrandedCraft,
+  readTowedStoryCraft,
   readTowLine,
   STRANDED_CRAFT,
   type StrandedCraftArt,
@@ -79,6 +80,17 @@ describe("tow art", () => {
     expect(galaxyCraft(3).has("stranded-whirlpool-pod")).toBe(true);
     expect(galaxyCraft(4).has("stranded-needle-pod")).toBe(true);
     expect(galaxyCraft(3).has("stranded-needle-pod")).toBe(false);
+  });
+
+  it("tows the pilot's ship by its nose, once its jets file has loaded", () => {
+    const own = GALAXY_MANIFESTS.get(2)!.assets as unknown as TowFrame[];
+    const id = strandedCraftId(2, "the pilot's ship")!;
+    const art = readTowedStoryCraft(id, json("/art/cartwheel/friendly-blocker-jets.json"), own)!;
+    expect(art.frames.map(([frame]) => frame!.id)).toEqual(
+      art.frames.map((_, k) => `craft-blocker-${k}`),
+    );
+    expect(art.tow).toHaveLength(16);
+    expect(readTowedStoryCraft(id, undefined, own)).toBeUndefined();
   });
 
   it("blinks the pods and the lamp buoy a then b every 700 ms, and draws the rest in one frame", () => {

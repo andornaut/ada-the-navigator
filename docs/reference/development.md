@@ -466,6 +466,9 @@ objective with Drop and Keep activity, on the notched phone and at 720x360
 `friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
 Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
 notched phone and at 720x360. It fails if Quest Details scrolls.
+`friend-cartwheel` takes Mica's story from Cartwheel's hub: the offer in the Talk tab, Quest
+Details, the pilot's ship among its drones, the pilot's talk, the tow, the arrival, the hub's talk
+and the ship waiting behind the miner's, in the same views and with the same check.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
