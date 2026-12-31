@@ -88,7 +88,8 @@ export default ({ command }: ConfigEnv) =>
     ],
     previewHost: undefined,
     repoRoot: import.meta.dirname,
-    testTimeout: 10_000,
+    // GitHub runs a test 2.4 times slower or more than the 3.5 seconds a gate warns of here.
+    testTimeout: 30_000,
   }).then((config) => ({
     ...config,
     test: {

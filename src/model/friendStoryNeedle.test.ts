@@ -107,27 +107,33 @@ describe("Reed's last ring", () => {
     expect(reed(model)).toMatchObject({ x: flag!.x, y: flag!.y });
   });
 
-  it("holds Reed while Ada is away, on the way and at the last ring", () => {
+  /** Ada flies far off, and Reed comes to rest. */
+  function restsWhileAway(model: GameModel): void {
+    const away = { x: reed(model).x + 3000, y: reed(model).y };
+    for (let step = 0; step < 60; step++) {
+      calmStep(model, away);
+    }
+    const { x, y } = reed(model);
+    calmStep(model, away);
+    expect(Math.hypot(reed(model).x - x, reed(model).y - y)).toBeLessThan(0.5);
+  }
+
+  it("holds Reed on the way while Ada is away", () => {
     const model = finished();
     acceptReed(model);
     leadReed(model, () => model.state.flight!.friend?.count === 1);
-    const away = { x: reed(model).x + 3000, y: reed(model).y };
-    const rests = () => {
-      for (let step = 0; step < 60; step++) {
-        calmStep(model, away);
-      }
-      const { x, y } = reed(model);
-      calmStep(model, away);
-      expect(Math.hypot(reed(model).x - x, reed(model).y - y)).toBeLessThan(0.5);
-    };
-    rests();
+    restsWhileAway(model);
     expect(reed(model).following).toBe(false);
+  });
 
+  it("holds Reed at the last ring while Ada is away, and keeps the flight on Continue", () => {
+    const model = finished();
+    acceptReed(model);
     leadToTalk(model);
     talkToReed(model);
     const back = { ...model.state.flight!.player };
     calmStep(model);
-    rests();
+    restsWhileAway(model);
     expect(story(model).step).toBe(2);
     calmStep(model, back);
     waitFor(model, () => model.state.flight!.friend?.count === 4);

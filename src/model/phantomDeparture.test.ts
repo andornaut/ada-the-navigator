@@ -220,10 +220,10 @@ describe("Phantom's drones", () => {
 });
 
 describe("Astra's rogue drones warning", () => {
-  /** Whether the warning plays in the flight's next minute and a half. */
+  /** Whether the warning plays in the flight's next half minute: a due one plays within ten seconds. */
   function warned(model: GameModel): boolean {
     const flight = model.state.flight!;
-    for (let second = 0; second < 90; second++) {
+    for (let second = 0; second < 30; second++) {
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
       flight.shots = [];
       flight.shield = model.shieldMax;
