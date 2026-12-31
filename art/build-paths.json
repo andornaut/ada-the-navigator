@@ -266,6 +266,8 @@
   "portraits": [
     "public/art/andromeda/portraits/andromeda-compact.png",
     "public/art/andromeda/portraits/andromeda-full.png",
+    "public/art/andromeda/portraits/glim-compact.png",
+    "public/art/andromeda/portraits/glim.png",
     "public/art/cartwheel/portraits/blocking-pilot-compact.png",
     "public/art/cartwheel/portraits/blocking-pilot.png",
     "public/art/cartwheel/portraits/cartwheel-compact.png",
@@ -311,8 +313,6 @@
     "public/art/ship-retro-jets.json"
   ],
   "static": [
-    "public/art/andromeda/portraits/glim-compact.png",
-    "public/art/andromeda/portraits/glim.png",
     "public/art/andromeda/portraits/settler-greeter-compact.png",
     "public/art/andromeda/portraits/settler-greeter.png",
     "public/art/portraits/ada.png",
