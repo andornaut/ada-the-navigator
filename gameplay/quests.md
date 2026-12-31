@@ -1561,6 +1561,7 @@ The rewards are 100 Stardust times the [job pay multiplier](#rewards), paid once
   The friend's place then carries a heart on its map chip and edge marker until the story starts.
 - **The offer:** Talk at the friend's place opens the story, before any repeatable activity there. Its last
   choice accepts it, or says Not now. After Not now, the place makes its ordinary offer.
+  At the mining hub, a Mining contract that Ada can hand in comes before Mica's offer.
 - **Its own slot:** a story takes no job or activity slot, so Ada can hold a job too. Accepting it tracks it. It
   has no Drop. It shows in the Quests list under "Friends", with the heart icon, in the story tint.
 - **While a tow, a calf or a carried item of another task is with Ada,** the matching step waits: Use refuses with
