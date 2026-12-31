@@ -795,7 +795,6 @@ export function pauseState(
   return {
     carrying: scene.model.carrying,
     field: mapField(scene),
-    flightLog: scene.model.flightLog,
     ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
     inDanger: scene.model.inDanger,
     job: scene.model.jobObjective,

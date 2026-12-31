@@ -10,7 +10,6 @@ import {
 } from "../../../data/needle.ts";
 import { NEEDLE_COPY, NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../../../data/needleCopy.ts";
 import type { Vec } from "../../../data/types.ts";
-import type { CapitalBossProgress } from "../../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../../chapterProtocol.ts";
 import {
   ensureDestinationAt,
@@ -107,7 +106,12 @@ export const NEEDLE_CADENCE_CUES = {
   resolved: { speaker: "astra", text: "Crossbow's gone, and there's my disk!" },
   resolvedAfter: {
     speaker: "astra",
-    text: "I picked up a transmission. I've saved it to our flight log.",
+    text: "I picked up a transmission. Orders from fleet command. Hold the exits. Recover every disk.",
+  },
+  /** In place of resolvedAfter once Ada knows who Archie is. */
+  resolvedAfterNamed: {
+    speaker: "astra",
+    text: "I picked up a transmission. Admiral Archie's orders. Hold the exits. Recover every disk.",
   },
 } as const satisfies Record<string, ConversationLine>;
 
@@ -121,21 +125,6 @@ function retireExitPack({ content, flight }: ChapterContext): void {
     }
   }
   worldPrunePackState(world, flight);
-}
-
-/** One log entry per outcome. The caller owns the completed-memory reveal gate. */
-export function needleCadenceTransmission(
-  boss: CapitalBossProgress | undefined,
-  archieRevealed: boolean,
-): { readonly id: string; readonly text: string } | null {
-  return boss?.phase === "resolved"
-    ? {
-        id: `${NEEDLE_CADENCE.id}:transmission`,
-        text: archieRevealed
-          ? "Admiral Archie's orders: Hold the exits. Recover every disk."
-          : "Orders from fleet command: Hold the exits. Recover every disk.",
-      }
-    : null;
 }
 
 /**

@@ -25,7 +25,7 @@ import {
   type PauseContext,
   type PausePlace,
 } from "../pause.ts";
-import { createQuestsScreen, type QuestFlightLogEntry, type QuestOrigin } from "../quests/index.ts";
+import { createQuestsScreen, type QuestOrigin } from "../quests/index.ts";
 import { refuse } from "../refusal.ts";
 import { createResourceCard } from "../resource/index.ts";
 import {
@@ -100,7 +100,6 @@ export interface PauseState {
   readonly galaxy?: GalaxyNumber;
   /** Live model-owned quests from every galaxy, with no UI or save-state duplication. */
   readonly questEntries?: readonly QuestEntry[];
-  readonly flightLog?: readonly QuestFlightLogEntry[];
   /** The current galaxy's map field: its name, background and fog. */
   readonly field: MapField | null;
   readonly inDanger: boolean;
@@ -586,12 +585,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     }
   }
   const render = () => {
-    quests.setState(
-      state.questEntries ?? [],
-      state.map?.places ?? [],
-      state.galaxy,
-      state.flightLog,
-    );
+    quests.setState(state.questEntries ?? [], state.map?.places ?? [], state.galaxy);
     mapScreen.setState({
       carrying: state.carrying,
       field: state.field,

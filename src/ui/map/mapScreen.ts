@@ -141,7 +141,6 @@ export interface MapScreenLabels {
   readonly close: string;
   /** "{distance} km". */
   readonly distance: string;
-  readonly flightLog: string;
   readonly job: string;
   /** "Job: {label}", the Job button's accessible name when it links to a job. */
   readonly jobNamed: string;
@@ -229,7 +228,6 @@ export function mapScreenLabels(strings: Labels): MapScreenLabels {
     centerOnAda: label("mapCenterOnAda"),
     close: label("close"),
     distance: label("mapDistance"),
-    flightLog: label("flightLog"),
     galaxies: label("galaxies"),
     job: label("job"),
     jobNamed: label("jobNamed"),

@@ -457,7 +457,6 @@ import type {
   DialogueState,
   FlightEvent,
   FlightInput,
-  FlightLogEntry,
   FlightState,
   GalaxyProgress,
   GameSave,
@@ -529,7 +528,6 @@ import {
   whaleTrapped,
 } from "./flightEventRecords.ts";
 import { projectFlightIndicators } from "./flightIndicators.ts";
-import { projectFlightLog } from "./flightLog.ts";
 import {
   chapterEnemyAdmission,
   drawnPointsOfInterest,
@@ -3243,7 +3241,7 @@ export class GameModel {
   }
 
   private cueCapitalBoss(galaxy: BossCueGalaxy): void {
-    const cue = projectBossCue(this.current, galaxy);
+    const cue = projectBossCue(this.current, galaxy, this.archieNamed);
     if (cue && (!cue.needsVisibleBoss || this.bossHud())) {
       this.talk.authoredCue(cue.id, cue.lines);
     }
@@ -3620,15 +3618,22 @@ export class GameModel {
     this.cueCapitalBoss(5);
   }
 
-  /** Intercepted entries retain their identity as their disclosed attribution changes. */
-  get flightLog(): readonly FlightLogEntry[] {
+  /** Whether the third memory has named Archie: it is over, or an older save has it behind it. */
+  private get archieNamed(): boolean {
+    const { progress, selectedGalaxy } = this.state;
+    const { holodisk, needleMemoryRead } = progress[4];
+    // Older saves have no completion field. The saved holodisk story cursor still gates them.
     const memoryPending =
-      this.state.selectedGalaxy === 4 &&
+      selectedGalaxy === 4 &&
       (this.story?.scene.id === "holodisk" ||
         this.heldStory?.position.scene.id === "holodisk" ||
         this.state.dialogue?.context === HOLODISK_MOMENT ||
         this.heldFlight?.dialogue?.context === HOLODISK_MOMENT);
-    return projectFlightLog(memoryPending, this.state.progress);
+    return (
+      holodisk &&
+      holodisksHeld(progress) >= ARCHIE_NAMED.holodisks &&
+      (needleMemoryRead ?? !memoryPending)
+    );
   }
 
   private resolveSounder(flight: FlightState, outcome: "defeated" | "disabled"): void {

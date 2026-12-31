@@ -45,17 +45,27 @@ const CUES = {
 
 export type BossCueGalaxy = keyof typeof CUES;
 
-/** Read the authored cue for the encounter's phase. The caller admits visibility and queues it. */
-export function projectBossCue(progress: GalaxyProgress, galaxy: BossCueGalaxy) {
+/**
+ * Read the authored cue for the encounter's phase. The caller admits visibility and queues it, and
+ * knows whether Ada has seen the memory that names Archie.
+ */
+export function projectBossCue(
+  progress: GalaxyProgress,
+  galaxy: BossCueGalaxy,
+  archieNamed = false,
+) {
   const cues = CUES[galaxy];
   const boss = progress[cues.progress];
   // No one held a disk that was released without a fight.
   if (boss?.phase === "resolved" && boss.outcome === "released") {
     return undefined;
   }
-  // With the disk already hers, Crossbow held none.
-  if (galaxy === 4 && boss?.phase === "resolved" && progress.holodisk) {
-    return { ...CUES[4].resolved, lines: [NEEDLE_CADENCE_CUES.resolvedAfter] };
+  if (galaxy === 4 && boss?.phase === "resolved") {
+    const { resolved, resolvedAfter, resolvedAfterNamed } = NEEDLE_CADENCE_CUES;
+    const transmission = archieNamed ? resolvedAfterNamed : resolvedAfter;
+    // With the disk already hers, Crossbow held none.
+    const lines = progress.holodisk ? [transmission] : [resolved, transmission];
+    return { ...CUES[4].resolved, lines };
   }
   // Its pilot line has no one to check on once both lost ships are home.
   if (galaxy === 5 && boss?.phase === "resolved" && !lostShipDue(progress)) {

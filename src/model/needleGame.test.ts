@@ -118,7 +118,6 @@ function completeEye(seed: number): GameModel {
   expect(progress.needle?.eyeLit).toBe(NEEDLE.eyeGates);
   expect(progress.capitalBoss?.phase).toBe("active");
   expect(progress.holodisk).toBe(false);
-  expect(model.flightLog).toEqual([]);
   expect(model.map?.places.find(({ id }) => id === NEEDLE_CADENCE.id)).toMatchObject({
     ...progress.capitalBoss!.site,
     label: "Crossbow",
@@ -405,12 +404,11 @@ describe("Captain Cadence admission and outcome", () => {
       model.startGalaxy(4);
       expect(model.state.progress[4].capitalBoss?.phase).toBe("active");
       expect(capitalBossActor(model.state.flight!, id)?.enemy?.hardpoints).toEqual(clocks);
-      expect(model.flightLog).toEqual([]);
     });
   });
 
   it.each(["salvaged", "defeated"] as const)(
-    "records one %s transmission and names Archie only after the third memory",
+    "keeps Crossbow's %s outcome through the memory, Continue and a new flight",
     (outcome) => {
       let model = completeEye(1);
       const { id } = NEEDLE_CADENCE;
@@ -453,46 +451,26 @@ describe("Captain Cadence admission and outcome", () => {
       expect(model.state.progress[4].capitalBoss).toMatchObject({ outcome, phase: "resolved" });
       expect(model.bossHud()).toBeNull();
       expect(model.map?.places.some((place) => place.id === id)).toBe(false);
-      const anonymous = [
-        {
-          id: `${id}:transmission`,
-          text: "Orders from fleet command: Hold the exits. Recover every disk.",
-        },
-      ];
-      expect(model.flightLog).toEqual(anonymous);
       model = relaunch(CONTENT, model.save());
-      expect(model.flightLog).toEqual(anonymous);
       visit(model, "holodisk");
       model.interact();
       expect(model.state.dialogue?.context).toBe("needle.collect");
       model.choose("continue");
       expect(model.state.progress[4].holodisk).toBe(true);
-      expect(model.flightLog).toEqual(anonymous);
-      const legacyPendingMemory = JSON.parse(model.save()) as ReturnType<GameModel["saveDocument"]>;
-      delete legacyPendingMemory.progress[4].needleMemoryRead;
-      expect(relaunch(CONTENT, legacyPendingMemory).flightLog).toEqual(anonymous);
       model = relaunch(CONTENT, model.save());
-      expect(model.flightLog).toEqual(anonymous);
       for (let page = 0; page < 8 && model.storyView?.page.id !== "holodisk:memory"; page++) {
         model.storyNext();
       }
       expect(model.storyView?.page.text).toBe(CONTENT.premise.holodisk.memories[2]);
-      expect(model.flightLog).toEqual(anonymous);
       model.storyNext();
       expect(model.state.progress[4].needleMemoryRead).toBe(true);
-      const revealed = [
-        { ...anonymous[0]!, text: "Admiral Archie's orders: Hold the exits. Recover every disk." },
-      ];
-      expect(model.flightLog).toEqual(revealed);
       model = relaunch(CONTENT, model.save());
-      expect(model.flightLog).toEqual(revealed);
       model.state.flight!.dangerFor = 0;
       model.returnHome();
       expect(model.state.flight).toBeNull();
       expect(model.state.progress[4].capitalBoss).toMatchObject({ outcome, phase: "resolved" });
       model.startGalaxy(4);
       expect(capitalBossActor(model.state.flight!, id)).toBeUndefined();
-      expect(model.flightLog).toEqual(revealed);
     },
   );
 });

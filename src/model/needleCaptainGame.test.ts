@@ -275,6 +275,7 @@ describe("Needle's required Crossbow", () => {
       NEEDLE_LEARNING.crossbow,
       NEEDLE_CADENCE_CUES.resolved.text,
       NEEDLE_CADENCE_CUES.resolvedAfter.text,
+      NEEDLE_CADENCE_CUES.resolvedAfterNamed.text,
       BEAT!,
     ]) {
       expect(copy).toContain(text);
@@ -288,6 +289,34 @@ describe("Needle's required Crossbow", () => {
     ]);
     progress.holodisk = true;
     expect(projectBossCue(progress, 4)!.lines).toEqual([NEEDLE_CADENCE_CUES.resolvedAfter]);
+  });
+
+  it.each([
+    ["before Ada has the disk", { holodisk: false }, "resolvedAfter"],
+    ["before its memory is over", { holodisk: true, needleMemoryRead: false }, "resolvedAfter"],
+    ["after its memory", { holodisk: true, needleMemoryRead: true }, "resolvedAfterNamed"],
+    ["in an older save with the memory behind it", { holodisk: true }, "resolvedAfterNamed"],
+  ] as const)("reads the transmission aloud %s", (_, memory, line) => {
+    const model = atEye(NEEDLE.eyeGates);
+    step(model);
+    meetBoss(model);
+    for (const galaxy of [1, 3] as const) {
+      model.state.progress[galaxy].holodisk = true;
+    }
+    Object.assign(progressOf(model), memory);
+    beatCrossbowFixture(CONTENT, model);
+    const heard = new Set<string>();
+    for (let time = 0; time < 30; time += 0.25) {
+      const flight = model.state.flight!;
+      flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+      flight.shots = [];
+      flight.dangerFor = 0;
+      model.step(0.25, idle);
+      heard.add(model.conversation?.text ?? "");
+    }
+    expect([...heard].filter((text) => text.includes("transmission"))).toEqual([
+      NEEDLE_CADENCE_CUES[line].text,
+    ]);
   });
 
   it("has a site clear of every course in every galaxy tried, with its escorts", () => {

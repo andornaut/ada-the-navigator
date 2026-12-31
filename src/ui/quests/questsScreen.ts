@@ -41,12 +41,7 @@ import { spriteIconPath } from "../spriteIconPath.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
 import { createTrackedBadge, syncTrackedTitleBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
-import {
-  type QuestFlightLogEntry,
-  type QuestsBodyData,
-  type QuestsBodySchema,
-  questsBodyTree,
-} from "./questsBodyTree.ts";
+import { type QuestsBodyData, type QuestsBodySchema, questsBodyTree } from "./questsBodyTree.ts";
 import {
   type QuestFooterAction,
   type QuestFooterData,
@@ -306,8 +301,6 @@ export function createQuestsScreen(
   let bodyLayout: ReturnType<typeof mountLayout<QuestsBodySchema>> | undefined;
   let footerLayout: ReturnType<typeof mountLayout<QuestsFooterSchema>> | undefined;
   let entries: readonly QuestEntry[] = [];
-  let flightLog: readonly QuestFlightLogEntry[] = [];
-  let showingFlightLog = false;
   let contextEntries: readonly QuestEntry[] | null = null;
   let contextUse: MarkerDetailUse | undefined;
   let refreshContextUse: (() => void) | undefined;
@@ -327,7 +320,6 @@ export function createQuestsScreen(
       entries,
       places,
       galaxy,
-      flightLog,
       entries.map(({ id }) => tracking?.isTracked(id) === true),
     ]);
   let listPage = 0;
@@ -348,7 +340,6 @@ export function createQuestsScreen(
     contextEntries = null;
     contextUse = undefined;
     refreshContextUse = undefined;
-    showingFlightLog = false;
     suspended = undefined;
     pagedListHeight = 0;
     modal.hidden = true;
@@ -388,7 +379,7 @@ export function createQuestsScreen(
     readonly label: string;
     readonly stop: boolean;
   } | null => {
-    if (!tracking || selected === null || showingFlightLog) {
+    if (!tracking || selected === null) {
       return null;
     }
     const entry = (contextEntries ?? entries).find((quest) => quest.id === selected);
@@ -406,10 +397,7 @@ export function createQuestsScreen(
   const trackedFace = (entry: QuestEntry): string | null =>
     tracking?.isTracked(entry.id) ? TASK_COLORS[categoryTint(questCategory(entry))] : null;
   const back = () => {
-    if (showingFlightLog) {
-      showingFlightLog = false;
-      render({ flightLog: true });
-    } else if (selected !== null && origin === "list") {
+    if (selected !== null && origin === "list") {
       const focusQuestId = selected;
       selected = null;
       render({ questId: focusQuestId });
@@ -423,7 +411,6 @@ export function createQuestsScreen(
       close?: boolean;
       questId?: string;
       endpoint?: LocatedEndpoint;
-      flightLog?: boolean;
       track?: boolean;
       /** The pager step that changed the page, which keeps focus while it can still step. */
       pager?: -1 | 1;
@@ -461,33 +448,26 @@ export function createQuestsScreen(
     if (!entry) {
       selected = null;
     }
-    const detail = !showingFlightLog && entry;
-    if (detail) {
-      const title = detail.line.text;
+    if (entry) {
+      const title = entry.line.text;
       card.setTitle(title);
-      renderItemDetailHeader(card.title, title, icon(detail));
+      renderItemDetailHeader(card.title, title, icon(entry));
       // The named badge describes tracking without extending the Kit dialog's title.
       card.title.setAttribute("aria-label", title);
-      syncTrackedTitleBadge(card.title, trackedFace(detail));
+      syncTrackedTitleBadge(card.title, trackedFace(entry));
     } else {
-      const listTitle = listLayout === "pause" ? labels.questsJobs : labels.quests;
-      card.setTitle(showingFlightLog ? labels.flightLog : listTitle);
+      card.setTitle(listLayout === "pause" ? labels.questsJobs : labels.quests);
       card.title.classList.remove("ada-detail-header");
       card.title.removeAttribute("aria-label");
     }
     const body = document.createElement("div");
-    if (detail && detail.line.kind === "job") {
-      body.dataset.jobQuest = detail.id;
+    if (entry?.line.kind === "job") {
+      body.dataset.jobQuest = entry.id;
     }
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
-    const fitList = !entry && !showingFlightLog && listLayout === "pause";
+    const fitList = !entry && listLayout === "pause";
     if (fitList) {
       body.dataset.pauseList = "";
-    }
-    // The Kit's modal body is the scroller: it takes the tab stop while the log overflows it.
-    if (showingFlightLog) {
-      body.setAttribute("role", "region");
-      body.setAttribute("aria-label", labels.flightLog);
     }
     footerSlot.append(card.footer);
     const footer = card.footer;
@@ -515,15 +495,7 @@ export function createQuestsScreen(
       }
       return pages[listPage]!;
     };
-    const offersFlightLog =
-      !showingFlightLog &&
-      !entry &&
-      contextEntries === null &&
-      origin !== "ship" &&
-      flightLog.length > 0;
-    if (showingFlightLog) {
-      bodyData = { entries: flightLog, mode: "flightLog" };
-    } else if (entry) {
+    if (entry) {
       const line = entry.line;
       const endpoints = questRoute(entry, entry.galaxy === galaxy ? places : []);
       // The synthesized current row repeats the detail title unless it names a next step or a
@@ -574,12 +546,6 @@ export function createQuestsScreen(
         });
       }
     } else {
-      if (offersFlightLog) {
-        footerActions.set("flightLog", () => {
-          showingFlightLog = true;
-          render();
-        });
-      }
       const categories = ["story", "friend", "job"] as const;
       const groups: QuestList["groups"][number][] = [];
       const headings = {
@@ -620,24 +586,6 @@ export function createQuestsScreen(
               heading.textContent = initial.text;
               heading.style.color = TASK_COLORS[categoryTint(initial.category)];
               return { dispose() {}, element: heading, slots: {}, update() {} };
-            },
-            slots: [],
-          },
-          log: {
-            create() {
-              const list = document.createElement("ul");
-              list.className = "ada-flight-log-entries";
-              list.setAttribute("role", "list");
-              return { dispose() {}, element: list, slots: { entries: list }, update() {} };
-            },
-            slots: ["entries"],
-          },
-          logEntry: {
-            create(initial) {
-              const row = document.createElement("li");
-              row.dataset.flightLogId = initial.id;
-              row.textContent = initial.text;
-              return { dispose() {}, element: row, slots: {}, update() {} };
             },
             slots: [],
           },
@@ -943,12 +891,11 @@ export function createQuestsScreen(
         signature = stateSignature();
       });
     }
-    const detailBack = showingFlightLog || (entry && origin === "list");
+    const detailBack = entry && origin === "list";
     const footerData: QuestFooterData = {
       dismiss: detailBack
         ? { actionId: "quest-back", intent: "back", label: labels.questBack ?? labels.close }
         : { actionId: "quest-close", ...rootDismissal },
-      ...(offersFlightLog ? { flightLog: { label: labels.flightLog } } : {}),
       ...(other === undefined ? {} : { other }),
       ...(track === null
         ? {}
@@ -1045,9 +992,6 @@ export function createQuestsScreen(
                 if (focus.close) {
                   questFocus = button;
                 }
-              }
-              if (initial.action === "flightLog" && focus.flightLog) {
-                questFocus = button;
               }
               if (initial.action === "track") {
                 renderedTrackButton = button;
@@ -1189,7 +1133,7 @@ export function createQuestsScreen(
     signature = stateSignature();
   }
   const refitList = () => {
-    if (modal.hidden || selected !== null || showingFlightLog || listLayout !== "pause") {
+    if (modal.hidden || selected !== null || listLayout !== "pause") {
       return;
     }
     const active = document.activeElement as HTMLElement | null;
@@ -1197,7 +1141,6 @@ export function createQuestsScreen(
     pagedListHeight = 0;
     render({
       close: action === "quest-close",
-      flightLog: action === "quest-flight-log",
       ...(action === "quest-next" || action === "quest-previous"
         ? { pager: action === "quest-next" ? 1 : -1 }
         : {}),
@@ -1254,7 +1197,6 @@ export function createQuestsScreen(
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       contextEntries = null;
       contextUse = undefined;
-      showingFlightLog = false;
       suspended = undefined;
       selected = id;
       origin = from;
@@ -1277,7 +1219,6 @@ export function createQuestsScreen(
       contextEntries = [...context.quests];
       listLayout = "standard";
       contextUse = context.use;
-      showingFlightLog = false;
       selected = contextEntries.length === 1 ? contextEntries[0]!.id : null;
       origin = contextEntries.length === 1 ? "flight" : "list";
       listPage = 0;
@@ -1301,12 +1242,7 @@ export function createQuestsScreen(
       next: readonly QuestEntry[],
       knownPlaces: readonly MapPlace[],
       currentGalaxy?: GalaxyNumber,
-      nextFlightLog: readonly QuestFlightLogEntry[] = [],
     ): void {
-      flightLog = nextFlightLog;
-      if (!flightLog.length) {
-        showingFlightLog = false;
-      }
       if (listLayout === "pause" && galaxy !== currentGalaxy) {
         listPage = 0;
         pagedListHeight = 0;

@@ -1,13 +1,12 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-export type QuestFooterAction = "dismiss" | "flightLog" | "other" | "track" | "use";
+export type QuestFooterAction = "dismiss" | "other" | "track" | "use";
 export interface QuestFooterData {
   readonly dismiss: {
     readonly actionId: "quest-back" | "quest-close";
     readonly intent: "back" | "close";
     readonly label: string;
   };
-  readonly flightLog?: { readonly label: string };
   readonly other?: { readonly label: string };
   /** The list page, from 0, of pages; the caller's Kit pager pages it. */
   readonly pager?: { readonly page: number; readonly pages: number };
@@ -66,21 +65,6 @@ export function questsTree(
                 key: "pager",
                 kind: "component" as const,
                 props: data.pager,
-              },
-            ]),
-        ...(data.flightLog === undefined
-          ? []
-          : [
-              {
-                component: "button" as const,
-                key: "flight-log",
-                kind: "component" as const,
-                props: {
-                  action: "flightLog" as const,
-                  actionId: "quest-flight-log",
-                  label: data.flightLog.label,
-                  role: "secondary" as const,
-                },
               },
             ]),
         ...(data.useLabel == null

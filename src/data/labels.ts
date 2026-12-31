@@ -89,7 +89,6 @@ export const LABELS = {
   exchangeAmountStardust: "Spend {cost} ore to get {amount} Stardust",
   exit: "Exit",
   firstLostShip: "Lost ship",
-  flightLog: "Flight log",
   galaxies: "Galaxies",
   galaxyDepartureWarning: "The craft you're helping will return to where it started.",
   galaxyEarthDescription:

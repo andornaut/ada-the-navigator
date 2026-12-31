@@ -616,7 +616,6 @@ describe("mounted Andromeda chapter", () => {
       travel: false,
     });
     expect(flight.objects.some((object) => object.id === relayId)).toBe(false);
-    expect(model.flightLog).toEqual([]);
     model = relaunch(CONTENT, model.save());
     flight = model.state.flight!;
     const retained = capitalBossActor(flight, id)!;
@@ -678,15 +677,12 @@ describe("mounted Andromeda chapter", () => {
       model.flightEvents.filter((event) => event.type === "discovered" && event.id === relayId),
     ).toEqual([{ id: relayId, type: "discovered" }]);
     const waypoint = { ...active.relay, id: relayId };
-    const entry = { id: relayId, text: relayLabel, waypoint };
-    expect(model.flightLog).toEqual([entry]);
     expect(model.map?.places.filter((place) => place.id === relayId)).toEqual([
       expect.objectContaining({ ...waypoint, label: relayLabel, objective: false, travel: false }),
     ]);
     expect(model.map?.places.some((place) => place.id === id)).toBe(false);
 
     model = relaunch(CONTENT, model.save());
-    expect(model.flightLog).toEqual([entry]);
     expect(model.state.progress[5].redact).toMatchObject({ outcome: "defeated" });
 
     // A historical save used the same relay after a paid salvage outcome.
@@ -703,7 +699,6 @@ describe("mounted Andromeda chapter", () => {
     }
     model = relaunch(CONTENT, model.save());
     flight = model.state.flight!;
-    expect(model.flightLog).toEqual([entry]);
     expect(model.state.progress[5].redact).toMatchObject({ outcome: "salvaged" });
     const world = flightWorldContext(flight);
     flight.player = worldPoint(world, active.relay, {
@@ -764,7 +759,6 @@ describe("mounted Andromeda chapter", () => {
     model = new GameModel(CONTENT, () => 301, SAVE_RESTORE, model.save());
     model.startGalaxy(5);
     expect(capitalBossActor(model.state.flight!, id)).toBeUndefined();
-    expect(model.flightLog).toEqual([entry]);
     expect(model.map?.places.filter((place) => place.id === relayId)).toHaveLength(1);
     expect(model.state.progress[5].discoveries).toBe(discoveries + 1);
   });

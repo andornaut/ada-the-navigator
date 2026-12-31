@@ -704,12 +704,6 @@ export interface GameSave extends GameState {
   pendingInteraction?: { dialogue: DialogueState; galaxy: GalaxyNumber } | undefined;
 }
 
-export interface FlightLogEntry {
-  readonly id: string;
-  readonly text: string;
-  readonly waypoint?: Vec & { readonly id: string };
-}
-
 export type FlightEvent =
   | { type: "depleted" }
   | { type: "shieldRecoveredFromCritical" }

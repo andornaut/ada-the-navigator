@@ -9,12 +9,6 @@ interface QuestEndpointBody {
   readonly endpoint: ReturnType<typeof questRoute>[number];
   readonly entry: QuestEntry;
 }
-/** Display-ready entries from the model. Attribution is already resolved in the text. */
-export interface QuestFlightLogEntry {
-  readonly id: string;
-  readonly text: string;
-}
-
 /** A Quests list group, which also tints its heading. */
 type QuestGroupCategory = Exclude<TaskCategory, "generic"> | "friend";
 
@@ -47,16 +41,13 @@ export type QuestsBodyData =
         readonly entries: readonly QuestEntry[];
       }[];
       readonly emptyText?: string;
-    }
-  | { readonly mode: "flightLog"; readonly entries: readonly QuestFlightLogEntry[] };
+    };
 export type QuestsBodySchema = {
   body: { props: Record<string, never>; slots: "content" };
   heading: {
     props: { readonly text: string; readonly category: QuestGroupCategory };
     slots: never;
   };
-  log: { props: Record<string, never>; slots: "entries" };
-  logEntry: { props: QuestFlightLogEntry; slots: never };
   objective: {
     props: {
       readonly chipFace: string | null;
@@ -145,21 +136,6 @@ export function questsBodyTree(
         slots: { content: [] },
       });
     }
-  } else if (data.mode === "flightLog") {
-    content.push({
-      component: "log",
-      key: "flight-log",
-      kind: "component",
-      props: {},
-      slots: {
-        entries: data.entries.map(({ id, text }) => ({
-          component: "logEntry",
-          key: id,
-          kind: "component",
-          props: { id, text },
-        })),
-      },
-    });
   } else {
     for (const group of data.groups) {
       content.push({
