@@ -171,7 +171,7 @@ describe("Clover's sunflower", () => {
     accept(model);
     tow(model);
     towToGrowers(model);
-    expect(model.friendDecoration("growers")).toBeUndefined();
+    expect(model.friendScene?.finished).toBe(false);
     const { stardust } = model.state.economy;
     model.interact();
     expect(model.state.dialogue?.context).toBe("friend:1:talk:0");
@@ -182,7 +182,7 @@ describe("Clover's sunflower", () => {
     expect(model.towing).toBe(false);
     expect(model.trackedQuest).toBeNull();
     expect(model.quests.some(({ id }) => id === QUEST)).toBe(false);
-    expect(model.friendDecoration("growers")?.art).toBe("friend-sunflower");
+    expect(model.friendScene?.finished).toBe(true);
     talkAtGrowers(model);
     expect(open(model) ?? "").not.toMatch(/^friend:/u);
     const saved = JSON.parse(model.save()) as object;

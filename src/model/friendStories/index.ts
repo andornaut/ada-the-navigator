@@ -21,23 +21,65 @@ import type { QuestEntry } from "../questDetails.ts";
 import { fill } from "../shop.ts";
 import type { DialogueState, FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext, wrapPoint } from "../world/index.ts";
-import { friendCraftId, towRules } from "./tow.ts";
-import type { FriendRun, FriendStepRules } from "./types.ts";
+import { andromedaFriendRules } from "./andromeda.ts";
+import { cartwheelFriendRules } from "./cartwheel.ts";
+import { needleFriendRules } from "./needle.ts";
+import { phantomFriendRules } from "./phantom.ts";
+import { friendPlaceTarget } from "./places.ts";
+import { talkRules } from "./talk.ts";
+import { towRules } from "./tow.ts";
+import {
+  type FriendGalaxyRules,
+  friendPointId,
+  type FriendRun,
+  type FriendStepRules,
+  type FriendTarget,
+} from "./types.ts";
+import { whirlpoolFriendRules } from "./whirlpool.ts";
 
-export type { FriendRun, FriendTarget, FriendUse } from "./types.ts";
+export type { FriendRun, FriendSight, FriendTarget, FriendUse } from "./types.ts";
 
-const STEP_RULES: { readonly [Kind in FriendStep["kind"]]: FriendStepRules } = { tow: towRules };
+const STEP_RULES = {
+  call: { callDue: () => true },
+  talk: talkRules,
+  tow: towRules,
+  ...andromedaFriendRules.steps,
+  ...cartwheelFriendRules.steps,
+  ...needleFriendRules.steps,
+  ...phantomFriendRules.steps,
+  ...whirlpoolFriendRules.steps,
+};
 
-export const friendRules = ({ step }: FriendRun): FriendStepRules => STEP_RULES[step.kind];
+const GALAXY_RULES: Partial<Record<GalaxyNumber, Pick<FriendGalaxyRules, "due" | "place">>> = {
+  2: cartwheelFriendRules,
+  3: whirlpoolFriendRules,
+  4: needleFriendRules,
+  5: andromedaFriendRules,
+  6: phantomFriendRules,
+};
 
-type StoryProgress = Pick<GalaxyProgress, "friendStory" | "holodisk" | "questComplete">;
+/** The rules of a run's step kind, which take that kind's run. */
+export const friendRules = ({ step }: FriendRun): FriendStepRules =>
+  STEP_RULES[step.kind] as FriendStepRules;
+
+/** Where the story sends Ada now, if anywhere. */
+export function friendTarget(run: FriendRun): FriendTarget | undefined {
+  const { target } = friendRules(run);
+  return target ? target(run) : run.step.at && friendPlaceTarget(run, run.step.at);
+}
+
+type StoryProgress = Pick<GalaxyProgress, "friendStory" | "holodisk" | "phantom" | "questComplete">;
 
 /** The galaxy's story while its friend waits for Ada to accept it. */
 export function friendStoryDue(
   galaxy: GalaxyNumber,
   progress: StoryProgress,
 ): FriendStory | undefined {
-  return chapterComplete(progress) && !progress.friendStory ? FRIEND_STORIES[galaxy] : undefined;
+  return chapterComplete(progress) &&
+    !progress.friendStory &&
+    GALAXY_RULES[galaxy]?.due?.(progress) !== false
+    ? FRIEND_STORIES[galaxy]
+    : undefined;
 }
 
 /** The place that carries the heart: the friend has called and the story has yet to start. */
@@ -84,8 +126,20 @@ export function finishedFriendStory(
   return friendStory?.step === story?.steps.length ? story : undefined;
 }
 
-/** The story's place, drawn once: at its distance from the friend's and clear as story places are. */
-export function drawFriendPlace(content: GameContent, flight: FlightState, friend: Vec): Vec {
+/**
+ * The story's own point, drawn once: where the galaxy's rules put it, or at its distance from the
+ * friend's place and clear as story places are.
+ */
+export function drawFriendPlace(
+  content: GameContent,
+  flight: FlightState,
+  galaxyProgress: GalaxyProgress,
+  friend: Vec,
+): Vec {
+  const own = GALAXY_RULES[flight.galaxy]?.place?.(flight, galaxyProgress);
+  if (own) {
+    return { x: own.x, y: own.y };
+  }
   const next = randomStream(flight.seed, `friend:${flight.galaxy}:place`);
   const { worldSide } = flightWorldContext(flight);
   const { max, min } = FRIEND_PLACE_DISTANCE;
@@ -134,10 +188,25 @@ export const friendOfferPanel = (
 export const friendTalkPanel = (
   label: (key: LabelKey) => string,
   { progress, step, story }: FriendRun,
-): DialogueState =>
-  panel(friendTalkContext(story.galaxy, progress.step), step.talk, [
-    { id: "continue", label: label("continue") },
-  ]);
+): DialogueState | null =>
+  step.talk
+    ? panel(friendTalkContext(story.galaxy, progress.step), step.talk, [
+        { id: "continue", label: label("continue") },
+      ])
+    : null;
+
+/** The step whose objective the story is on: a step without one belongs to the one before it. */
+const objectiveStep = (story: FriendStory, step: number): number =>
+  story.steps.findLastIndex(({ objective }, index) => objective !== undefined && index <= step);
+
+/** The accepted story's objective, for Astra's hints. */
+export function friendObjective(
+  galaxy: GalaxyNumber,
+  progress: Pick<GalaxyProgress, "friendStory">,
+): string | undefined {
+  const story = acceptedStory(galaxy, progress);
+  return story?.steps[objectiveStep(story, progress.friendStory!.step)]?.objective;
+}
 
 /** The accepted story's Quests row, with the places its steps name. */
 export function friendQuestEntry(
@@ -150,30 +219,44 @@ export function friendQuestEntry(
   if (!story) {
     return null;
   }
-  const done = progress.friendStory!.step;
-  const { deliverTo } = story.steps[done]!;
+  const current = objectiveStep(story, progress.friendStory!.step);
+  const at = story.steps[current]?.at;
+  const location =
+    at &&
+    ("id" in at
+      ? {
+          id: at.id,
+          label: placeLabel(at.id),
+          symbol: DESTINATIONS[at.id]?.mapKind ?? "destination",
+        }
+      : { id: friendPointId(galaxy), label: at.label, symbol: "destination" as const });
   return {
     galaxy,
     id: friendQuestId(galaxy),
     line: {
-      destination: deliverTo,
+      ...(location ? { destination: location.id } : {}),
       kind: "friend",
-      objectives: story.steps.map(({ objective }, index) => ({
-        checked: index < done,
-        label: objective,
-      })),
+      objectives: story.steps.flatMap(({ objective }, index) =>
+        objective === undefined ? [] : [{ checked: index < current, label: objective }],
+      ),
       reward: fill(label("jobReward"), { amount: friendReward(galaxy) }),
       target: null,
       text: story.title,
     },
-    locations: [
-      {
-        id: deliverTo,
-        label: placeLabel(deliverTo),
-        symbol: DESTINATIONS[deliverTo]?.mapKind ?? "destination",
-      },
-    ],
+    locations: location ? [location] : [],
   };
+}
+
+/** What a story has aboard Ada's ship: its craft on the tow line, or an item she carries. */
+export function friendAboard(
+  flight: FlightState | null,
+  progress: Pick<GalaxyProgress, "friendStory">,
+): { readonly item: string; readonly kind: "carrying" | "towing" } | undefined {
+  const step = flight ? friendStep(flight.galaxy, progress) : undefined;
+  if (step?.craft !== undefined && flight?.friend?.tow) {
+    return { item: step.craft, kind: "towing" };
+  }
+  return step?.carries === undefined ? undefined : { item: step.carries, kind: "carrying" };
 }
 
 /** A story's craft for the scene, on its tow line or where it drifts. */
@@ -183,8 +266,21 @@ export interface FriendCraft extends Vec {
   readonly towing: boolean;
 }
 
-export function friendCraft({ flight, progress, step }: FriendRun): FriendCraft {
+export function friendCraft({ flight, progress, step }: FriendRun): FriendCraft | null {
+  if (step.craft === undefined) {
+    return null;
+  }
   const tow = flight.friend?.tow;
   const { x, y } = tow ?? progress.place;
-  return { id: friendCraftId(flight.galaxy), item: step.craft, towing: Boolean(tow), x, y };
+  return { id: friendPointId(flight.galaxy), item: step.craft, towing: Boolean(tow), x, y };
+}
+
+/** The galaxy's accepted or finished story, for the scene to draw what is its own. */
+export interface FriendSceneView {
+  readonly finished: boolean;
+  readonly flight: FlightState;
+  /** The story's own point. */
+  readonly place: Vec;
+  /** The current step's index; the count of steps once finished. */
+  readonly step: number;
 }

@@ -1,10 +1,10 @@
 import type { ConversationLine } from "../../data/conversations.ts";
-import type { FriendStep, FriendStory } from "../../data/friendStories/index.ts";
-import type { GameContent, Vec } from "../../data/types.ts";
-import type { FlightState, FriendProgress } from "../types.ts";
+import type { FriendStep, FriendStepBase, FriendStory } from "../../data/friendStories/index.ts";
+import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
+import type { FlightState, FriendProgress, GalaxyProgress, UseAction } from "../types.ts";
 
 /** An accepted, unfinished story in this flight, at its current step. */
-export interface FriendRun<Step extends FriendStep = FriendStep> {
+export interface FriendRun<Step extends FriendStepBase = FriendStep> {
   readonly content: GameContent;
   readonly flight: FlightState;
   readonly progress: FriendProgress;
@@ -19,23 +19,48 @@ export interface FriendTarget extends Vec {
   readonly label?: string;
 }
 
-/** What Use does for a step. Deliver opens the step's talk, which ends the step. */
+/** What Use does for a step. Talk and Deliver wait until Ada is out of danger. */
 export interface FriendUse {
-  readonly action: "deliver" | "tow";
+  readonly action: UseAction;
   readonly id: string;
 }
 
-/** The rules of one step kind. */
-export interface FriendStepRules<Step extends FriendStep = FriendStep> {
-  /** The step's line due once this flight has reached it, by its id in the story. */
-  readonly cue: (
-    run: FriendRun<Step>,
-    onScreen: (point: Vec) => boolean,
-  ) => { readonly id: string; readonly line: ConversationLine } | undefined;
-  /** Moves the step on by one flight step. */
-  readonly step: (run: FriendRun<Step>) => void;
-  readonly target: (run: FriendRun<Step>) => FriendTarget;
-  /** Runs the step's own Use; a delivery opens the talk instead. */
-  readonly use: (run: FriendRun<Step>) => void;
-  readonly useOffer: (run: FriendRun<Step>) => FriendUse | undefined;
+/** What a step reads beside its run. */
+export interface FriendSight {
+  /** Whether the step's line of this id has been said. */
+  readonly heard: (cue: string) => boolean;
+  readonly onScreen: (point: Vec) => boolean;
 }
+
+/** The rules of one step kind. A rule left out has nothing to do for the kind. */
+export interface FriendStepRules<Step extends FriendStepBase = FriendStep> {
+  /** Whether the step's story call may open at the next calm moment. */
+  readonly callDue?: (run: FriendRun<Step>) => boolean;
+  /** The step's line due now, by its id in the step. Each plays once a save. */
+  readonly cue?: (
+    run: FriendRun<Step>,
+    sight: FriendSight,
+  ) => { readonly id: string; readonly line: ConversationLine } | undefined;
+  /** Moves the step on by one flight step, and returns true once it is over without a talk. */
+  readonly step?: (run: FriendRun<Step>, dt: number, sight: FriendSight) => boolean;
+  /** Where the step sends Ada now, in place of its `at`. */
+  readonly target?: (run: FriendRun<Step>) => FriendTarget | undefined;
+  /** Runs the step's Use: "talk" opens the step's talk, and "over" ends the step without one. */
+  readonly use?: (run: FriendRun<Step>) => "over" | "talk" | undefined;
+  readonly useOffer?: (run: FriendRun<Step>) => FriendUse | undefined;
+}
+
+/** What one galaxy's story adds to the shared rules. */
+export interface FriendGalaxyRules<
+  Step extends FriendStepBase & { readonly kind: string } = never,
+> {
+  /** What the story waits for beyond its chapter. */
+  readonly due?: (progress: Pick<GalaxyProgress, "phantom" | "questComplete">) => boolean;
+  /** The story's own point, where it is not drawn at a distance from the friend's place. */
+  readonly place?: (flight: FlightState, progress: GalaxyProgress) => Vec;
+  readonly steps: {
+    readonly [Kind in Step["kind"]]: FriendStepRules<Extract<Step, { readonly kind: Kind }>>;
+  };
+}
+
+export const friendPointId = (galaxy: GalaxyNumber): string => `friend:${galaxy}:craft`;

@@ -51,8 +51,8 @@ import { type Difficulty, DIFFICULTY_HINT_LOSSES } from "../../data/difficulty.t
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../../data/flightGuidance.ts";
 import {
+  friendCallContext,
   friendCallId,
-  type FriendDecoration,
   friendOfferContext,
   friendQuestId,
   friendReward,
@@ -255,18 +255,23 @@ import {
 import {
   drawFriendPlace,
   finishedFriendStory,
+  friendAboard,
   type FriendCraft,
   friendCraft,
   friendHeartPlace,
+  friendObjective,
   friendOfferPanel,
   friendQuestEntry,
   friendRules,
   type FriendRun,
   friendRun,
+  type FriendSceneView,
+  type FriendSight,
   friendStep,
   friendStoryDue,
   friendTalkPanel,
   type FriendTarget,
+  friendTarget,
   type FriendUse,
 } from "../friendStories/index.ts";
 import { drawGalaxyGeographies, layoutContext } from "../galaxyGeography.ts";
@@ -756,11 +761,14 @@ function opensConversation(offer: ContextOffer): boolean {
       return true;
     case "friend":
     case "job":
-      return offer.action === "deliver";
+      return offer.action === "deliver" || offer.action === "talk";
     default:
       return false;
   }
 }
+
+const friendCueId = ({ flight, progress }: FriendRun, cue: string): string =>
+  `friend:${flight.galaxy}:${progress.step}:${cue}`;
 
 /** What Use shows and runs now (GameModel.useView). */
 export interface UseView {
@@ -2289,8 +2297,10 @@ export class GameModel {
    * rescue's stranded craft before hookup or the guided calf.
    */
   private useCalloutPoint(f: FlightState, id: string): PennyPoint | null {
-    const craft = [this.jobScenery.craft, this.friendCraft].find((entry) => entry?.id === id);
-    const at = craft ?? (id === "activity:calf" ? f.calf : undefined);
+    const { craft } = this.jobScenery;
+    const at =
+      (craft?.id === id ? craft : this.friendPoint(id)) ??
+      (id === "activity:calf" ? f.calf : undefined);
     return at ? { category: "objective", id, known: true, symbol: "job", x: at.x, y: at.y } : null;
   }
 
@@ -2865,7 +2875,7 @@ export class GameModel {
     ) {
       return false;
     }
-    if (flight.tow || flight.friend?.tow) {
+    if (flight.tow || flight.friend?.tow || flight.friend?.follower?.following) {
       return true;
     }
     const activity = heldActivity(flight.galaxy, this.state);
@@ -3300,6 +3310,10 @@ export class GameModel {
         ? "call:claimFarewell:pip"
         : "call:claimFarewell";
     }
+    const run = this.friendRun(flight);
+    if (run && friendRules(run).callDue?.(run)) {
+      return friendCallContext(flight.galaxy, run.progress.step);
+    }
     const context = flight.galaxy === 6 ? this.chapterContext() : undefined;
     const due = context && phantomCallDue(context);
     return due ? `call:${due}` : null;
@@ -3323,19 +3337,11 @@ export class GameModel {
       return;
     }
     const run = this.friendRun(flight);
-    const cue =
-      run &&
-      friendRules(run).cue(run, (point) =>
-        onScreen(this.playView, flight.player, {
-          ...worldPoint(flightWorldContext(flight), flight.player, point),
-          radius: 0,
-        }),
-      );
+    const cue = run && friendRules(run).cue?.(run, this.friendSight(run));
     if (!run || !cue) {
       return;
     }
-    const { step } = run.progress;
-    const id = `friend:${galaxy}:${step}:${cue.id}`;
+    const id = friendCueId(run, cue.id);
     if (!heard(id)) {
       this.talk.authoredCue(id, cue.line, {
         relevant: () => this.state.flight === flight && this.friendRun(flight)?.step === run.step,
@@ -3349,7 +3355,26 @@ export class GameModel {
 
   private friendTarget(flight: FlightState): FriendTarget | undefined {
     const run = this.friendRun(flight);
-    return run && friendRules(run).target(run);
+    return run && friendTarget(run);
+  }
+
+  private friendSight(run: FriendRun): FriendSight {
+    const { flight } = run;
+    return {
+      heard: (cue) => this.state.seenConversations.includes(friendCueId(run, cue)),
+      onScreen: (point) =>
+        onScreen(this.playView, flight.player, {
+          ...worldPoint(flightWorldContext(flight), flight.player, point),
+          radius: 0,
+        }),
+    };
+  }
+
+  /** Where the story's step is, for the in-world Use icon over its id. */
+  friendPoint(id: string): Vec | undefined {
+    const { flight } = this.state;
+    const target = flight ? this.friendTarget(flight) : undefined;
+    return target?.id === id ? target : undefined;
   }
 
   /** The story craft in this flight, for the scene. */
@@ -3359,20 +3384,31 @@ export class GameModel {
     return run ? friendCraft(run) : null;
   }
 
-  /** What a finished story leaves beside a place of the current galaxy. */
-  friendDecoration(place: string): FriendDecoration | undefined {
-    const galaxy = this.state.selectedGalaxy;
-    const decoration = finishedFriendStory(galaxy, this.state.progress[galaxy])?.decoration;
-    return decoration?.place === place ? decoration : undefined;
+  /** The accepted or finished story of the flight's galaxy, for what the scene draws of it. */
+  get friendScene(): FriendSceneView | null {
+    const { flight, mode, progress } = this.state;
+    const story = flight && mode === "space" ? progress[flight.galaxy].friendStory : undefined;
+    return flight && story
+      ? {
+          finished: finishedFriendStory(flight.galaxy, { friendStory: story }) !== undefined,
+          flight,
+          place: story.place,
+          step: story.step,
+        }
+      : null;
   }
 
   /** The place where Ada last answered Not now, until she leaves its Talk range. */
   private friendDeclined: { readonly flight: FlightState; readonly place: string } | null = null;
 
+  /** The story due at a place, or in the hub's Talk tab, which Ada docks to reach. */
   private friendOffered(flight: FlightState, place: string): FriendStory | undefined {
     const story = friendStoryDue(flight.galaxy, this.current);
     const declined = this.friendDeclined;
-    return story?.place === place && !(declined?.flight === flight && declined.place === place)
+    const reached = place !== HUB_STATION || this.state.docked === place;
+    return reached &&
+      story?.place === place &&
+      !(declined?.flight === flight && declined.place === place)
       ? story
       : undefined;
   }
@@ -3386,14 +3422,14 @@ export class GameModel {
     );
   }
 
-  private stepFriendStory(flight: FlightState): void {
+  private stepFriendStory(dt: number, flight: FlightState): void {
     const declined = this.friendDeclined;
     if (declined && (declined.flight !== flight || !this.inTalkRange(flight, declined.place))) {
       this.friendDeclined = null;
     }
     const run = this.friendRun(flight);
-    if (run) {
-      friendRules(run).step(run);
+    if (run && friendRules(run).step?.(run, dt, this.friendSight(run))) {
+      this.finishFriendStep(run);
     }
   }
 
@@ -3402,7 +3438,7 @@ export class GameModel {
     return Boolean(flight.tow) || flight.calf?.following === true || this.carrying;
   }
 
-  private useFriendStory(flight: FlightState, use: FriendUse): void {
+  private useFriendStory(flight: FlightState): void {
     const run = this.friendRun(flight);
     if (!run) {
       return;
@@ -3410,10 +3446,13 @@ export class GameModel {
     if (this.friendBlocked(flight)) {
       this.notices.refuse(this.label("jobBusy"), "reading");
       this.useRefusalCount++;
-    } else if (use.action === "deliver") {
+      return;
+    }
+    const outcome = friendRules(run).use?.(run);
+    if (outcome === "talk") {
       this.state.dialogue = friendTalkPanel((key) => this.label(key), run);
-    } else {
-      friendRules(run).use(run);
+    } else if (outcome === "over") {
+      this.finishFriendStep(run);
     }
   }
 
@@ -3425,7 +3464,10 @@ export class GameModel {
       return;
     }
     if (dialogue.context !== friendOfferContext(flight.galaxy)) {
-      this.finishFriendStep(dialogue.context, flight);
+      const run = this.friendRun(flight);
+      if (run && dialogue.context === friendTalkContext(flight.galaxy, run.progress.step)) {
+        this.finishFriendStep(run);
+      }
       return;
     }
     const story = friendStoryDue(flight.galaxy, this.current);
@@ -3435,7 +3477,7 @@ export class GameModel {
     const friend = flight.objects.find((object) => object.id === story.place);
     if (id === "accept" && friend) {
       this.current.friendStory = {
-        place: drawFriendPlace(this.content, flight, friend),
+        place: drawFriendPlace(this.content, flight, this.current, friend),
         step: 0,
       };
       this.setQuestTrack(flight, friendQuestId(flight.galaxy));
@@ -3444,16 +3486,16 @@ export class GameModel {
     }
   }
 
-  /** Ends the step its talk belongs to, and pays for the story after its last. */
-  private finishFriendStep(context: string, flight: FlightState): void {
-    const run = this.friendRun(flight);
+  /** Ends the current step, and pays for the story after its last. */
+  private finishFriendStep({ flight, progress }: FriendRun): void {
     const { galaxy } = flight;
-    if (!run || context !== friendTalkContext(galaxy, run.progress.step)) {
-      return;
-    }
-    run.progress.step++;
+    const follower = flight.friend?.follower;
+    progress.step++;
     delete flight.friend;
     if (this.friendRun(flight)) {
+      if (follower) {
+        flight.friend = { follower };
+      }
       return;
     }
     const reward = friendReward(galaxy);
@@ -3492,7 +3534,12 @@ export class GameModel {
   /** A story call's last page ends it, and what waited for it follows. */
   private endStoryCall(call: StoryCall): void {
     this.state.dialogue = null;
-    if (call === "call:flagshipSurrender") {
+    if (isFriendContext(call)) {
+      const run = this.state.flight && this.friendRun(this.state.flight);
+      if (run && call === friendCallContext(run.flight.galaxy, run.progress.step)) {
+        this.finishFriendStep(run);
+      }
+    } else if (call === "call:flagshipSurrender") {
       this.holodiskMoment();
     } else if (call.startsWith("call:rivet:")) {
       this.state.rivetGift = true;
@@ -3608,7 +3655,7 @@ export class GameModel {
       flight && this.screen === "space" && !this.state.dialogue && !this.state.docked
         ? this.friendRun(flight)
         : undefined;
-    const friend = run && friendRules(run).useOffer(run);
+    const friend = run && friendRules(run).useOffer?.(run);
     if (friend) {
       return { ...friend, kind: "friend" };
     }
@@ -3940,7 +3987,7 @@ export class GameModel {
     const storyStep =
       this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
     const friend =
-      track === friendQuestId(flight.galaxy) && friendStep(flight.galaxy, this.current)?.objective;
+      track === friendQuestId(flight.galaxy) && friendObjective(flight.galaxy, this.current);
     return (
       sentence(friend || this.taskObjective(flight.galaxy) || storyStep) ||
       TASK_GUIDANCE_COPY.explore
@@ -4600,9 +4647,11 @@ export class GameModel {
           ? HUB_STATION
           : hubGiftDue(this.state)
             ? "approachGift"
-            : this.hubOreReply(flight) || hubOreGift(this.content, this.state, flight)
-              ? HUB_ORE_TALK
-              : undefined;
+            : this.friendOffered(flight, docked)
+              ? friendOfferContext(flight.galaxy)
+              : this.hubOreReply(flight) || hubOreGift(this.content, this.state, flight)
+                ? HUB_ORE_TALK
+                : undefined;
     }
     const topic = andromedaStationTopic(
       { content: this.content, flight, progress: this.current },
@@ -4681,6 +4730,10 @@ export class GameModel {
   }
 
   private stationTalkPanel(context: string, flight: FlightState): DialogueState | null {
+    const friend = isFriendContext(context) && friendStoryDue(flight.galaxy, this.current);
+    if (friend) {
+      return friendOfferPanel((key) => this.label(key), friend);
+    }
     const panel = andromedaPanel(
       { content: this.content, flight, progress: this.current },
       context,
@@ -4785,6 +4838,10 @@ export class GameModel {
       this.current.introduced = true;
       this.current.stage = Math.max(1, this.current.stage);
       this.keepStationTalk(panel.context);
+      return;
+    }
+    if (isFriendContext(panel.context)) {
+      this.chooseFriendStory(panel, id);
       return;
     }
     const scene = readyHubDockingScene(this.state);
@@ -5668,6 +5725,9 @@ export class GameModel {
     if (flight.calf) {
       flight.calf.following = false;
     }
+    if (flight.friend?.follower) {
+      flight.friend.follower.following = false;
+    }
     return true;
   }
   /**
@@ -5999,7 +6059,7 @@ export class GameModel {
       stationsDiscovered.push(HUB_STATION);
     }
     this.stepJob(f);
-    this.stepFriendStory(f);
+    this.stepFriendStory(dt, f);
     this.stepCalf(dt, f);
     this.advanceCourier(f, f.time - flightTimeBeforeStep);
     this.stepChapter(f, runtime, context, dt, previousChapterPosition, events);
@@ -7270,7 +7330,7 @@ export class GameModel {
         this.lightLamp();
         return;
       case "friend":
-        this.useFriendStory(flight, offer);
+        this.useFriendStory(flight);
         return;
       case "rescueDelivery":
         this.deliverRescue(this.state.flight, offer.recipient);
@@ -8045,7 +8105,12 @@ export class GameModel {
       return null;
     }
     const galaxy = this.state.flight?.galaxy;
-    if (galaxy && this.state.flight?.friend?.tow) {
+    if (
+      galaxy &&
+      !this.carrying &&
+      !this.state.flight?.tow &&
+      friendAboard(this.state.flight, this.state.progress[galaxy])
+    ) {
       return friendQuestId(galaxy);
     }
     const kind = this.carrying || this.towing ? "job" : "story";

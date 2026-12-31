@@ -491,6 +491,10 @@ export interface FriendProgress {
 }
 /** A friend's story in one flight, whose step starts over when the flight ends. */
 export interface FriendFlight {
+  /** What a step has counted, such as rings cleared or lamps lit. */
+  count?: number;
+  /** The friend who flies or swims with Ada, kept from one step to the next. */
+  follower?: GuidedCalf;
   /** The step's drones have been placed. */
   pack?: true;
   /** The towed craft's position while the tow line is attached. */

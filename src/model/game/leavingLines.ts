@@ -130,7 +130,7 @@ export function leavingLines(
   const now = visitFacts(galaxy, state);
   const friend = finishedFriendStory(galaxy, state.progress[galaxy]);
   const lines: (LeavingLine | undefined)[] = [
-    friend && !before.friendDone
+    friend?.leaving && !before.friendDone
       ? { category: "story", line: friend.leaving, relevant: () => true }
       : undefined,
   ];

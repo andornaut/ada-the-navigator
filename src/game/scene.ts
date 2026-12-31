@@ -185,6 +185,7 @@ import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/ind
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
 import { idleFrame } from "./frameDemand.ts";
+import { drawFriendStory } from "./friendStories/index.ts";
 import { JumpSignal } from "./heldOffer.ts";
 import {
   clearPhantomSong,
@@ -1675,6 +1676,7 @@ export class GameScene extends Scene {
     this.shell.setEnemyArt(this.enemyPlaceholders === 0);
     drawStoryShips(this, flight);
     drawGuidedCalf(this);
+    const friendStory = drawFriendStory(this);
     drawPhantomAllies(this);
     drawRockBreaks(this);
     drawZips(this);
@@ -1787,6 +1789,9 @@ export class GameScene extends Scene {
     const activeIds = new Set([...flight.objects.map((object) => object.id), ...guideLights]);
     if (this.model.guidedCalf) {
       activeIds.add("activity:calf");
+    }
+    if (friendStory) {
+      activeIds.add(friendStory);
     }
     if (followingLostShip(flight)) {
       activeIds.add(FOLLOWING_LOST_SHIP);
