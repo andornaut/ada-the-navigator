@@ -15,7 +15,7 @@ import {
   talkToReed,
   waitFor,
 } from "../testing/reedStory.fixture.ts";
-import { friendBobbinRings } from "./friendStories/needle.ts";
+import { friendBobbinRings } from "./friendStories/reed.ts";
 import { GameModel } from "./game/gameModel.ts";
 
 const CUES = ["friend:4:0:ring0", "friend:4:0:ring1", "friend:4:2:bump"];

@@ -15,6 +15,7 @@ import type { FlightState, GuidedCalf } from "../types.ts";
 import { shipTuning } from "../upgrades.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
 import { friendPlaceTarget } from "./places.ts";
+import { reedFacing, turnReed } from "./reed.ts";
 import type { FriendGalaxyRules, FriendRun, FriendStepRules } from "./types.ts";
 
 // Reed's last ring (gameplay/quests.md "Friends' stories"). Reed keeps to the middle of the Bobbin's
@@ -53,8 +54,6 @@ const ATTEMPT = {
   ],
 } as const;
 
-/** The way Reed last faced. A reloaded flight takes it from their course. */
-const facings = new WeakMap<GuidedCalf, Vec>();
 /** Where Ada was in the step before. */
 const previous = new WeakMap<FlightState, Vec>();
 
@@ -110,12 +109,9 @@ function reedAt(flight: FlightState, start: Vec): GuidedCalf {
   });
 }
 
-export const reedFacing = (reed: GuidedCalf): Vec | undefined =>
-  facings.get(reed) ?? (magnitude(reed.velocity) > 1 ? reed.velocity : undefined);
-
 /** Moves Reed as `fly` moves a friendly ship, facing along `facing` when nothing else tells. */
 function moveReed(facing: Vec, reed: GuidedCalf, fly: (ship: FlyingShip) => void): void {
-  const way = facings.get(reed) ?? (magnitude(reed.velocity) > 1 ? reed.velocity : facing);
+  const way = reedFacing(reed) ?? facing;
   const ship = {
     facing: scale(1 / magnitude(way), way),
     velocity: reed.velocity,
@@ -126,7 +122,7 @@ function moveReed(facing: Vec, reed: GuidedCalf, fly: (ship: FlyingShip) => void
   reed.velocity = ship.velocity;
   reed.x = ship.x;
   reed.y = ship.y;
-  facings.set(reed, ship.facing);
+  turnReed(ship.facing, reed);
 }
 
 const limits = ({ tuning }: GameContent) => ({
@@ -218,7 +214,7 @@ const watch: FriendStepRules<NeedleWatchStep> = {
       // Aims beyond the rim, so that Reed meets it at speed.
       const rim = (inner + outer) / 2;
       if (steer(at(ATTEMPT.ahead, rim)) >= -depth / 2 - REED.touch) {
-        reed.velocity = scale(ATTEMPT.bounce, facings.get(reed)!);
+        reed.velocity = scale(ATTEMPT.bounce, reedFacing(reed)!);
         friend.count = 1;
       }
       return false;
@@ -241,25 +237,6 @@ const watch: FriendStepRules<NeedleWatchStep> = {
     return place && reed ? { ...place, x: reed.x, y: reed.y } : place;
   },
 };
-
-/**
- * How many of the Bobbin's rings are lit while the story is under way, and whether Ada's next ring
- * is among them; null when the course shows as her own progress has it.
- */
-export function friendBobbinRings(
-  { friendStory }: { readonly friendStory?: FriendRun["progress"] },
-  flight: FlightState,
-): { readonly lit: number; readonly next: boolean } | null {
-  switch (friendStory?.step) {
-    case 0:
-      return { lit: flight.friend?.count ?? 0, next: true };
-    case 1:
-    case 2:
-      return { lit: 2, next: false };
-    default:
-      return null;
-  }
-}
 
 export const needleFriendRules: FriendGalaxyRules<NeedleFriendStep> = {
   // A save that went from the practice run to the Eye has no Bobbin.
