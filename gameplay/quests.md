@@ -1509,6 +1509,7 @@ Each Thread the needle run is timed, and Ada's best time is kept.
 
 - The clock starts as Ada clears the first ring and stops as she clears the last. It shows on
   screen for the whole run, at zero until it starts, with the best time beside it once there is one.
+- While a boss's hull bar shows, the clock is hidden and keeps counting.
 - Only a cleared ring counts, so going back to a ring she took too fast costs time.
 - It counts time in play. It stands still on any page or pause, and Continue resumes it.
 - Times show in seconds with one decimal. A run that beats the best time says so in place of the ordinary
