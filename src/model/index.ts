@@ -128,6 +128,7 @@ export { activityQuestId, type QuestEntry, type QuestObjective } from "./questDe
 export { type ContextQuestDetails } from "./questObjectLinks.ts";
 export { requiredPlanConsistent, requiredPlanObjects } from "./requiredEncounterPlans.ts";
 export { requiredRolePlanConsistent } from "./requiredRolePlans.ts";
+export { type CourseClock, courseTimeText } from "./ringCourseClock.ts";
 export { seededRockOre } from "./rockLoot.ts";
 export { rockPassing } from "./rockPassage.ts";
 export { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";

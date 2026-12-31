@@ -335,7 +335,9 @@ keylines. The visible-art sets (`tools/browser-captures-batch.mjs`) are `fleet`,
 Sunflower's growers guard frigate with its support fighters, Andromeda's nearest
 hostile station with its swarm defenders and a Phantom wreck's platform with its
 swarm drones, at 720x360 and on the notched phone, and saves each
-capture's escort count in `escort-formations.json`. `station-defeat` destroys Andromeda's nearest
+capture's escort count in `escort-formations.json`. `course-clock` shows Needle's ring
+course clock with every weapon at both views, before a first best time and mid-run, and fails if it
+touches another HUD part. `station-defeat` destroys Andromeda's nearest
 hostile station and takes its first bursts, main burst, separated sections and
 released Stardust at both views. `enemy-facing` releases a fighter crossing past Ada, a
 fighter pulling out of a burst, a fighter strafing in its band, a frigate
@@ -374,7 +376,7 @@ Practice Channel steps), Sunflower's tool kit, Hammer and spare parts steps, the
 home in Cartwheel and in Sunflower with the next galaxy still locked, and an
 accepted posted lead. `quest-bodies` opens held jobs naming the widest known
 stations at both views: deliveries in Sunflower and Andromeda, whose routes put
-To on a second row, and Sunflower's widest supply run. Each set saves
+To on a second row, Sunflower's widest supply run and Needle's ring course with a best time. Each set saves
 `<set>-<view>-<fixture>.png` and `<set>.json`, with the scroll body's client and
 scroll heights and each route's box, endpoint press areas and arrow, and fails
 on a title over its line limit (one, or two in `quest-bodies`), a description

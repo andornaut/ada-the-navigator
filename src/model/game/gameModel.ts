@@ -324,6 +324,7 @@ import { type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
 import { captainPlaceName, dueCaptain } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
+import { courseBestLine, type CourseClock, courseClock } from "../ringCourseClock.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
   immutableScanOutcome,
@@ -3159,6 +3160,14 @@ export class GameModel {
     return flight && projectBossFight({ flight, progress: this.current });
   }
 
+  /** The held ring course's clock over open flight. */
+  courseClock(): CourseClock | null {
+    const flight = this.state.flight;
+    return this.screen === "space" && !this.state.docked && flight?.galaxy === 4
+      ? courseClock(this.state)
+      : null;
+  }
+
   bossHud(): CapitalBossHud | null {
     const flight = this.state.flight;
     if (this.screen !== "space" || this.state.docked || !flight) {
@@ -4408,7 +4417,7 @@ export class GameModel {
       if (this.visit) {
         this.visit.shipped += shipment;
       }
-      this.finishActivity(flight.galaxy, undefined, "cartwheelMining");
+      this.finishActivity(flight.galaxy, "cartwheelMining");
       text = fill(HUB_ORE_LINES.shipped, { amount });
     }
     const next = hubOreGift(this.content, this.state, flight);
@@ -4875,6 +4884,7 @@ export class GameModel {
       activity.id === "dockRepairRun"
         ? fill(line, { destination: this.placeLabelIn(f.galaxy, terms.target!.id) })
         : line;
+    const best = activity.id === "threadNeedle" ? courseBestLine(this.current) : undefined;
     this.state.dialogue = {
       choices: [
         { id: "take", label: this.label("activityTake"), ...(busy ? { refused: true } : {}) },
@@ -4887,7 +4897,8 @@ export class GameModel {
         wording +
         (activityDeliveryItem({ id: activity.id, place }) !== undefined
           ? `\n\n${fill(this.label("jobReward"), { amount: terms.reward })}`
-          : ""),
+          : "") +
+        (best ? `\n\n${best}` : ""),
       title: speaker,
     };
   }
@@ -4994,6 +5005,11 @@ export class GameModel {
     this.trackAccepted(f);
     if (heldActivity(f.galaxy, this.state)?.id === "threadNeedle") {
       setNeedleActivity(f, true);
+      this.talk.authoredCue(
+        "needle:firstTimedRun",
+        { speaker: "elderLoom", text: NEEDLE_COURSE_COPY.firstTimedRun },
+        { relevant: () => courseClock(this.state)?.time === 0 },
+      );
     }
     this.state.dialogue = null;
   }
@@ -5015,6 +5031,7 @@ export class GameModel {
     if (held?.id === "threadNeedle") {
       held.lit = 0;
       held.cleanRun = true;
+      delete held.seconds;
       if (f?.galaxy === galaxy) {
         setNeedleActivity(f, false);
         retireNeedleActivityPatrols(this.content, f);
@@ -5034,11 +5051,7 @@ export class GameModel {
     return dropped;
   }
   /** Pays the held activity with the job completion notice and frees the galaxy's slot. */
-  private finishActivity(
-    galaxy: GalaxyNumber,
-    completionNote?: string,
-    reaction?: FlightReaction,
-  ): void {
+  private finishActivity(galaxy: GalaxyNumber, reaction?: FlightReaction): void {
     const activity = heldActivity(galaxy, this.state);
     if (!activity) {
       return;
@@ -5049,7 +5062,7 @@ export class GameModel {
     }
     this.state.progress[galaxy].activityCompleted = true;
     this.state.economy.stardust += reward;
-    this.notifyJobCompletion(galaxy, activity.place, reward, completionNote);
+    this.notifyJobCompletion(galaxy, activity.place, reward);
     this.recordAchievement({ id: activity.id, kind: "activityCompleted" });
     const event =
       reaction ??
@@ -6211,17 +6224,16 @@ export class GameModel {
         prepareRedact(this.bossPlacement, context);
         this.cueCapitalBoss(5);
       }
-      const course = stepNeedleThread(this.content, this.state, previousChapterPosition, f);
+      const course = stepNeedleThread(this.content, this.state, previousChapterPosition, f, dt);
       if (course) {
         if (course.missed) {
           this.talk.chapterCue({ speaker: "elderLoom", text: NEEDLE_LEARNING.tooFast });
         }
         if (course.finished) {
-          this.finishActivity(
-            f.galaxy,
-            course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
-            course.cleanRun ? "needleCleanCourse" : undefined,
-          );
+          this.finishActivity(f.galaxy, course.cleanRun ? "needleCleanCourse" : undefined);
+          if (course.finishLine) {
+            this.talk.chapterCue({ speaker: "astra", text: course.finishLine });
+          }
           setNeedleActivity(f, false);
           retireNeedleActivityPatrols(this.content, f);
         } else {
@@ -8224,15 +8236,9 @@ export class GameModel {
     galaxy: GalaxyNumber,
     giver: string | undefined,
     amount: number,
-    completionNote?: string,
     completedJob = false,
   ): void {
-    const line = payoutDialogue(this.label("jobComplete"), amount);
-    const suffix = completionNote ? ` ${completionNote}` : "";
-    this.notices.notifyPayout(
-      typeof line === "string" ? line + suffix : { ...line, text: line.text + suffix },
-      "reading",
-    );
+    this.notices.notifyPayout(payoutDialogue(this.label("jobComplete"), amount), "reading");
     const flight = this.state.flight;
     const showJobBadge = completedJob && flight?.galaxy === galaxy;
     if (flight?.galaxy === galaxy) {
@@ -8269,7 +8275,7 @@ export class GameModel {
     }
     this.state.economy.stardust += reward;
     if (held.type !== "rescue") {
-      this.notifyJobCompletion(flight.galaxy, held.station, reward, undefined, true);
+      this.notifyJobCompletion(flight.galaxy, held.station, reward, true);
       this.jobMoments.push("jobComplete");
     }
     this.recordAchievement({ kind: "jobCompleted" });

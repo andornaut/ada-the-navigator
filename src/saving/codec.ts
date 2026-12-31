@@ -1758,6 +1758,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     (p.needle !== undefined && (id !== 4 || !readNeedleChapterProgress(p.needle))) ||
     (p.needleMemoryRead !== undefined &&
       (id !== 4 || p.holodisk !== true || typeof p.needleMemoryRead !== "boolean")) ||
+    (p.courseBest !== undefined && (id !== 4 || !isNonnegativeSafeInteger(p.courseBest))) ||
     (p.phantom !== undefined &&
       (id !== 6 ||
         !validPhantomProgress(p.phantom) ||

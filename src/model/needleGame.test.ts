@@ -6,7 +6,7 @@ import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { NEEDLE } from "../data/needle.ts";
-import { NEEDLE_LEARNING } from "../data/needleCopy.ts";
+import { NEEDLE_COURSE_COPY, NEEDLE_LEARNING } from "../data/needleCopy.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { ControlState } from "../input/state.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -26,7 +26,9 @@ import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "./needle/activity/index.ts";
 import { inNeedleChannel, needleCourses, type NeedleGate } from "./needle/index.ts";
 import { NEEDLE_CADENCE, needleTrackedObjective } from "./needle/runtime/index.ts";
+import { courseTimeText } from "./ringCourseClock.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import type { GameSave, HeldActivity } from "./types.ts";
 import {
   flightWorldContext,
   worldDelta,
@@ -589,7 +591,9 @@ describe("mounted Needle interactions", () => {
       expect(model.trackedQuest).toBe("activity:4:threadNeedle");
       expect(marker()).toMatchObject({ ...race.gates[0]!.point, trackedLabel: "Ring 1" });
       if (run === "speed") {
-        expect(model.conversation?.speaker).toBe("elderLoom");
+        model.dismissConversation();
+        model.step(0.05, idle);
+        expect(model.conversation?.text).toBe(NEEDLE_COURSE_COPY.firstTimedRun);
         model.dismissConversation();
         crossRaceGate(model, race.gates[0]!, 150);
         expect(model.state.tasks[4]).toMatchObject({ cleanRun: false, lit: 0 });
@@ -668,15 +672,147 @@ describe("mounted Needle interactions", () => {
       expect(patrols()).toEqual([]);
       expect(model.state.tasks[4]).toBeUndefined();
       expect(model.state.economy.stardust).toBe(reward);
-      expect(model.state.notice).toBe(
-        run === "clean"
-          ? "Job complete: +220 Stardust Clean run! Every ring on the first try."
-          : "Job complete: +220 Stardust",
-      );
+      expect(model.state.notice).toBe("Job complete: +220 Stardust");
       expect(model.state.progress[4].needle).toEqual(story);
       expect(marker()).toBeUndefined();
     },
   );
+
+  /** Flies on, dismissing each line, until the flight box shows one ending in `text`. */
+  function hear(model: GameModel, text: string): string {
+    for (let step = 0; step < 24; step++) {
+      const line = model.conversation?.text;
+      if (line?.endsWith(text)) {
+        return line;
+      }
+      model.dismissConversation();
+      model.step(0.5, idle);
+    }
+    throw new Error(`Never heard "${text}"`);
+  }
+
+  /** Clears every ring, idling `pause` seconds after the first; drifting debris can bump Ada back. */
+  function finishRace(model: GameModel, pause: number): void {
+    const lit = () => (model.state.tasks[4] as HeldActivity | undefined)?.lit ?? Infinity;
+    needleCourses(model.state.flight!)!.activity.gates.forEach((gate, index) => {
+      for (let attempt = 0; attempt < 5 && lit() === index; attempt++) {
+        crossRaceGate(model, gate);
+      }
+      for (let left = index === 0 ? pause : 0; left > 0; left -= 0.5) {
+        model.step(0.5, idle);
+      }
+    });
+    expect(model.state.tasks[4]).toBeUndefined();
+  }
+
+  it("times a run from its first ring and stands still on a page and through Continue", () => {
+    let model = startRace();
+    const { gates } = needleCourses(model.state.flight!)!.activity;
+    model.step(0.5, idle);
+    expect(model.courseClock()).toEqual({ time: 0 });
+    expect(model.state.tasks[4]).not.toHaveProperty("seconds");
+    crossRaceGate(model, gates[0]!);
+    expect(model.courseClock()).toEqual({ time: 0 });
+    model.step(0.5, idle);
+    model.step(0.5, idle);
+    expect(model.courseClock()).toEqual({ time: 10 });
+    model.state.dialogue = { choices: [], context: "test", text: "test", title: "test" };
+    model.step(5, idle);
+    model.state.dialogue = null;
+    expect(model.courseClock()).toEqual({ time: 10 });
+    model = relaunch(CONTENT, model.save());
+    expect(model.courseClock()).toEqual({ time: 10 });
+    model.step(0.5, idle);
+    expect(model.courseClock()).toEqual({ time: 15 });
+  });
+
+  it("has Elder Loom explain the first timed run's clock once", () => {
+    const model = startRace();
+    hear(model, NEEDLE_COURSE_COPY.firstTimedRun);
+    expect(model.state.seenConversations).toContain("needle:firstTimedRun");
+  });
+
+  it("shows the best time on the offer, the clock and Quest Details", () => {
+    const model = startRace();
+    model.state.progress[4].courseBest = 412;
+    expect(model.courseClock()).toEqual({ best: 412, time: 0 });
+    expect(model.quests.find(({ id }) => id === "activity:4:threadNeedle")?.line).toMatchObject({
+      description: "Best time: 41.2 seconds",
+    });
+    delete model.state.tasks[4];
+    model.interact();
+    expect(model.state.dialogue?.text).toBe(
+      `${CONTENT.labels.activityLoom}\n\nBest time: 41.2 seconds`,
+    );
+  });
+
+  it.each([
+    [undefined, "That's our time to beat."],
+    [9999, "That's our best yet!"],
+    [1, "Our best is still 0.1."],
+  ])("finishes a run against a best time of %s", (best, ending) => {
+    const model = startRace();
+    if (best !== undefined) {
+      model.state.progress[4].courseBest = best;
+    }
+    finishRace(model, 4);
+    expect(model.courseClock()).toBeNull();
+    const kept = model.state.progress[4].courseBest!;
+    const line = hear(model, ending);
+    if (best === 1) {
+      expect(kept).toBe(1);
+      expect(line).toMatch(/4\.\d seconds\. Our best/u);
+    } else {
+      expect(kept).toBeGreaterThan(40);
+      expect(kept).toBeLessThan(50);
+      expect(line).toContain(`${courseTimeText(kept)} seconds! `);
+    }
+    expect(restoreSave(model.save())!.progress[4].courseBest).toBe(kept);
+  });
+
+  it("clears a reset run's clock, leaves the best time and leaves an older half-run untimed", () => {
+    const model = startRace();
+    model.state.progress[4].courseBest = 500;
+    const { gates } = needleCourses(model.state.flight!)!.activity;
+    crossRaceGate(model, gates[0]!);
+    model.step(0.5, idle);
+    model.resetActivity(4);
+    expect(model.courseClock()).toEqual({ best: 500, time: 0 });
+    expect(model.state.progress[4].courseBest).toBe(500);
+
+    const task = model.state.tasks[4] as HeldActivity;
+    task.lit = 2;
+    const older = relaunch(CONTENT, model.save());
+    expect(older.courseClock()).toBeNull();
+    for (const gate of gates.slice(2)) {
+      crossRaceGate(older, gate);
+    }
+    expect(older.state.tasks[4]).toBeUndefined();
+    expect(older.state.progress[4].courseBest).toBe(500);
+  });
+
+  it("rejects a clock or best time no run could have saved", () => {
+    const model = startRace();
+    const accepted = (change: (saved: GameSave) => void) => {
+      const saved = structuredClone(model.saveDocument());
+      change(saved);
+      return restoreSave(saved) !== null;
+    };
+    const run = (fields: object) => (saved: GameSave) => {
+      Object.assign(saved.tasks[4]!, fields);
+    };
+    expect(accepted(run({ lit: 1, seconds: 0 }))).toBe(true);
+    expect(accepted(run({ lit: 1 }))).toBe(true);
+    expect(accepted(run({ lit: 0, seconds: 3 }))).toBe(false);
+    expect(accepted(run({ lit: 1, seconds: -1 }))).toBe(false);
+    expect(accepted(run({ lit: 1, seconds: "3" }))).toBe(false);
+    const best = (galaxy: 1 | 4, value: unknown) => (saved: GameSave) => {
+      Object.assign(saved.progress[galaxy], { courseBest: value });
+    };
+    expect(accepted(best(4, 412))).toBe(true);
+    expect(accepted(best(4, 41.2))).toBe(false);
+    expect(accepted(best(1, 412))).toBe(false);
+  });
 
   it("lights and marks the race at the adjacent image across the galaxy seam", () => {
     const model = launch(173);

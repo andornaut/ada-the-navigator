@@ -165,6 +165,7 @@ import {
   type BoxOccupant,
   type ConversationBox,
   type createBossHud,
+  type createCourseClock,
   type createFpsCounter,
   type createGalaxyMap,
   type createJumpOverlay,
@@ -566,6 +567,7 @@ export class GameScene extends Scene {
   restartCard!: ReturnType<typeof createRestartCard>;
   fpsCounter!: ReturnType<typeof createFpsCounter>;
   bossHud?: ReturnType<typeof createBossHud>;
+  courseClock?: ReturnType<typeof createCourseClock>;
   conversationBox!: ConversationBox;
   // The loader runs the player waits for show the loading bar; on-demand art loads silently. The
   // kit's watch also gives every file the loader's timeout and retries failed loads in rounds.

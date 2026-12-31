@@ -1,3 +1,5 @@
+import { isNonnegative } from "@andornaut/game-kit/runtime/json";
+
 import { ACTIVITIES, type ActivityDefinition, COURIER, SUPPLY_ITEMS } from "../data/activities.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { byPosition } from "../data/galaxies.ts";
@@ -350,6 +352,8 @@ export function validActivity(
       : value.lit === undefined) &&
     (value.cleanRun === undefined ||
       (activity.id === "threadNeedle" && typeof value.cleanRun === "boolean")) &&
+    (value.seconds === undefined ||
+      (activity.id === "threadNeedle" && Number(value.lit) > 0 && isNonnegative(value.seconds))) &&
     (activity.id === "courierRun" ? validCourier(layout, value) : value.courier === undefined)
   );
 }

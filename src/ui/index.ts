@@ -9,6 +9,7 @@ export {
   createConversationBox,
   createInteractionCard,
 } from "./conversation/index.ts";
+export { createCourseClock } from "./courseClock.ts";
 export { type DeviceStorage, screenShakes } from "./deviceSettings.ts";
 export { EmergencyReturn, returnedOnDepletion } from "./emergencyReturn.ts";
 export { createScanFeedbackView } from "./flightFeedback/index.ts";
