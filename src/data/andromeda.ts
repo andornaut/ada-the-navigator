@@ -353,10 +353,15 @@ export const LAMP_PROMPTS = {
 /** From the settlement with the parts to where Pip waits, in world units. */
 export const PIP_PARTS_DISTANCE = 80;
 
+/** The lane of Pip's late letter, whose lamps lead to Glim and to no lost ship. */
+export const GLIM_LANE = "glim";
+
 /** The lamp lanes (gameplay/rules.md "Lamp lanes"), in world units and seconds. */
 export const ANDROMEDA_LAMPS = {
   /** The farthest a lamp stands from the straight line, to each side in turn. */
   bend: 300,
+  /** From the Last Lamp to the last lamp of its lane. */
+  besideGlim: 200,
   /** From the home's exclusion zone to the last lamp, past the lamp's own clearance. */
   besideHome: 0,
   /** Open ground round a lamp. */

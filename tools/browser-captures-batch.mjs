@@ -59,7 +59,7 @@ const [
     syncFlightRegion,
     useEncounterRandom,
   },
-  { flightStationContext, stationsNear, worldStationsNear },
+  { flightStationContext, stationsNear, worldStationById, worldStationsNear },
   { settlementsNear },
   { landmarkLabel, landmarkSites },
   { guideBeaconSlots },
@@ -169,7 +169,7 @@ const { recordFlownPath } = await import(new URL("../src/model/explored.ts", imp
 const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
 
 const { ANDROMEDA_LOST_SHIPS } = await import(new URL("../src/data/andromeda.ts", import.meta.url));
-const { laneLamps, nextLamp } = await import(
+const { glimLane, laneLamps, nextLamp } = await import(
   new URL("../src/model/andromeda/index.ts", import.meta.url)
 );
 const { besideFriendCraft, friendStoryOver, towToGrowers } = await import(
@@ -180,9 +180,15 @@ const { acceptAdmiralsBall, besideBall, besideDollops, phantomAfterChapter, take
 const { besideEchoStone, calfReachesStone, stepCalfStory } = await import(
   new URL("../src/testing/calfStory.fixture.ts", import.meta.url)
 );
-const { besideLostShip, besideNextLamp, searching } = await import(
-  new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url)
-);
+const {
+  besideLostShip,
+  besideNextLamp,
+  besidePlace,
+  letterDue,
+  letterTaken,
+  lightGlimLane,
+  searching,
+} = await import(new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url));
 
 const ALL = [1, 2, 3, 4, 5, 6];
 /** A selected ring's teal band and the ink inside it: the Map chip's. */
@@ -8556,6 +8562,129 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The late letter (gameplay/quests.md "Friends' stories"): the offer, its Quest Details, the first
+  // lamp, the drones at the middle one, the Last Lamp with Glim's ship, the talk, the ship on its way
+  // and moored at the settlers' station. It fails on a Quest Details body that scrolls.
+  async function friendAndromeda() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const story = (model) => model.state.progress[5].friendStory;
+    const middle = ({ lamps }) => Math.floor(lamps.length / 2);
+    const place = (model, at, offset) => {
+      besidePlace(model, at);
+      beside(model.state.flight, at, offset);
+    };
+    const offered = () => {
+      const model = letterDue();
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:5:offer", "Talk opens Pip's offer");
+      return model;
+    };
+    const drones = () => {
+      const model = letterTaken();
+      lightGlimLane(model, middle(glimLane(model.state.flight)));
+      // A new flight finds the drones back at the middle lamp, which is still dark.
+      model.returnHome();
+      model.startGalaxy(5);
+      model.state.dialogue = null;
+      model.step(0.001, idle);
+      const { flight } = model.state;
+      const lane = glimLane(flight);
+      beside(flight, lane.lamps[middle(lane)], { x: 130, y: 60 });
+      syncFlightRegion(CONTENT, flight);
+      assert.ok(flight.friend?.pack, "The drones wait at the middle lamp");
+      return model;
+    };
+    const arrived = () => {
+      const model = letterTaken();
+      lightGlimLane(model);
+      assert.equal(story(model).step, 1, "The last lamp ends the step");
+      place(model, story(model).place, { x: 30, y: 70 });
+      return model;
+    };
+    const talking = () => {
+      const model = arrived();
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:5:talk:1", "Talk opens Glim's talk");
+      return model;
+    };
+    const leaving = () => {
+      const model = talking();
+      model.converse("continue");
+      model.closeInteraction();
+      for (let step = 0; step < 24; step++) {
+        model.step(0.05, idle);
+      }
+      withoutEnemies(model.state.flight);
+      assert.equal(story(model).step, 2, "Glim's ship is on its way");
+      return model;
+    };
+    const finished = (at) => {
+      const model = letterTaken();
+      const { progress } = model.state;
+      const { flight } = model.state;
+      progress[5].friendStory = { ...story(model), step: 4 };
+      model.step(0.001, idle);
+      if (at === "station") {
+        const { station } = progress[5].andromeda;
+        const site = worldStationById(flightStationContext(flight), ECONOMY, 5, station);
+        place(model, site, { x: 150, y: 60 });
+      } else {
+        place(model, story(model).place, { x: 30, y: 70 });
+      }
+      return model;
+    };
+    const scenes = {
+      arrived,
+      details: letterTaken,
+      drones,
+      "finished-lamp": () => finished("lamp"),
+      "finished-station": () => finished("station"),
+      lamp: () => {
+        const model = letterTaken();
+        place(model, glimLane(model.state.flight).lamps[0], { x: 90, y: 20 });
+        return model;
+      },
+      leaving,
+      offered,
+      talking,
+    };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `friend-andromeda-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene(), file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await quests.locator('[data-quest-id="friend:5"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "details") {
+        const scrolling = await page.evaluate(() =>
+          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+            .filter(
+              (node) =>
+                node.clientHeight > 0 &&
+                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+                node.scrollHeight > node.clientHeight + 1,
+            )
+            .map(({ className }) => String(className)),
+        );
+        assert.deepEqual(scrolling, [], `${file} fits its body`);
+      }
+    });
+  }
+
   // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
   // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
   // and on the notched phone.
@@ -12180,6 +12309,7 @@ export function batchCaptures(ctx) {
     "course-clock": courseClock,
     "friend-phantom": friendPhantom,
     "friend-cartwheel": friendCartwheel,
+    "friend-andromeda": friendAndromeda,
     "friend-sunflower": friendSunflower,
     "friend-whirlpool": friendWhirlpool,
     "lamp-lanes": lampLanes,

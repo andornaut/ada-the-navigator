@@ -22,7 +22,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { courierSpawnExclusions } from "../andromeda/courierAmbush/index.ts";
-import { laneLamps } from "../andromeda/lamps/index.ts";
+import { lampGround, laneLamps } from "../andromeda/lamps/index.ts";
 import { ASTEROID_SHAPES, placementRadius } from "../asteroids.ts";
 import { heldBounty } from "../bounty.ts";
 import {
@@ -306,10 +306,10 @@ export function flightSpawnExclusions(
         2 * SPAWNER_POLICIES[flight.galaxy].localRadius + actorFootprint(flight, actor),
       ),
     ]),
-    ...laneLamps(flight).flatMap((lamp) => [
-      ...disc("lamp", ["rock", "moving"], lamp, ANDROMEDA_LAMPS.clearance),
-      ...disc("lamp", ["enemy"], lamp, ANDROMEDA_LAMPS.light),
-    ]),
+    ...lampGround(flight).flatMap((point) =>
+      disc("lamp", ["rock", "moving"], point, ANDROMEDA_LAMPS.clearance),
+    ),
+    ...laneLamps(flight).flatMap((lamp) => disc("lamp", ["enemy"], lamp, ANDROMEDA_LAMPS.light)),
     ...courierSpawnExclusions(flight, radius, point),
     ...(flight.cartwheelMiningPatrol
       ? [

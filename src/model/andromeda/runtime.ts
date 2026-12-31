@@ -73,7 +73,14 @@ import {
 } from "./courierAmbush/index.ts";
 import { positionCourier } from "./courierRun.ts";
 import { guideBeaconSlotAt, storyGuideBeaconSlot } from "./guideBeacons/index.ts";
-import { type LaneLamp, laneLamps, middleLamp, nextLamp, syncLamps } from "./lamps/index.ts";
+import {
+  lampGround,
+  type LaneLamp,
+  laneLamps,
+  middleLamp,
+  nextLamp,
+  syncLamps,
+} from "./lamps/index.ts";
 import {
   drawLostShips,
   lampLaneShip,
@@ -289,12 +296,12 @@ export function pipFits({ content, flight, progress }: ChapterContext): (point: 
 }
 
 /** Clears rocks already loaded where the lamps stand. Later ones never generate there. */
-function openLampGround(flight: FlightState): void {
-  const lamps = laneLamps(flight);
+export function openLampGround(flight: FlightState): void {
+  const ground = lampGround(flight);
   clearLayoutObjects(
     (object) =>
       (object.kind !== "rock" && object.kind !== "debris") ||
-      lamps.every((lamp) => clearOf(flight, ANDROMEDA_LAMPS.clearance, lamp, object)),
+      ground.every((point) => clearOf(flight, ANDROMEDA_LAMPS.clearance, point, object)),
     flight,
   );
 }
@@ -324,7 +331,10 @@ function placeLampSwarm({ content, flight, progress }: ChapterContext): void {
 }
 
 /** The next dark lamp within Ada's reach, which Use lights. */
-export function lampInReach(content: GameContent, flight: FlightState): LaneLamp | undefined {
+export function lampInReach(
+  content: GameContent,
+  flight: FlightState,
+): LaneLamp<AndromedaLostShip> | undefined {
   const lamp = nextLamp(flight);
   return lamp &&
     worldDistance(flightWorldContext(flight), lamp, flight.player) <= content.tuning.talkRange
@@ -355,7 +365,10 @@ export function lightNextLamp(context: ChapterContext): void {
 const otherPrompts = new WeakMap<FlightState, number>();
 
 /** Astra's line as the next dark lamp comes on screen. */
-export function lampPrompt(flight: FlightState, { index, ship }: LaneLamp): ConversationLine {
+export function lampPrompt(
+  flight: FlightState,
+  { index, ship }: LaneLamp<AndromedaLostShip>,
+): ConversationLine {
   const last = laneLamps(flight).findLast((lamp) => lamp.ship === ship)!.index;
   if (index === 0) {
     return LAMP_PROMPTS.first;

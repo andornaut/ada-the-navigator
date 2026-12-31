@@ -6,7 +6,14 @@ export {
   positionCourier,
   stepCourierRun,
 } from "./courierRun.ts";
-export { type LaneLamp, laneLamps, nextLamp } from "./lamps/index.ts";
+export {
+  glimLane,
+  type LaneLamp,
+  laneLamps,
+  middleLamp,
+  nextLamp,
+  syncGlimLane,
+} from "./lamps/index.ts";
 export { followingLostShip, lampLaneShip, lostShipDue, lostShipHeld } from "./lostShips/index.ts";
 export {
   ANDROMEDA_REDACT,
@@ -29,6 +36,7 @@ export {
   lampInReach,
   lampPrompt,
   lightNextLamp,
+  openLampGround,
   pipFits,
   takeAndromedaCourierWarning,
   takeAndromedaSearchLines,

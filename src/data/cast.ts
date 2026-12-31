@@ -10,6 +10,7 @@ export type CastKey =
   | "blocking-pilot"
   | "blurb-settler"
   | "dollop"
+  | "glim"
   | "loom"
   | "pip"
   | "reed"
@@ -88,6 +89,7 @@ const CHAPTER_CAST = {
   "blocking-pilot": { home: "cartwheel", name: "Pilot", tab: "#c7d63a" },
   "blurb-settler": { home: "phantom", name: "Blurbs", tab: "#b0c4ff" },
   dollop: { home: "phantom", name: "Dollop", tab: "#f2a6e6" },
+  glim: { home: "andromeda", name: "Glim", tab: "#d898d0" },
   loom: { frames: 2, home: "needle", name: "Elder Loom", neutral: 1, tab: "#e9e3da" },
   pip: { frames: 3, home: "andromeda", name: "Pip", neutral: 1, tab: "#acbcff" },
   reed: { home: "needle", name: "Reed", tab: "#e8c8ec" },
@@ -105,6 +107,7 @@ export const SPEAKER_CAST: Readonly<Partial<Record<Speaker, CastKey>>> = {
   blurbs: "blurb-settler",
   dollop: "dollop",
   elderLoom: "loom",
+  glim: "glim",
   grower: "clover",
   lostPilot: "settler-greeter",
   marlo: "marlo",

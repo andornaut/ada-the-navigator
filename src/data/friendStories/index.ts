@@ -2,7 +2,12 @@ import type { ConversationLine, InteractionCopy } from "../conversations.ts";
 import { ROUTE_POSITION } from "../galaxies.ts";
 import { jobPayPercent } from "../jobs.ts";
 import type { GalaxyNumber } from "../types.ts";
-import { ANDROMEDA_FRIEND_STORY, type AndromedaFriendStep } from "./andromeda.ts";
+import {
+  ANDROMEDA_FRIEND_STORY,
+  type AndromedaFriendStep,
+  type FriendHomewardStep,
+  type FriendLampsStep,
+} from "./andromeda.ts";
 import { CARTWHEEL_FRIEND_STORY, type CartwheelFriendStep } from "./cartwheel.ts";
 import { NEEDLE_FRIEND_STORY, type NeedleFriendStep } from "./needle.ts";
 import { PHANTOM_FRIEND_STORY, type PhantomFriendStep } from "./phantom.ts";
@@ -13,6 +18,8 @@ import { WHIRLPOOL_FRIEND_STORY, type WhirlpoolFriendStep } from "./whirlpool.ts
 export type {
   AndromedaFriendStep,
   CartwheelFriendStep,
+  FriendHomewardStep,
+  FriendLampsStep,
   NeedleFriendStep,
   PhantomFriendStep,
   WhirlpoolFriendStep,
