@@ -79,7 +79,7 @@ export {
   type TrailPlace,
 } from "./featureTrails.ts";
 export { flyAlong, type FlyingShip, shipInView } from "./friendlyFlight.ts";
-export { GLIM_MOORED, glimHome, glimShip } from "./friendStories/andromeda.ts";
+export { GLIM_MOORED, glimHome, glimShip } from "./friendStories/glim.ts";
 export type { FriendSceneView } from "./friendStories/index.ts";
 export { friendBobbinRings, reedFacing } from "./friendStories/reed.ts";
 export { validFriendProgress } from "./friendStories/saved.ts";
