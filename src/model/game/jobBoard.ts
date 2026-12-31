@@ -43,6 +43,25 @@ interface JobBoardViewContext {
 }
 
 /**
+ * Gives a rematch offer beyond the pane's rows the place of the last ordinary offer in them, so it
+ * always shows (gameplay/quests.md "Captain rematches").
+ */
+function showRematch(rows: JobRow[]): JobRow[] {
+  const open = ({ kind, state }: JobRow) =>
+    kind === "job" && (state === "offer" || state === "busy");
+  const rematch = rows.findIndex((row) => row.type === "rematch" && open(row));
+  if (rematch >= JOB_TUNING.paneRows) {
+    const place = rows
+      .slice(0, JOB_TUNING.paneRows)
+      .findLastIndex((row) => open(row) && !isPostedLead(row));
+    if (place >= 0) {
+      [rows[place], rows[rematch]] = [rows[rematch]!, rows[place]!];
+    }
+  }
+  return rows;
+}
+
+/**
  * Projects the hub activity, posted leads, and ordinary offers in slot order. A held job
  * on this board keeps its slot. A held job from outside this board takes the first row.
  */
@@ -88,13 +107,13 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     ),
   ];
   if (!held) {
-    return rows;
+    return showRematch(rows);
   }
   const activeIndex = rows.findIndex(({ kind, state }) => kind === "job" && state === "held");
   if (activeIndex < 0) {
     const active = row(held, "held");
     const station = context.remoteIssuer;
-    return [
+    return showRematch([
       station
         ? {
             ...active,
@@ -103,12 +122,12 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
           }
         : active,
       ...rows,
-    ];
+    ]);
   }
   if (activeIndex >= JOB_TUNING.paneRows) {
     // A later posting can fill the visible rows. Keep Drop reachable in the last visible slot.
     const [active] = rows.splice(activeIndex, 1);
     rows.splice(JOB_TUNING.paneRows - 1, 0, active!);
   }
-  return rows;
+  return showRematch(rows);
 }

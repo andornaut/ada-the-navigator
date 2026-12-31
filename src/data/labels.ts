@@ -407,7 +407,7 @@ export const LABELS = {
   questProgressLabel: "Progress",
   questRegularsDetail:
     "A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.",
-  questRematchDetail: "{ship} is back with its escorts. Follow the marker.",
+  questRematchDetail: "{captain} is back with escorts. Follow the marker.",
   questRescueDetail: "You'll fly slower. Tow the {craft} to safety.",
   questReward: "Reward",
   questSearchDetail: "Find the {item} in the marked area.",
@@ -429,7 +429,7 @@ export const LABELS = {
   questsStoryHeading: "Story quests",
   radar: "Radar",
   reducedMotion: "Reduced motion",
-  rematchAbout: "{ship} has been rebuilt.",
+  rematchAbout: "{captain} has a new ship.",
   rematchTitle: "Beat {captain} again",
   repeatable: "Repeatable",
   replayChapter: "Replay chapter",

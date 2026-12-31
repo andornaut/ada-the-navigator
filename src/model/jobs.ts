@@ -237,7 +237,8 @@ function searchTarget(
 
 export type LeadJobType = Extract<JobType, "rescue" | "search">;
 export type ExplorationLeadPhase = "placement" | "scan";
-export const isPostedLead = (offer: JobOffer): boolean => offer.id.startsWith("lead:poi:");
+export const isPostedLead = (offer: Pick<JobOffer, "id">): boolean =>
+  offer.id.startsWith("lead:poi:");
 
 /** A lead uses the board reward and job pool; rescue clearance applies at placement. */
 export function explorationLeadOffer(

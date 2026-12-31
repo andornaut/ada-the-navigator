@@ -8300,10 +8300,7 @@ export class GameModel {
       return undefined;
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
-    // The keepers have no line about a rematch.
-    if (held.type !== "rematch") {
-      this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
-    }
+    this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
     this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
     this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     delete flight.tow;
