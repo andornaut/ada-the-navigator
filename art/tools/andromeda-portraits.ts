@@ -414,28 +414,124 @@ function greeter(): Frame {
   return frame;
 }
 
+// Glim, keeper of the Last Lamp: an elderly Munix with a yellowed shell, a bent antenna, half-moon
+// spectacles under amber eyes and a plum knitted shawl with a cream edge and a lamp brooch.
+const OLD_PEARL = { base: "e6d3ac", light: "f8ecca", shade: "b39a70" };
+const SHAWL = { base: "8c5a86", light: "b27fab", shade: "603a60" };
+
+function glim(): Frame {
+  const frame = blank();
+  dome(frame, { ears: { base: "c98d5e", shade: "8a5a3c" }, shell: OLD_PEARL });
+  // The shawl wraps the neck, knitted in stitches.
+  const wrap = shoulders([8, 10, 12, 13, 13, 13, 13, 13], 24);
+  paint(frame, wrap, SHAWL);
+  for (let y = 26; y < 31; y++) {
+    for (let x = 4; x < 28; x++) {
+      const colour = get(frame, x, y);
+      if (colour === INK || colour === null) continue;
+      if ((x + (y % 2) * 2) % 4 === 0) set(frame, x, y, SHAWL.light);
+    }
+  }
+  dots(frame, [...line([11, 25], [15, 29]), ...line([20, 25], [16, 29])], "fff0d8");
+  stamp(frame, 14, 28, [".kk.", "kBWk", "kBBk", ".kk."], { B: "feae34", k: INK, W: WHITE });
+  // The antenna bends over to one side.
+  dots(
+    frame,
+    [
+      [19, 5],
+      [19, 4],
+      [20, 3],
+      [21, 3],
+      [22, 3],
+    ],
+    INK,
+  );
+  stamp(frame, 22, 2, [".kk.", "kBWk", "kBBk", ".kk."], { B: BEACON, k: INK, W: WHITE });
+  // A seam of small dents in the old shell.
+  dots(
+    frame,
+    [
+      [9, 9],
+      [10, 8],
+      [22, 21],
+      [21, 22],
+    ],
+    OLD_PEARL.shade,
+  );
+  leds(frame, "ffcf6b");
+  // Half-moon spectacles under the eyes, joined over the nose, and a small smile below them.
+  const rim = "c0cbdc";
+  for (const x of [10, 18]) {
+    dots(
+      frame,
+      [
+        [x, 16],
+        [x + 1, 17],
+        [x + 2, 17],
+        [x + 3, 17],
+        [x + 4, 16],
+      ],
+      rim,
+    );
+  }
+  dots(
+    frame,
+    [
+      [15, 15],
+      [16, 15],
+      [17, 15],
+    ],
+    rim,
+  );
+  dots(
+    frame,
+    [14, 15, 16, 17].map((x): Point => [x, 18]),
+    SCREEN,
+  );
+  dots(
+    frame,
+    [
+      [14, 18],
+      [15, 19],
+      [16, 19],
+      [17, 19],
+      [18, 18],
+    ],
+    "ffcf6b",
+  );
+  return frame;
+}
+
 const communityPortraits: readonly Portrait[] = [
+  { compact: [5, 2], frames: [["neutral", glim()]], key: "glim" },
   { compact: [5, 1], frames: [["neutral", greeter()]], key: "settler-greeter" },
   { compact: [5, 1], frames: [["neutral", lumen()]], key: "lumen" },
   { compact: [5, 2], frames: [["neutral", dial()]], key: "dial" },
   { compact: [5, 1], frames: [["neutral", cog()]], key: "cog" },
 ];
+// Portraits on sheets of their own, off the packed pages.
+const STANDALONE: readonly string[] = ["glim", "settler-greeter"];
 export const andromedaPortraits = [...chapterPortraits, ...communityPortraits];
 
-if (
-  import.meta.main &&
-  !writePackedCastIfSelected(
-    "andromeda",
-    andromedaPortraits.filter(({ key }) => key !== "settler-greeter"),
-  )
-) {
-  await writePortraits("andromeda", "andromeda/portraits", chapterPortraits, (id) =>
-    /^(pip|settler)-portrait(-compact)?$/.test(id),
-  );
-  const ids = await writePortraits("andromeda", "andromeda/portraits", communityPortraits, (id) =>
-    communityPortraits.some(
-      ({ key }) => id === `${key}-portrait` || id === `${key}-portrait-compact`,
-    ),
-  );
+if (import.meta.main) {
+  // Glim's sheets stay off the packed pages.
+  const alone = communityPortraits.filter(({ key }) => key === "glim");
+  const rest = communityPortraits.filter(({ key }) => key !== "glim");
+  const isOf = (portraits: readonly Portrait[]) => (id: string) =>
+    portraits.some(({ key }) => id === `${key}-portrait` || id === `${key}-portrait-compact`);
+  const ids: string[] = [];
+  if (
+    !writePackedCastIfSelected(
+      "andromeda",
+      andromedaPortraits.filter(({ key }) => !STANDALONE.includes(key)),
+    )
+  ) {
+    for (const portraits of [chapterPortraits, rest]) {
+      ids.push(
+        ...(await writePortraits("andromeda", "andromeda/portraits", portraits, isOf(portraits))),
+      );
+    }
+  }
+  ids.push(...(await writePortraits("andromeda", "andromeda/portraits", alone, isOf(alone))));
   console.log(`wrote ${ids.join(", ")}`);
 }

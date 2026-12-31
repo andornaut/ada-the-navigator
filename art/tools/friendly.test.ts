@@ -176,9 +176,9 @@ const convexParts = (id: string, frame: number, { collision }: Heading) => {
   }
 };
 
-test("the 32 craft each draw 16 headings inside a square frame, with blink frames for the lifeboats", () => {
-  assert.equal(crafts.length, 32);
-  assert.equal(new Set(crafts.map(({ name }) => name)).size, 32);
+test("the 33 craft each draw 16 headings inside a square frame, with blink frames for the lifeboats", () => {
+  assert.equal(crafts.length, 33);
+  assert.equal(new Set(crafts.map(({ name }) => name)).size, 33);
   for (const { name, frame, frames, blink } of crafts) {
     assert.equal(frame % 8, 0, name);
     assert.equal(frames.length, blink ? 32 : 16, name);
@@ -198,7 +198,7 @@ test("the 32 craft each draw 16 headings inside a square frame, with blink frame
 
 test("each flying craft has a jets file with its ports, nose and collision per heading", () => {
   const flying = crafts.filter(({ stranded }) => !stranded);
-  assert.equal(flying.length, 21);
+  assert.equal(flying.length, 22);
   for (const { name, manifest, frame } of flying) {
     const path = manifests[manifest].sidecars![name]!.jets!;
     const file = json(path) as Jets | Record<string, Jets>;

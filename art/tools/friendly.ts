@@ -53,7 +53,7 @@ import {
   whaleSheetFile,
 } from "./friendly-whales.ts";
 import { PROJECTS, WHIRLPOOL_PROJECTS, WHIRLPOOL_PROJECTS_FILE } from "./friendly-projects.ts";
-import { friendStoryObjects } from "./friend-stories.ts";
+import { friendStoryObjects, gateRibbons } from "./friend-stories.ts";
 import { galaxyLandmarks } from "./galaxy-landmarks.ts";
 import {
   linkData,
@@ -243,12 +243,12 @@ export type DrawnGates = {
   extents: (readonly [number, number])[];
 };
 
-const gateFragments = (mesh: Mesh): Fragment[] =>
+const gateFragments = (mesh: Mesh, frame = GATE_FRAME): Fragment[] =>
   visibleFragments(mesh, identity).map((fragment) => ({
     ...fragment,
     points: fragment.points.map(([x, y]): V2 => [
-      x / DISPLAY_SCALE + GATE_FRAME / 2,
-      y / DISPLAY_SCALE + GATE_FRAME / 2,
+      x / DISPLAY_SCALE + frame / 2,
+      y / DISPLAY_SCALE + frame / 2,
     ]),
   }));
 
@@ -282,19 +282,52 @@ export function drawGates(): DrawnGates {
   return { frames, extents: sizes };
 }
 
+// The ribbons Reed's story leaves on a gate, one frame per orientation about the gate's centre
+// (art/friend-stories.md).
+const RIBBON_FRAME = 400;
+export function drawRibbons() {
+  return GATE_AXES.map((degrees, orientation) => {
+    const placed = gateFragments(gateRibbons(degrees), RIBBON_FRAME);
+    const [x0, y0, x1, y1] = extents(placed);
+    if (x0 < 1 || y0 < 1 || x1 > RIBBON_FRAME - 1 || y1 > RIBBON_FRAME - 1) {
+      throw new Error(`Gate ribbons ${orientation} leave their frame`);
+    }
+    const id = `friend-gate-ribbons-${orientation}`;
+    return {
+      id,
+      orientation,
+      ...frameSvg(RIBBON_FRAME, RIBBON_FRAME, `Gate ribbons ${orientation}`, placed),
+    };
+  });
+}
+const ribbonRows = (frames: ReturnType<typeof drawRibbons>, path: string) =>
+  frames.map(({ id, orientation }) => ({
+    id,
+    path,
+    width: RIBBON_FRAME,
+    height: RIBBON_FRAME,
+    displayWidth: RIBBON_FRAME * DISPLAY_SCALE,
+    displayHeight: RIBBON_FRAME * DISPLAY_SCALE,
+    facing: `axis-${orientation}`,
+    pivot: { x: 0.5, y: 0.5 },
+    orientation,
+    story: "needle",
+    svgSheet: true,
+  }));
+
 // Nested roots four to a row.
-function gateSheet(frames: readonly GateFrame[]): string {
+function gateSheet(frames: readonly { id: string; svg: string }[], size = GATE_FRAME): string {
   const namespace = 'xmlns="http://www.w3.org/2000/svg"';
   const columns = 4;
-  const root = `<svg ${namespace} width="${GATE_FRAME}" height="${GATE_FRAME}" viewBox="0 0 ${GATE_FRAME} ${GATE_FRAME}">`;
+  const root = `<svg ${namespace} width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`;
   const roots = frames.map(({ id, svg }, index) => {
     if (!svg.startsWith(root) || !svg.endsWith("</svg>")) {
       throw new Error(`Unexpected frame root: ${id}`);
     }
-    const [x, y] = [(index % columns) * GATE_FRAME, Math.floor(index / columns) * GATE_FRAME];
+    const [x, y] = [(index % columns) * size, Math.floor(index / columns) * size];
     return `<svg id="${id}" x="${x}" y="${y}" ${svg.slice("<svg ".length)}`;
   });
-  const [width, height] = [columns * GATE_FRAME, Math.ceil(frames.length / columns) * GATE_FRAME];
+  const [width, height] = [columns * size, Math.ceil(frames.length / columns) * size];
   return `<svg ${namespace} width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${roots.join("")}</svg>\n`;
 }
 
@@ -665,6 +698,7 @@ export function checkWhirlpoolFloor(): void {
 const PICKUPS = "pickups.json";
 const GATE_SHEET = "ring-gates-sheet.svg";
 const GATE_DATA = "ring-gates.json";
+const RIBBON_SHEET = "gate-ribbons-sheet.svg";
 const LAMP_LIGHT_FILE = "lamp-light.json";
 
 // Writes the collected rows, data links and jets sidecars to their manifests. A row keeps its
@@ -699,16 +733,19 @@ async function main() {
     if (sheet === "pickups") entry.data = { pickups: paths.get(PICKUPS)! };
   }
   const gates = drawGates();
+  const ribbons = drawRibbons();
   const gatePaths = writeOnce(
     "/art/needle/",
     new Map(),
     new Map([
       [GATE_SHEET, gateSheet(gates.frames)],
       [GATE_DATA, gateData(gates)],
+      [RIBBON_SHEET, gateSheet(ribbons, RIBBON_FRAME)],
     ]),
   );
   const needle = (live.needle ??= { assets: [] });
   needle.assets.push(...gateRows(gates.frames, gatePaths.get(GATE_SHEET)!));
+  needle.assets.push(...ribbonRows(ribbons, gatePaths.get(RIBBON_SHEET)!));
   needle.data = { needleGates: gatePaths.get(GATE_DATA)! };
   const crafts = craftFiles(live);
   const whirlpoolProjects = writeOnce(

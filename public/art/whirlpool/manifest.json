@@ -17262,6 +17262,38 @@
       "project": "quietCrossing"
     },
     {
+      "id": "friend-echo-stone-dark",
+      "path": "/art/whirlpool/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 200,
+      "height": 232,
+      "displayWidth": 87.5,
+      "displayHeight": 101.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.7629310344827587
+      },
+      "facing": "fixed",
+      "story": "whirlpool",
+      "state": "dark"
+    },
+    {
+      "id": "friend-echo-stone-lit",
+      "path": "/art/whirlpool/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 200,
+      "height": 232,
+      "displayWidth": 87.5,
+      "displayHeight": 101.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.7629310344827587
+      },
+      "facing": "fixed",
+      "story": "whirlpool",
+      "state": "lit"
+    },
+    {
       "id": "landmark-ice-comet-tail",
       "path": "/art/whirlpool/landmarks-sheet.svg",
       "svgSheet": true,

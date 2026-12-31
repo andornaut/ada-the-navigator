@@ -121,9 +121,8 @@ describe("Cartwheel art", () => {
         .get(3)!
         .every(
           (id) =>
-            /^(whale|whirlpool|nebula-whirlpool|craft-stranded|enemy-frigateTwin|enemy-capitalManta|landmark)-/.test(
-              id,
-            ) ||
+            /^(whale|whirlpool|nebula-whirlpool|craft-stranded|landmark|friend)-/.test(id) ||
+            /^enemy-(frigateTwin|capitalManta)-/.test(id) ||
             portrait(id) ||
             whirlpoolDecorations.has(id),
         ),
@@ -139,6 +138,7 @@ describe("Cartwheel art", () => {
             id.startsWith("outpost-") ||
             id.startsWith("landmark-") ||
             id.startsWith("craft-stranded-") ||
+            id.startsWith("friend-") ||
             portrait(id) ||
             sunflowerDecorations.has(id),
         ),

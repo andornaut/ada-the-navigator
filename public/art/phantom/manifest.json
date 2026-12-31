@@ -561,6 +561,225 @@
       }
     },
     {
+      "id": "friend-ball",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 40,
+      "height": 40,
+      "displayWidth": 17.5,
+      "displayHeight": 17.5,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "facing": "front",
+      "story": "phantom"
+    },
+    {
+      "id": "friend-ball-game-0",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 0
+    },
+    {
+      "id": "friend-ball-game-1",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 1
+    },
+    {
+      "id": "friend-ball-game-2",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 2
+    },
+    {
+      "id": "friend-ball-game-3",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 3
+    },
+    {
+      "id": "friend-ball-game-4",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 4
+    },
+    {
+      "id": "friend-ball-game-5",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 5
+    },
+    {
+      "id": "friend-ball-game-6",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 6
+    },
+    {
+      "id": "friend-ball-game-7",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 7
+    },
+    {
+      "id": "friend-ball-game-8",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 8
+    },
+    {
+      "id": "friend-ball-game-9",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 9
+    },
+    {
+      "id": "friend-ball-game-10",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 10
+    },
+    {
+      "id": "friend-ball-game-11",
+      "path": "/art/phantom/beacons-sheet.svg",
+      "svgSheet": true,
+      "width": 216,
+      "height": 224,
+      "displayWidth": 94.5,
+      "displayHeight": 98,
+      "pivot": {
+        "x": 0.5,
+        "y": 0.65625
+      },
+      "facing": "fixed",
+      "frameMs": 90,
+      "story": "phantom",
+      "index": 11
+    },
+    {
       "id": "landmark-ghost-light-a",
       "path": "/art/phantom/landmarks-sheet.svg",
       "svgSheet": true,
