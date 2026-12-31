@@ -23,8 +23,8 @@ function calm(model: GameModel, seconds = 0.05): void {
 const hubOf = (model: GameModel) =>
   model.state.flight!.objects.find(({ id, kind }) => id === "hub" && kind !== "enemy")!;
 
-/** Cartwheel's finished chapter, with the story accepted in the hub's Talk tab. */
-function accepted(): GameModel {
+/** Ada docked at the hub in Cartwheel's finished chapter. */
+function docked(): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
   Object.assign(model.state.progress[2], {
@@ -43,6 +43,12 @@ function accepted(): GameModel {
   calm(model);
   model.interact();
   expect(model.state.docked).toBe("hub");
+  return model;
+}
+
+/** The story accepted in the hub's Talk tab. */
+function accepted(): GameModel {
+  const model = docked();
   model.chooseStationTalk(model.stationTalk!.panel!, "accept");
   model.undock();
   model.step(0.01, IDLE);
@@ -71,6 +77,21 @@ function talkToPilot(model: GameModel): void {
 }
 
 describe("the pilot in trouble", () => {
+  it("offers Mica's story after a Mining contract that Ada can hand in", () => {
+    const model = docked();
+    const talk = () => model.stationTalk!.panel!;
+    expect(talk().context).toBe("friend:2:offer");
+    expect(model.acceptJob("miningContract")).toBe("accepted");
+    expect(talk().context).toBe("friend:2:offer");
+    model.state.flight!.cargo = 150;
+    expect(talk().title).toBe("Quartz");
+    model.chooseStationTalk(talk(), "giveOre");
+    expect(model.state.flight!.cargo).toBe(50);
+    expect(talk()).toMatchObject({ choices: [], title: "Quartz" });
+    model.closeStationTalk();
+    expect(talk().context).toBe("friend:2:offer");
+  });
+
   it("goes from the hub with Mica to the pilot, and leaves the pilot's ship behind Mica's", () => {
     let model = accepted();
     expect(wing(model)).toEqual(["mica"]);

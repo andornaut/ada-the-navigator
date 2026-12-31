@@ -64,7 +64,7 @@ export const phantomFriendRules: FriendGalaxyRules<PhantomFriendStep> = {
         if (!pickupTouched(content, flight, spot, pickupRadius, SEARCH_GLINT ?? null)) {
           return false;
         }
-        collect(spot);
+        collect(spot, true);
         return true;
       },
       target: (run) => {

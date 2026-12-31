@@ -53,7 +53,7 @@ describe("The Admiral's ball", () => {
     expect(story(model)!.step).toBe(0);
     flyTo(model, spot);
     expect(model.flightEvents).toContainEqual(
-      expect.objectContaining({ lostItem: true, type: "collected" }),
+      expect.objectContaining({ lostItem: true, squeak: true, type: "collected" }),
     );
     expect(story(model)!.step).toBe(1);
     expect(model.friendGlint).toBeUndefined();

@@ -28,11 +28,12 @@ export type FeedbackKind =
   | "teleport"
   | "dock"
   | "outOfAmmo"
+  | "squeak"
   | "upgrade";
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: Exclude<FeedbackKind, "credit" | "dock" | "enemyHit" | "outOfAmmo" | "upgrade">;
+  kind: Exclude<FeedbackKind, "credit" | "dock" | "enemyHit" | "outOfAmmo" | "squeak" | "upgrade">;
   age: number;
 }
 interface Snapshot {
@@ -91,7 +92,8 @@ export class ModelFeedback {
     if (stepEvents) {
       this.observedSteps.add(stepEvents);
     }
-    const collected = fresh.some((event) => event.type === "collected");
+    const pickups = fresh.filter((event) => event.type === "collected");
+    const collected = pickups.length > 0;
     const events = new Set<FeedbackKind>();
     if (fresh.some((event) => event.type === "outOfAmmo")) {
       events.add("outOfAmmo");
@@ -99,7 +101,10 @@ export class ModelFeedback {
     if (audio.rockStruck) {
       events.add("hit");
     }
-    if (collected) {
+    if (pickups.some(({ squeak }) => squeak)) {
+      events.add("squeak");
+    }
+    if (pickups.some(({ squeak }) => !squeak)) {
       events.add(fresh.some((event) => event.type === "upgradeCollected") ? "upgrade" : "pickup");
     }
     const next: Snapshot = {

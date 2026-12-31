@@ -640,6 +640,7 @@ export function buildScene(scene: UiContext): void {
     choose: (id) => apply(() => scene.model.converse(id)),
     close: () => apply(() => scene.model.closeInteraction()),
     nextStep: () => scene.model.nextStep,
+    playLine: () => scene.feedbackSound.playSqueak(),
     readTopics,
     reducedMotion: () => scene.controls.reducedMotion(),
     skip: finishConversation,

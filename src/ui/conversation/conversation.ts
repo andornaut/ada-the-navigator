@@ -15,7 +15,12 @@ import {
 } from "../../data/cast.ts";
 import { CONTENT } from "../../data/content.ts";
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
-import { conversationWording, type Mood, type Speaker } from "../../data/conversations.ts";
+import {
+  conversationWording,
+  type LineSound,
+  type Mood,
+  type Speaker,
+} from "../../data/conversations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
 import { SPACING } from "../../data/layout.ts";
@@ -598,6 +603,8 @@ export function createInteractionCard(
     close(): void;
     /** The label that leaves a finished story conversation, else Done. */
     nextStep?(): string | undefined;
+    /** Plays a line's own sound as its page opens. */
+    playLine?(sound: LineSound): void;
     /** Keeps the ids of the topics read in a conversation. */
     readTopics?(context: string, topics: readonly string[]): void;
     reducedMotion(): boolean;
@@ -690,12 +697,15 @@ export function createInteractionCard(
   let checkedAttached = false;
   /** The page the live story call holds. */
   let keptPage: number | undefined;
+  /** The line whose own sound has played, until the card closes. */
+  let shownLine: InteractionConversation["line"] = null;
   const hide = (waiting = false) => {
     writeHidden(true, modal);
     leaveView?.();
     leaveView = undefined;
     returnFocus = null;
     if (!waiting) {
+      shownLine = null;
       state.hide();
     }
     signature = "";
@@ -887,6 +897,12 @@ export function createInteractionCard(
       state.category,
       line?.mood,
     );
+    if (line !== shownLine) {
+      shownLine = line;
+      if (line?.sound) {
+        options.playLine?.(line.sound);
+      }
+    }
     skip.hidden = !state.canSkip;
     closeAction.element.hidden = state.isCall;
     if (reveal) {

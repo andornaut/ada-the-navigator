@@ -29,8 +29,8 @@ export interface FriendUse {
 
 /** What a step reads and reports beside its run. */
 export interface FriendSight {
-  /** Reports an item collected at a point, with a pickup's sound and zip. */
-  readonly collect: (point: Vec) => void;
+  /** Reports an item collected at a point, with a pickup's zip and its sound or a squeak. */
+  readonly collect: (point: Vec, squeak?: true) => void;
   /** Whether the step's line of this id has been said. */
   readonly heard: (cue: string) => boolean;
   readonly onScreen: (point: Vec) => boolean;

@@ -759,6 +759,8 @@ export type FlightEvent =
       fieldOre?: true;
       lostItem?: true;
       ore?: number;
+      /** It squeaks in place of the pickup tone. */
+      squeak?: true;
       x: number;
       y: number;
     }

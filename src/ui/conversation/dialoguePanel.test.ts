@@ -822,6 +822,40 @@ describe("shared Earth and space dialogue presentation", () => {
     interaction.dispose();
   });
 
+  it("plays a line's own sound once, as its page opens", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const playLine = vi.fn();
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose: vi.fn(),
+      close: vi.fn(),
+      playLine,
+      reducedMotion: () => false,
+      skip: vi.fn(),
+    });
+    const panel: DialogueState = {
+      choices: [{ id: "continue", label: CONTENT.labels.continue }],
+      context: "friend:6:talk:1",
+      text: "",
+      title: "Admiral Archie",
+    };
+    const next = () =>
+      parent
+        .all()
+        .find((node) => node.tag === "button" && !node.hidden && node.textContent === "Next")!
+        .click();
+    interaction.show(6, panel);
+    next();
+    expect(playLine).not.toHaveBeenCalled();
+    next();
+    interaction.show(6, panel);
+    expect(playLine.mock.calls).toEqual([["squeak"]]);
+    next();
+    expect(playLine).toHaveBeenCalledOnce();
+    interaction.dispose();
+  });
+
   it("opens a continued story call on the page it kept", () => {
     setup();
     const parent = connectedParent();

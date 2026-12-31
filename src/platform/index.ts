@@ -21,7 +21,7 @@ import { type WarpPhase, WarpVoice } from "./warpVoice.ts";
 export type { Music } from "./music.ts";
 export type { WarpPhase } from "./warpVoice.ts";
 
-type ToneKind = Exclude<FeedbackKind, EventCue | HitKind>;
+type ToneKind = Exclude<FeedbackKind, EventCue | HitKind | "squeak">;
 // art/flight-sound.md "Loudness levels": each tone's start and end in Hz, and its gain.
 const tones: Record<ToneKind, readonly [number, number, number]> = {
   credit: [520, 780, 0.0091],
@@ -443,7 +443,12 @@ export class FeedbackSound {
       return;
     }
     this.playHits(context, kinds);
-    const kind = kinds.find((kind): kind is ToneKind => !isEventCue(kind) && !isHit(kind));
+    if (kinds.includes("squeak")) {
+      this.playSqueak();
+    }
+    const kind = kinds.find(
+      (kind): kind is ToneKind => !isEventCue(kind) && !isHit(kind) && kind !== "squeak",
+    );
     if (!kind || context.currentTime - this.lastSound < soundInterval) {
       return;
     }

@@ -1152,6 +1152,8 @@ it("squeaks the ball in the documented press and release, beside other cues", ()
   unlock();
   sound.playSqueak();
   sound.play(["pickup"]);
+  const both = tones.splice(0);
+  sound.play(["squeak"]);
   const squeak = parts.flatMap(({ Pitch, Start }) =>
     [1, 2, 3, 4].map((multiple) => ({
       at: Number.parseInt(Start!, 10) / 1000,
@@ -1159,5 +1161,6 @@ it("squeaks the ball in the documented press and release, beside other cues", ()
     })),
   );
   expect(squeak).toHaveLength(8);
-  expect(tones).toEqual([...squeak, { at: 0, pitch: 520 }]);
+  expect(both).toEqual([...squeak, { at: 0, pitch: 520 }]);
+  expect(tones).toEqual(squeak);
 });

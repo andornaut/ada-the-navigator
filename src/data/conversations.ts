@@ -908,8 +908,12 @@ export function displayChapterSpeaker(speaker: string): string {
     : (SPEAKERS[(speaker === "loom" ? "elderLoom" : speaker) as Speaker]?.name ?? speaker);
 }
 
+export type LineSound = "squeak";
+
 /** Use exchanges, keyed by runtime galaxy and dialogue context. */
 export interface InteractionLine {
+  /** Sounds as the line's page opens. */
+  readonly sound?: LineSound;
   /** The line only asks for the choice on its page, so a reread passes over it. */
   readonly asks?: true;
   readonly inlineText?: DialogueText;

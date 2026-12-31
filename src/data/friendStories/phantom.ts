@@ -91,7 +91,7 @@ const admiralsBall = (place: string): PhantomStory => ({
         lines: [
           { speaker: "Ada", text: "We found something of yours, Admiral." },
           { speaker: "Admiral Archie", text: "That is navigation equipment." },
-          { speaker: "", text: "Ada gives it a squeeze. It squeaks." },
+          { sound: "squeak", speaker: "", text: "Ada gives it a squeeze. It squeaks." },
           { speaker: "Admiral Archie", text: "...I've had it since I was a pup." },
           { speaker: "", text: "Penny bows, tail wagging." },
           { speaker: "Admiral Archie", text: "No. An Admiral does not play fetch." },

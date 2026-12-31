@@ -3372,8 +3372,15 @@ export class GameModel {
   private friendSight(run: FriendRun): FriendSight {
     const { flight } = run;
     return {
-      collect: ({ x, y }) => {
-        this.flightEvents.push({ id: "hunt-glint", lostItem: true, type: "collected", x, y });
+      collect: ({ x, y }, squeak) => {
+        this.flightEvents.push({
+          id: "hunt-glint",
+          lostItem: true,
+          ...(squeak && { squeak }),
+          type: "collected",
+          x,
+          y,
+        });
       },
       heard: (cue) => this.state.seenConversations.includes(friendCueId(run, cue)),
       onScreen: (point) =>
@@ -4670,7 +4677,7 @@ export class GameModel {
           ? HUB_STATION
           : hubGiftDue(this.state)
             ? "approachGift"
-            : this.friendOffered(flight, docked)
+            : this.friendOffered(flight, docked) && !this.shipmentReady(flight)
               ? friendOfferContext(flight.galaxy)
               : this.hubOreReply(flight) || hubOreGift(this.content, this.state, flight)
                 ? HUB_ORE_TALK
@@ -4681,6 +4688,14 @@ export class GameModel {
       docked,
     );
     return topic && `andromeda:${topic}`;
+  }
+
+  /** A Mining contract Ada can hand in, or Quartz's thanks for it until Done, before Mica's offer. */
+  private shipmentReady(flight: FlightState): boolean {
+    const gift = hubOreGift(this.content, this.state, flight);
+    return (
+      (gift?.shipment !== undefined && gift.amount > 0) || this.hubOreReply(flight) !== undefined
+    );
   }
 
   private hubOreReply(flight: FlightState) {
