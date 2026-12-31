@@ -1268,6 +1268,17 @@ given, which accepts the story, and "Not now".
 | Cartwheel | The pilot in trouble | Fly out to the pilot with Mica; Talk to the pilot; Tow the pilot's ship to the hub |
 | Phantom   | The Admiral's ball   | Find the ball in the marked area; Take the ball to Archie                          |
 
+Quest Details shows one description for the whole story:
+
+| Story                | Description                                                    |
+| -------------------- | -------------------------------------------------------------- |
+| Clover's sunflower   | Clover's grandma grew giant sunflowers. This is her last seed. |
+| The calf's song      | The smallest calf is too shy to sing. The stone might help.    |
+| Reed's last ring     | Reed always turns around before the last ring of the Bobbin.   |
+| The late letter      | Pip found an old letter for Glim, who lives at the Last Lamp.  |
+| The pilot in trouble | Mica wants to help the pilot who used to block the way.        |
+| The Admiral's ball   | Archie lost his favorite ball in the battle. He won't say so.  |
+
 ### Clover's sunflower
 
 Call, Clover: "Ada, it's Clover! Come by when you can. I need help with something big. Really big."
