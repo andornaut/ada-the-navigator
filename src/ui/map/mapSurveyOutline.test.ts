@@ -150,7 +150,7 @@ it("draws currents after the fog, then the survey, and covers only the exterior 
       "fogOver",
       "mapWorldDiamond",
       "drawMapSurveyOutline",
-      "drawSearchArea",
+      "drawSearchAreas",
       "drawMapCurrents",
       "UNLISTED_COLOURS",
       body,

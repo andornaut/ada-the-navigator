@@ -1127,10 +1127,10 @@ function drawSearchArea(
   context: CanvasRenderingContext2D,
   inner: Parameters<typeof toScreen>[0],
   view: MapView,
-  area: LocalMap["searchArea"] | undefined,
+  area: NonNullable<LocalMap["searchArea"]>,
   px: number,
 ): void {
-  if (!area || !MAP_AREA) {
+  if (!MAP_AREA) {
     return;
   }
   const rx = area.radius * Math.SQRT2 * view.scale;
@@ -1153,6 +1153,20 @@ function drawSearchArea(
     context.stroke();
   }
   context.restore();
+}
+
+function drawSearchAreas(
+  context: CanvasRenderingContext2D,
+  inner: Parameters<typeof toScreen>[0],
+  view: MapView,
+  map: Pick<LocalMap, "friendArea" | "searchArea">,
+  px: number,
+): void {
+  for (const area of [map.searchArea, map.friendArea]) {
+    if (area) {
+      drawSearchArea(context, inner, view, area, px);
+    }
+  }
 }
 
 export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
@@ -1787,8 +1801,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       drawMapCurrents(context, inner, current, steps, map, px);
     }
     drawMapSurveyOutline(context, inner, current, px);
-    drawSearchArea(context, inner, current, map.searchArea, px);
-    drawSearchArea(context, inner, current, map.friendArea, px);
+    drawSearchAreas(context, inner, current, map, px);
     // The field is the CSS background. Cover only the canvas outside the playable diamond,
     // after the fog and its reveals, while leaving the separate map content and chrome above it.
     const [top, ...tips] = mapWorldDiamond(inner, current);
