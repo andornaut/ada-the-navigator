@@ -324,14 +324,14 @@ Each galaxy's pool fills job titles with its own items.
 
 Each galaxy's Bounty has one target name:
 
-| Galaxy    | Bounty target    |
-| --------- | ---------------- |
-| Sunflower | seed raider      |
-| Whirlpool | whale chaser     |
-| Needle    | channel raider   |
-| Andromeda | mail raider      |
-| Cartwheel | ore raider       |
-| Phantom   | last patrol ship |
+| Galaxy    | Bounty target     |
+| --------- | ----------------- |
+| Sunflower | seed raider       |
+| Whirlpool | whale chaser      |
+| Needle    | channel raider    |
+| Andromeda | mail raider       |
+| Cartwheel | ore raider        |
+| Phantom   | rogue patrol ship |
 
 Job lore lines, said by Astra after a job completes, one unseen line per job:
 
@@ -372,7 +372,7 @@ job's action and target in its title.
 | Needle    | Bounty   | It circles a practice channel. Learners can't fly there now.    |
 | Andromeda | Bounty   | Couriers fly the long way around it. The mail's always late.    |
 | Cartwheel | Bounty   | It takes ore right off our haulers. The crews have had enough.  |
-| Phantom   | Bounty   | The other drones stood down. This one never got the order.      |
+| Phantom   | Bounty   | This one won't listen to the Admiral. It chases our ships.      |
 
 The compact board descriptions are “Scan nearby.”, “Tow to safety.”,
 “Look for a glint.” and “A capital ship with escorts.” for Survey, Rescue, Search and Bounty. Use the existing job-type labels.
