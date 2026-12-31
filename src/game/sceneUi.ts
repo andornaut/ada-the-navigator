@@ -61,6 +61,7 @@ import { friendSpeaker, PROJECT_FRIENDS } from "../data/projectAllies.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { galaxyCard } from "../data/storybook.ts";
 import { TASK_COLORS } from "../data/taskCategories.ts";
+import type { GalaxyNumber } from "../data/types.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openResetGalaxy } from "../model/game/index.ts";
 import {
@@ -1652,13 +1653,18 @@ export function weaponRequirement(
   return fill(labels.requiresWeapon, { weapon: weaponName(labels, weapon) });
 }
 
+/** The keeper's brief for a job; Phantom has none for a rematch, which it never offers. */
+function jobBrief(galaxy: GalaxyNumber, type: string): { readonly brief?: string } {
+  const briefs: Readonly<Record<string, string>> = STATION_JOB_BRIEFS[galaxy];
+  const brief = briefs[type];
+  return brief === undefined ? {} : { brief };
+}
+
 export function stationJobs(scene: UiContext, labels: Labels) {
   const galaxy = scene.model.state.flight?.galaxy;
   return scene.model.jobBoard().map((job) => ({
     ...job,
-    ...(galaxy && job.kind === "job" && job.type !== "activity"
-      ? { brief: STATION_JOB_BRIEFS[galaxy][job.type] }
-      : {}),
+    ...(galaxy && job.kind === "job" ? jobBrief(galaxy, job.type) : {}),
     rewardText: fill(labels.jobReward, { amount: job.reward }),
   }));
 }

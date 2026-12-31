@@ -4,6 +4,7 @@
  */
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
+import { huntsShip } from "../../data/jobs.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
@@ -18,6 +19,7 @@ import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { PennyMarker, PennyPoint } from "../pennyMarkers.ts";
+import { storyBossOver } from "../requiredCaptains.ts";
 import type { ScanActionLead } from "../scanOutcomes.ts";
 import {
   type TargetContribution,
@@ -267,7 +269,10 @@ export function projectTargetMarkers(
       indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
       indicator === "job",
     );
-    categories.set(id, storyBoss(f.galaxy, id) ? "story" : category);
+    categories.set(
+      id,
+      storyBoss(f.galaxy, id) && !storyBossOver(f.galaxy, progress) ? "story" : category,
+    );
     if (links.length > 0) {
       contributions.push({ id, source: "quest" });
     }
@@ -300,7 +305,7 @@ export function projectTargetMarkers(
     moving(id) || departed.has(id) || sensing?.moving.has(id) === true;
   const task = model.state().tasks[f.galaxy];
   const bountyId =
-    task?.kind === "job" && tracked.some(({ waypoint }) => waypoint?.jobType === "bounty")
+    task?.kind === "job" && tracked.some(({ waypoint }) => huntsShip(waypoint?.jobType ?? ""))
       ? bountyShipId(task)
       : undefined;
   const resolvedIds = new Set<string>();
@@ -313,7 +318,7 @@ export function projectTargetMarkers(
     }
     const trackedTarget = tracked.find((target) => target.id === id);
     const waypoint = trackedTarget?.waypoint;
-    // A tracked bounty's marker follows its ship, so the ship takes no second one.
+    // A tracked bounty's or rematch's marker follows its ship, so the ship takes no second one.
     if (id === bountyId) {
       place(null, vanished(id), id);
       return { state: "unresolved" };
@@ -348,7 +353,7 @@ export function projectTargetMarkers(
             enemy: actor.kind === "enemy" && !actor.enemy?.disabled,
             range: actorMarkerRange(f, identified, actor),
           }
-        : waypoint?.jobType === "bounty"
+        : huntsShip(waypoint?.jobType ?? "")
           ? { enemy: true }
           : {}),
       state: "present",

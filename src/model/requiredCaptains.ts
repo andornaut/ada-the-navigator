@@ -99,6 +99,23 @@ export function dueCaptain(
     : undefined;
 }
 
+/**
+ * Whether a galaxy's story boss fight is behind Ada: beaten, or never to be fought. From then on a
+ * ship under the boss's id is a rematch's (gameplay/quests.md "Captain rematches").
+ */
+export function storyBossOver(
+  galaxy: GalaxyNumber,
+  progress: CaptainProgress & Pick<GalaxyProgress, "sounder">,
+): boolean {
+  if (galaxy === 6) {
+    return false;
+  }
+  const boss = galaxy === 3 ? progress.sounder : STEPS[galaxy]?.boss(progress);
+  return boss
+    ? boss.phase === "resolved"
+    : progress.captainReleased === true || (galaxy === 3 && progress.holodisk);
+}
+
 /** A required boss's ship name in a sentence, by its id. */
 export const captainPlaceName = (id: string): string | undefined => {
   const step = Object.values(STEPS).find((entry) => entry.id === id);

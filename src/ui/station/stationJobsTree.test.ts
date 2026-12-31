@@ -29,7 +29,7 @@ describe("native Jobs configuration", () => {
       expect(row.props.ariaLabel).toBe(`Title, ${lead} · Detail, 45 Stardust`);
       return lead;
     });
-    expect(categories).toEqual(["Survey", "Delivery", "Rescue", "Search", "Bounty"]);
+    expect(categories).toEqual(["Survey", "Delivery", "Rescue", "Search", "Bounty", "Rematch"]);
     expect(stationJobRowTree(labels, { ...job, detail: "" }).props.ariaLabel).toBe(
       "Title, Delivery, 45 Stardust",
     );

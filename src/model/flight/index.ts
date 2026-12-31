@@ -194,7 +194,13 @@ export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
 export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
 export { enterFlight, leavingFormation, openingEscorts } from "./bossEscorts.ts";
-export { bountySpotClear, placeBounty, releaseBounty } from "./bounty.ts";
+export {
+  bountySpotClear,
+  clearBeatenBoss,
+  placeBounty,
+  releaseBounty,
+  rematchSpotClear,
+} from "./bounty.ts";
 export { destinationClear, LATER_START_DISTANCE, storyPlacement } from "./destinationPlacement.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
 export {

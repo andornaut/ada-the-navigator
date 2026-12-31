@@ -3,7 +3,7 @@
  * Ada, as a place, a revealed place or a waypoint, read from GameModel through a context.
  */
 import { CAST } from "../../data/cast.ts";
-import type { JobType } from "../../data/jobs.ts";
+import { huntsShip, type JobType } from "../../data/jobs.ts";
 import type { LabelKey } from "../../data/labels.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
@@ -175,11 +175,7 @@ function taskTrackTarget(
     const search = `job:${task.id}:search`;
     return trackedWaypoint(search, task.target, "job", "Search area", task.type);
   }
-  if (
-    task.kind === "job" &&
-    (task.type === "bounty" || (task.type === "rescue" && !f.tow)) &&
-    job
-  ) {
+  if (task.kind === "job" && (huntsShip(task.type) || (task.type === "rescue" && !f.tow)) && job) {
     return trackedWaypoint(job.id, job, "job", jobItem(f.galaxy, task), task.type);
   }
   return job ? trackedPlace(model, f, known, () => revealed, job.id) : undefined;

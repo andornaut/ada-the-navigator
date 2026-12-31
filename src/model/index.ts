@@ -126,6 +126,7 @@ export { holodisksHeld } from "./progress.ts";
 export { canFundProject, projectFunded } from "./projects.ts";
 export { activityQuestId, type QuestEntry, type QuestObjective } from "./questDetails.ts";
 export { type ContextQuestDetails } from "./questObjectLinks.ts";
+export { storyBossOver } from "./requiredCaptains.ts";
 export { requiredPlanConsistent, requiredPlanObjects } from "./requiredEncounterPlans.ts";
 export { requiredRolePlanConsistent } from "./requiredRolePlans.ts";
 export { type CourseClock, courseTimeText } from "./ringCourseClock.ts";

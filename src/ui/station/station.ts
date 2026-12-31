@@ -12,7 +12,7 @@ import { CONTENT } from "../../data/content.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
-import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
+import { huntsShip, JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { BOUNTY_GLYPH, jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
@@ -326,7 +326,7 @@ export function stationJobsRows(
 }
 
 function jobGlyph(type: string): ItemGlyph {
-  return type === "bounty"
+  return huntsShip(type)
     ? { kind: "mask", path: uiIconUrl(BOUNTY_GLYPH) }
     : { key: `icon-job-${jobArtKind(type)}`, kind: "stateVector" };
 }

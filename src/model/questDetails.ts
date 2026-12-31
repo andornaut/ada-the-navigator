@@ -1,7 +1,7 @@
 import type { MapSymbol } from "../data/destinations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
 import { STORY_ITEM_NAMES } from "../data/itemNames.ts";
-import type { JobType } from "../data/jobs.ts";
+import { huntsShip, type JobType } from "../data/jobs.ts";
 import type { LabelKey } from "../data/labels.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
@@ -305,6 +305,7 @@ export function questDetails(
         {
           bounty: "questBountyDetail",
           delivery: "questDeliveryDetail",
+          rematch: "questRematchDetail",
           rescue: "questRescueDetail",
           search: "questSearchDetail",
           survey: "questSurveyDetail",
@@ -321,9 +322,10 @@ export function questDetails(
         landmark: landmark ?? context.label("questExplore"),
         // The same name as the title; only the endpoint lines withhold unmapped places.
         place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
+        ship: task.item,
       };
       const description =
-        task.type === "survey" || task.type === "bounty"
+        task.type === "survey" || huntsShip(task.type)
           ? fill(template, values)
           : fillDialogueSlot(
               template,
@@ -363,7 +365,7 @@ export function questDetails(
             { checked: false, itemKind: "towing", label: context.jobText(task).title },
           ],
         };
-      } else if (task.type === "bounty") {
+      } else if (huntsShip(task.type)) {
         jobDetails = {
           ...jobDetails,
           objectives: [{ checked: false, label: context.jobText(task).title }],

@@ -32,6 +32,7 @@ const JOB_TITLE_KEYS = [
   "chartTitle",
   "chartsTitle",
   "deliveryTitle",
+  "rematchTitle",
   "searchTitle",
   "jobObjective",
   "rescueTitle",

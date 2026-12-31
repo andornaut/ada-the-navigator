@@ -63,7 +63,7 @@ import {
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { GO_HOME_LINES, goHomeCueId } from "../../data/goHomeCopy.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
-import { CHART_SALE_REMINDER_SECONDS, JOB_TUNING } from "../../data/jobs.ts";
+import { CHART_SALE_REMINDER_SECONDS, huntsShip, JOB_TUNING } from "../../data/jobs.ts";
 import { SETTLER_GREETING, settlerGreetingId } from "../../data/keepers.ts";
 import { isLabelKey, type LabelKey } from "../../data/labels.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
@@ -82,6 +82,7 @@ import { PROJECT_RELAYS, PROJECT_THANKS, projectsWelcomeKey } from "../../data/p
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
 import { APPROACH_RADIUS, radarRanges } from "../../data/ranges.ts";
 import type { RefusalCase } from "../../data/refusalLines.ts";
+import { REMATCHES } from "../../data/rematches.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
@@ -213,6 +214,7 @@ import {
   beginArrivalGrace,
   bountySpotClear,
   carryPickup,
+  clearBeatenBoss,
   dockFlight,
   dronesNear,
   ensureDestination,
@@ -231,6 +233,7 @@ import {
   questGuardPlacementContext,
   recoverExplorationWreck,
   releaseBounty,
+  rematchSpotClear,
   reserveAndromedaRelaySite,
   routeBlocked,
   startAtStation,
@@ -330,7 +333,7 @@ import {
 } from "../projects.ts";
 import { type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
-import { captainPlaceName, dueCaptain } from "../requiredCaptains.ts";
+import { captainPlaceName, dueCaptain, storyBossOver } from "../requiredCaptains.ts";
 import { rememberRequiredSite } from "../requiredEncounterPlans.ts";
 import { courseBestLine, type CourseClock, courseClock } from "../ringCourseClock.ts";
 import type { SaveRestore } from "../saveSchema.ts";
@@ -6050,8 +6053,8 @@ export class GameModel {
     if (events.some((event) => beatsBoss(f.galaxy, event))) {
       delete this.current.bossLosses;
     }
-    const bounty = this.held;
-    if (bounty?.type === "bounty" && bountyDestroyed(f, bounty)) {
+    const hunt = this.held;
+    if (hunt && huntsShip(hunt.type) && bountyDestroyed(f, hunt)) {
       this.finishJob(f);
     }
     for (const outcome of capitalOutcomes(this.current, f, events, sounderFighting)) {
@@ -7341,7 +7344,37 @@ export class GameModel {
       ...(this.current.resolved
         ? { bountyClear: (spot: Vec) => bountySpotClear(this.content, flight, spot) }
         : {}),
+      ...this.rematchTerms(flight),
     };
+  }
+  /**
+   * The captain the galaxy's boards offer again: once Phantom's chapter is complete, unless the
+   * galaxy's own story boss is still to be fought (quests.md "Captain rematches").
+   */
+  private rematchTerms(flight: FlightState): Pick<BoardContext, "rematch"> {
+    const rematch = REMATCHES[flight.galaxy];
+    if (
+      !rematch ||
+      !chapterComplete(this.state.progress[6]) ||
+      !storyBossOver(flight.galaxy, this.current)
+    ) {
+      return {};
+    }
+    const { id, ship } = rematch;
+    return {
+      rematch: {
+        clear: (spot, escorts) => rematchSpotClear(this.content, flight, id, escorts, spot),
+        escorts: BOSS_ESCORTS.get(id)!.initial,
+        ship,
+      },
+    };
+  }
+  /** Plays a line of the held rematch, once for each time Ada accepts it. */
+  private cueRematch(galaxy: GalaxyNumber, job: HeldJob, moment: "approach" | "resolved"): void {
+    const rematch = REMATCHES[galaxy];
+    if (rematch) {
+      this.talk.authoredCue(`rematch:${galaxy}:${job.id}:${moment}`, rematch[moment]);
+    }
   }
   private jobStation(job: HeldJob): StationSite | null {
     const f = this.state.flight;
@@ -7499,7 +7532,15 @@ export class GameModel {
     if (accepted === "accepted") {
       // A dropped offer can be accepted again with the same ID. Re-arm its area guidance while
       // keeping saved beats for jobs that simply resume.
-      if (heldJob(f.galaxy, this.state)?.type === "search") {
+      const held = heldJob(f.galaxy, this.state);
+      if (held?.type === "rematch") {
+        clearBeatenBoss(this.content, f, held);
+        const lines = `rematch:${f.galaxy}:`;
+        this.state.seenConversations = this.state.seenConversations.filter(
+          (cue) => !cue.startsWith(lines),
+        );
+      }
+      if (held?.type === "search") {
         const seen = this.state.seenConversations;
         for (const cue of ["searchApproach", "searchArea"]) {
           const index = seen.indexOf(`guidance:${cue}:${f.galaxy}:${id}`);
@@ -7553,7 +7594,7 @@ export class GameModel {
   }
   /**
    * Drops the task in the galaxy's slot: an activity, losing its progress, or the held job, whose
-   * towed craft goes back to where it was stranded and whose bounty ship leaves the world or
+   * towed craft goes back to where it was stranded and whose hunted ship leaves the world or
    * flies on as an ordinary capital.
    */
   dropJob(): boolean {
@@ -7584,7 +7625,7 @@ export class GameModel {
           };
         }
         this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
-        if (held.type === "bounty") {
+        if (huntsShip(held.type)) {
           releaseBounty(this.content, flight, held);
         }
       }
@@ -8313,13 +8354,20 @@ export class GameModel {
       return undefined;
     }
     const reward = completeJob(this.jobContext(flight), this.jobStation(held), this.state);
-    this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
+    // The keepers have no line about a rematch.
+    if (held.type !== "rematch") {
+      this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
+    }
     this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
     this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     delete flight.tow;
-    if (held.type === "bounty") {
+    if (huntsShip(held.type)) {
       releaseBounty(this.content, flight, held);
+    }
+    if (held.type === "bounty") {
       this.jobMoments.push("bountyComplete");
+    } else if (held.type === "rematch") {
+      this.cueRematch(flight.galaxy, held, "resolved");
     }
     this.state.economy.stardust += reward;
     if (held.type !== "rescue") {
@@ -8486,7 +8534,7 @@ export class GameModel {
       },
     );
   }
-  /** One flight step of the held job: surveys, the tow line, the search and the bounty's ship. */
+  /** One flight step of the held job: surveys, the tow line, the search and the hunted ship. */
   private stepJob(f: FlightState): void {
     const held = this.held;
     if (!held) {
@@ -8522,8 +8570,11 @@ export class GameModel {
         });
         this.finishJob(f);
       }
-    } else if (held.type === "bounty") {
+    } else if (huntsShip(held.type)) {
       placeBounty(this.content, f, held);
+      if (held.type === "rematch" && this.bossHud()) {
+        this.cueRematch(f.galaxy, held, "approach");
+      }
     }
   }
   /**

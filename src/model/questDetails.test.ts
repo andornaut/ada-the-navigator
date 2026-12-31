@@ -7,7 +7,7 @@ import {
 } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { JOB_REWARDS, STATION_JOB_TYPES } from "../data/jobs.ts";
+import { huntsShip, JOB_REWARDS, STATION_JOB_TYPES } from "../data/jobs.ts";
 import type { LabelKey } from "../data/labels.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -273,7 +273,7 @@ describe("accepted optional task facts", () => {
       const view = questDetails(context(), state).jobDetails!;
       expect(view.reward).toBe(`${task.reward} Stardust`);
       expect(view.description).not.toMatch(/[{}]/u);
-      if (type === "survey" || type === "bounty") {
+      if (type === "survey" || huntsShip(type)) {
         expect(view.inlineDescription).toBeUndefined();
       } else {
         expect(view.inlineDescription).toEqual({

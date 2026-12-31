@@ -44,6 +44,7 @@ import { NEEDLE, NEEDLE_CHAIN, NEEDLE_PLACES } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import { ALLY_VISITS } from "../data/projectAllies.ts";
 import { galaxyProjects } from "../data/projects.ts";
+import { REMATCHES } from "../data/rematches.ts";
 import { STATION_WELCOMES } from "../data/stationCopy.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
@@ -107,6 +108,7 @@ import {
   type SpaceObject,
   stationShopRows,
   stationStock,
+  storyBossOver,
   storyLeadPlaces,
   UPGRADE_WEAPONS,
   type UpgradeLevels,
@@ -985,6 +987,32 @@ function sounderFlightConsistent(progress: GalaxyProgress, flight: FlightState):
   return !actor && boss?.phase !== "away" && (!boss || !disk);
 }
 
+/**
+ * The flight as its story knows it: without a rematch's boss, which may fly under the story boss's
+ * id once that fight is over. A held rematch outlasts a reset of Phantom.
+ */
+function storyFlight(progress: GameState["progress"], flight: FlightState): FlightState {
+  const { galaxy } = flight;
+  const id = REMATCHES[galaxy]?.id;
+  if (id === undefined || !storyBossOver(galaxy, progress[galaxy])) {
+    return flight;
+  }
+  const { [id]: retained, ...notables } = flight.world.notables;
+  const boss = flight.objects.find((object) => object.id === id) ?? retained;
+  return boss?.enemy?.archetype === "capital" &&
+    boss.routeId === undefined &&
+    boss.enemy.packId === null &&
+    boss.enemy.escortOf === null &&
+    !boss.enemy.disabled &&
+    boss.hp > 0
+    ? {
+        ...flight,
+        objects: flight.objects.filter((object) => object !== boss),
+        world: { ...flight.world, notables },
+      }
+    : flight;
+}
+
 function persistentWorld(
   galaxy: GalaxyNumber,
   routes: readonly string[],
@@ -1395,7 +1423,8 @@ function unsoldCharts(charted: readonly string[], value: unknown): boolean {
 }
 /**
  * A saved job offer: a station of the galaxy issues it, and its target is a landmark for a
- * survey, a station or outpost for a delivery, or a spot for a rescue, search or bounty.
+ * survey, a station or outpost for a delivery, or a spot for any other type. A rematch names its
+ * galaxy's ship.
  */
 function jobOffer(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): boolean {
   if (
@@ -1423,6 +1452,9 @@ function jobOffer(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown): 
     return false;
   }
   const target = value.target.id;
+  if (value.type === "rematch" && value.item !== REMATCHES[galaxy]?.ship) {
+    return false;
+  }
   if (value.type === "survey") {
     return isLandmark(layout, galaxy, target);
   }
@@ -1800,6 +1832,7 @@ function checkGalaxyProgress(content: GameContent, value: SavedRoot, id: GalaxyN
     (p.conversations !== undefined && !conversationReads(p.conversations)) ||
     (p.archieGreetings !== undefined &&
       (id !== 6 || !Number.isSafeInteger(p.archieGreetings) || Number(p.archieGreetings) < 1)) ||
+    p.lastCompletedStationJob === "rematch" ||
     (p.lastCompletedStationJob !== undefined &&
       !STATION_JOB_TYPES.includes(
         p.lastCompletedStationJob as (typeof STATION_JOB_TYPES)[number],
@@ -2063,12 +2096,16 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
     ) {
       return false;
     }
+    const story = storyFlight(
+      value.progress as unknown as GameState["progress"],
+      f as unknown as FlightState,
+    );
     if (
-      !bossFlightConsistent(1, sunflowerBoss, f as unknown as FlightState) ||
-      !bossFlightConsistent(4, needleBoss, f as unknown as FlightState) ||
-      !redactFlightConsistent(redact, f as unknown as FlightState) ||
-      !claimFlightConsistent(claim, f as unknown as FlightState) ||
-      !sounderFlightConsistent(whirlpool, f as unknown as FlightState)
+      !bossFlightConsistent(1, sunflowerBoss, story) ||
+      !bossFlightConsistent(4, needleBoss, story) ||
+      !redactFlightConsistent(redact, story) ||
+      !claimFlightConsistent(claim, story) ||
+      !sounderFlightConsistent(whirlpool, story)
     ) {
       return false;
     }
