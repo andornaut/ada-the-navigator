@@ -8167,6 +8167,91 @@ export function batchCaptures(ctx) {
     );
   }
 
+  // The ring course clock (art/layout.md "HUD and overlays") in Needle at 720x360 and on the
+  // notched phone, with every weapon and full resource counts: at zero before a first best time, and
+  // mid-run with one. It fails if the clock touches another HUD part or leaves the top row.
+  async function courseClock() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const runs = { first: { lit: 0 }, timed: { best: 987, lit: 2, seconds: 104.2 } };
+    const build = ({ best, lit, seconds }) => {
+      const model = flightModel(4);
+      const { economy, flight, progress, tasks } = model.state;
+      Object.assign(progress[4], { holodisk: true, questComplete: true, resolved: true });
+      Object.assign(progress[4].needle, {
+        approach: "independent",
+        bobbinLit: 3,
+        braidLit: 5,
+        briefed: true,
+        eyeLit: 6,
+        met: true,
+        practiceLit: 2,
+        practiceThanked: true,
+      });
+      if (best !== undefined) {
+        progress[4].courseBest = best;
+      }
+      tasks[4] = {
+        cleanRun: true,
+        id: "threadNeedle",
+        kind: "activity",
+        lit,
+        place: "elderLoom",
+        reward: 220,
+        rewardIsFinal: true,
+        ...(seconds === undefined ? {} : { seconds }),
+      };
+      economy.stardust = 44444;
+      flight.cargo = 8888;
+      flight.ownedWeapons = Object.keys(flight.ammo).filter((weapon) => weapon !== "laser");
+      withoutEnemies(flight);
+      const { gates } = needleCourses(flight).activity;
+      const { point, tangent } = gates[lit];
+      flight.player = { x: point.x - tangent.x * 90, y: point.y - tangent.y * 90 };
+      syncFlightRegion(CONTENT, flight);
+      withoutEnemies(flight);
+      return model;
+    };
+    await inTurn(
+      Object.entries(runs).flatMap(([name, run]) => views.map((view) => ({ ...view, name, run }))),
+      async ({ insets, name, run, viewport }) => {
+        const file = `course-clock-${name}-${sizeName(insets, viewport)}`;
+        await open(canonical(build(run), file), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.frames(file);
+        const boxes = await ctx.page().evaluate(() => {
+          const box = (node) => {
+            const { bottom, left, right, top } = node.getBoundingClientRect();
+            return { bottom, left, right, top };
+          };
+          const shown = [
+            ...document.querySelectorAll(
+              ".ada-status,.ada-pause,.ada-shield,.ada-weapon-selector button",
+            ),
+          ].filter((node) => node.offsetWidth > 0);
+          return {
+            clock: box(document.querySelector(".ada-course-clock")),
+            others: shown.map(box),
+          };
+        });
+        const { clock, others } = boxes;
+        assert.ok(clock.right > clock.left, "The course clock shows");
+        assert.ok(clock.bottom <= viewport.height * 0.15, "The course clock keeps to the top row");
+        assert.ok(
+          others.every(
+            (other) =>
+              other.right <= clock.left ||
+              other.left >= clock.right ||
+              other.bottom <= clock.top ||
+              other.top >= clock.bottom,
+          ),
+          `The course clock clears the HUD: ${JSON.stringify(boxes)}`,
+        );
+      },
+    );
+  }
+
   // The charting line, with Ada crossing it in each galaxy.
   async function chartingLine() {
     await inTurn(ALL, async (galaxy) => {
@@ -11642,6 +11727,7 @@ export function batchCaptures(ctx) {
     "boss-moves": bossMoves(false),
     mines,
     "boss-moves-reduced": bossMoves(true),
+    "course-clock": courseClock,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,
     markers,

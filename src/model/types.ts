@@ -407,6 +407,8 @@ export interface GalaxyProgress {
   needle?: NeedleChapterProgress;
   /** The third disk's memory finished on the Needle flight. */
   needleMemoryRead?: boolean;
+  /** Needle only: the best Thread the needle time in tenths of a second. */
+  courseBest?: number;
   phantom?: PhantomProgress;
   /** At least one repeatable activity completed here, for this galaxy's quest ally, if it has one. */
   activityCompleted?: boolean;
@@ -554,6 +556,8 @@ export interface HeldActivity extends TaskReward {
   lit?: number;
   /** Clean-run eligibility, absent for attempts saved before rejected crossings were recorded. */
   cleanRun?: boolean;
+  /** Seconds in play since the held run's first ring; absent before it and on an untimed run. */
+  seconds?: number;
   /** A mining contract's ore due in a single shipment. */
   shipmentOre?: number;
   /** A supply run's item is aboard; a lost one is replaced through Talk at the issuer. */

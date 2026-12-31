@@ -151,8 +151,15 @@ export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
 };
 export const NEEDLE_COURSE_COPY = {
   approach: "Ease off before the ring. When it turns green, glide through.",
+  bestLabel: "Best",
+  bestTime: "Best time: {time} seconds",
   cleanRun: "Clean run",
   cleanRunFinish: "Clean run! Every ring on the first try.",
+  finishBest: "{time} seconds! That's our best yet!",
+  finishFirst: "{time} seconds! That's our time to beat.",
+  finishOther: "{time} seconds. Our best is still {best}.",
+  firstTimedRun: "I'll count for you. Fast between the rings, slow through them.",
+  timeLabel: "Time",
 } as const;
 /** Approved practice approaches. These change guidance, never the gate or reward rules. */
 export const NEEDLE_LEARNING = {

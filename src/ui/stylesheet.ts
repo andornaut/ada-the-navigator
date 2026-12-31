@@ -13,6 +13,7 @@ import { BUTTON_MARK_STYLE } from "./buttonMarks.ts";
 import { COMPLETION_INDICATOR_STYLE } from "./completionIndicator.ts";
 import { CONTROL_HELP_STYLE } from "./controlHelp/index.ts";
 import { CONVERSATION_STYLE } from "./conversation/index.ts";
+import { COURSE_CLOCK_STYLE } from "./courseClock.ts";
 import { ITEM_NOTICE_STYLE } from "./flightFeedback/index.ts";
 import { GALAXY_MAP_STYLE } from "./galaxy/index.ts";
 import { UNLISTED_COLOURS } from "./layout/index.ts";
@@ -77,6 +78,7 @@ export const UI_STYLESHEET = [
   DETAIL_CARD_STYLE,
   STATUS_PILL_STYLE,
   BOSS_HUD_STYLE,
+  COURSE_CLOCK_STYLE,
   ITEM_NOTICE_STYLE,
   PENNY_MARKERS_STYLE,
   TRACKED_BADGE_STYLE,

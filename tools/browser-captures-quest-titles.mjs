@@ -8,11 +8,12 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 // each at 720x360 and on the notched phone. `quest-titles` opens the widest story titles,
 // Sunflower's Hammer step, its tool kit and spare parts steps with their routes, and an accepted
 // posted lead. `quest-bodies` opens held jobs naming the widest known stations: deliveries in
-// Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply
-// run. Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more
-// lines than it may (two for a known station name, else one), a description more than two, or a
-// box in the card scrolls, or a reward without objective rows is off the box's middle. The JSON
-// records the scroll body's client and scroll heights and each route's box, endpoint faces and
+// Sunflower and Andromeda, whose routes drop To to a second row, Sunflower's widest supply run and
+// Needle's ring course with a best time. Each saves <set>-<view>-<fixture>.png and <set>.json, and
+// fails when a title takes more lines than it may (two for a known station name, else one), a
+// description more than two, or a box in the card scrolls, or a reward without objective rows is
+// off the box's middle. The JSON records the scroll body's client and scroll heights and each
+// route's box, endpoint faces and
 // press areas, and arrow in CSS px.
 
 const [
@@ -270,6 +271,24 @@ function supplyModel() {
   return heldJobQuest(model, galaxy);
 }
 
+/** Needle's flight in a clean Thread the needle run, with a best time. */
+function ringCourseModel() {
+  const galaxy = 4;
+  const model = flightModel(galaxy);
+  model.state.progress[galaxy].courseBest = 1234;
+  model.state.tasks[galaxy] = {
+    cleanRun: true,
+    id: "threadNeedle",
+    kind: "activity",
+    lit: 2,
+    place: "elderLoom",
+    reward: 220,
+    rewardIsFinal: true,
+    seconds: 41.2,
+  };
+  return heldJobQuest(model, galaxy);
+}
+
 /** Each set's fixtures by name, and the most lines their titles may take. */
 const SETS = {
   "quest-bodies": {
@@ -277,6 +296,7 @@ const SETS = {
       ["delivery-sunflower", () => deliveryModel(1)],
       ["delivery-andromeda", () => deliveryModel(5)],
       ["supply", supplyModel],
+      ["ring-course", ringCourseModel],
     ],
     // A title naming a known station may take two lines (art/layout.md "Quest detail").
     titleLines: 2,

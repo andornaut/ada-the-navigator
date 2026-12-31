@@ -93,6 +93,7 @@ import {
   aboardGalaxy,
   createBossHud,
   createConversationBox,
+  createCourseClock,
   createFpsCounter,
   createGalaxyMap,
   createInteractionCard,
@@ -581,6 +582,9 @@ export function buildScene(scene: UiContext): void {
     },
   });
   partial.push(() => scene.controls.dispose());
+  const courseClock = createCourseClock(scene.controls.overlay.querySelector(".ada-status")!);
+  scene.courseClock = courseClock;
+  partial.push(() => courseClock.dispose());
   const bossHud = createBossHud(scene.controls.overlay);
   scene.bossHud = bossHud;
   partial.push(() => bossHud.dispose());

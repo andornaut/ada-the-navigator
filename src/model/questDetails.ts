@@ -10,6 +10,7 @@ import { activityDeliveryItem } from "./activities.ts";
 import { questItemPlace } from "./indicators.ts";
 import { namesLandmark } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
+import { courseBestLine } from "./ringCourseClock.ts";
 import { sentence } from "./sentence.ts";
 import { fill } from "./shop.ts";
 import { fillDialogueSlot } from "./taskDialogue.ts";
@@ -80,6 +81,7 @@ export interface QuestDetailSnapshot {
       "stage" | "introduced" | "resolved" | "questComplete" | "questItem" | "deposited"
     >
   > & {
+    readonly courseBest?: number;
     readonly holodisk?: boolean;
     readonly known: readonly string[];
     readonly stations: readonly string[];
@@ -431,7 +433,9 @@ export function questDetails(
       };
     } else if (task.id === "threadNeedle") {
       const progress = count(task.lit ?? 0, NEEDLE.activityGates);
+      const best = courseBestLine(snapshot.progress);
       jobDetails = {
+        ...(best === undefined ? {} : { description: best }),
         objectives: [
           {
             checked: task.lit === NEEDLE.activityGates,
