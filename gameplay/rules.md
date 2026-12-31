@@ -1340,6 +1340,7 @@ copy uses:
 | Needle    | Avi (the elder)               | Elder Loom        |
 | Needle    | Avi (a young pilot)           | Reed              |
 | Andromeda | Settler (the story's settler) | Wick              |
+| Andromeda | Settler (at the Last Lamp)    | Glim              |
 | Cartwheel | Station (the hub's voice)     | Quartz            |
 | Cartwheel | Miner                         | Mica              |
 | Cartwheel | Regular visitor               | Opal, then Jasper |

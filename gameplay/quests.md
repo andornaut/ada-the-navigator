@@ -165,7 +165,8 @@ visible and preserve existing quest and job identities.
 Once Phantom's chapter is complete, the [rogue drones](rules.md#galaxy-six-phantom-the-finale) have rebuilt
 their captains, and Ada can fight each one again, as often as she likes.
 
-- Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. It
+- Every board in the captain's galaxy offers its rematch, as an extra offer after the ordinary ones. When
+  the board's rows are full, the rematch takes the last ordinary offer's row, so it always shows. It has the Bounty's icon. It
   follows every rule of a station job: one held job per galaxy, Drop, tracking and Continue.
 - The rebuilt captain comes with the ship, hull, weapons, [escorts](ships.md#boss-escorts) and meter badge
   of the story fight, on the difficulty in force. It is never stronger. Friends who
@@ -451,8 +452,8 @@ linked details and checklist visible in their existing views.
 | `bountyTitle`         | Destroy the {target}                                 |
 | `jobTypeRematch`      | Rematch                                              |
 | `rematchTitle`        | Beat {captain} again                                 |
-| `rematchAbout`        | {ship} has been rebuilt.                             |
-| `questRematchDetail`  | {ship} is back with its escorts. Follow the marker.  |
+| `rematchAbout`        | {captain} has a new ship.                            |
+| `questRematchDetail`  | {captain} is back with escorts. Follow the marker.   |
 | `bountyAbout`         | A capital ship with escorts.                         |
 | `questBountyDetail`   | It's a capital ship with escorts. Follow the marker. |
 
@@ -1509,6 +1510,7 @@ Each Thread the needle run is timed, and Ada's best time is kept.
 
 - The clock starts as Ada clears the first ring and stops as she clears the last. It shows on
   screen for the whole run, at zero until it starts, with the best time beside it once there is one.
+- While a boss's hull bar shows, the clock is hidden and keeps counting.
 - Only a cleared ring counts, so going back to a ring she took too fast costs time.
 - It counts time in play. It stands still on any page or pause, and Continue resumes it.
 - Times show in seconds with one decimal. A run that beats the best time says so in place of the ordinary
@@ -1534,6 +1536,85 @@ naming it. A change to what leads there changes its clue too.
 | Andromeda | Beacons light the way between settlements. Follow them to one that's gone dark.   | The [guide beacons](rules.md#galaxy-four-andromeda-the-dark-beacon)                 |
 | Cartwheel | Miners leave drilled rocks behind them. Follow the rubble to where it's thickest. | The [spent rocks](rules.md#features-at-story-places)                                |
 | Phantom   | Someone's trapped behind violet smoke. Follow the smoke to where it's thickest.   | The [smoke bank](rules.md#features-at-story-places) and its trail                   |
+
+## Friends' stories
+
+Each galaxy has one short side quest for someone Ada has met. It is optional, plays once per save, and ends
+with a change she can see on every later visit. The talks are in the
+[player copy](player-copy.md#friends-stories).
+
+| Galaxy    | Story                | Friend | Talk at              | Steps                                                                                        | Reward |
+| --------- | -------------------- | ------ | -------------------- | -------------------------------------------------------------------------------------------- | -----: |
+| Sunflower | Clover's sunflower   | Clover | The growers' outpost | Tow the seed pod to the growers                                                              |    100 |
+| Whirlpool | The calf's song      | Marlo  | The whale family     | Lead the calf to the Echo Stone; Talk there                                                  |    140 |
+| Needle    | Reed's last ring     | Reed   | Elder Loom           | Lead Reed through the Bobbin's first two rings; Talk to Reed; stay while Reed flies the last |    180 |
+| Andromeda | The late letter      | Pip    | Pip                  | Light the lamps to the Last Lamp; Talk to Glim there                                         |    220 |
+| Cartwheel | The pilot in trouble | Mica   | The mining hub       | Fly out with Mica; Talk to the pilot; tow the pilot's ship to the hub                        |    260 |
+| Phantom   | The Admiral's ball   | Dollop | Dollop's settlement  | Search the marked area for the ball; bring it to Archie at the settlement                    |    300 |
+
+The rewards are 100 Stardust times the [job pay multiplier](#rewards), paid once on the story's last page.
+
+- **When:** a story is due once its galaxy's chapter is complete, whether or not Ada has gone home since. In
+  Phantom it also waits until Archie has flown away. A save that finished a chapter earlier gets its story on
+  the next flight there.
+- **The call:** the friend calls Ada in flight, once per save, at the first quiet moment after the story is due.
+  The friend's place then carries a heart on its map chip and edge marker until the story starts.
+- **The offer:** Talk at the friend's place opens the story, before any repeatable activity there. Its last
+  choice accepts it, or says Not now. After Not now, the place makes its ordinary offer.
+- **Its own slot:** a story takes no job or activity slot, so Ada can hold a job too. Accepting it tracks it. It
+  has no Drop. It shows in the Quests list under "Friends", with the heart icon, in the story tint.
+- **While a tow, a calf or a carried item of another task is with Ada,** the matching step waits: Use refuses with
+  "Finish or drop your current job first."
+- **Kept:** the story and each finished step last across flights, reloads and an emergency jump. The
+  pod, the calf, Reed, Mica and the pilot's ship go back to where that step began when a flight ends, as a
+  job's tow does. Restart and a galaxy reset clear the story.
+- **Danger:** the ordinary rules hold. Talk and Deliver wait until the drones are gone; Tow and Light do not.
+- **Enemies:** where the table below gives a pack, it is one `swarm` pack of the galaxy's ordinary size. A story
+  never brings a frigate, a capital or a captain, and no friend can be hurt.
+- **Places:** each is drawn once, when Ada accepts, at the distance below, clear of everything that
+  [story places](rules.md#first-story-place) keep clear of. It is marked on the map as the story's destination.
+
+| Galaxy    | Place                       | Distance from the friend's place, world units | Pack                      |
+| --------- | --------------------------- | --------------------------------------------- | ------------------------- |
+| Sunflower | The seed pod                | 3000 to 5000                                  | At the pod                |
+| Whirlpool | The Echo Stone              | 3000 to 5000                                  | Halfway                   |
+| Needle    | The Bobbin, where it stands | Any                                           | None                      |
+| Andromeda | The Last Lamp               | 3000 to 5000                                  | At the lane's middle lamp |
+| Cartwheel | The pilot's ship            | 3000 to 5000                                  | At the ship               |
+| Phantom   | The search area             | Centred where the flagship surrendered        | None                      |
+
+Each story uses rules that exist:
+
+- **Clover's sunflower:** the pod follows [Tow handling](#tow-handling), but only the growers' outpost takes it.
+- **The calf's song:** the calf follows Ada as in [Guide a calf](#repeatable-activities). It stops at the stone. After
+  the talk it swims home by itself, out of view.
+- **Reed's last ring:** the Bobbin's three rings go dark for this story, and only for it. Reed's glider waits at the
+  green flag, then follows Ada as the calf does. A ring Ada clears by the
+  [gate rule](rules.md#galaxy-three-needle-threading-the-needle) counts for both. Before the third ring Reed stops,
+  and Talk opens. Reed then flies at the ring alone, bumps its rim, comes round and clears it. This takes no more
+  than the time below and needs nothing from Ada but to stay in view; Reed waits for her if she leaves.
+- **The late letter:** the lane follows [Lamp lanes](rules.md#lamp-lanes), from Pip's place to the Last Lamp, with
+  no ship to lead. The letter takes the carried story item slot. After the talk, Glim's small ship flies back along the
+  lit lamps and out of view, and Glim's story call opens.
+- **The pilot in trouble:** Mica flies beside Ada as in the [Captain Claim fight](ships.md#cartwheel-allies). The
+  pilot's ship follows Tow handling, but only the mining hub takes it.
+- **The Admiral's ball:** the search follows the [Search job](#job-types), with its radius and glint range.
+
+| Value                                          | Setting    |
+| ---------------------------------------------- | ---------- |
+| Time for Reed's last ring, from the talk's end | 15 seconds |
+
+What changes for good, from the story's last page on. All of it is solid decoration that never blocks Ada or a
+shot, behind her ship:
+
+| Galaxy    | Change                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------- |
+| Sunflower | A giant sunflower stands beside the growers' outpost, taller than the outpost                       |
+| Whirlpool | The Echo Stone is lit, and the smallest calf plays in front of the family                           |
+| Needle    | Rose ribbons hang from the Bobbin's rings, and Reed's glider flies through them when Ada comes near |
+| Andromeda | The Last Lamp and its lane stay lit, and Glim's ship is moored at the settlers' station             |
+| Cartwheel | The pilot's ship waits its turn beside the hub, behind the miner's                                  |
+| Phantom   | A red ball bounces between two small Blurbs beside Dollop's settlement                              |
 
 ## Achievements
 
