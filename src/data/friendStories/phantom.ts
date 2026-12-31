@@ -28,6 +28,7 @@ const admiralsBall = (place: string): PhantomStory => ({
     speaker: "dollop",
     text: "Blub! Navigator? It's Dollop. The Admiral's sad, and he won't say why.",
   },
+  description: "Archie lost his favorite ball in the battle. He won't say so.",
   galaxy: 6,
   leaving: { speaker: "astra", text: "That's the best order he's ever given." },
   offer: {
