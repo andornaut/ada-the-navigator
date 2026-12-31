@@ -212,7 +212,7 @@ describe("keep moving in flight", () => {
     expect(slowest).toBeGreaterThan(160 * ENEMY_KEEP_MOVING.minimumShare * 0.5);
   });
 
-  it("stands Phantom's drones down to a home patrol without fire once the flagship is salvaged", () => {
+  it("holds the fire of a Phantom drone away from the battle until the flagship's talks end", () => {
     const model = flightModel(6, { x: 9000, y: 0 });
     // The region's own rocks and ships are cleared, so nothing pushes the drone into Ada.
     stepModel(model);
@@ -226,11 +226,11 @@ describe("keep moving in flight", () => {
       blockades: {},
       chatter: [],
       disabledCued: false,
-      enemyIds: [PHANTOM_FLAGSHIP_ID, "drone"],
+      enemyIds: [PHANTOM_FLAGSHIP_ID],
       phase: "salvaged",
       resolvedIds: [],
       wave: 3,
-      waypoint: { x: 8000, y: 0 },
+      waypoint: { x: -8000, y: 0 },
     };
     const drone = addEnemy(
       model,

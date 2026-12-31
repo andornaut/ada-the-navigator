@@ -641,6 +641,11 @@ export class ConversationDirector {
     this.request((trigger) => trigger.kind === "difficultyHint");
   }
 
+  /** Astra warns Ada that Archie's drones have gone rogue, once a save. */
+  warnOfRogueDrones(): void {
+    this.request((trigger) => trigger.kind === "rogueDrones");
+  }
+
   /** Astra relays the galaxy's projects message, once a save (data/projects.ts). */
   introduceProjects(galaxy: GalaxyNumber): void {
     this.request((trigger) => trigger.kind === "projects" && trigger.galaxy === galaxy);

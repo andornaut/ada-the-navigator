@@ -284,6 +284,10 @@ export function postExplorationLead(galaxy: GalaxyNumber, book: JobBook, lead: J
   ];
 }
 
+/** The item a job names. A bounty's comes from the pool, so a saved job shows the current name. */
+export const jobItem = (galaxy: GalaxyNumber, job: Pick<JobOffer, "item" | "type">): string =>
+  job.type === "bounty" ? (JOB_POOL[galaxy]?.bounty ?? job.item) : job.item;
+
 /** The chance that a slot takes a bounty, so that boardShare of full boards hold one. */
 const BOUNTY_SLOT_CHANCE = 1 - (1 - JOB_TUNING.bounty.boardShare) ** (1 / JOB_TUNING.boardSize);
 

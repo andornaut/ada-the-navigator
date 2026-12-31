@@ -39,7 +39,8 @@ export interface PhantomFlight extends AllyWing {
   /** Absent on old flights, which keep their existing combat and progress. */
   blockadePhases?: Partial<Record<PhantomSettlement, PhantomBlockadePhase>>;
   pendingEncounter?: PendingPhantomEncounter;
-  phase: "blockades" | "approach" | "waves" | "flagship" | "salvaged";
+  /** The flagship surrenders into `salvaged`, and Archie flies it away in `departed`. */
+  phase: "blockades" | "approach" | "waves" | "flagship" | "salvaged" | "departed";
   wave: number;
   enemyIds: string[];
   resolvedIds: string[];
@@ -207,7 +208,7 @@ export function validPhantomFlight(value: unknown): value is PhantomFlight {
     value.every(id) &&
     new Set(value).size === value.length;
   return (
-    ["blockades", "approach", "waves", "flagship", "salvaged"].includes(state.phase) &&
+    ["blockades", "approach", "waves", "flagship", "salvaged", "departed"].includes(state.phase) &&
     Number.isInteger(state.wave) &&
     state.wave >= 0 &&
     state.wave <= T.waves &&

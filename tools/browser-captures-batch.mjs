@@ -851,6 +851,7 @@ export function batchCaptures(ctx) {
     await inTurn([false, true], async (mended) => {
       const phantom = flightModel(6);
       phantom.state.progress[6].questComplete = mended;
+      phantom.state.seenConversations.push("warning:rogueDrones");
       const phantomFlight = phantom.state.flight;
       const homes = ensureDestination(CONTENT, "phantomSettlement1", phantomFlight);
       beside(phantomFlight, homes, { x: -110, y: -20 });

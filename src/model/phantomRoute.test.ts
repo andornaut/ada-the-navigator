@@ -350,7 +350,12 @@ describe("Phantom full route", () => {
     model.choose("continue");
     expect(model.state.progress[6].phantom!.aftermathComplete).toBe(true);
     expect(model.bossHud()).toBeNull();
+    // Archie flies off, and a save on his way out resumes without him.
+    model.step(0.05, idle);
+    const leaving = represented(model, PHANTOM_FLAGSHIP)!;
+    expect(Math.hypot(leaving.enemy!.velocity.x, leaving.enemy!.velocity.y)).toBeGreaterThan(0);
     model = reload(model);
+    expect(represented(model, PHANTOM_FLAGSHIP) ?? null).toBeNull();
     expect(model.state.economy.stardust).toBe(before + 100);
     expect(model.state.dialogue).toBeNull();
     const site = worldStationsNear(
@@ -398,7 +403,8 @@ describe("Phantom full route", () => {
     expect(model.state.economy.stardust).toBe(before + 100);
     model.startGalaxy(6);
     model.step(0.000001, idle);
-    expect(model.state.flight).toMatchObject({ galaxy: 6, phantom: { phase: "salvaged" } });
+    expect(model.state.flight).toMatchObject({ galaxy: 6, phantom: { phase: "departed" } });
+    expect(represented(model, PHANTOM_FLAGSHIP)).toBeUndefined();
     expect(model.state.progress[6].holodisk).toBe(true);
     expect(model.state.economy.stardust).toBe(before + 100);
 

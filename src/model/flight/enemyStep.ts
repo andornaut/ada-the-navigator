@@ -40,7 +40,6 @@ import {
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { lampLights } from "../andromeda/lamps/index.ts";
 import { timeBossGap } from "../bossPursuit.ts";
-import { enemyFireEnds, phantomStoodDown, standsDown } from "../bounty.ts";
 import { shareCombat } from "../combatBegun.ts";
 import { partsReach, worldParts } from "../convex.ts";
 import { worldFlowAt } from "../currents.ts";
@@ -55,6 +54,7 @@ import { guardApproach } from "../guardApproach.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { needleChannelContains } from "../needle/contact/index.ts";
 import { activePhantomSong, allyWing, phantomSongSpeed } from "../phantom/allies/index.ts";
+import { enemyFireEnds, heldByTruce, leavesPhantom, phantomTruce } from "../phantomDeparture.ts";
 import { pelletVariation } from "../playerProjectiles.ts";
 import { questGuardAnchor, questGuardHomePorts } from "../questGuardPlacement.ts";
 import { retaliatorAsteroidQuery } from "../retaliatorAsteroids.ts";
@@ -373,8 +373,7 @@ export function enemies(
   events: FlightEvent[],
   shotDelays: Map<string, number>,
 ): ReadonlySet<SpaceObject> | undefined {
-  // Once the flagship is salvaged Phantom's drones stand down: they patrol home and never fire.
-  // The held bounty's formation still fights.
+  // From the flagship's surrender until its talks end, only a held bounty's formation fights.
   if (enemyFireEnds(flight)) {
     flight.shots = flight.shots.filter((shot) => !shot.enemy);
     if (flight.pendingPellets) {
@@ -383,10 +382,10 @@ export function enemies(
     flight.mines = [];
     delete flight.enemyBeams;
   }
-  const stoodDown = phantomStoodDown(flight);
-  if (stoodDown) {
+  const truce = phantomTruce(flight);
+  if (truce) {
     for (const object of flight.objects) {
-      if (object.enemy && standsDown(flight, object)) {
+      if (object.enemy && heldByTruce(flight, object)) {
         object.enemy.engaged = false;
       }
     }
@@ -401,6 +400,7 @@ export function enemies(
       object.kind === "enemy" &&
       object.hp > 0 &&
       !object.enemy?.salvaged &&
+      !leavesPhantom(flight, object) &&
       !isExplorationWreck(flight, object),
   );
   let withheld: Set<SpaceObject> | undefined;
@@ -526,7 +526,7 @@ export function enemies(
       song === 1
         ? base
         : { ...base, physics: { ...base.physics, maxSpeed: base.physics.maxSpeed * song } };
-    const combatAllowed = !(stoodDown && standsDown(flight, object)) && !withheld?.has(object);
+    const combatAllowed = !(truce && heldByTruce(flight, object)) && !withheld?.has(object);
     const targetable = combatAllowed && !adaProtected(flight);
     const visible = visibility.get(object.id)!;
     const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;

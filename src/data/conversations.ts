@@ -71,6 +71,8 @@ export type ConversationTrigger =
   | { readonly kind: "chartHint" }
   /** After repeated losses to a boss (gameplay/ships.md "Difficulty setting"). */
   | { readonly kind: "difficultyHint" }
+  /** The first flight after Archie leaves (gameplay/rules.md "Galaxy six, Phantom"). */
+  | { readonly kind: "rogueDrones" }
   /** Ada back in range of a station mapped before, once per station each flight. */
   | { readonly kind: "stationReturn" }
   | { readonly kind: "frigate" }
@@ -404,6 +406,20 @@ export const CONVERSATIONS: readonly Conversation[] = [
     priority: "lore",
     repeat: "never",
     trigger: { kind: "difficultyHint" },
+  },
+  {
+    id: "warning:rogueDrones",
+    lines: [
+      line(
+        "astra",
+        "Be careful, Ada. The drones still aren't answering the Admiral. They've gone rogue.",
+      ),
+      line("ada", "All of them?"),
+      line("astra", "All of them, and the captains, too. They'll attack anyone they see."),
+    ],
+    priority: "warning",
+    repeat: "never",
+    trigger: { kind: "rogueDrones" },
   },
   ...pool(
     "reaction:station",

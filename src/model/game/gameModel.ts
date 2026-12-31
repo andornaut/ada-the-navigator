@@ -252,6 +252,7 @@ import {
   heldJob,
   isPostedLead,
   jobHostiles,
+  jobItem,
   nearestWorldSafePlace,
   postExplorationLead,
   pullTow,
@@ -301,6 +302,7 @@ import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/inde
 import {
   phantomCallDue,
   type PhantomContext,
+  type PhantomProgress,
   phantomQuestStarted,
   phantomSalvageFollows,
   phantomWaypoint,
@@ -308,6 +310,12 @@ import {
   settlePhantomSurrender,
 } from "../phantom/index.ts";
 import { claimAllyRoster } from "../phantomAllyRoster.ts";
+import {
+  archieGone,
+  archieLeftOn,
+  clearDepartedFlagship,
+  leavePhantom,
+} from "../phantomDeparture.ts";
 import { SEARCH_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
 import { canonicalPoiName } from "../poiNames.ts";
@@ -2651,6 +2659,9 @@ export class GameModel {
       this.talk.suggestDifficulty();
     }
     const flight = this.state.flight;
+    if (archieGone(this.state.progress[6]) && !(flight && archieLeftOn(flight))) {
+      this.talk.warnOfRogueDrones();
+    }
     // A guard is cued once, so a flight saved with its guard only sensed identifies it here.
     for (const id of flight?.guardCues ?? []) {
       identifyRouteGuards(this.markerStore(flight!), flight!, id);
@@ -5575,6 +5586,38 @@ export class GameModel {
     this.achievementCelebrations.sync();
   }
 
+  /** However the map and docks talk ends, Archie then flies the flagship away for good. */
+  private endPhantomTalk(progress: PhantomProgress): void {
+    progress.aftermathComplete = true;
+    delete progress.surrenderAftermathDue;
+    if (this.state.flight) {
+      leavePhantom(this.state.flight);
+    }
+    this.state.dialogue = null;
+    this.achievementCelebrations.sync();
+  }
+
+  /**
+   * A resumed flight in Phantom keeps the flagship only while its talks are still to end, which a
+   * save from the holodisk moment on may record only in its open dialogue.
+   */
+  private resumePhantomTalks(flight: FlightState): void {
+    const { dialogue } = this.state;
+    const { phantom } = this.current;
+    if (!archieGone(this.current)) {
+      return;
+    }
+    if (
+      phantom?.flagshipKnown &&
+      !phantom.aftermathComplete &&
+      (dialogue?.context === HOLODISK_MOMENT || dialogue?.context === "phantom.aftermath")
+    ) {
+      phantom.surrenderAftermathDue = true;
+      return;
+    }
+    clearDepartedFlagship(this.content, flight);
+  }
+
   private phantomAfterDiskDue(): boolean {
     return this.state.selectedGalaxy === 6 && this.current.holodisk && this.current.questComplete;
   }
@@ -6855,6 +6898,11 @@ export class GameModel {
     ) {
       return;
     }
+    const { phantom, questComplete } = this.current;
+    if (dialogue.context === "phantom.aftermath" && questComplete && phantom) {
+      this.endPhantomTalk(phantom);
+      return;
+    }
     this.state.dialogue = null;
     // The card belongs to the place Ada is at, where it opened: the flight holds while it shows.
     // A card with no place, as at a story character or in open space, is dropped when closed.
@@ -7361,7 +7409,7 @@ export class GameModel {
       (key) => this.label(key),
       (id) => this.questPlaceLabelIn(galaxy, id),
       (id) => this.canonicalPoiName(galaxy, id),
-      job,
+      { ...job, item: jobItem(galaxy, job) },
     );
   }
   /**
@@ -8694,10 +8742,7 @@ export class GameModel {
       this.current.holodisk &&
       this.current.phantom
     ) {
-      this.current.phantom.aftermathComplete = true;
-      delete this.current.phantom.surrenderAftermathDue;
-      this.state.dialogue = null;
-      this.achievementCelebrations.sync();
+      this.endPhantomTalk(this.current.phantom);
       return;
     }
     if (isStoryCall(dialogue.context)) {
@@ -8897,6 +8942,7 @@ export class GameModel {
         }
         if (chapter.flight.galaxy === 6) {
           this.resolvePhantomSurrender(chapter);
+          this.resumePhantomTalks(chapter.flight);
         }
       }
       // Restoring legacy outcomes does not celebrate them again. A survey still

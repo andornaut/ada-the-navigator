@@ -33,6 +33,7 @@ import {
 } from "../hostileStations/placement/index.ts";
 import { allyWeapon, allyWing, stepPhantomAllies } from "../phantom/allies/index.ts";
 import { phantomFutureFlagshipGeometry } from "../phantom/reservations/index.ts";
+import { enemyFireEnds } from "../phantomDeparture.ts";
 import { storeRequiredPlan } from "../requiredEncounterPlans.ts";
 import { updateRockPassage } from "../rockPassage.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
@@ -86,7 +87,6 @@ export { type FlightAudio, type MissileExplosion, takeFlightAudio } from "./flig
 
 import { FIRST_STORY_PLACES } from "../../data/firstStoryPlace.ts";
 import { magnitude } from "../../lib/index.ts";
-import { enemyFireEnds } from "../bounty.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
 import { rechargeShield } from "../shieldRecharge.ts";
 import { turnToward } from "../shipPhysics.ts";

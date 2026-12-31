@@ -36,6 +36,7 @@ export function nextPhantomBatchReserved(flight: FlightState): boolean {
     !state ||
     state.phase === "flagship" ||
     state.phase === "salvaged" ||
+    state.phase === "departed" ||
     readPendingPhantomEncounter(flight) !== null
   );
 }
@@ -60,6 +61,7 @@ export function phantomFutureFlagshipGeometry(
     !state ||
     state.phase === "flagship" ||
     state.phase === "salvaged" ||
+    state.phase === "departed" ||
     readPendingPhantomEncounter(flight)?.kind === "flagship"
   ) {
     return [];

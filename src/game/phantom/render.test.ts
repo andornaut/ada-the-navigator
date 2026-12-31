@@ -121,7 +121,7 @@ describe("Phantom authored rendering", () => {
       expect(mended.frames[0].pivot).toEqual(cracked.frames[0].pivot);
     }
   });
-  it("requests Archie's own heavy art and lights the salvaged hulk without changing its gameplay state", () => {
+  it("requests Archie's own heavy art and lights the surrendered flagship without changing its gameplay state", () => {
     const definition = enemyDefinition(6, "capital", PHANTOM_FLAGSHIP);
     const enemy = createEnemy(
       definition,

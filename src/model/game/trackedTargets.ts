@@ -14,6 +14,7 @@ import {
 } from "../cartwheel/approach/index.ts";
 import { chartsQuestId } from "../chartSales.ts";
 import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
+import { jobItem } from "../jobs.ts";
 import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
 import { needleCourses } from "../needle/index.ts";
@@ -179,7 +180,7 @@ function taskTrackTarget(
     (task.type === "bounty" || (task.type === "rescue" && !f.tow)) &&
     job
   ) {
-    return trackedWaypoint(job.id, job, "job", task.item, task.type);
+    return trackedWaypoint(job.id, job, "job", jobItem(f.galaxy, task), task.type);
   }
   return job ? trackedPlace(model, f, known, () => revealed, job.id) : undefined;
 }

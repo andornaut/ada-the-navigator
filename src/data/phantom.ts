@@ -142,6 +142,11 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       line("archie", "It just keeps going... No one could control all that."),
       line("ada", "You don't have to. Why not start by helping the people here?"),
       line("archie", "The Blurbs' docks. My blockades cracked them. I'll start there."),
+      line("ada", "What about your drones? Can you call them off?"),
+      line("archie", "I tried. They won't answer me. My captains are giving their own orders now."),
+      line("astra", "Then they've gone rogue. In every galaxy."),
+      line("ada", "We'll look out for everyone. You go and fix those docks."),
+      line("archie", "Aye, Navigator."),
     ],
     topicExit: { label: "Show the Admiral the map", target: "show-map" },
     topics: [

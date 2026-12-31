@@ -157,7 +157,7 @@ export function drawPhantomSettlement(scene: ObjectsContext, object: SpaceObject
   );
   return true;
 }
-/** The flagship keeps its own hull and hardpoint artwork, including the lit post-story hulk. */
+/** The flagship keeps its own hull and hardpoint artwork, lit while Archie waits or leaves. */
 export function drawPhantomFlagship(scene: ObjectsContext, object: SpaceObject): boolean {
   if (object.id !== PHANTOM_FLAGSHIP || !object.enemy) {
     return false;
@@ -167,9 +167,10 @@ export function drawPhantomFlagship(scene: ObjectsContext, object: SpaceObject):
   if (!art?.parts) {
     return false;
   }
-  const view = object.enemy.salvaged
-    ? { ...object.enemy, disabled: false, salvaged: false }
-    : object.enemy;
+  const { salvaged, velocity } = object.enemy;
+  const leaving = Math.hypot(velocity.x, velocity.y) > 0;
+  const view =
+    salvaged || leaving ? { ...object.enemy, disabled: false, salvaged: false } : object.enemy;
   drawEnemySprite(scene, art, scene.project(object), object.id, view);
   return true;
 }
