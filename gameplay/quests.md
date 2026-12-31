@@ -686,10 +686,7 @@ badge. It clears when Ada disengages and restores the current hull on
 re-entry. The approach and resolution use
 [Cadence's exchange](player-copy.md#captain-cadence-and-crossbow).
 
-Destroy Crossbow's hull to record one transmission
-in the flight log. Before the third holodisk memory finishes, the entry
-attributes the orders to fleet command. After the memory, the same entry names
-Admiral Archie. Continue and return preserve damage and encounter progress.
+Destroy Crossbow's hull and Astra reads out one intercepted transmission. Before the third holodisk memory finishes, she attributes the orders to fleet command. After the memory, she names Admiral Archie. Continue and return preserve damage and encounter progress.
 Resolution and the [ordinary heavy reward](economy.md#earning-stardust) occur once.
 
 ## Landmarks
