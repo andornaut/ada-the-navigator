@@ -175,6 +175,9 @@ const { laneLamps, nextLamp } = await import(
 const { besideFriendCraft, friendStoryOver, towToGrowers } = await import(
   new URL("../src/testing/friendStories.fixture.ts", import.meta.url)
 );
+const { besideEchoStone, calfReachesStone, stepCalfStory } = await import(
+  new URL("../src/testing/calfStory.fixture.ts", import.meta.url)
+);
 const { besideLostShip, besideNextLamp, searching } = await import(
   new URL("../src/testing/andromedaStory.fixture.ts", import.meta.url)
 );
@@ -8204,6 +8207,147 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The calf's song (gameplay/quests.md "Friends' stories"): the offer, its Quest Details, the calf
+  // following Ada, its arrival at the dark Echo Stone, the talk, the swim home, Marlo's call, the lit
+  // stone and the smallest calf playing in front of the family. It fails on a Quest Details body that
+  // scrolls.
+  async function friendWhirlpool() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const progressOf = (model) => model.state.progress[3];
+    const offered = () => {
+      const model = flightModel(3);
+      Object.assign(progressOf(model), {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+        stage: 5,
+      });
+      const family = located(model, "family");
+      progressOf(model).known = [...new Set([...progressOf(model).known, "family"])];
+      beside(model.state.flight, family, { x: -40, y: -40 });
+      exploreAround(progressOf(model), [family, model.state.flight.player]);
+      withoutEnemies(model.state.flight);
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "friend:3:offer", "Talk opens Marlo's offer");
+      return { family, model };
+    };
+    const accepted = () => {
+      const scene = offered();
+      scene.model.converse("accept");
+      scene.model.closeInteraction();
+      return scene;
+    };
+    const following = () => {
+      const scene = accepted();
+      const { flight } = scene.model.state;
+      stepCalfStory(scene.model, flight.player);
+      assert.ok(flight.friend?.follower?.following, "The calf follows Ada");
+      const { player } = flight;
+      for (let step = 1; step <= 60; step++) {
+        stepCalfStory(scene.model, { x: player.x - 5 * step, y: player.y - 5 * step });
+      }
+      return scene;
+    };
+    const near = () => {
+      const scene = accepted();
+      besideEchoStone(scene.model, 260);
+      return scene;
+    };
+    const arrived = () => {
+      const scene = accepted();
+      calfReachesStone(scene.model);
+      assert.equal(progressOf(scene.model).friendStory.step, 1, "The calf reaches the stone");
+      scene.model.state.dialogue = null;
+      return scene;
+    };
+    const talking = () => {
+      const scene = arrived();
+      scene.model.interact();
+      assert.equal(scene.model.state.dialogue?.context, "friend:3:talk:1", "Use opens the talk");
+      return scene;
+    };
+    const leaving = () => {
+      const scene = talking();
+      const { flight } = scene.model.state;
+      scene.model.converse("continue");
+      scene.model.closeInteraction();
+      for (let step = 0; step < 16; step++) {
+        stepCalfStory(scene.model, flight.player);
+      }
+      assert.equal(progressOf(scene.model).friendStory.step, 2, "The calf swims home in view");
+      return scene;
+    };
+    const calling = () => {
+      const scene = leaving();
+      const { flight } = scene.model.state;
+      for (let step = 0; step < 600 && !scene.model.state.dialogue; step++) {
+        stepCalfStory(scene.model, flight.player);
+      }
+      assert.equal(scene.model.state.dialogue?.context, "friend:3:call:3", "Marlo calls");
+      return scene;
+    };
+    const lit = () => {
+      const scene = calling();
+      scene.model.converse("continue");
+      scene.model.closeInteraction();
+      assert.equal(progressOf(scene.model).friendStory.step, 4, "The call ends the story");
+      return scene;
+    };
+    const playing = () => {
+      const scene = lit();
+      beside(scene.model.state.flight, scene.family, { x: -40, y: -70 });
+      withoutEnemies(scene.model.state.flight);
+      return scene;
+    };
+    const scenes = {
+      arrived,
+      calling,
+      details: accepted,
+      following,
+      leaving,
+      lit,
+      near,
+      offered,
+      playing,
+      talking,
+    };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `friend-whirlpool-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene().model, file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      if (name === "details") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-quests"]').click();
+        const quests = page.locator('[data-dialog="quests"]');
+        await quests.waitFor({ state: "visible" });
+        await page.waitForTimeout(300);
+        await quests.locator('[data-quest-id="friend:3"]').click();
+      }
+      await page.waitForTimeout(600);
+      await ctx.pageShot(`${file}.png`);
+      if (name === "details") {
+        const scrolling = await page.evaluate(() =>
+          [...document.querySelectorAll("dialog[open] *, [data-dialog] *")]
+            .filter(
+              (node) =>
+                node.clientHeight > 0 &&
+                ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+                node.scrollHeight > node.clientHeight + 1,
+            )
+            .map(({ className }) => String(className)),
+        );
+        assert.deepEqual(scrolling, [], `${file} fits its body`);
+      }
+    });
+  }
+
   // Andromeda's nearest hostile station destroyed beside Ada (art/destruction.md "Profiles"): its
   // first bursts, its main burst, its sections apart and its Stardust after the release, at 720x360
   // and on the notched phone.
@@ -11827,6 +11971,7 @@ export function batchCaptures(ctx) {
     "boss-moves-reduced": bossMoves(true),
     "course-clock": courseClock,
     "friend-sunflower": friendSunflower,
+    "friend-whirlpool": friendWhirlpool,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,
     markers,

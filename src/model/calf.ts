@@ -78,6 +78,25 @@ export function calfRouteMidpoint(family: Vec, start: Vec): Vec {
 }
 
 /**
+ * Turns the calf's velocity towards the one `desired` gives for its top speed, over Ada's
+ * acceleration time.
+ */
+export function steerCalf(
+  ship: { readonly accelerationSeconds: number; readonly maxSpeed: number },
+  dt: number,
+  desired: (cap: number) => Vec,
+  calf: GuidedCalf,
+): void {
+  const cap = CALF.speedFraction * ship.maxSpeed;
+  const { x, y } = desired(cap);
+  const change = { x: x - calf.velocity.x, y: y - calf.velocity.y };
+  const most = (cap / ship.accelerationSeconds) * dt;
+  const size = Math.hypot(change.x, change.y);
+  const scale = size > most ? most / size : 1;
+  calf.velocity = { x: calf.velocity.x + change.x * scale, y: calf.velocity.y + change.y * scale };
+}
+
+/**
  * One step of the calf: a waiting calf follows once Ada is within `follow` and a following one
  * waits beyond `release`. Following, it closes on a point `stop` short of Ada at up to
  * `speedFraction` of her base top speed, gathering and shedding speed over her acceleration
@@ -97,18 +116,19 @@ export function stepCalf(
   } else if (calf.following && gap > CALF.release) {
     calf.following = false;
   }
-  const cap = CALF.speedFraction * ship.maxSpeed;
-  let desired = { x: 0, y: 0 };
-  if (calf.following && gap > CALF.stop) {
-    // Arrives at the stop point without overshooting: speed falls off over the last second.
-    const speed = Math.min(cap, gap - CALF.stop);
-    desired = { x: ((player.x - calf.x) / gap) * speed, y: ((player.y - calf.y) / gap) * speed };
-  }
-  const change = { x: desired.x - calf.velocity.x, y: desired.y - calf.velocity.y };
-  const most = (cap / ship.accelerationSeconds) * dt;
-  const size = Math.hypot(change.x, change.y);
-  const scale = size > most ? most / size : 1;
-  calf.velocity = { x: calf.velocity.x + change.x * scale, y: calf.velocity.y + change.y * scale };
+  steerCalf(
+    ship,
+    dt,
+    (cap) => {
+      if (!calf.following || gap <= CALF.stop) {
+        return { x: 0, y: 0 };
+      }
+      // Arrives at the stop point without overshooting: speed falls off over the last second.
+      const speed = Math.min(cap, gap - CALF.stop);
+      return { x: ((player.x - calf.x) / gap) * speed, y: ((player.y - calf.y) / gap) * speed };
+    },
+    calf,
+  );
   const drift = worldFlowAt(world, galaxy, calf);
   calf.x += (calf.velocity.x + drift.x) * dt;
   calf.y += (calf.velocity.y + drift.y) * dt;

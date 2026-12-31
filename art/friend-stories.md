@@ -38,6 +38,10 @@ in its face. `state` is `dark`, the groove a deep ink teal, or `lit`, the groove
 and the hollow amber. Neither blinks. The calf is the smallest whale,
 `whale-youngCalf-*`.
 
+The calf waits beside the stone, 78 display px left of its pivot and 26 below. After the
+story it swims an oval loop in front of the family, 120 by 24 display px round a centre 92
+below the adult, once every 12 seconds. Reduced Motion rests it at that centre.
+
 ## Gate ribbons
 
 Three rose bows with notched tails on a [ring gate](needle.md): one at each side
