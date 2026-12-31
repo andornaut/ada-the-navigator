@@ -5,6 +5,7 @@ import { GALAXY_ID, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { GO_HOME_LINES } from "../data/goHomeCopy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import { gameplayDoc, markdownSection, markdownTable } from "../testing/markdownTable.ts";
 import { ensureDestination } from "./flight/index.ts";
@@ -20,6 +21,7 @@ function homeLeft(galaxy: GalaxyNumber = 3): GameModel {
   initial.unlocked = [...reached];
   for (const id of reached) {
     Object.assign(initial.progress[id], {
+      ...friendStoryOver(id),
       holodisk: true,
       introduced: true,
       opened: true,
