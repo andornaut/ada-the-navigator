@@ -2082,7 +2082,8 @@ conversation box.
 ## Captain rematches
 
 These lines play in the small conversation box during a [rematch](quests.md#captain-rematches). The wave
-launch lines are those of the story fights. Every approach plays its line once per rematch.
+launch lines are those of the story fights. The approach line plays once each time Ada
+accepts a rematch.
 
 | Captain         | Approach                                                           | Resolved, Astra                                     |
 | --------------- | ------------------------------------------------------------------ | --------------------------------------------------- |
@@ -2092,8 +2093,8 @@ launch lines are those of the story fights. Every approach plays its line once p
 | Captain Redact  | "Our last meeting never happened. Strike it from the log."         | "I'm keeping this one in our log. Twice."           |
 | Captain Claim   | "I am reclaiming this space. I have the forms."                    | "The carrier's gone. So much for the forms."        |
 
-The keeper's brief in Accept and Drop is the same in every galaxy: "The drones built {ship} again. Are you
-up for another go?"
+The keeper's brief in Accept and Drop is the same in every galaxy: "{captain} is back with a new ship.
+Are you up for another go?"
 
 ## Ring course clock
 
@@ -2214,13 +2215,14 @@ copy when the galaxy and kind can be established. Where Ada has no known local
 completion, invite her to look at a board the station currently offers.
 Project invitations follow [Project reminders](#project-reminders).
 
-| Completed station job | Line                                                          | Alternate                                                  |
-| --------------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
-| Survey                | That survey helped us update the local chart.                 | We've been using your survey to show pilots where to look. |
-| Delivery              | We heard your delivery made it through.                       | The crew at the other end sends their thanks.              |
-| Rescue and tow        | Word got back that you brought a stranded crew to safety.     | The rescue crews were glad to hear you got there in time.  |
-| Search                | The owner came by to say thanks.                              | I hear you tracked down a missing item.                    |
-| Bounty                | No one's had to dodge that drone ship since you took the job. | Pilots are using the short way again, thanks to you.       |
+| Completed station job | Line                                                          | Alternate                                                   |
+| --------------------- | ------------------------------------------------------------- | ----------------------------------------------------------- |
+| Survey                | That survey helped us update the local chart.                 | We've been using your survey to show pilots where to look.  |
+| Delivery              | We heard your delivery made it through.                       | The crew at the other end sends their thanks.               |
+| Rescue and tow        | Word got back that you brought a stranded crew to safety.     | The rescue crews were glad to hear you got there in time.   |
+| Search                | The owner came by to say thanks.                              | I hear you tracked down a missing item.                     |
+| Bounty                | No one's had to dodge that drone ship since you took the job. | Pilots are using the short way again, thanks to you.        |
+| Rematch               | That captain won't be bothering anyone for a while.           | The whole station heard about your fight with that captain. |
 
 | Available board | Invitation                                      | Alternate                                                  |
 | --------------- | ----------------------------------------------- | ---------------------------------------------------------- |
