@@ -23,6 +23,7 @@ import {
 } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
+import { friendStoryOver } from "../testing/friendStories.fixture.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 
 /** Test support: admit the saved required encounter, then disable its actual noncombat-fixture guard. */
@@ -54,6 +55,7 @@ function pendingOffer(): GameModel {
   const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.startGalaxy(1);
   Object.assign(model.state.progress[1], {
+    ...friendStoryOver(1),
     holodisk: true,
     introduced: true,
     known: ["growers"],
