@@ -135,7 +135,7 @@ export function drawUseCallout(
     const scenery = scene.model.jobScenery;
     const place =
       scenery.landmarks.find((entry) => entry.id === id) ??
-      [scenery.craft, scene.model.friendCraft].find((craft) => craft?.id === id) ??
+      (scenery.craft?.id === id ? scenery.craft : scene.model.friendPoint(id)) ??
       (id === "activity:calf" ? scene.model.guidedCalf : undefined);
     if (place) {
       return place;

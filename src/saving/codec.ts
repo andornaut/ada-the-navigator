@@ -177,6 +177,14 @@ function validEarthAnswers(content: GameContent, galaxy: GalaxyNumber, value: un
   });
 }
 
+function guidedCalf(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    vector(value) &&
+    vector(value.velocity) &&
+    typeof value.following === "boolean"
+  );
+}
 function vector(value: unknown): value is Vec {
   return (
     hasFiniteFields(["x", "y"], value) &&
@@ -1965,15 +1973,12 @@ function checkFlight(content: GameContent, value: SavedRoot): boolean {
         !(
           isRecord(f.friend) &&
           (f.friend.pack === undefined || f.friend.pack === true) &&
-          (f.friend.tow === undefined || vector(f.friend.tow))
+          (f.friend.tow === undefined || vector(f.friend.tow)) &&
+          (f.friend.count === undefined ||
+            (Number.isSafeInteger(f.friend.count) && Number(f.friend.count) >= 0)) &&
+          (f.friend.follower === undefined || guidedCalf(f.friend.follower))
         )) ||
-      (f.calf !== undefined &&
-        !(
-          isRecord(f.calf) &&
-          vector(f.calf) &&
-          vector(f.calf.velocity) &&
-          typeof f.calf.following === "boolean"
-        )) ||
+      (f.calf !== undefined && !guidedCalf(f.calf)) ||
       !upgradeLevels(f.levels)
     ) {
       return false;

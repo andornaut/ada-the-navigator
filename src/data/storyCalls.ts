@@ -7,6 +7,7 @@ import {
   rivetCallLines,
   type Speaker,
 } from "./conversations.ts";
+import { type FriendCallContext, friendCallLines } from "./friendStories/index.ts";
 import { PHANTOM_COPY, type PhantomLine } from "./phantom.ts";
 
 // Quest conversations that come to Ada in flight, on the pages of Talk (gameplay/rules.md "Story
@@ -45,7 +46,11 @@ const CALL_LINES = {
   "call:rivet:multiLaser": rivetCallLines("multiLaser", false),
   "call:rivet:multiLaser:growers": rivetCallLines("multiLaser", true),
 } as const;
-export type StoryCall = keyof typeof CALL_LINES;
+type ChapterCall = keyof typeof CALL_LINES;
+export type StoryCall = ChapterCall | FriendCallContext;
+
+const isChapterCall = (context: string): context is ChapterCall =>
+  Object.hasOwn(CALL_LINES, context);
 
 /** The named action of a call's last page, in place of Done. */
 export const STORY_CALL_ACTIONS: Readonly<Partial<Record<StoryCall, string>>> = {
@@ -53,7 +58,7 @@ export const STORY_CALL_ACTIONS: Readonly<Partial<Record<StoryCall, string>>> = 
 };
 
 export function isStoryCall(context: string): context is StoryCall {
-  return Object.hasOwn(CALL_LINES, context);
+  return isChapterCall(context) || friendCallLines(context) !== undefined;
 }
 
 function callerName(speaker: string): string {
@@ -63,14 +68,13 @@ function callerName(speaker: string): string {
 
 /** The pages of a call, one line to each. */
 export function storyCallCopy(call: StoryCall): InteractionCopy {
-  const lines = CALL_LINES[call].map(
-    ({ inlineText, mood, speaker, text }: ConversationLine | PhantomLine) => ({
-      ...(inlineText && { inlineText }),
-      ...(mood && { mood }),
-      speaker: callerName(speaker),
-      text,
-    }),
-  );
+  const said = isChapterCall(call) ? CALL_LINES[call] : friendCallLines(call)!;
+  const lines = said.map(({ inlineText, mood, speaker, text }: ConversationLine | PhantomLine) => ({
+    ...(inlineText && { inlineText }),
+    ...(mood && { mood }),
+    speaker: callerName(speaker),
+    text,
+  }));
   // Whoever answers Ada first names the card.
   const party = lines.find(({ speaker }) => speaker !== "Ada")!.speaker;
   return { lines, party, topics: [] };

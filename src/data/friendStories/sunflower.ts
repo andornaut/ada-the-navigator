@@ -1,17 +1,11 @@
-import type { FriendStory } from "./types.ts";
+import type { FriendStory, SharedFriendStep } from "./types.ts";
 
 /** Clover's sunflower (gameplay/player-copy.md "Clover's sunflower"). */
-export const CLOVERS_SUNFLOWER: FriendStory = {
+export const CLOVERS_SUNFLOWER: FriendStory<SharedFriendStep> = {
   accept: "I'll bring it home.",
   call: {
     speaker: "grower",
     text: "Ada, it's Clover! Come by when you can. I need help with something big. Really big.",
-  },
-  decoration: {
-    art: "friend-sunflower",
-    // The outpost is 132 wide and the sunflower 111, so this leaves 27 between them.
-    offset: { x: 149, y: 30 },
-    place: "growers",
   },
   galaxy: 1,
   leaving: {
@@ -64,17 +58,17 @@ export const CLOVERS_SUNFLOWER: FriendStory = {
   place: "growers",
   steps: [
     {
+      at: { id: "growers" },
       attached: {
         speaker: "ada",
         text: "Penny, no chewing. That's somebody's grandma's flower.",
       },
       craft: "a seed pod",
-      deliverTo: "growers",
-      kind: "tow",
-      near: {
+      guarded: {
         speaker: "astra",
         text: "There's the seed pod. Those drones are awfully close to it.",
       },
+      kind: "tow",
       objective: "Tow the seed pod to the growers",
       talk: {
         lines: [

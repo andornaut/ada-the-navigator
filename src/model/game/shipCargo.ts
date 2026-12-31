@@ -1,7 +1,7 @@
 import { friendQuestId } from "../../data/friendStories/index.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
 import { activityDeliveryItem, heldActivity } from "../activities.ts";
-import { friendStep } from "../friendStories/index.ts";
+import { friendAboard } from "../friendStories/index.ts";
 import { heldJob } from "../jobs.ts";
 import { type QuestEntry, taskQuestId } from "../questDetails.ts";
 import type { Aboard, GameState, ShipItemFact } from "../types.ts";
@@ -25,9 +25,9 @@ export function aboard(state: CargoState): Aboard | null {
   if (held?.carrying) {
     return { kind: "carrying", name: carriedItemName(held.item) };
   }
-  const friend = towedFriendCraft(state);
-  if (friend !== undefined) {
-    return { kind: "towing", name: carriedItemName(friend) };
+  const friend = friendAboard(state.flight, state.progress[state.flight.galaxy]);
+  if (friend) {
+    return { kind: friend.kind, name: carriedItemName(friend.item) };
   }
   const activity = heldActivity(state.selectedGalaxy, state);
   const activityItem = activity?.carrying ? activityDeliveryItem(activity) : undefined;
@@ -39,10 +39,6 @@ export function aboard(state: CargoState): Aboard | null {
     return { kind: "carrying", name: STORY_ITEM_NAMES[story] };
   }
   return null;
-}
-/** The craft a friend's story has on the tow line. */
-function towedFriendCraft({ flight, progress }: CargoState): string | undefined {
-  return flight?.friend?.tow && friendStep(flight.galaxy, progress[flight.galaxy])?.craft;
 }
 
 /** Independent Ship rows do not inherit the HUD's single-item display priority. */
@@ -85,12 +81,17 @@ export function shipItemFacts(
       carrying.push(fact(id, carriedItemName(item), id));
     }
   }
-  const friend = towedFriendCraft(state);
+  const friend = friendAboard(flight, progress);
+  const friendFact =
+    friend && fact(friendQuestId(galaxy), carriedItemName(friend.item), friendQuestId(galaxy));
+  if (friend?.kind === "carrying") {
+    carrying.push(friendFact!);
+  }
   const towing =
     flight.tow && held?.type === "rescue"
       ? fact(taskQuestId(galaxy, held), carriedItemName(held.item), taskQuestId(galaxy, held))
-      : friend === undefined
-        ? null
-        : fact(friendQuestId(galaxy), carriedItemName(friend), friendQuestId(galaxy));
+      : friend?.kind === "towing"
+        ? friendFact!
+        : null;
   return { carrying, towing };
 }
