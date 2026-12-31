@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ACTIVITIES, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { CONTENT } from "../../data/content.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
+import { FRIEND_STORIES } from "../../data/friendStories/index.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { JOB_POOL, LANDMARK_TUNING } from "../../data/jobs.ts";
 import { labelKey } from "../../data/labels.ts";
@@ -188,6 +189,15 @@ describe("Opening clues", () => {
     ).toBeLessThanOrEqual(2);
   });
 });
+
+it.each(Object.values(FRIEND_STORIES).filter((story) => story !== undefined))(
+  "the friend's story $title fits two lines of the description column",
+  ({ description }) => {
+    expect(
+      lineCount(description, TYPE.body.size, "regular", () => DESCRIPTION_COLUMN),
+    ).toBeLessThanOrEqual(2);
+  },
+);
 
 describe("Project details", () => {
   it.each(GALAXY_NUMBERS.flatMap(galaxyProjects))(

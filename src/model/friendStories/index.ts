@@ -234,6 +234,7 @@ export function friendQuestEntry(
     galaxy,
     id: friendQuestId(galaxy),
     line: {
+      description: story.description,
       ...(location ? { destination: location.id } : {}),
       kind: "friend",
       objectives: story.steps.flatMap(({ objective }, index) =>

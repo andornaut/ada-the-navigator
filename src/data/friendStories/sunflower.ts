@@ -7,6 +7,7 @@ export const CLOVERS_SUNFLOWER: FriendStory<SharedFriendStep> = {
     speaker: "grower",
     text: "Ada, it's Clover! Come by when you can. I need help with something big. Really big.",
   },
+  description: "Clover's grandma grew giant sunflowers. This is her last seed.",
   galaxy: 1,
   leaving: {
     speaker: "ada",

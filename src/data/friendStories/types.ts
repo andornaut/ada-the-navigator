@@ -56,6 +56,8 @@ export interface FriendStory<Step extends FriendStepBase & { readonly kind: stri
   /** The offer's choice that accepts the story. */
   readonly accept: string;
   readonly call: ConversationLine;
+  /** Quest Details describes the whole story with it. */
+  readonly description: string;
   readonly galaxy: GalaxyNumber;
   /** What Ada or Astra says in flight after the last page, where no call ends the story. */
   readonly leaving?: ConversationLine;
