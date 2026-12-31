@@ -54,6 +54,7 @@ const sources = [
   "art/tools/feature-trails.ts",
   "art/tools/fleet-models.ts",
   "art/tools/fleet.ts",
+  "art/tools/friend-stories.ts",
   "art/tools/friendly-craft-models.ts",
   "art/tools/friendly-craft.ts",
   "art/tools/friendly-models.ts",
