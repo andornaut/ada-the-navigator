@@ -2064,9 +2064,9 @@ enemies and keep their own waiting behaviour.
   limit it turns along it. A ship that scenery pushes just inside a station or
   destination exclusion zone may still move on any axis that takes it no
   deeper, so it keeps the minimum speed.
-- **Stand-down:** when Phantom's drones stand down after the flagship is
-  surrendered, they stop firing and patrol home. A held
-  [Bounty](quests.md#job-types)'s ship and escorts still fight.
+- **After the surrender:** when the flagship surrenders, the drones still in the battle stop firing and fly
+  away. Later encounters in Phantom fight as usual
+  ([the drones go rogue](rules.md#galaxy-six-phantom-the-finale)).
 
 | Value                        | Setting                                                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------- |
