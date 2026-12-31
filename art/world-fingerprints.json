@@ -598,7 +598,7 @@
     "src/model/index.ts": "2ee58adecc4f8605b59eb52c337d2c4347451fa85a39c2d94f85fcd080470090",
     "src/model/indicators.test.ts": "5131b48d130a7cd60b2a709a717fa1a081aa0bae30c174c2a1b32df8e271da26",
     "src/model/indicators.ts": "b4da7eb9d98aa63a1a6c636911c05412aac10a9b8a362de5275dd29d30b14565",
-    "src/model/interactionFlow.test.ts": "0d0dba69ae852dcd817e36b1b6912bd54a21a01be55bddb15f95fe5d04535ae2",
+    "src/model/interactionFlow.test.ts": "1b1448caeffcc2dd8f9346577cceeb01b005835ee458afe323d18f748aaf9870",
     "src/model/itemGains.test.ts": "73e49c64316416115abdff85c82ab1a9e03ac4030ee9d434612f6f557a48779e",
     "src/model/itemGains.ts": "a3f0dbb5f3eb130ec78de66e1dee54f156cf2b1e92f1ab9a7dadb16a4335c79b",
     "src/model/jobs.test.ts": "3382620386fb7cf2a1d9f2b414996953125d8974fbc180a8086dbe3af2786d7d",
