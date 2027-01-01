@@ -102,7 +102,7 @@ export const BUTTON_SLICE = { bottom: 4, left: 2, right: 2, top: 4 } as const;
 // The card frame's nine-slice edge (ui-settings-card).
 export const CARD_SLICE = 2;
 
-// A 1 px drawn line: the route map's inset rules and the galaxy preview's frame.
+// A 1 px drawn line, such as the galaxy preview's frame.
 export const FRAME_LINE = 1;
 
 // The ink alpha of every translucent overlay panel: the conversation box and notices, the status
@@ -849,13 +849,6 @@ export const GALAXY_MAP_LAYOUT = {
   },
   // A 48 press area centred on each marker.
   press: 48,
-  // The available rect's inset rules: 1 px, the inner 3 inside the outer.
-  rules: {
-    inner: UNLISTED_COLOURS.galaxyRouteInnerRule,
-    inset: 3,
-    outer: COLOURS.cardRim,
-    width: FRAME_LINE,
-  },
   // The ship frame drawn 42, the game area's in-flight size, on (centre x, centre y - 33).
   ship: { lift: 33, size: 42 },
 } as const;

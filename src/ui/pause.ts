@@ -82,11 +82,6 @@ export function mapShowsEmpty(places: readonly unknown[]): boolean {
   return places.length === 0;
 }
 
-// Both pointer modes keep Pause visible during gameplay when no card covers it.
-export function pauseButtonShown(_coarse: boolean, pausable: boolean, cardOpen: boolean): boolean {
-  return pausable && !cardOpen;
-}
-
 // What Escape does once no card is left to close: pause where the card opens, Settings where its
 // own button shows (the start screen), otherwise nothing.
 export function escapeTarget(

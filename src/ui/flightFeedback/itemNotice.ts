@@ -268,9 +268,6 @@ export class NoticeQueue {
     return next[entry.phase];
   }
 
-  /** Retained for callers of the former fly animation; in-place notices never land. */
-  readonly landed: Notice[] = [];
-
   /** Advances play time by ms (none while paused) and returns what shows now. */
   advance(ms: number, running: boolean): NoticeFrame | null {
     let left = running ? Math.max(0, ms) : 0;
@@ -452,8 +449,6 @@ export function createItemNotices(
     /** Each paint scheme's shop swatch, the paint notice's icon. */
     readonly paintSwatch?: PaintSwatch;
     readonly reducedMotion: () => boolean;
-    /** Retained for existing callers; in-place notices do not invoke it. */
-    readonly onArrive: (target: NoticeTarget) => void;
   },
 ) {
   const root = document.createElement("div");
@@ -546,9 +541,6 @@ export function createItemNotices(
       const ms = last === undefined ? 0 : now - last;
       last = now;
       const frame = queue.advance(ms, running);
-      for (const notice of queue.landed.splice(0)) {
-        options.onArrive(notice.target);
-      }
       if (root.hidden !== (!running || frame === null)) {
         root.hidden = !root.hidden;
       }

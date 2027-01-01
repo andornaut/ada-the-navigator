@@ -106,7 +106,6 @@ describe("item notice timeline", () => {
       [parts.key, "hold", 150],
       [parts.key, "fade", 1350],
     ]);
-    expect(queue.landed).toEqual([]);
   });
 
   it("queues gains one at a time, the next 120 after one lands, each holding 600 while others wait", () => {
@@ -212,7 +211,6 @@ describe("top-centre item notice routing", () => {
     });
     const notices = createItemNotices({ prepend: vi.fn() } as unknown as HTMLElement, {
       labels: LABELS,
-      onArrive: vi.fn(),
       reducedMotion: () => false,
     });
     notices.push([{ added: 5, kind: "ammo", weapon: "rapidMissile" }]);

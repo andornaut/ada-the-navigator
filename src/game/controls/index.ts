@@ -680,18 +680,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const notices = createItemNotices(settings.root, {
     labels: options.noticeLabels,
     ...(options.paintSwatch ? { paintSwatch: options.paintSwatch } : {}),
-    onArrive: (target) => {
-      if (reducedMotion) {
-        return;
-      }
-      if (target.kind === "cargo") {
-        status.bumpCargo();
-      } else if (target.kind === "weapon") {
-        weapons.bump(target.weapon);
-      } else if (target.kind === "shield") {
-        status.bumpShield();
-      }
-    },
     reducedMotion: () => reducedMotion,
   });
   let weaponIds: readonly Weapon[] = [];

@@ -141,7 +141,6 @@ export const UNLISTED_COLOURS = {
   /** The frame rate readout's panel. */
   fpsPanel: "#000000b3",
   /** The inset rule on the galaxy route map. */
-  galaxyRouteInnerRule: "#4a4660",
   /** The background beyond the galaxy route sky image. */
   galaxyRouteSky: "#1f1a38",
   /** Outside the Local Map's playable diamond. */
