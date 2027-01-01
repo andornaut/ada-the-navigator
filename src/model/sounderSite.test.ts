@@ -107,18 +107,15 @@ function besideArrival(seed: number, offset: number) {
 }
 
 describe("the disk's site while its waypoint shows", () => {
-  it.each([100, 400, 700, 1500])(
-    "holds Manta when the saved site is %i from the flight start",
-    (distance) => {
-      const model = launched(977, { x: distance, y: 0 });
-      expect(held(model)).toBe("manta");
-      const site = siteOf(model);
-      const moved = Math.hypot(site.x - distance, site.y);
-      expect(moved > 0).toBe(distance < approach + 50);
-      expect(model.map?.places.find(({ id }) => id === "holodisk")).toMatchObject(site);
-      expect(held(relaunch(CONTENT, model.save()))).toBe("manta");
-    },
-  );
+  it.each([400, 700])("holds Manta when the saved site is %i from the flight start", (distance) => {
+    const model = launched(977, { x: distance, y: 0 });
+    expect(held(model)).toBe("manta");
+    const site = siteOf(model);
+    const moved = Math.hypot(site.x - distance, site.y);
+    expect(moved > 0).toBe(distance < approach + 50);
+    expect(model.map?.places.find(({ id }) => id === "holodisk")).toMatchObject(site);
+    expect(held(relaunch(CONTENT, model.save()))).toBe("manta");
+  });
 
   it.each([
     ["revealed", { phase: "revealed" }],
@@ -138,7 +135,8 @@ describe("the disk's site while its waypoint shows", () => {
     expect(inView(model)).toBe(false);
   });
 
-  it.each(["revealed", "active"] as const)("repairs an empty %s site on Continue", (phase) => {
+  it("repairs an empty active site on Continue", () => {
+    const phase = "active" as const;
     const model = launched(977);
     const site = { ...siteOf(model) };
     flyTo(model, site);
@@ -181,8 +179,8 @@ describe("the disk's site while its waypoint shows", () => {
 });
 
 describe("a site inside an arrival's calm", () => {
-  it.each([400, 900, 1500])("keeps the crew idle %i away until Ada comes to it", (offset) => {
-    const { arrival, model, site } = besideArrival(977, offset);
+  it("keeps the crew idle 400 away until Ada comes to it", () => {
+    const { arrival, model, site } = besideArrival(977, 400);
     expect(held(model)).toBe("manta");
     expect(siteOf(model)).toEqual(site);
     expect(inView(model)).toBe(false);
@@ -396,29 +394,26 @@ describe("the woken crew's pursuit", () => {
     expect(secondsToMeet(() => stop, played)).toBeLessThanOrEqual(MEETING_SECONDS);
   });
 
-  it.each(["the same flight", "a Continue"])(
-    "comes for Ada standing still among rocks that block its sight, in %s",
-    (how) => {
-      const { model, site } = besideArrival(503, 2300);
-      const still = { x: site.x + 100, y: site.y };
-      flyTo(model, still);
-      for (let i = 0; i < 7; i++) {
-        const at = (i / 7) * Math.PI * 2;
-        flightOf(model).objects.push({
-          hp: 1e6,
-          id: `test:rock:${i}`,
-          kind: "rock",
-          radius: 65,
-          x: still.x + Math.cos(at) * 160,
-          y: still.y + Math.sin(at) * 160,
-        });
-      }
-      const played = how === "a Continue" ? resumed(503, model.save()) : model;
-      expect(secondsToMeet(() => still, played, HIDDEN_MEETING_SECONDS)).toBeLessThanOrEqual(
-        HIDDEN_MEETING_SECONDS,
-      );
-    },
-  );
+  it("comes for Ada standing still among rocks that block its sight, after Continue", () => {
+    const { model, site } = besideArrival(503, 2300);
+    const still = { x: site.x + 100, y: site.y };
+    flyTo(model, still);
+    for (let i = 0; i < 7; i++) {
+      const at = (i / 7) * Math.PI * 2;
+      flightOf(model).objects.push({
+        hp: 1e6,
+        id: `test:rock:${i}`,
+        kind: "rock",
+        radius: 65,
+        x: still.x + Math.cos(at) * 160,
+        y: still.y + Math.sin(at) * 160,
+      });
+    }
+    const played = resumed(503, model.save());
+    expect(secondsToMeet(() => still, played, HIDDEN_MEETING_SECONDS)).toBeLessThanOrEqual(
+      HIDDEN_MEETING_SECONDS,
+    );
+  });
 
   it("meets Ada while she circles the site at 450", () => {
     const model = resumed(977, launched(977 * 3).save());

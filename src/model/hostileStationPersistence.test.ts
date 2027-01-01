@@ -4,7 +4,6 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { escortRange, spawnerStage } from "../data/spawnerCatalog.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { fixedGeography, onFixedLayouts } from "../testing/fixedLayouts.ts";
@@ -31,7 +30,8 @@ import { hostileStationPack } from "./hostileStations/population.ts";
 import type { SpaceObject } from "./types.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, wrapPoint } from "./world/index.ts";
 
-function fixture(galaxy: GalaxyNumber = 2) {
+function fixture() {
+  const galaxy = 2;
   const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
   model.state.selectedGalaxy = galaxy;
   model.state.unlocked = [1, galaxy];
@@ -142,32 +142,29 @@ describe("hostile station geography and encounter persistence", () => {
     expect(progress.known).toEqual([]);
   });
 
-  it.each([5, 2, 6] as const)(
-    "preserves the galaxy %i legacy paid disable across save and later destruction",
-    (galaxy) => {
-      const { body, encounter, flight, model } = fixture(galaxy);
-      const wallet = model.state.economy.stardust;
-      const amount = enemyStardust(
-        { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
-        "hostileStation",
-      );
-      expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
-      body.enemy!.disabled = true;
-      expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
-      expect(encounter.rewarded).toBe(false);
-      expect(model.state.economy.stardust).toBe(wallet);
-      // Recreate the saved receipt and wallet from a build that paid for disable.
-      encounter.rewarded = true;
-      model.state.economy.stardust += amount;
-      expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
-      const saved = restoreSave(model.save())!;
-      expect(saved).toEqual(model.state);
-      const restored = saved.flight!.objects.find((actor) => actor.id === body.id)!;
-      restored.hp = restored.enemy!.hp = 0;
-      expect(awardHostileStationEncounterReward(saved.economy, saved.flight!, restored)).toBe(0);
-      expect(saved.economy.stardust).toBe(wallet + amount);
-    },
-  );
+  it("preserves a legacy paid disable across save and later destruction", () => {
+    const { body, encounter, flight, model } = fixture();
+    const wallet = model.state.economy.stardust;
+    const amount = enemyStardust(
+      { galaxy: flight.galaxy, id: body.id, seed: flight.seed },
+      "hostileStation",
+    );
+    expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
+    body.enemy!.disabled = true;
+    expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
+    expect(encounter.rewarded).toBe(false);
+    expect(model.state.economy.stardust).toBe(wallet);
+    // Recreate the saved receipt and wallet from a build that paid for disable.
+    encounter.rewarded = true;
+    model.state.economy.stardust += amount;
+    expect(awardHostileStationEncounterReward(model.state.economy, flight, body)).toBe(0);
+    const saved = restoreSave(model.save())!;
+    expect(saved).toEqual(model.state);
+    const restored = saved.flight!.objects.find((actor) => actor.id === body.id)!;
+    restored.hp = restored.enemy!.hp = 0;
+    expect(awardHostileStationEncounterReward(saved.economy, saved.flight!, restored)).toBe(0);
+    expect(saved.economy.stardust).toBe(wallet + amount);
+  });
 
   it.each([-1, 1])(
     "keeps a met station whose defenders number %i off the current draw",

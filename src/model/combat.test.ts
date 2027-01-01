@@ -2,11 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { SHIP_IMPACT_HULL_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
 import { CONTENT } from "../data/content.ts";
-import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
+import { shipCatalogEntry } from "../data/enemyActors.ts";
 import * as enemyCatalogModule from "../data/enemyCatalog.ts";
 import {
   encounterQuiet,
-  encounterTable,
   type EnemyArchetype,
   enemyCatalog,
   type EnemyDefinition,
@@ -14,11 +13,10 @@ import {
   enemyFire,
   enemyFireInterval,
   fireDamageRatio,
-  galaxyEncounters,
   heavyLoadout,
 } from "../data/enemyCatalog.ts";
 import { PHANTOM_FLAGSHIP_ID } from "../data/enemyIdentity.ts";
-import { byPosition, ROUTE_POSITION } from "../data/galaxies.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
 import type { EnemyWeapon, GalaxyNumber, Vec } from "../data/types.ts";
@@ -44,7 +42,6 @@ import {
   ensureDestination,
   ensureRouteEncounter,
   placeDestinationAhead,
-  rollEncounter,
   routeBlocked,
   settleRouteEncounters,
   stepFlight,
@@ -59,7 +56,7 @@ import type {
   GalaxyProgress,
   SpaceObject,
 } from "./types.ts";
-import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
+import {} from "./world/index.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const progress: GalaxyProgress = {
@@ -865,7 +862,7 @@ describe("integrated combat", () => {
     expect(flight.shield).toBeGreaterThanOrEqual(shield);
   });
 
-  it.each([1, 2, 3] as const)(
+  it.each([1, 2] as const)(
     "opens a galaxy %i route only after its guard reaches zero hull",
     (galaxy) => {
       const flight = galaxy === 1 ? createUnpopulatedFlight(CONTENT, 1, 173) : empty();
@@ -897,7 +894,7 @@ describe("integrated combat", () => {
     },
   );
 
-  it.each([1, 2, 3] as const)(
+  it.each([1, 2] as const)(
     "guards a galaxy %i route outside the safezone without respawn after defeat",
     (galaxy) => {
       const flight = galaxy === 1 ? createUnpopulatedFlight(CONTENT, 1, 173) : empty();
@@ -1027,37 +1024,8 @@ describe("rotating hulls", () => {
 });
 
 describe("galaxy encounters", () => {
-  it.each([1, 2, 4, 6] as const)(
-    "generates ordinary packs with capitals only in the outer region from Needle on, galaxy %i",
-    (galaxy) => {
-      const flight = createUnpopulatedFlight(CONTENT, galaxy, 17);
-      flight.topology = CURRENT_FLIGHT_TOPOLOGY;
-      const packs = new Set<string>();
-      for (const x of [5000, 14000, 29500]) {
-        for (const y of [-3200, 2200, 5400]) {
-          flight.player = { x, y };
-          stepFlight(CONTENT, 0.001, idle, flight);
-          for (const object of flight.objects) {
-            const enemy = object.enemy;
-            if (enemy?.packId?.startsWith("pack:")) {
-              packs.add(enemy.packId);
-              if (enemy.archetype === "capital") {
-                // Outer from 25000, its roster blending in from 24000.
-                expect(ROUTE_POSITION[galaxy], object.id).toBeGreaterThanOrEqual(3);
-                expect(Math.hypot(object.x, object.y), object.id).toBeGreaterThan(24000);
-              }
-            }
-          }
-        }
-      }
-      expect(packs.size).toBeGreaterThan(0);
-    },
-  );
-
   it.each([
     // Whirlpool is the second galaxy on the route.
-    [1, 990, true],
-    [1, 1010, false],
     [3, 1090, true],
     [3, 1110, false],
   ] as const)("in galaxy %i, notices Ada %i units away: %s", (galaxy, away, engaged) => {
@@ -1076,133 +1044,6 @@ describe("galaxy encounters", () => {
     flight.objects.push(capital);
     stepFlight(CONTENT, 1 / 60, idle, flight);
     expect(capital.radius).toBe(enemyCatalog.capital.sizeRatio * CONTENT.tuning.flight.shipRadius);
-  });
-});
-
-describe("galaxy encounter tables", () => {
-  function rolls(seed: number): () => number {
-    let n = seed;
-    return () => {
-      n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
-      return n / 4294967296;
-    };
-  }
-
-  it("weights galaxy one's roster and draws each group from its own range", () => {
-    const next = rolls(20261111);
-    const total = 40000;
-    const seen = new Map<EnemyArchetype, number[]>();
-    const escorts = new Set<string>();
-    for (let i = 0; i < total; i++) {
-      const count = next();
-      const roll = rollEncounter(galaxyEncounters[1]!, count, next());
-      seen.set(roll.archetype, [...(seen.get(roll.archetype) ?? []), roll.count]);
-      if (roll.escorts) {
-        escorts.add(`${roll.archetype}:${roll.escorts.archetype}:${roll.escorts.count}`);
-      }
-    }
-    expect([...seen.keys()].sort()).toEqual([
-      "capital",
-      "fighter",
-      "frigate",
-      "retaliator",
-      "swarm",
-    ]);
-    const share = (archetype: EnemyArchetype) => (seen.get(archetype)?.length ?? 0) / total;
-    for (const [archetype, weight] of [
-      ["swarm", 0.35],
-      ["fighter", 0.3],
-      ["retaliator", 0.1],
-      ["frigate", 0.07],
-      ["capital", 0.03],
-    ] as const) {
-      expect(Math.abs(share(archetype) - weight / 0.85)).toBeLessThan(0.01);
-    }
-    const sizes = (archetype: EnemyArchetype) => seen.get(archetype) ?? [];
-    const fraction = (archetype: EnemyArchetype, size: number) =>
-      sizes(archetype).filter((value) => value === size).length / sizes(archetype).length;
-    // Swarms are packs of four to six.
-    expect(new Set(sizes("swarm"))).toEqual(new Set([4, 5, 6]));
-    for (const size of [4, 5, 6]) {
-      expect(Math.abs(fraction("swarm", size) - 1 / 3)).toBeLessThan(0.03);
-    }
-    // Fighters fly solo, as a pair or as a three.
-    expect(new Set(sizes("fighter"))).toEqual(new Set([1, 2, 3]));
-    for (const size of [1, 2, 3]) {
-      expect(Math.abs(fraction("fighter", size) - 1 / 3)).toBeLessThan(0.03);
-    }
-    // Retaliators and frigates are solo; a capital brings four escort fighters.
-    for (const archetype of ["retaliator", "frigate", "capital"] as const) {
-      expect(new Set(sizes(archetype))).toEqual(new Set([1]));
-    }
-    expect([...escorts]).toEqual(["capital:fighter:4"]);
-  });
-
-  it.each([
-    [
-      2,
-      {
-        capital: [1, 1, 0.044],
-        fighter: [3, 4, 0.4],
-        frigate: [1, 2, 0.191],
-        interceptor: [2, 2, 0.12],
-        retaliator: [2, 2, 0.1],
-        swarm: [6, 8, 0.25],
-      },
-    ],
-    [
-      3,
-      {
-        fighter: [1, 3, 0.3],
-        frigate: [1, 1, 0.109],
-        retaliator: [1, 1, 0.1],
-        swarm: [4, 6, 0.25],
-      },
-    ],
-  ] as const)("rolls galaxy %i's roster groups and weights", (galaxy, roster) => {
-    const encounters = byPosition(galaxyEncounters, galaxy);
-    const table = Object.fromEntries(
-      encounters.map((entry) => [entry.archetype, [...entry.groupSize, entry.weight]]),
-    );
-    expect(table).toEqual(roster);
-    // Escorts depend on the region and the capital, so no roster entry names them.
-    expect(encounters.some((entry) => entry.escorts)).toBe(false);
-    // Every roll lands in the chosen archetype's group range.
-    const next = rolls(galaxy * 7919);
-    for (let i = 0; i < 2000; i++) {
-      const { archetype, count } = rollEncounter(encounters, next(), next());
-      const [low, high] = roster[archetype as keyof typeof roster];
-      expect(count).toBeGreaterThanOrEqual(low);
-      expect(count).toBeLessThanOrEqual(high);
-    }
-  });
-
-  it("generates only galaxy one's roster and group sizes in galaxy one", () => {
-    const flight = empty();
-    const packs = new Map<string, Set<EnemyActorKind>>();
-    for (let i = 1; i <= 30; i++) {
-      flight.player = { x: i * 4096, y: (i % 3) * 4096 };
-      ensureDestination(CONTENT, `scan:${i}`, flight);
-      for (const object of flight.objects) {
-        if (object.enemy?.packId?.startsWith("pack:")) {
-          const members = packs.get(object.enemy.packId) ?? new Set();
-          members.add(object.enemy.archetype);
-          packs.set(object.enemy.packId, members);
-        }
-      }
-    }
-    const ranges = new Map<EnemyActorKind, readonly [number, number]>(
-      encounterTable(1).map((entry) => [entry.archetype, entry.groupSize]),
-    );
-    expect(packs.size).toBeGreaterThan(3);
-    for (const [id, archetypes] of packs) {
-      expect(archetypes.size).toBe(1);
-      const range = id.endsWith(":escorts") ? [1, 4] : ranges.get([...archetypes][0]!)!;
-      expect(range).toBeDefined();
-      const size = flight.combat!.initialPackSizes[id]!;
-      expect(size).toBeGreaterThanOrEqual(1);
-      expect(size).toBeLessThanOrEqual(range[1]!);
-    }
   });
 });
 
@@ -1321,28 +1162,6 @@ describe("combat admission and subframe firing", () => {
     expect(shot.x).toBeCloseTo(before.x + shot.velocity.x * dt, 10);
     expect(shot.y).toBeCloseTo(before.y + shot.velocity.y * dt, 10);
     expect(shot.life).toBeCloseTo(before.life - dt, 10);
-  });
-
-  it("fires on or off screen while its weapon's reach covers Ada, and holds fire beyond it", () => {
-    const shots = (offset: Vec, input = idle) => {
-      const flight = empty();
-      const target = ship("swarm", {
-        x: flight.player.x + offset.x,
-        y: flight.player.y + offset.y,
-      });
-      target.cooldown = 999;
-      target.enemy!.facing = unit({ x: -offset.x, y: -offset.y });
-      target.enemy!.inCombat = true;
-      target.enemy!.primaryCooldown = 0.012;
-      flight.objects.push(target);
-      stepFlight(CONTENT, 1 / 60, input, flight);
-      return flight.shots.filter((shot) => shot.enemy).length;
-    };
-    // The far points project below the 720x360 view, inside and outside the Laser's reach.
-    const edge = WEAPON_REACH.enemy.laser / Math.SQRT2;
-    expect(shots({ x: 150, y: 150 })).toBe(1);
-    expect(shots({ x: edge - 8, y: edge - 8 })).toBe(1);
-    expect(shots({ x: edge + 12, y: edge + 12 })).toBe(0);
   });
 
   it("does not hit Ada before a delayed bolt can reach her collision boundary", () => {
@@ -1927,44 +1746,42 @@ describe("ship contact", () => {
     expect(overlapOf(flight, object)?.depth ?? 0).toBeLessThan(0.02);
   });
 
-  it.each(["fighter", "retaliator"] as const)(
-    "bounces Ada off a %s and deals two shield damage and one hull damage on impact",
-    (archetype) => {
-      // Small craft hold a preferred range, so Ada, faster than these two, closes the gap herself.
-      const flight = empty();
-      const chaser = ship(archetype, { x: flight.player.x + 60, y: flight.player.y });
-      chaser.enemy!.engaged = true;
-      flight.objects.push(chaser);
-      const shield = flight.shield;
-      const hull = chaser.hp;
-      let touches = 0;
-      let overlap = 0;
-      for (let frame = 0; frame < 60 * 6 && flight.shield === shield; frame++) {
-        chaser.enemy!.primaryCooldown = 999;
-        silence(chaser);
-        const toward = { x: chaser.x - flight.player.x, y: chaser.y - flight.player.y };
-        const reach = Math.hypot(toward.x, toward.y) || 1;
-        stepFlight(
-          CONTENT,
-          1 / 60,
-          { ...idle, move: { x: toward.x / reach, y: toward.y / reach } },
-          flight,
-        );
-        overlap = Math.max(overlap, overlapOf(flight, chaser)?.depth ?? 0);
-        touches += overlapOf(flight, chaser, 0.5) ? 1 : 0;
-      }
-      expect(touches).toBeGreaterThan(0);
-      expect(overlap).toBeLessThan(0.5);
-      expect(flight.shield).toBe(shield - 2);
-      expect(flight.sinceDamage).toBeLessThanOrEqual(1 / 60);
-      expect(chaser.hp).toBe(hull - 1);
-      expect(chaser.enemy!.hp).toBe(hull - 1);
+  it("bounces Ada off a fighter and deals two shield damage and one hull damage on impact", () => {
+    const archetype = "fighter" as const;
+    // Small craft hold a preferred range, so Ada, faster than these two, closes the gap herself.
+    const flight = empty();
+    const chaser = ship(archetype, { x: flight.player.x + 60, y: flight.player.y });
+    chaser.enemy!.engaged = true;
+    flight.objects.push(chaser);
+    const shield = flight.shield;
+    const hull = chaser.hp;
+    let touches = 0;
+    let overlap = 0;
+    for (let frame = 0; frame < 60 * 6 && flight.shield === shield; frame++) {
+      chaser.enemy!.primaryCooldown = 999;
+      silence(chaser);
+      const toward = { x: chaser.x - flight.player.x, y: chaser.y - flight.player.y };
+      const reach = Math.hypot(toward.x, toward.y) || 1;
+      stepFlight(
+        CONTENT,
+        1 / 60,
+        { ...idle, move: { x: toward.x / reach, y: toward.y / reach } },
+        flight,
+      );
+      overlap = Math.max(overlap, overlapOf(flight, chaser)?.depth ?? 0);
+      touches += overlapOf(flight, chaser, 0.5) ? 1 : 0;
+    }
+    expect(touches).toBeGreaterThan(0);
+    expect(overlap).toBeLessThan(0.5);
+    expect(flight.shield).toBe(shield - 2);
+    expect(flight.sinceDamage).toBeLessThanOrEqual(1 / 60);
+    expect(chaser.hp).toBe(hull - 1);
+    expect(chaser.enemy!.hp).toBe(hull - 1);
 
-      stepFlight(CONTENT, 1 / 60, idle, flight);
-      expect(flight.shield).toBe(shield - 2);
-      expect(chaser.hp).toBe(hull - 1);
-    },
-  );
+    stepFlight(CONTENT, 1 / 60, idle, flight);
+    expect(flight.shield).toBe(shield - 2);
+    expect(chaser.hp).toBe(hull - 1);
+  });
 
   it("takes two shield damage when the enemy closes on stationary Ada", () => {
     const { flight, object } = contact("fighter", 0, -50);

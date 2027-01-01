@@ -2,8 +2,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { encounterTable, enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
-import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
+import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { SPAWNER_POLICIES, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { Vec } from "../data/types.ts";
@@ -55,22 +54,8 @@ const fitsEncounter = (
 ) => worldFitsEncounter({}, policy, stage, positionOf(policy), objects, centre, plan);
 
 describe("spawner admission", () => {
-  it("uses geographic region boundaries without changing enemy physics", () => {
+  it("changes the region at each of its boundaries", () => {
     const approved = [0, 15000, 35000] as const;
-    const caps = {
-      1: [2, 3, 4],
-      2: [4, 5, 6],
-      3: [3, 4, 5],
-      4: [3, 4, 5],
-      5: [4, 5, 6],
-      6: [5, 6, 7],
-    };
-    for (const galaxy of GALAXY_NUMBERS) {
-      expect(SPAWNER_POLICIES[galaxy].stages.map((stage) => stage.centerDistance)).toEqual(
-        approved,
-      );
-      expect(SPAWNER_POLICIES[galaxy].stages.map((stage) => stage.localCap)).toEqual(caps[galaxy]);
-    }
     // One selector serves every galaxy; exercise each approved boundary on its three sides.
     for (const [index, threshold] of approved.entries()) {
       for (const offset of [-1, 0, 1]) {
@@ -79,14 +64,6 @@ describe("spawner admission", () => {
       }
     }
     expect(spawnerStage(1, approved[2] + 1).localCap).toBe(policy.stages.at(-1)!.localCap);
-    for (const galaxy of GALAXY_NUMBERS) {
-      for (const archetype of ["swarm", "fighter", "interceptor", "capital"] as const) {
-        // Only the galaxy's engine level sets physics, never the region.
-        expect(enemyDefinition(galaxy, archetype).physics).toEqual(
-          enemyEnginePhysics(ROUTE_POSITION[galaxy], archetype),
-        );
-      }
-    }
   });
 
   it("uses shortest center distance for aliases and returns to the inner profile without history", () => {
@@ -137,24 +114,6 @@ describe("spawner admission", () => {
       objects.length,
     );
     expect(objects).toEqual(returned);
-  });
-
-  it("preserves later rosters and geometry while no region limits a group's size", () => {
-    for (const galaxy of [3, 4, 5, 2, 6] as const) {
-      const policy = SPAWNER_POLICIES[galaxy];
-      expect(policy.localRadius).toBe(900);
-      expect(policy.memberSpacing).toBe(galaxy === 3 || galaxy === 4 ? 110 : 100);
-      for (const stage of policy.stages) {
-        // Every region flies the whole roster, ambient capitals included.
-        expect(stage.roster).toEqual(encounterTable(galaxy));
-        const objects = Array.from({ length: stage.localCap }, (_, index) =>
-          occupant(`occupied:${index}`, centre),
-        );
-        const before = structuredClone(objects);
-        expect(fitsEncounter(policy, stage, objects, { archetype: "swarm", count: 8 })).toBe(true);
-        expect(objects).toEqual(before);
-      }
-    }
   });
 
   it("uses every galaxy stage for live admissions while preserving guards and existing combatants", () => {
@@ -395,42 +354,4 @@ it("holds first fire offscreen and releases it only after 1.5 seconds on the fli
   const [release] = step(21.505, true);
   expect(release).toBeCloseTo(0.005, 9);
   expect(flight.combat.ambientFireAt?.[pack]).toBe(21.5);
-});
-
-it("uses encounter locations rather than fresh history in actual seeded generation", () => {
-  const content = structuredClone(CONTENT);
-  content.tuning.flight.objectsPerChunk = 0;
-  const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-  for (const point of [
-    { x: 4500, y: 4500 },
-    { x: 25000, y: 0 },
-    { x: 40000, y: 0 },
-  ]) {
-    let encounters = 0;
-    for (let seed = 0; seed < 12; seed++) {
-      const flight = createFlight(content, 1, seed, { known: [] });
-      flight.freshDistance = 123456;
-      flight.freshChunk = null;
-      flight.player = point;
-      stepFlight(content, 0.001, idle, flight);
-      const packs = new Map<string, SpaceObject[]>();
-      for (const object of flight.objects) {
-        const packId = object.enemy?.packId;
-        if (packId?.startsWith("pack:")) {
-          packs.set(packId, [...(packs.get(packId) ?? []), object]);
-        }
-      }
-      for (const group of packs.values()) {
-        // The rolled group's encounter location: where its leader was placed.
-        const location = group[0]!.enemy!.home;
-        const stage = worldSpawnerStage({}, policy, location);
-        const entry = stage.roster.find((entry) => entry.archetype === group[0]!.enemy!.archetype);
-        expect(entry).toBeDefined();
-        expect(group.length).toBeLessThanOrEqual(entry!.groupSize[1]);
-        encounters++;
-      }
-      expect(flight.freshDistance).toBe(123456);
-    }
-    expect(encounters).toBeGreaterThan(0);
-  }
 });

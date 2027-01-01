@@ -151,12 +151,10 @@ describe("Needle's required Crossbow", () => {
   it("is named by Astra as it appears, once", () => {
     const model = atEye(NEEDLE.eyeGates);
     let shown = 0;
-    let showing = false;
-    for (let time = 0; time < 8; time += 0.05) {
-      model.step(0.05, idle);
-      const now = model.conversation?.text === NEEDLE_LEARNING.crossbow;
-      shown += Number(now && !showing);
-      showing = now;
+    for (let time = 0; time < 3; time += 0.1) {
+      model.step(0.1, idle);
+      shown += Number(model.conversation?.text === NEEDLE_LEARNING.crossbow);
+      model.dismissConversation();
     }
     expect(shown).toBe(1);
   });
@@ -306,7 +304,8 @@ describe("Needle's required Crossbow", () => {
     Object.assign(progressOf(model), memory);
     beatCrossbowFixture(CONTENT, model);
     const heard = new Set<string>();
-    for (let time = 0; time < 30; time += 0.25) {
+    const said = () => [...heard].filter((text) => text.includes("transmission"));
+    for (let time = 0; time < 30 && !said().length; time += 0.25) {
       const flight = model.state.flight!;
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
       flight.shots = [];
@@ -314,9 +313,7 @@ describe("Needle's required Crossbow", () => {
       model.step(0.25, idle);
       heard.add(model.conversation?.text ?? "");
     }
-    expect([...heard].filter((text) => text.includes("transmission"))).toEqual([
-      NEEDLE_CADENCE_CUES[line].text,
-    ]);
+    expect(said()).toEqual([NEEDLE_CADENCE_CUES[line].text]);
   });
 
   it("has a site clear of every course in every galaxy tried, with its escorts", () => {

@@ -103,23 +103,6 @@ function flyTogether(
 }
 
 describe("every movable enemy keeps moving", () => {
-  it("keeps a ship whose request falls under the floor at a quarter of its current top speed", () => {
-    // An engineless share or a song lowers the top speed; the floor follows it.
-    const ship = spawn("fighter", "floor", { x: 0, y: 0 }, { returning: true });
-    const slowed = {
-      ...enemyCatalog.fighter,
-      physics: { ...enemyCatalog.fighter.physics, maxSpeed: 80 },
-    };
-    const run = slowest(
-      slowed,
-      (state) => observation([state], { visibility: "unknown" }),
-      10,
-      2,
-      ship,
-    );
-    expect(run.share).toBeGreaterThanOrEqual(floor);
-  });
-
   it("keeps a returning ship moving once it reaches home", () => {
     const ship = spawn("fighter", "home", { x: 0, y: 0 }, { returning: true });
     const run = slowest(

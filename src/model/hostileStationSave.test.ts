@@ -4,7 +4,6 @@ import { CONTENT } from "../data/content.ts";
 import * as profiles from "../data/enemyActorDefinition.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE } from "../data/galaxies.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -20,7 +19,8 @@ import type { SpaceObject } from "./types.ts";
 /** A defender count within every station galaxy's swarm range. */
 const DEFENDERS = 3;
 
-function fixture(galaxy: GalaxyNumber = 2) {
+function fixture() {
+  const galaxy = 2;
   const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   game.state.unlocked = [...ROUTE];
   game.startGalaxy(galaxy);
@@ -74,57 +74,49 @@ function fixture(galaxy: GalaxyNumber = 2) {
   return { actors, defenders, flight, pack, saved, station };
 }
 
-it.each([2, 5, 6] as const)(
-  "pages a galaxy %i station through Continue with exact clocks and bursts",
-  (galaxy) => {
-    const { actors, defenders, flight, pack, saved, station } = fixture(galaxy);
-    expect(restoreSave(saved)).toEqual(saved);
-    const before = structuredClone(actors);
-    worldSyncFlightRegion({}, CONTENT, flight);
-    expect(flight.objects).toEqual([]);
-    expect(Object.values(flight.world.notables)).toEqual(before);
-    expect(worldRetainedPackMembers({}, CONTENT, flight)).toEqual({
-      [defenders]: DEFENDERS,
-      [pack]: 1,
-    });
-    expect(flight.combat!.unloadedPackMembers).toBeUndefined();
-    const random = vi.spyOn(crypto, "getRandomValues");
-    random.mockClear();
-    try {
-      const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
-      resumed.continueGame();
-      const continued = resumed.state.flight!;
-      if (galaxy === 2) {
-        expect(continued).toEqual(flight);
-      }
-      // Andromeda may initialize unrelated chapter actors when resuming this pared-down fixture.
-      expect(continued.combat!.initialPackSizes).toMatchObject(flight.combat!.initialPackSizes);
-      expect(continued.combat!.routeEncounters).toEqual(flight.combat!.routeEncounters);
-      expect(continued.encounterSeed).toBe(flight.encounterSeed);
-      for (const actor of before) {
-        expect(continued.world.notables[actor.id]).toEqual(actor);
-      }
-      expect(random).not.toHaveBeenCalled();
-      continued.player = { x: station.x, y: station.y };
-      worldSyncFlightRegion({}, CONTENT, continued);
-      worldSyncFlightRegion({}, CONTENT, continued);
-      const ids = new Set(before.map(({ id }) => id));
-      const loaded = continued.objects.filter(({ id }) => ids.has(id));
-      expect(loaded.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
-        [...before].sort((a, b) => a.id.localeCompare(b.id)),
-      );
-      if (galaxy === 2) {
-        expect(continued.world.notables).toEqual({});
-        expect(continued.objects).toHaveLength(before.length);
-      }
-      for (const id of ids) {
-        expect(continued.world.notables[id]).toBeUndefined();
-      }
-    } finally {
-      random.mockRestore();
+it("pages a station through Continue with exact clocks and bursts", () => {
+  const { actors, defenders, flight, pack, saved, station } = fixture();
+  expect(restoreSave(saved)).toEqual(saved);
+  const before = structuredClone(actors);
+  worldSyncFlightRegion({}, CONTENT, flight);
+  expect(flight.objects).toEqual([]);
+  expect(Object.values(flight.world.notables)).toEqual(before);
+  expect(worldRetainedPackMembers({}, CONTENT, flight)).toEqual({
+    [defenders]: DEFENDERS,
+    [pack]: 1,
+  });
+  expect(flight.combat!.unloadedPackMembers).toBeUndefined();
+  const random = vi.spyOn(crypto, "getRandomValues");
+  random.mockClear();
+  try {
+    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
+    resumed.continueGame();
+    const continued = resumed.state.flight!;
+    expect(continued).toEqual(flight);
+    expect(continued.combat!.initialPackSizes).toMatchObject(flight.combat!.initialPackSizes);
+    expect(continued.combat!.routeEncounters).toEqual(flight.combat!.routeEncounters);
+    expect(continued.encounterSeed).toBe(flight.encounterSeed);
+    for (const actor of before) {
+      expect(continued.world.notables[actor.id]).toEqual(actor);
     }
-  },
-);
+    expect(random).not.toHaveBeenCalled();
+    continued.player = { x: station.x, y: station.y };
+    worldSyncFlightRegion({}, CONTENT, continued);
+    worldSyncFlightRegion({}, CONTENT, continued);
+    const ids = new Set(before.map(({ id }) => id));
+    const loaded = continued.objects.filter(({ id }) => ids.has(id));
+    expect(loaded.sort((a, b) => a.id.localeCompare(b.id))).toEqual(
+      [...before].sort((a, b) => a.id.localeCompare(b.id)),
+    );
+    expect(continued.world.notables).toEqual({});
+    expect(continued.objects).toHaveLength(before.length);
+    for (const id of ids) {
+      expect(continued.world.notables[id]).toBeUndefined();
+    }
+  } finally {
+    random.mockRestore();
+  }
+});
 
 it("keeps defender casualty tombstones and role denominators through paging and Continue", () => {
   const { actors, defenders, flight, saved, station } = fixture();

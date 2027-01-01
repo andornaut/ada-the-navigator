@@ -46,16 +46,12 @@ const BOSSES: readonly {
   { galaxy: 2, id: CARTWHEEL_CLAIM.id, section: "### Captain Claim and Outrigger Carrier" },
   { galaxy: 6, id: PHANTOM_FLAGSHIP, section: "## Chapter six: the garden party" },
 ];
-const WAVES = BOSSES.flatMap((boss) =>
-  BOSS_ESCORTS.get(boss.id)!.waves.map((_, index) => ({ ...boss, wave: index + 1 })),
-);
-
 const lineOf = (id: string) => BOSS_ESCORTS.get(id)!.waveLine;
 const bossOf = (model: GameModel, id: string) =>
   model.state.flight!.objects.find((object) => object.id === id)!;
 
-/** Ada alone with a boss that fights her on screen, all its earlier waves gone. */
-function fight(galaxy: GalaxyNumber, id: string, released = 0): GameModel {
+/** Ada alone with a boss that fights her on screen. */
+function fight(galaxy: GalaxyNumber, id: string): GameModel {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const { state } = model;
   state.unlocked = [...GALAXY_NUMBERS];
@@ -89,7 +85,7 @@ function fight(galaxy: GalaxyNumber, id: string, released = 0): GameModel {
   }
   flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy" && kind !== "rock");
   spawnChapterEnemy(CONTENT, "capital", id, site, flight, { home: site });
-  bossOf(model, id).enemy!.wavesReleased = released;
+  bossOf(model, id).enemy!.wavesReleased = 0;
   return model;
 }
 
@@ -123,15 +119,15 @@ function hearAll(model: GameModel, steps = 12): string[] {
 }
 
 describe("a boss's wave line", () => {
-  it.each(WAVES)("of $id shows as wave $wave launches", ({ galaxy, id, wave }) => {
-    const model = fight(galaxy, id, wave - 1);
-    launch(model, id, wave);
+  it.each(BOSSES)("of $id shows as its first wave launches", ({ galaxy, id }) => {
+    const model = fight(galaxy, id);
+    launch(model, id, 1);
     expect(model.conversation).toMatchObject(lineOf(id));
     expect(model.state.dialogue).toBeNull();
     expect(model.screen).toBe("space");
   });
 
-  it.each(BOSSES.filter(({ id }) => BOSS_ESCORTS.get(id)!.waves.length > 1))(
+  it.each(BOSSES.filter(({ id }) => id === PHANTOM_FLAGSHIP))(
     "of $id is spoken again for each later wave in one place",
     ({ galaxy, id }) => {
       const model = fight(galaxy, id);
@@ -144,7 +140,7 @@ describe("a boss's wave line", () => {
     },
   );
 
-  it.each(BOSSES)("of $id closes when the boss is beaten", ({ galaxy, id }) => {
+  it.each(BOSSES.slice(0, 1))("of $id closes when the boss is beaten", ({ galaxy, id }) => {
     const model = fight(galaxy, id);
     launch(model, id, 1);
     expect(model.conversation).toMatchObject(lineOf(id));

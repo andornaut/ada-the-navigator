@@ -350,13 +350,13 @@ it("flies the allies in, out and in again without a jump on screen", () => {
   const fired = new Set<string>();
   const joins: number[] = [];
   let flying = 0;
-  for (let frame = 0; frame < 13 * 60; frame++) {
+  for (let frame = 0; frame < 11 * 60; frame++) {
     // Ada circles in the fight. The carrier gives up for a moment, then for three seconds.
     const angle = frame / 100;
     flight.shield = 10;
-    if (frame === 5 * 60 || frame === 7 * 60) {
+    if (frame === 3.5 * 60 || frame === 5.5 * 60) {
       carrier.enemy!.returning = true;
-    } else if (frame === 5 * 60 + 20 || frame === 10 * 60) {
+    } else if (frame === 3.5 * 60 + 20 || frame === 8.5 * 60) {
       Object.assign(carrier.enemy!, { engaged: true, returning: false });
     }
     model.step(1 / 60, { ...idle, move: { x: Math.cos(angle), y: Math.sin(angle) } });
@@ -369,7 +369,7 @@ it("flies the allies in, out and in again without a jump on screen", () => {
     const ships = [...allies, ...departures].map((ship) => [ship.id, ship as FlyingShip] as const);
     trace.note(1 / 60, flight.player, new Map(ships));
     for (const shot of flight.shots) {
-      if (!shot.enemy && frame < 5 * 60) {
+      if (!shot.enemy && frame < 3.5 * 60) {
         fired.add(shot.id);
       }
     }

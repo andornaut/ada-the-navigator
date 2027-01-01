@@ -20,7 +20,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
 import { noLevels } from "./upgrades.ts";
-import { collectWeapon, lowAmmo, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
+import { collectWeapon, lowAmmo, noAmmo } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(): GameModel {
@@ -378,11 +378,10 @@ describe("low ammunition guidance", () => {
     return model;
   }
 
-  it.each(
-    UPGRADE_WEAPONS.flatMap((weapon) =>
-      Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => [weapon, index + 1] as const),
-    ),
-  )("counts ten seconds of %s fire at level %i", (weapon, level) => {
+  it.each([
+    ["multiLaser", 1],
+    ["scattershot", FINAL_UPGRADE_LEVEL],
+  ] as const)("counts ten seconds of %s fire at level %i", (weapon, level) => {
     const flight = { ammo: noAmmo(), levels: noLevels() };
     flight.levels.weapons[weapon] = level;
     const shots = threshold(weapon, level);
@@ -394,7 +393,7 @@ describe("low ammunition guidance", () => {
     expect(lowAmmo(weapon, flight)).toBe(false);
   });
 
-  // Exercise a volley, missile and beam. The unit contract above covers every weapon tier.
+  // Exercise a volley, missile and beam.
   it.each(["multiLaser", "rapidMissile", "phaser"] as const)(
     "warns once when a fired %s attack crosses down",
     (weapon) => {

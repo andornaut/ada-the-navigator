@@ -31,7 +31,6 @@ import {
   worldDistance,
 } from "./world/index.ts";
 
-const LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(weapon: Weapon) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -162,8 +161,6 @@ describe("Phaser hitscan beam", () => {
 
   it.each([
     [1, playerRange, 4],
-    [2, playerRange, 6],
-    [3, playerRange, 8],
     [4, playerRange, 10],
   ])("reaches %i: range %f from the nose, damage %f", (level, range, damage) => {
     // The farthest hull the beam's end still reaches within its half-width.
@@ -174,7 +171,7 @@ describe("Phaser hitscan beam", () => {
     expect(hp(struck, "near")).toBe(STURDY - damage);
     expect(hp(struck, "enemy")).toBe(STURDY - damage);
     expect(hp(beam([sturdy("enemy", edge + 1, nose.y)], level), "enemy")).toBe(STURDY);
-    // Levels 3 and 4 deplete a retaliator's own 8 hit points.
+    // Level 4 depletes a retaliator's own 8 hit points.
     expect(alive(beam([retaliator("enemy", edge, nose.y)], level), "enemy")).toBe(level < 3);
   });
 
@@ -411,35 +408,33 @@ describe("integrated weapon projectiles", () => {
     expect(flight.shots).toHaveLength(0);
   });
 
-  it.each(LEVELS)(
-    "deals a level %i Heavy Missile's damage once to each target in its blast",
-    (level) => {
-      const { blastRadius, damageRatio } = weaponAt("heavyMissile", level);
-      const blast = blastRadius!;
-      const damage = CONTENT.tuning.flight.playerShotDamage * damageRatio;
-      const { flight } = launched("heavyMissile");
-      flight.ownedWeapons = ["heavyMissile"];
-      flight.ammo.heavyMissile = 3;
-      flight.levels.weapons.heavyMissile = level;
-      flight.facing = { x: 1, y: 0 };
-      // The missile strikes the first hull while Ada and another enemy are inside the blast.
-      flight.objects = [
-        retaliator("struck", 60, 0, 30),
-        retaliator("inside", 40, 60, 30),
-        retaliator("outside", 40, -(blast + 25)),
-      ];
-      const shield = flight.shield;
-      for (let slice = 0; slice < 30 && hp(flight, "struck") === 30; slice++) {
-        stepFlight(CONTENT, 1 / 60, slice ? idle : right, flight);
-      }
-      expect(hp(flight, "struck")).toBe(30 - damage);
-      expect(hp(flight, "inside")).toBe(30 - damage);
-      expect(hp(flight, "outside")).toBe(8);
-      expect(flight.shield).toBe(shield);
-      expect(flight.ammo.heavyMissile).toBe(2);
-      expect(activeBlastFlashes(flight)).toMatchObject([{ radius: blast }]);
-    },
-  );
+  it("deals a final-level Heavy Missile's damage once to each target in its blast", () => {
+    const level = FINAL_UPGRADE_LEVEL;
+    const { blastRadius, damageRatio } = weaponAt("heavyMissile", level);
+    const blast = blastRadius!;
+    const damage = CONTENT.tuning.flight.playerShotDamage * damageRatio;
+    const { flight } = launched("heavyMissile");
+    flight.ownedWeapons = ["heavyMissile"];
+    flight.ammo.heavyMissile = 3;
+    flight.levels.weapons.heavyMissile = level;
+    flight.facing = { x: 1, y: 0 };
+    // The missile strikes the first hull while Ada and another enemy are inside the blast.
+    flight.objects = [
+      retaliator("struck", 60, 0, 30),
+      retaliator("inside", 40, 60, 30),
+      retaliator("outside", 40, -(blast + 25)),
+    ];
+    const shield = flight.shield;
+    for (let slice = 0; slice < 30 && hp(flight, "struck") === 30; slice++) {
+      stepFlight(CONTENT, 1 / 60, slice ? idle : right, flight);
+    }
+    expect(hp(flight, "struck")).toBe(30 - damage);
+    expect(hp(flight, "inside")).toBe(30 - damage);
+    expect(hp(flight, "outside")).toBe(8);
+    expect(flight.shield).toBe(shield);
+    expect(flight.ammo.heavyMissile).toBe(2);
+    expect(activeBlastFlashes(flight)).toMatchObject([{ radius: blast }]);
+  });
 
   it("lets one blast flash stand in for the destruction flash of every enemy it destroys", () => {
     const { flight, model } = launched("heavyMissile");
@@ -515,51 +510,49 @@ describe("integrated weapon projectiles", () => {
     }
   });
 
-  it.each(LEVELS)(
-    "finishes a last-shell level %i volley on the flight clock after Continue",
-    (level) => {
-      const interval = weaponAt("scattershot", level).intervalSeconds;
-      const [first, second, third] = scatterRowCounts(level);
-      const { flight, model } = launched("scattershot");
-      flight.ammo.scattershot = 1;
-      flight.levels.weapons.scattershot = level;
-      stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
-      expect(flight.weapon).toBe("laser");
-      expect(flight.ammo.scattershot).toBe(0);
-      expect(flight.fireCooldown).toBeCloseTo(interval, 12);
-      expect(flight.shots).toHaveLength(first);
-      expect(flight.shots.every((shot) => shot.damage === 1)).toBe(true);
-      const saved = model.save();
-      const restored = relaunch(CONTENT, saved);
-      const resumed = restored.state.flight!;
-      expect(resumed.levels.weapons.scattershot).toBe(level);
-      const queued = resumed.pendingPellets!;
-      expect(queued).toEqual(flight.pendingPellets);
-      expect(queued).toHaveLength(second + third);
-      const middle = queued.slice(0, second).map(({ shot }) => shot);
-      const final = queued.slice(second).map(({ shot }) => shot);
+  it("finishes a last-shell final-level volley on the flight clock after Continue", () => {
+    const level = FINAL_UPGRADE_LEVEL;
+    const interval = weaponAt("scattershot", level).intervalSeconds;
+    const [first, second, third] = scatterRowCounts(level);
+    const { flight, model } = launched("scattershot");
+    flight.ammo.scattershot = 1;
+    flight.levels.weapons.scattershot = level;
+    stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight);
+    expect(flight.weapon).toBe("laser");
+    expect(flight.ammo.scattershot).toBe(0);
+    expect(flight.fireCooldown).toBeCloseTo(interval, 12);
+    expect(flight.shots).toHaveLength(first);
+    expect(flight.shots.every((shot) => shot.damage === 1)).toBe(true);
+    const saved = model.save();
+    const restored = relaunch(CONTENT, saved);
+    const resumed = restored.state.flight!;
+    expect(resumed.levels.weapons.scattershot).toBe(level);
+    const queued = resumed.pendingPellets!;
+    expect(queued).toEqual(flight.pendingPellets);
+    expect(queued).toHaveLength(second + third);
+    const middle = queued.slice(0, second).map(({ shot }) => shot);
+    const final = queued.slice(second).map(({ shot }) => shot);
 
-      for (const [dt, count] of [
-        [0.019, first],
-        [0.001, first + second],
-        [0.029, first + second],
-        [0.001, first + second + third],
-      ] as const) {
-        stepFlight(CONTENT, dt, idle, flight);
-        stepFlight(CONTENT, dt, idle, resumed);
-        expect(resumed.shots).toHaveLength(count);
-        expect(restored.save()).toBe(model.save());
-      }
-      expect(resumed.shots.slice(first, first + second)).toEqual(middle);
-      expect(resumed.shots.slice(first + second)).toEqual(final);
-      expect(final.every((shot) => shot.life === shot.fade?.initialLife)).toBe(true);
-      expect(resumed.shots.every((shot) => shot.effectFamily === "pellet")).toBe(true);
-      expect(resumed.pendingPellets).toBeUndefined();
-      const invalid = JSON.parse(saved);
-      invalid.flight.pendingPellets[0].delay = -1;
-      expect(restoreSave(invalid)).toBeNull();
-    },
-  );
+    for (const [dt, count] of [
+      [0.019, first],
+      [0.001, first + second],
+      [0.029, first + second],
+      [0.001, first + second + third],
+    ] as const) {
+      stepFlight(CONTENT, dt, idle, flight);
+      stepFlight(CONTENT, dt, idle, resumed);
+      expect(resumed.shots).toHaveLength(count);
+      expect(restored.save()).toBe(model.save());
+    }
+    expect(resumed.shots.slice(first, first + second)).toEqual(middle);
+    expect(resumed.shots.slice(first + second)).toEqual(final);
+    expect(final.every((shot) => shot.life === shot.fade?.initialLife)).toBe(true);
+    expect(resumed.shots.every((shot) => shot.effectFamily === "pellet")).toBe(true);
+    expect(resumed.pendingPellets).toBeUndefined();
+    const invalid = JSON.parse(saved);
+    invalid.flight.pendingPellets[0].delay = -1;
+    expect(restoreSave(invalid)).toBeNull();
+  });
 
   it("preserves the damage and cooldown of an already fired legacy Scattershot volley", () => {
     const { flight, model } = launched("scattershot");

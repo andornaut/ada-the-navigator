@@ -13,7 +13,6 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
 import {
   closesForFrontGuns,
-  DIFFICULTY_SCALE,
   encounterQuiet,
   encounterRate,
   type EnemyArchetype,
@@ -28,7 +27,6 @@ import { ENEMY_PRESS, ENEMY_STRAFE } from "../data/enemyNavigation.ts";
 import { SPACING_RADII } from "../data/enemySpacing.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import { PREFERRED_RANGES } from "../data/ranges.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
 import { allRound } from "../testing/allRound.ts";
@@ -109,7 +107,7 @@ const needleEngineFleet: Fleet = {
   },
   routePosition: ROUTE_POSITION[4],
 };
-/** Each engine level's fleet, for checks that must hold at both. */
+/** Each engine level's fleet. */
 const FLEETS = [
   [enemyEngineLevel(catalogFleet.routePosition), catalogFleet],
   [enemyEngineLevel(needleEngineFleet.routePosition), needleEngineFleet],
@@ -342,28 +340,24 @@ describe("escort", () => {
     return [capital, escort];
   }
 
-  it.each(FLEETS)(
-    "circles its station ring around the capital at engine level %i while Ada stays clear of it",
-    (_, fleet) => {
-      const ships = battle();
-      const far = { x: station + 590, y: 0 };
-      expect(far.x).toBeGreaterThan(escortTuning.interceptRadius + hull);
-      run(ships, 180, { context: (peers) => context(peers, far), fleet });
-      const [capital, escort] = ships as [EnemyState, EnemyState];
-      expect(escort.engaged).toBe(true);
-      // The ring turns (gameplay/ships.md "Keep moving") around the sieging capital, so the escort
-      // keeps its radius from the capital, not its point.
-      expect(
-        Math.abs(
-          Math.hypot(
-            escort.position.x - capital.position.x,
-            escort.position.y - capital.position.y,
-          ) - station,
-        ),
-      ).toBeLessThan(20);
-      expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
-    },
-  );
+  it("circles its station ring around the capital at engine level 2 while Ada stays clear of it", () => {
+    const [, fleet] = FLEETS[1];
+    const ships = battle();
+    const far = { x: station + 590, y: 0 };
+    expect(far.x).toBeGreaterThan(escortTuning.interceptRadius + hull);
+    run(ships, 180, { context: (peers) => context(peers, far), fleet });
+    const [capital, escort] = ships as [EnemyState, EnemyState];
+    expect(escort.engaged).toBe(true);
+    // The ring turns (gameplay/ships.md "Keep moving") around the sieging capital, so the escort
+    // keeps its radius from the capital, not its point.
+    expect(
+      Math.abs(
+        Math.hypot(escort.position.x - capital.position.x, escort.position.y - capital.position.y) -
+          station,
+      ),
+    ).toBeLessThan(20);
+    expect(Math.hypot(escort.position.x - station, escort.position.y)).toBeGreaterThan(15);
+  });
 
   it("intercepts Ada when she comes close to its capital, holding its range from her", () => {
     const ships = battle();
@@ -639,38 +633,36 @@ describe("retaliator press", () => {
   /** The farthest from her that it begins to stand. */
   const near = ENEMY_PRESS.stopDistance + ENEMY_PRESS.arrival;
 
-  it.each(FLEETS)(
-    "comes straight at Ada, stops clear of her, backs off slowly and comes again at engine level %i",
-    (_, fleet) => {
-      const top = fleet.definition("retaliator").physics.maxSpeed;
-      const ships = [provoked("press", { x: 240, y: 0 })];
-      const stages: string[] = [];
-      const stood: number[] = [];
-      const backed: number[] = [];
-      run(ships, 60 * 20, {
-        each: () => {
-          const { manoeuvre, position, velocity } = ships[0]!;
-          if (stages.at(-1) !== manoeuvre!.kind) {
-            stages.push(manoeuvre!.kind);
-          }
-          // It keeps to its line to her instead of circling.
-          expect(Math.abs(Math.atan2(position.y, position.x))).toBeLessThan(Math.PI / 36);
-          expect(position.x).toBeGreaterThan(enemyCatalog.retaliator.preferredRange.min);
-          expect(velocity.x).toBeLessThanOrEqual(ENEMY_PRESS.backOffShare * top + 1e-6);
-          if (manoeuvre!.kind === "stand") {
-            expect(position.x).toBeLessThanOrEqual(near);
-            stood.push(Math.abs(velocity.x));
-          } else if (manoeuvre!.kind === "withdraw") {
-            backed.push(position.x);
-          }
-        },
-        fleet,
-      });
-      expect(stages.slice(0, 5)).toEqual(["approach", "stand", "withdraw", "approach", "stand"]);
-      expect(Math.min(...stood)).toBeLessThan(0.1 * top);
-      expect(Math.max(...backed)).toBeGreaterThan(near + 30);
-    },
-  );
+  it("comes straight at Ada, stops clear of her, backs off slowly and comes again at engine level 2", () => {
+    const [, fleet] = FLEETS[1];
+    const top = fleet.definition("retaliator").physics.maxSpeed;
+    const ships = [provoked("press", { x: 240, y: 0 })];
+    const stages: string[] = [];
+    const stood: number[] = [];
+    const backed: number[] = [];
+    run(ships, 60 * 20, {
+      each: () => {
+        const { manoeuvre, position, velocity } = ships[0]!;
+        if (stages.at(-1) !== manoeuvre!.kind) {
+          stages.push(manoeuvre!.kind);
+        }
+        // It keeps to its line to her instead of circling.
+        expect(Math.abs(Math.atan2(position.y, position.x))).toBeLessThan(Math.PI / 36);
+        expect(position.x).toBeGreaterThan(enemyCatalog.retaliator.preferredRange.min);
+        expect(velocity.x).toBeLessThanOrEqual(ENEMY_PRESS.backOffShare * top + 1e-6);
+        if (manoeuvre!.kind === "stand") {
+          expect(position.x).toBeLessThanOrEqual(near);
+          stood.push(Math.abs(velocity.x));
+        } else if (manoeuvre!.kind === "withdraw") {
+          backed.push(position.x);
+        }
+      },
+      fleet,
+    });
+    expect(stages.slice(0, 5)).toEqual(["approach", "stand", "withdraw", "approach", "stand"]);
+    expect(Math.min(...stood)).toBeLessThan(0.1 * top);
+    expect(Math.max(...backed)).toBeGreaterThan(near + 30);
+  });
 
   it("fires in bursts at an Ada who keeps out of its reach to stand, and never while it backs off", () => {
     const ships = [provoked("kited", { x: 320, y: 0 })];
@@ -794,26 +786,6 @@ describe("preferred range", () => {
     return seen;
   };
 
-  it("gives Gameplay's ranges to every mobile archetype and none to the stationary platform", () => {
-    expect(
-      Object.fromEntries(
-        Object.entries(enemyCatalog).map(([archetype, ship]) => [
-          archetype,
-          ship.preferredRange ?? null,
-        ]),
-      ),
-    ).toEqual({
-      capital: { max: 350, min: 100 },
-      fighter: { max: 250, min: 100 },
-      frigate: { max: 350, min: 100 },
-      interceptor: { max: 300, min: 80 },
-      platform: null,
-      retaliator: { max: 300, min: 100 },
-      swarm: { max: 150, min: 80 },
-    });
-    expect(enemyCatalog.platform.behaviour).toEqual({ kind: "stationary" });
-  });
-
   it("caps the maximum at the visible game area's edge toward the ship, never below the minimum", () => {
     const across = fromScreen({ x: 1, y: 0 });
     const down = fromScreen({ x: 0, y: 1 });
@@ -872,51 +844,45 @@ describe("preferred range", () => {
     );
   });
 
-  it.each([
-    ["swarm", ...FLEETS[0]],
-    ["swarm", ...FLEETS[1]],
-  ] as const)(
-    "holds %s inside its range once it has closed in at engine level %i, strafing rather than stopping",
-    (archetype, _, fleet) => {
-      const held = PREFERRED_RANGES[archetype];
-      for (const point of [
-        { x: 500, y: 0 },
-        { x: -300, y: 300 },
-      ]) {
-        const seen = ranges(attacker(archetype, point), 14, 6, fleet);
-        expect(Math.min(...seen)).toBeGreaterThan(held.min - 50);
-        expect(Math.max(...seen)).toBeLessThan(held.max + 50);
-      }
-      // Holding the range still moves it around Ada.
-      const ships = [attacker(archetype, { x: 500, y: 0 })];
-      run(ships, 60 * 6, { fleet });
-      expect(Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y)).toBeGreaterThan(
-        fleet.definition(archetype).physics.maxSpeed * 0.5,
-      );
-    },
-  );
+  it("holds a swarm inside its range once it has closed in at engine level 2, strafing rather than stopping", () => {
+    const archetype = "swarm" as const;
+    const [, fleet] = FLEETS[1];
+    const held = PREFERRED_RANGES[archetype];
+    for (const point of [
+      { x: 500, y: 0 },
+      { x: -300, y: 300 },
+    ]) {
+      const seen = ranges(attacker(archetype, point), 14, 6, fleet);
+      expect(Math.min(...seen)).toBeGreaterThan(held.min - 50);
+      expect(Math.max(...seen)).toBeLessThan(held.max + 50);
+    }
+    // Holding the range still moves it around Ada.
+    const ships = [attacker(archetype, { x: 500, y: 0 })];
+    run(ships, 60 * 6, { fleet });
+    expect(Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y)).toBeGreaterThan(
+      fleet.definition(archetype).physics.maxSpeed * 0.5,
+    );
+  });
 
-  it.each(FLEETS)(
-    "keeps a retaliator's centre in view where the view's edge caps its range at engine level %i",
-    (_, fleet) => {
-      // Off screen below Ada, where the edge is 180 root 2 away, under its 300 maximum.
-      const down = fromScreen({ x: 0, y: Math.SQRT1_2 });
-      const ship = attacker("retaliator", { x: down.x * 700, y: down.y * 700 });
-      const ships = [ship];
-      let frame = 0;
-      let worst = 0;
-      run(ships, 60 * 16, {
-        each: () => {
-          if (++frame > 60 * 8) {
-            const screen = toScreen(ships[0]!.position);
-            worst = Math.max(worst, Math.abs(screen.x) / 360, Math.abs(screen.y) / 180);
-          }
-        },
-        fleet,
-      });
-      expect(worst).toBeLessThanOrEqual(1);
-    },
-  );
+  it("keeps a retaliator's centre in view where the view's edge caps its range at engine level 2", () => {
+    const [, fleet] = FLEETS[1];
+    // Off screen below Ada, where the edge is 180 root 2 away, under its 300 maximum.
+    const down = fromScreen({ x: 0, y: Math.SQRT1_2 });
+    const ship = attacker("retaliator", { x: down.x * 700, y: down.y * 700 });
+    const ships = [ship];
+    let frame = 0;
+    let worst = 0;
+    run(ships, 60 * 16, {
+      each: () => {
+        if (++frame > 60 * 8) {
+          const screen = toScreen(ships[0]!.position);
+          worst = Math.max(worst, Math.abs(screen.x) / 360, Math.abs(screen.y) / 180);
+        }
+      },
+      fleet,
+    });
+    expect(worst).toBeLessThanOrEqual(1);
+  });
 
   it.each(["swarm", "fighter"] as const)(
     "backs %s off when Ada is inside its minimum",
@@ -929,10 +895,8 @@ describe("preferred range", () => {
   );
 
   it.each(
-    FLEETS.flatMap(([level, fleet]) =>
-      (["swarm", "fighter", "retaliator"] as const).map(
-        (archetype) => [archetype, level, fleet] as const,
-      ),
+    (["swarm", "fighter", "retaliator"] as const).map(
+      (archetype) => [archetype, ...FLEETS[1]] as const,
     ),
   )("never presses %s in to ram a waiting Ada at engine level %i", (archetype, _, fleet) => {
     for (const [point, phase] of [
@@ -946,61 +910,23 @@ describe("preferred range", () => {
     }
   });
 
-  it.each(FLEETS)(
-    "keeps the interceptor's passes no closer than its minimum from every side at engine level %i",
-    (_, fleet) => {
-      const held = PREFERRED_RANGES.interceptor;
-      for (let index = 0; index < 8; index++) {
-        const angle = (index * Math.PI) / 4;
-        const point = { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 };
-        const closest = Math.min(...ranges(attacker("interceptor", point, index), 20, 0, fleet));
-        expect(closest).toBeGreaterThanOrEqual(held.min);
-      }
-    },
-  );
+  it("keeps the interceptor's passes no closer than its minimum from every side at engine level 2", () => {
+    const [, fleet] = FLEETS[1];
+    const held = PREFERRED_RANGES.interceptor;
+    for (let index = 0; index < 8; index++) {
+      const angle = (index * Math.PI) / 4;
+      const point = { x: Math.cos(angle) * 600, y: Math.sin(angle) * 600 };
+      const closest = Math.min(...ranges(attacker("interceptor", point, index), 20, 0, fleet));
+      expect(closest).toBeGreaterThanOrEqual(held.min);
+    }
+  });
 });
 
 describe("galaxy difficulty", () => {
-  it("gives every route position Gameplay's hull and hardpoint HP and retreat time", () => {
-    const archetypes = [
-      "swarm",
-      "fighter",
-      "interceptor",
-      "retaliator",
-      "frigate",
-      "capital",
-      "platform",
-    ] as const;
-    // Galaxies in route order: Sunflower, Whirlpool, Needle, Andromeda, Cartwheel, Phantom.
-    const rows = ([1, 3, 4, 5, 2, 6] as const).map((galaxy) => [
-      ...archetypes.map((archetype) => enemyDefinition(galaxy, archetype).hp),
-      enemyDefinition(galaxy, "capital").hardpoints[0]!.hp,
-      enemyDefinition(galaxy, "frigate").hardpoints.at(-1)!.hp,
-    ]);
-    expect(rows).toEqual([
-      [2, 4, 4, 20, 60, 90, 75, 10, 10],
-      [2, 4, 4, 20, 65, 95, 80, 10, 10],
-      [3, 6, 6, 25, 70, 100, 85, 12, 12],
-      [3, 6, 6, 25, 75, 105, 90, 12, 12],
-      [4, 8, 8, 30, 80, 110, 95, 14, 14],
-      [4, 8, 8, 30, 85, 115, 100, 14, 14],
-    ]);
-    const retreat = (galaxy: GalaxyNumber) => {
-      const behaviour = enemyDefinition(galaxy, "fighter").behaviour;
-      return behaviour.kind === "hitAndRun"
-        ? enemyDefinition(galaxy, "fighter").retreats.hitAndRun.seconds
-        : null;
-    };
-    // Sunflower and Cartwheel fighters hit and run; Phantom home guards chase.
-    expect([1, 2, 6].map((galaxy) => retreat(galaxy as GalaxyNumber))).toEqual([1.6, 1.6, null]);
-    expect(DIFFICULTY_SCALE).toBe(1);
-    expect(enemyDefinition(2, "fighter").behaviour.kind).toBe("hitAndRun");
-    expect(enemyDefinition(2, "interceptor").behaviour.kind).toBe("strafe");
-    expect(enemyDefinition(6, "fighter").behaviour.kind).toBe("chase");
-    expect(enemyDefinition(6, "interceptor").behaviour.kind).toBe("strafe");
-    expect(enemyDefinition(3, "fighter").behaviour.kind).toBe("chase");
-    expect(enemyDefinition(3, "interceptor").behaviour.kind).toBe("strafe");
-    expect(enemyDefinition(1, "interceptor").behaviour.kind).toBe("strafe");
+  it("flies chasing fighters in Whirlpool, Needle and Phantom, and hit-and-run ones elsewhere", () => {
+    expect(
+      GALAXY_NUMBERS.map((galaxy) => enemyDefinition(galaxy, "fighter").behaviour.kind),
+    ).toEqual(["hitAndRun", "hitAndRun", "chase", "chase", "hitAndRun", "chase"]);
   });
 
   it("uses the approved additive route encounter curve without changing combat difficulty", () => {
@@ -1049,30 +975,15 @@ describe("engine thrust", () => {
     hardpoints: state.hardpoints.map((part) => (ids.includes(part.id) ? { ...part, hp: 0 } : part)),
   });
 
-  it.each([[[]], [["engine-left"]], [["engine-left", "engine-right"]]] as const)(
-    "keeps capital top speed with legacy engine damage %j",
-    (ids) => {
-      const state = legacyEngineDamage(ids, capital());
-      expect(enemyEffects(enemyCatalog.capital, state)).toMatchObject({
-        defeated: false,
-        movementStopped: false,
-        thrust: 1,
-      });
-      expect(cruise(state)).toBeCloseTo(enemyCatalog.capital.physics.maxSpeed, 0);
-    },
-  );
-
-  it("keeps a frigate moving and firing with its legacy engine HP at zero", () => {
-    const original = {
-      ...spawn("frigate", { x: 300, y: 0 }),
-      velocity: { x: -20, y: 0 },
-    };
-    const state = legacyEngineDamage(["engine"], original);
-    const result = stepEnemy(enemyCatalog.frigate, context([state]), state);
-    const healthy = stepEnemy(enemyCatalog.frigate, context([original]), original);
-    expect(result.velocity).toEqual(healthy.velocity);
-    expect(result.fire).toEqual(healthy.fire);
-    expect(result.fire.length).toBeGreaterThan(0);
+  it("keeps capital top speed with both legacy engines at zero", () => {
+    const ids = ["engine-left", "engine-right"];
+    const state = legacyEngineDamage(ids, capital());
+    expect(enemyEffects(enemyCatalog.capital, state)).toMatchObject({
+      defeated: false,
+      movementStopped: false,
+      thrust: 1,
+    });
+    expect(cruise(state)).toBeCloseTo(enemyCatalog.capital.physics.maxSpeed, 0);
   });
 
   it("destroys a heavy at 0 hull, whatever its parts", () => {

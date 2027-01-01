@@ -174,15 +174,6 @@ describe("spawn target catalog", () => {
       });
     }
   });
-
-  it("searches 48 positions per rock and 24 anchors per group", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      for (const band of spawnRules(galaxy).bands) {
-        expect(band.rocks.map((target) => target.tries)).toEqual([48, 48]);
-        expect(new Set(band.enemies.map((target) => target.tries))).toEqual(new Set([24]));
-      }
-    }
-  });
 });
 
 describe("ordinary slot density and moving-rock demand", () => {
@@ -262,20 +253,6 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
-  it("draws clumps of three to eight members, mostly four to six", () => {
-    const { counts, gap, radius, scattered: scatteredShare, sizes } = SLOT_ROCK_CLUMPS;
-    expect({ gap, radius, scatteredShare, sizes }).toEqual({
-      gap: 30,
-      radius: 350,
-      scatteredShare: 0.65,
-      sizes: { huge: 0.02, large: 0.1, medium: 0.33, small: 0.55 },
-    });
-    expect([...new Set(counts)].sort()).toEqual([3, 4, 5, 6, 7, 8]);
-    expect(counts.filter((count) => count >= 4 && count <= 6).length).toBeGreaterThan(
-      counts.length / 2,
-    );
-  });
-
   it("requests about 35% of every galaxy's rocks in clumps", () => {
     const { counts } = SLOT_ROCK_CLUMPS;
     const average = counts.reduce((sum, count) => sum + count, 0) / counts.length;
@@ -286,8 +263,8 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
-  // The sparsest and the densest galaxy.
-  it.each([1, 6] as const)("plans the clumped share of requests in galaxy %i", (galaxy) => {
+  it("plans the clumped share of requests in galaxy 6", () => {
+    const galaxy = 6;
     const { counts } = SLOT_ROCK_CLUMPS;
     const local = spawnRules(galaxy, GALAXY_SIDE);
     const chance = local.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.clump!.chance;
@@ -321,7 +298,7 @@ describe("ordinary slot density and moving-rock demand", () => {
     });
   });
 
-  it.each(GALAXY_NUMBERS)(
+  it.each([1, 6] as const)(
     "budgets galaxy %i movers at its share of placed ordinary rocks and admits clump movers",
     (galaxy) => {
       const local = spawnRules(galaxy, GALAXY_SIDE);

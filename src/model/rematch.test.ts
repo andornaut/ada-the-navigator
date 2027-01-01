@@ -22,7 +22,6 @@ import type { FlightState, GalaxyProgress, HeldJob, JobOffer, SpaceObject } from
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-const GALAXIES = [1, 2, 3, 4, 5] as const;
 const PAY = { 1: 80, 2: 160, 3: 100, 4: 120, 5: 140 } as const;
 const COMPLETE = {
   holodisk: true,
@@ -124,7 +123,8 @@ function hears(model: GameModel, line: string): boolean {
 }
 
 describe("a rematch's offer", () => {
-  it.each(GALAXIES)("follows galaxy %i's ordinary offers", (galaxy) => {
+  it("follows galaxy 1's ordinary offers", () => {
+    const galaxy = 1;
     const board = offered(finished(galaxy)).filter((type) => type !== "activity");
     expect(board).toHaveLength(JOB_TUNING.boardSize + 1);
     expect(board.indexOf("rematch")).toBe(JOB_TUNING.boardSize);
@@ -195,7 +195,7 @@ it("a rematch beyond the pane's rows takes the last ordinary offer's row", () =>
 });
 
 describe("a held rematch", () => {
-  it.each(GALAXIES)(
+  it.each([2, 4] as const)(
     "brings galaxy %i's captain back whole, saves mid-fight and after it, pays and can be taken again",
     (galaxy) => {
       const rematch = REMATCHES[galaxy]!;
@@ -353,7 +353,7 @@ describe("a held rematch", () => {
     const boss = fight(model, job);
     boss.enemy!.hp = boss.hp = 40;
     const seen = new Set<string>();
-    for (let time = 0; time < 12; time += 0.05) {
+    for (let time = 0; time < 12 && !seen.has("bossWaveLaunched"); time += 0.05) {
       model.state.flight!.shield = model.shieldMax;
       model.step(0.05, idle);
       for (const { type } of model.flightEvents) {

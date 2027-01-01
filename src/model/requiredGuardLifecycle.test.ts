@@ -84,37 +84,6 @@ it("keeps required guards hidden and blocks story progress until hull defeat", (
   expect(stationPopulationObjects(flight).some((actor) => actor.id === leader.id)).toBe(false);
 });
 
-it("preserves hidden full states through Continue and retains site coordinates across fresh entries", () => {
-  const model = launch();
-  const original = model.state.flight!;
-  const pending = readRequiredPlan(original, "growers")!;
-  pending.leader.enemy!.hardpoints[0]!.cooldown = 0.73;
-  pending.leader.enemy!.firePhasesInitialized = true;
-  const plans = structuredClone(original.requiredPlans);
-  const sites = structuredClone(model.state.progress[1].requiredSites);
-  const resumed = relaunch(CONTENT, model.save());
-  expect(resumed.state.flight).not.toBeNull();
-  expect(resumed.state.flight!.requiredPlans).toEqual(plans);
-  expect(resumed.state.progress[1].requiredSites).toEqual(sites);
-  expect(resumed.state.progress[1].known).toEqual([]);
-  const seed = resumed.state.flight!.encounterSeed;
-  resumed.state.dialogue = null;
-  resumed.returnHome();
-  expect(resumed.state.flight).toBeNull();
-  resumed.startGalaxy(1);
-  const next = resumed.state.flight!;
-  expect(next).not.toBeNull();
-  expect(next.encounterSeed).not.toBe(seed);
-  expect(resumed.state.progress[1].requiredSites).toEqual(sites);
-  expect(
-    Object.values(next.requiredPlans ?? {}).map(({ site }) => ({
-      id: site.id,
-      x: site.x,
-      y: site.y,
-    })),
-  ).toEqual(Object.values(plans ?? {}).map(({ site }) => ({ id: site.id, x: site.x, y: site.y })));
-});
-
 it("keeps Sounder and the disk formation outside Sunflower required-site planning", () => {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 3];

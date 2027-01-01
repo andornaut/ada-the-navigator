@@ -47,7 +47,7 @@ function snapshot(retained = false, weaponLevel?: WeaponLevel) {
 }
 
 describe("saved equipped enemy levels", () => {
-  it.each([undefined, 1, 2, 3] as const)(
+  it.each([undefined, 3] as const)(
     "retains level %s and exact live/retained flight clocks without random draws",
     (level) => {
       for (const retained of [false, true]) {

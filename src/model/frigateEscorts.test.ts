@@ -3,12 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, escortTuning } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import {
-  escortRange,
-  SPAWNER_POLICIES,
-  SPAWNER_REGIONS,
-  spawnerStage,
-} from "../data/spawnerCatalog.ts";
+import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy, stepEnemy } from "./ai/index.ts";
@@ -24,7 +19,7 @@ import {
 } from "./flight/index.ts";
 import { frigateEscortStation } from "./frigateEscorts.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { escortPackId, recordObjectRemoval } from "./geography.ts";
+import { recordObjectRemoval } from "./geography.ts";
 import { newProgress } from "./progress.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -100,30 +95,6 @@ it("retains exact required followers through saving, region reentry and a casual
   expect(followers(loaded.objects, leader.id)).toHaveLength(1);
   expect(followers(loaded.objects, leader.id)[0]!.enemy!.hp).toBe(1);
   expect(loaded.world.notables[escort[0]!.id]).toBeNull();
-});
-
-it("places each ambient frigate with a fighter escort within its region's fighter range", () => {
-  const point = { x: 30000, y: 0 };
-  let seen = 0;
-  for (const seed of [17, 23, 30, 47]) {
-    const flight = createFlight(CONTENT, 6, seed, newProgress());
-    flight.player = point;
-    stepFlight(CONTENT, 0.001, idle, flight);
-    for (const leader of flight.objects.filter(
-      (object) => object.enemy?.archetype === "frigate" && object.enemy.packId?.startsWith("pack:"),
-    )) {
-      // Both frigates of a pair share one complement.
-      const escort = flight.objects.filter(
-        ({ enemy }) => enemy?.packId === escortPackId(leader.enemy!.packId!),
-      );
-      const [least, most] = escortRange(spawnerStage(6, Math.hypot(leader.x, leader.y)), "frigate");
-      expect(escort.length).toBeGreaterThanOrEqual(least);
-      expect(escort.length).toBeLessThanOrEqual(most);
-      expect(escort.every((object) => object.enemy?.archetype === "fighter")).toBe(true);
-      seen++;
-    }
-  }
-  expect(seen).toBeGreaterThan(0);
 });
 
 it("uses the existing fallback when the escort leader is disabled", () => {

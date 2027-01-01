@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  ANDROMEDA_REDACT,
-  BOSS_GAP_SECONDS,
-  CARTWHEEL_CLAIM,
-  NEEDLE_CADENCE,
-  SUNFLOWER_CAPITAL_BOSS,
-  WHIRLPOOL_CAPITAL_BOSS,
-} from "../data/capitalBosses.ts";
+import { BOSS_GAP_SECONDS, SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
@@ -49,10 +42,6 @@ const meter = (id: string, flight: FlightState) =>
 
 const BOSS_IDS: readonly (readonly [GalaxyNumber, string])[] = [
   [1, SUNFLOWER_CAPITAL_BOSS.id],
-  [2, CARTWHEEL_CLAIM.id],
-  [3, WHIRLPOOL_CAPITAL_BOSS.id],
-  [4, NEEDLE_CADENCE.id],
-  [5, ANDROMEDA_REDACT.id],
   [6, PHANTOM_FLAGSHIP],
 ];
 

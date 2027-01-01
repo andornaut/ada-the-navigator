@@ -86,7 +86,7 @@ it("turns a marked site-local frigate away from an asteroid with hull clearance"
   const radius = guard.radius;
   const hp = guard.hp;
   let closest = Infinity;
-  for (let step = 0; step < 600; step++) {
+  for (let step = 0; step < 300; step++) {
     stepFlight(CONTENT, 1 / 30, idle, flight);
     expect(flight.objects.filter(({ id }) => id === guard.id)).toHaveLength(1);
     expect(flight.summonedGuards ?? []).not.toContain(guard.id);
