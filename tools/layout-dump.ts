@@ -154,7 +154,6 @@ function viewportCases(call: ReturnType<typeof recorder>): void {
     call("game-kit playView", "hudRect", kitPlayView.hudRect, playView.HUD_AREA, insets, view);
     for (const level of SHIELD_LEVELS) {
       call("playView.ts", "shieldPillRect", playView.shieldPillRect, insets, view, level);
-      call("playView.ts", "shieldIconCentre", playView.shieldIconCentre, insets, view, level);
     }
     call("playView.ts", "controlsBottom", playView.controlsBottom, insets, view);
     call(
@@ -510,20 +509,6 @@ function mapCases(call: ReturnType<typeof recorder>): void {
 function noticeCases(call: ReturnType<typeof recorder>): void {
   call("itemNotice.ts", "noticeIconLayout", itemNotice.noticeIconLayout);
   call("itemNotice.ts", "noticeIconLayout", itemNotice.noticeIconLayout, { left: 1, right: 3 });
-  // Centred, clamped at the pill's left, and clamped at the weapons' inset.
-  for (const centre of [223.67, 40, 691.5]) {
-    call("itemNotice.ts", "chipLeft", itemNotice.chipLeft, centre, 148.33, 50.75, 466.5);
-  }
-  for (const t of [0, 0.25, 0.5, 1]) {
-    call(
-      "itemNotice.ts",
-      "flyPoint",
-      itemNotice.flyPoint,
-      { x: 120, y: 46.5 },
-      { x: 411.59, y: 16.5 },
-      t,
-    );
-  }
 }
 
 /** The route map's legs, travel and unlock timings. */
