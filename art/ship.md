@@ -33,18 +33,17 @@
 
 A model or paint change regenerates all of these, in this order:
 
-| Consumer                                 | Producer                            | Output                                                                                           |
-| ---------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 64 headings, six paints, nine jump poses | `node art/tools/ship.ts`            | `ship-materials.json`, `ship-paint.json` and the 385 logical manifest entries                    |
-| Collision and nose                       | `node art/tools/ship.ts`            | `ship-nose.json`                                                                                 |
-| Forward plumes                           | `node art/tools/ship.ts`            | `ship-jets.json`                                                                                 |
-| Reverse plumes                           | `node art/tools/ship-retro-jets.ts` | `ship-retro-jets.json`                                                                           |
-| Flight forward plume placement           | `node art/tools/ship.ts`            | `ship-forward-flight.json` ([Flight forward plumes](#flight-forward-plumes))                     |
-| App icon                                 | `node art/tools/app-icon.ts`        | `app-icon/` ([app icon](app-icon.md))                                                            |
-| Aboard scenes                            | `node art/tools/aboard.ts`          | `aboard-holodisk-sheet.svg`, `aboard.json` ([aboard](aboard.md))                                 |
-| Jump pose plumes                         | `node art/tools/quantum-jump.ts`    | `quantum-jump.json` `warp.poses[].jets` ([quantum jump](quantum-jump.md#warp-ship))              |
-| Galaxy preview cards                     | `node art/tools/galaxy-previews.ts` | `previews/card-{galaxy}.png` and `-locked` ([preview cards](galaxies.md#preview-cards))          |
-| Title screen ship                        | `node art/tools/title-screen.ts`    | `title-screen.json` `ship.jetLengthScale` and `ship.jetMouths` ([title screen](title-screen.md)) |
+| Consumer                       | Producer                            | Output                                                                                           |
+| ------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 64 headings, six paints        | `node art/tools/ship.ts`            | `ship-materials.json`, `ship-paint.json` and the 385 logical manifest entries                    |
+| Collision and nose             | `node art/tools/ship.ts`            | `ship-nose.json`                                                                                 |
+| Forward plumes                 | `node art/tools/ship.ts`            | `ship-jets.json`                                                                                 |
+| Reverse plumes                 | `node art/tools/ship-retro-jets.ts` | `ship-retro-jets.json`                                                                           |
+| Flight forward plume placement | `node art/tools/ship.ts`            | `ship-forward-flight.json` ([Flight forward plumes](#flight-forward-plumes))                     |
+| App icon                       | `node art/tools/app-icon.ts`        | `app-icon/` ([app icon](app-icon.md))                                                            |
+| Aboard scenes                  | `node art/tools/aboard.ts`          | `aboard-holodisk-sheet.svg`, `aboard.json` ([aboard](aboard.md))                                 |
+| Galaxy preview cards           | `node art/tools/galaxy-previews.ts` | `previews/card-{galaxy}.png` and `-locked` ([preview cards](galaxies.md#preview-cards))          |
+| Title screen ship              | `node art/tools/title-screen.ts`    | `title-screen.json` `ship.jetLengthScale` and `ship.jetMouths` ([title screen](title-screen.md)) |
 
 - `art/tools/ship-check.ts` and `art/tools/ship-materials-check.ts` pin the
   model, paints, slots, plumes and published data
@@ -60,12 +59,11 @@ A model or paint change regenerates all of these, in this order:
 
 - Rebuild with `node art/tools/ship.ts` when resources are available. It uses
   Node builtins and writes data directly to `public/art/`. Classic, purchased
-  paints and jump poses resolve from shared material geometry.
+  paints resolve from shared material geometry.
 - The model is [ship-model.ts](tools/ship-model.ts), a module with no side
   effects: `drawn(pivot, paint, pose)` returns a pose's polygons in draw order.
   Every ship drawing imports it rather than copying the geometry:
-  [ship.ts](tools/ship.ts), the [aboard backdrop](aboard.md), the
-  [quantum jump](quantum-jump.md#warp-ship) and the [app icon](app-icon.md)
+  [ship.ts](tools/ship.ts), the [aboard backdrop](aboard.md) and the [app icon](app-icon.md)
   ([Model consumers](#model-consumers)).
 - A pose is a heading (`yaw`) and `thrust`, plus optional `roll` (degrees
   about the hull's forward axis), `stretch` along the hull and `squash` across
@@ -149,7 +147,7 @@ A model or paint change regenerates all of these, in this order:
 - The ridge runs from the nose through (0, 6, 9.5); the shoulder is the point
   on it 2 units behind the canopy's rear edge, local Y 9, so the wing tops keep
   their plane and no steep face, tail side or rear wall covers any canopy
-  pixel at the 64 headings or in the nine jump poses (`ship-check.ts` counts
+  pixel at the 64 headings (`ship-check.ts` counts
   them at 8 samples per frame px).
 - The notches lie ahead of the apex, so no single rear face can rise from the
   notched outline to the apex without overhanging. The rear splits into planar
@@ -167,7 +165,7 @@ A model or paint change regenerates all of these, in this order:
   slope across the hull, and carries its own lower envelope 0.5 units deep, so
   its outline does not follow the roof crease. The lip's bottom stays 0.1
   above the ridge at the canopy's tips and above the wing tops elsewhere, so
-  no hull face cuts a nick into the canopy's outline at any heading or pose. The surface samples 72 angular
+  no hull face cuts a nick into the canopy's outline at any heading. The surface samples 72 angular
   positions and 14 rings; the crown inside 0.3 of the radius is one planar face.
 - The tip caps are the wing tips themselves: everything outboard of the chord
   at local `|x| = 15.4`, parallel to the hull axis, the outer 28 percent of the
@@ -195,7 +193,6 @@ A model or paint change regenerates all of these, in this order:
 
 One light from the upper left, fixed in the view: `(-0.2, 0.5, 0.84)`
 normalised, in world axes with the viewer at `+(1, 1, 1)`. Flat tones only.
-Rolled and stretched jump poses take the same light on their posed faces.
 
 | Tone       | Rule                                                                     |
 | ---------- | ------------------------------------------------------------------------ |
@@ -277,38 +274,33 @@ manifest, nose/collision, main jets, retro jets, title and quantum data require
 `shipHeadings: { count: 64, version: 2 }`; their root and generic geometry
 versions remain 1. These artifacts are consumed together. A stale descriptor,
 missing index, duplicate index or wrong array count invalidates the player set.
-The six paint materials are independent of heading indices. Warp pose geometry
-keeps its single local heading 0 under the quantum data's player descriptor.
+The six paint materials are independent of heading indices.
 
 Enemy and other craft heading sets remain independent at 16.
 
 ## Shared material geometry
 
 `node art/tools/ship-materials.ts` writes `public/art/ship-materials.json`
-and the core manifest's `shipMaterials` link. The ship and quantum producers
-also rebuild it. The version 2 payload retains the canonical 64-heading
+and the core manifest's `shipMaterials` link. The ship producer
+also rebuilds it. The version 2 payload retains the canonical 64-heading
 descriptor and references the `ship-paint.json` palettes.
 
 `slots` lists the 15 material slots in the order of the
 [paint tables](#paint-schemes). All materials are opaque. Antialias coverage
 comes from the SVG paths, without per-material bitmap masks.
 
-A shared path table stores exact SVG path data once. Each heading and warp
-pose has ordered `draws`, `{ path, slot, alpha }` references, one path per
+A shared path table stores exact SVG path data once. Each heading
+has ordered `draws`, `{ path, slot, alpha }` references, one path per
 slot that heading shows. The light moves tones across faces, so the path set
 differs per heading. Resolve fills from the selected palette. Keep the path
 order, nonzero fill rule, alpha 1 and four-decimal coordinates. No paint gives
 two slots one colour, so one draw list serves every paint.
 
 Ship geometry keeps frame 96, display scale 42/96 and pivot `[0.5, 0.5]`.
-Warp geometry keeps frame 256, heading 48, the same display scale and pivot,
-and all nine authored bank/stretch/squash poses. Their shared source is
-`art/tools/ship-poses.ts`; each pose exports its actual projected paths.
 Jet geometry, collision and all palette values remain independent of this
 material contract.
 
-The shared contract supplies all six paints, the heading 40 alias and all
-nine jump poses. The core manifest keeps 385 logical player entries: the
+The shared contract supplies all six paints and the heading 40 alias. The core manifest keeps 385 logical player entries: the
 alias, 64 Classic headings and 320 paid headings. These resolve through
 the material package.
 
@@ -356,7 +348,7 @@ There are no animated jet frames.
 |            3 | `#b77d22`, `#e8ba3c` | `#f3d46c`, `#fff0a6` |
 
 - `engineLevels` is the one palette for Ada's plumes: flight forward and
-  reverse, the start screen, warp poses, the Galaxy Map ship, previews and the
+  reverse, the start screen, the Galaxy Map ship, previews and the
   app icon read it, in every galaxy. `travelJets` selects `ship-jets.json` for
   forward travel and `ship-retro-jets.json` for reverse travel.
 - `headings` holds all 64 headings, two mouths each, port then starboard.
@@ -436,7 +428,7 @@ nothing ships or rewrites.
 `ship-forward-flight.json`, version 1, from
 [ship-forward-flight.ts](tools/ship-forward-flight.ts). The core manifest links
 it as `shipForwardFlight`. It places the forward plumes of the 42 px flight
-sprite only; the start screen, warp poses, app icon and aboard scenes keep the
+sprite only; the start screen, app icon and aboard scenes keep the
 mouth centres in `ship-jets.json`. Colours, lengths and layer widths stay with
 `ship-jets.json`.
 

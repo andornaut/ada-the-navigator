@@ -41,7 +41,6 @@ const inputs = [
   "art/tools/ship-model.ts",
   "art/tools/ship-paths.ts",
   "art/tools/ship-plume.ts",
-  "art/tools/ship-poses.ts",
   "art/tools/ship-surface.ts",
   "art/tools/ship.ts",
   "art/tools/silhouette.ts",

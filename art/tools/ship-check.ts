@@ -22,7 +22,6 @@ import {
   plumeReach,
   RETRO_JET,
 } from "./ship-jet-layers.ts";
-import { AUTHORED_JET_CURVE, AUTHORED_JET_LENGTH } from "./ship-jet-svg.ts";
 import {
   CANOPY,
   classic,
@@ -45,7 +44,6 @@ import {
   TONE_STEPS,
   UP,
 } from "./ship-model.ts";
-import { WARP_FRAME, WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
 import { jetLength, layersAt, plumePolygon, type PlumeLayer } from "./ship-plume.ts";
 import { paintShip } from "./ship-raster.ts";
 
@@ -301,23 +299,13 @@ function canopyNicks(frame: number, pose: Parameters<typeof drawnParts>[1]): num
   return closed.reduce((n, v, i) => n + (v && !glass[i] ? 1 : 0), 0);
 }
 
-test("the canopy's outline has no nick at any sampled heading or jump pose", () => {
+test("the canopy's outline has no nick at any sampled heading", () => {
   // One sample is the polygon tessellation's own step.
   for (const yaw of SAMPLED) assert(canopyNicks(FRAME, { yaw }) <= 1, `heading ${yaw}`);
-  for (const { id, ...shape } of WARP_POSES) {
-    assert(canopyNicks(WARP_FRAME, { ...shape, yaw: WARP_HEADING }) <= 1, `jump pose ${id}`);
-  }
 });
 
-test("no tail face covers the canopy at any sampled heading or jump pose", () => {
+test("no tail face covers the canopy at any sampled heading", () => {
   for (const yaw of SAMPLED) assert.equal(canopyUnderTail(FRAME, { yaw }), 0, `heading ${yaw}`);
-  for (const { id, ...shape } of WARP_POSES) {
-    assert.equal(
-      canopyUnderTail(WARP_FRAME, { ...shape, yaw: WARP_HEADING }),
-      0,
-      `jump pose ${id}`,
-    );
-  }
 });
 
 test("the tip caps are the outer 28 percent of each half span", () => {
@@ -573,56 +561,6 @@ test("Ada's plumes take one palette on every field", () => {
     outer: ["#2585d0", "#2585d0"],
     core: ["#64caff", "#64caff"],
   });
-});
-
-test("warp poses publish projected plume roots without scaling authored thrust twice", () => {
-  const { warp } = JSON.parse(readFileSync(new URL("quantum-jump.json", assets), "utf8")) as {
-    warp: {
-      frame: number;
-      heading: number;
-      displayScale: number;
-      poses: {
-        roll: number;
-        squash: number;
-        stretch: number;
-        thrust: boolean;
-        paths: Record<string, string>;
-        jets?: {
-          frame: number;
-          length: typeof AUTHORED_JET_CURVE;
-          headings: { index: number; mouths: ReturnType<typeof forwardJetMouths> }[];
-        };
-      }[];
-    };
-  };
-  assert.equal(warp.frame, 256);
-  assert.equal(warp.heading, 48);
-  assert.equal(warp.displayScale, DISPLAY / FRAME);
-  assert.equal(warp.poses.length, 9);
-  assert.equal(warp.poses.filter((pose) => pose.jets).length, 7);
-  assert.equal(AUTHORED_JET_LENGTH, 16);
-  for (const pose of warp.poses) {
-    assert.deepEqual(
-      Object.keys(pose.paths),
-      SCHEMES.map(({ id }) => id),
-    );
-    if (!pose.thrust) {
-      assert.equal(pose.jets, undefined, "idle poses must not acquire exhaust");
-      continue;
-    }
-    assert.equal(pose.jets!.frame, warp.frame);
-    assert.deepEqual(pose.jets!.length, AUTHORED_JET_CURVE);
-    assert.deepEqual(pose.jets!.headings, [
-      {
-        index: 0,
-        mouths: forwardJetMouths(
-          warp.frame / 2,
-          { roll: pose.roll, squash: pose.squash, stretch: pose.stretch, yaw: warp.heading },
-          plumeReach(AUTHORED_JET_LENGTH),
-        ),
-      },
-    ]);
-  }
 });
 
 test("the active player package publishes one complete 64-heading contract without changing enemy or archive counts", () => {
