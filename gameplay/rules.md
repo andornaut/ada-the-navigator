@@ -22,12 +22,10 @@ before Phantom's stand against Admiral Archie. Content tied to a galaxy, its
 story, places, roster and art, is named by galaxy. Difficulty, rewards and prices
 follow route position, so reordering the route moves a galaxy's content and gives
 it its new position's values. Astra's memory lines and Admiral Archie's
-broadcasts follow the order holodisks are recovered, which is route position once
-every galaxy is built. Station jobs are in [Quests](quests.md).
+broadcasts follow the order holodisks are recovered, which is route position. Station jobs are in [Quests](quests.md).
 
-Space uses authored sprites for ships, stations, outposts, pickups and asteroids,
-with simple placeholders only where art has not landed yet.
-Its sprite is white and blue, an elongated triangle with one front point, two
+Space uses authored sprites for ships, stations, outposts, pickups and asteroids.
+Ada's ship is white and blue, an elongated triangle with one front point, two
 rear points, twin thrusters at those rear points, a small tail and a compact
 canopy with room for Ada and her dog. Keep the ship small relative to the viewport.
 When the requested movement is backward relative to the ship's facing, yellow
@@ -167,7 +165,7 @@ One place in each galaxy takes a random position, drawn once per save:
 | Whirlpool | Marlo                      | A [current](#galaxy-two-whirlpool-whale-family)                                                                                        |
 | Needle    | Elder Loom                 | The practice run, the Eye with its holodisk and the race course ([Needle](#galaxy-three-needle-threading-the-needle))                  |
 | Andromeda | Pip                        | The story place distance and maximum leg from the dark beacon ([map table](#flight-and-combat)), which stands on its guide beacon line |
-| Cartwheel | The mining hub             | Nothing more                                                                                                                           |
+| Cartwheel | The mining hub             | The miner's and the visitors' [holding points](#galaxy-five-cartwheel-mining-hub), clear of stations and landmarks                     |
 | Phantom   | The first Blurb settlement | The other two settlements and the flagship, in the charting circle with every leg ([map table](#flight-and-combat))                    |
 
 - The place is there from the start of every flight, however far Ada has flown.
@@ -186,11 +184,11 @@ One place in each galaxy takes a random position, drawn once per save:
   included, or has started its quest, keeps the position it has. Any other save
   draws one on its next flight.
 
-| Value | Setting                                               | Used by                          |
-| ----: | ----------------------------------------------------- | -------------------------------- |
-|  3000 | Start distance, world units                           | Drawn places, Phantom's flagship |
-|  5500 | Start distance, world units                           | Later places                     |
-|  2250 | Distance to every hostile station's site, world units | Drawn places                     |
+| Value | Setting                                               | Used by                                                                                                   |
+| ----: | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+|  3000 | Start distance, world units                           | Drawn places, Phantom's flagship                                                                          |
+|  5500 | Start distance, world units                           | Later places                                                                                              |
+|  2250 | Distance to every hostile station's site, world units | Drawn places; the mining hub adds the distance to its [holding points](#galaxy-five-cartwheel-mining-hub) |
 
 ### Return to story places
 
@@ -200,7 +198,8 @@ One place in each galaxy takes a random position, drawn once per save:
   looks for the whale family, Talk with Marlo repeats `3.freed`, in its form for
   an earlier talk.
 - In Sunflower, Whirlpool and Cartwheel a story character offers Talk only at
-  their own story steps:
+  their own story steps, and for a [repeatable activity](quests.md#repeatable-activities)
+  or a [friend's story](quests.md#friends-stories):
 
 | Character         | Offers Talk                                            |
 | ----------------- | ------------------------------------------------------ |
@@ -353,7 +352,7 @@ These places have their own icons on the map, the edge marker, the tag and every
 | Pickaxe  | The mining hub. Its kind on the map stays Station                                                               |
 | A person | Characters Ada meets in space: Marlo, the whale family, Elder Loom, Reed, Pip, Mica, and Opal with the visitors |
 | A ship   | Andromeda's lost ships, and the pilot's ship in [The pilot in trouble](quests.md#friends-stories)               |
-| The flag | Every other story place                                                                                         |
+| The flag | Every other story place, except Sunflower's outposts and the holodisk, which have icons of their own            |
 
 ### Dialogue navigation
 
@@ -443,13 +442,14 @@ conversation in space ends when Ada closes it.
 A story call is a quest conversation that comes to Ada in flight, with people answering
 one another. It opens by itself on the same pages as Talk, and flight pauses until it ends.
 
-| Galaxy    | Story call                                                                    | Opens                                                   | Once it ends                                    |
-| --------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
-| Sunflower | [Rivet's call](#rivets-gift)                                                  | As Ada first nears an outpost                           | Flight goes on                                  |
-| Cartwheel | [Mica and Pip's farewell](player-copy.md#captain-claim-and-outrigger-carrier) | After Astra's lines on the destroyed carrier            | They fly out                                    |
-| Phantom   | [The allies arrive](player-copy.md#chapter-six-the-garden-party)              | Once the first allies have flown in to the fleet battle | The first wave comes                            |
-| Phantom   | [Archie calls Astra home](player-copy.md#chapter-six-the-garden-party)        | Once the third wave is gone                             | The flagship attacks                            |
-| Phantom   | [Archie surrenders](player-copy.md#chapter-six-the-garden-party)              | Once the flagship surrenders                            | The holodisk scene, then the map and docks talk |
+| Galaxy                       | Story call                                                                    | Opens                                                   | Once it ends                                    |
+| ---------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------- | ----------------------------------------------- |
+| Sunflower                    | [Rivet's call](#rivets-gift)                                                  | As Ada first nears an outpost                           | Flight goes on                                  |
+| Cartwheel                    | [Mica and Pip's farewell](player-copy.md#captain-claim-and-outrigger-carrier) | After Astra's lines on the destroyed carrier            | They fly out                                    |
+| Whirlpool, Needle, Andromeda | The last call of the galaxy's [friend's story](quests.md#friends-stories)     | Once the story's last talk or action is done            | The story ends and pays                         |
+| Phantom                      | [The allies arrive](player-copy.md#chapter-six-the-garden-party)              | Once the first allies have flown in to the fleet battle | The first wave comes                            |
+| Phantom                      | [Archie calls Astra home](player-copy.md#chapter-six-the-garden-party)        | Once the third wave is gone                             | The flagship attacks                            |
+| Phantom                      | [Archie surrenders](player-copy.md#chapter-six-the-garden-party)              | Once the flagship surrenders                            | The holodisk scene, then the map and docks talk |
 
 - **Waits for calm:** a call opens once Ada has been out of [danger](#flight-and-combat) for the
   calm time below, with no other page open. What comes after it waits too.
@@ -457,7 +457,8 @@ one another. It opens by itself on the same pages as Talk, and flight pauses unt
   stick, button and key held when it opened has been let go.
 - **Pages:** one line to a page, with [Dialogue navigation](#dialogue-navigation)'s Next, Previous,
   Skip and Done. It has no X: Skip goes to its last page. It has no topic list.
-- **Once:** each call plays once per save, and again after a galaxy reset. A later try at the
+- **Once:** each call plays once per save, and again after a galaxy reset, except
+  [Rivet's call](#rivets-gift), which a reset does not repeat. A later try at the
   fleet battle goes straight to its waves and its flagship. The surrender plays at every
   completed surrender.
 - **Interrupted:** Continue returns to the page Ada was on. If the flight ends before a call has
@@ -486,8 +487,7 @@ room page with its named action. Previous follows the parent rule in
 [Dialogue navigation](#dialogue-navigation) across scene boundaries within the
 run. The run that starts with Ada's room page's named action counts that
 room page as its first, so Previous on the boarding page that follows returns
-to it. The "Welcome aboard, Navigator." page always follows the rock, so its
-Previous always returns to Ada's room page. A page that ends in a named action,
+to it. A page that ends in a named action,
 such as "Pick up the rock.", shows that action in place of Next. Skip follows the
 continuation across pages and scenes in the same run, leaving optional questions
 unasked. With no unresolved material choice ahead, it stops where play resumes,
@@ -508,8 +508,8 @@ room text.
 Backgrounds by scene: Sunflower opens in Grandma's garden and resolves and closes
 at the community garden lot; Whirlpool opens at the front door and resolves and
 closes in the park; Needle opens and resolves in Ada's room with the recorder
-in view, its boarding pages included, and closes in the school concert hall, a
-new location, with Ada playing on stage; Andromeda opens, resolves and closes
+in view, its boarding pages included, and closes in the school concert hall,
+with Ada playing on stage; Andromeda opens, resolves and closes
 at Grandma's house and garden, with the seedling tray spilled from the opening
 through the resolution's branch pages and replanted on the closing; Cartwheel opens in the school hallway, with dinner in the kitchen at home, and resolves and
 closes in the schoolyard; Phantom opens in Ada's room with the party
@@ -559,17 +559,18 @@ from the port seat, with Penny on the starboard seat. No page shows the cockpit'
 the ship from outside, and the text carries where Ada and Penny are. Astra's portrait is geometric and softly glowing, and she speaks through
 it on story pages as in conversations. Every page set aboard (the prologue from
 Ada's arrival aboard, each boarding's "Welcome aboard, Navigator." page and the
-pages after it, the holodisk narration and memory lines) shows the still aboard
-background, with no animation and no separate holodisk-insert picture; the
-jump-home page after the emergency jump shows the aboard-emergency background.
+pages after it, the holodisk narration and memory lines) shows Ada's ship held still
+over the current galaxy's field; the jump-home page after the emergency jump tints
+that field red. The holodisk's insertion plays on the ship
+([Aboard pages](../art/aboard.md)).
 The shared warp shows Ada's ship during galaxy jumps, Travel and emergency
 returns. The close-up warp ship and a fresh galaxy launch use the authored Start
 heading. The handoff into and out of flight uses the actual flight heading, and
 resumed flight keeps its saved heading. Boarding from her room shows the rock's
 glow. Jumps home arrive
-in Ada's room. When the shield fails and warp art is ready, the shared Earth
-warp begins its opening zoom as the shield-break ring expands. The ring fades
-during the camera return. Astra's portrait, name and warning, "Shields are down.
+in Ada's room. When the shield fails and warp art is ready, the
+shield-break ring expands and retracts, then the shared Earth warp begins its
+opening zoom. Astra's portrait, name and warning, "Shields are down.
 We need to jump to safety!", stay fixed on screen for three visible seconds.
 When the warp art is still loading, the warning precedes the return. Reduced
 motion keeps the warning before the red-tinted still and fade. Combat, input
@@ -620,16 +621,16 @@ galaxy. This plays once per unlock; if Ada then picks another galaxy, later boar
 ship flies once along the route to the farthest, passing the markers between,
 within the flight time in the table, then waits for the player's choice. The galaxy map is the only galaxy
 selection; there is no separate selection card. It opens at every boarding and,
-in flight, from the local map's Galaxies button. Opened in flight, the ship
+in flight, from the local map's Galaxies button or [Go home](#go-home). Opened in flight, the ship
 starts on the galaxy Ada is flying in, and while it sits there the action
-reads "Stay in {galaxy}": like back and Escape, it returns to the local map with no
+reads "Stay in {galaxy}": like back and Escape, it returns to where the map opened from with no
 jump and no new layout. Jump to another galaxy ends the current flight, with
 story progress saved, and quantum jumps into the chosen galaxy; Jump to Earth
 ends the flight and jumps Ada home to her room. At boarding Ada is on Earth, so
 Earth's action reads "Stay on Earth" and returns her to her room with no jump.
 The galaxy map has a top-right close X. When cancellation is available,
-X, back and Escape return one layer and restore focus: to the local map in
-flight, or to the “Welcome aboard, Navigator.” page at boarding. Cancellation
+X, back and Escape return one layer and restore focus: to the local map or the
+flight it opened from, or to the last boarding page at boarding. Cancellation
 never selects a destination or advances a choice. Keep the existing
 mandatory holodisk guard. Stay on Earth returns to Ada's room at boarding.
 
@@ -686,11 +687,6 @@ flight](#astra-and-penny-in-flight)).
 
 Shop and Jobs open from the Station welcome and return to it. Pause,
 Settings and the Map keep their layout.
-
-The first mandatory
-introductory encounter occurs after a set distance of fresh exploration,
-measured in fresh chunks, with the distance tunable. It happens only once per
-galaxy; repeat visits resume progress.
 
 ### Galaxy one, Sunflower: cooperating outposts
 
@@ -793,6 +789,8 @@ every friendly station that she does not start inside it: at least the fight's r
 - A site a save already holds stays where it is, and so does the waypoint of a flight in progress. Stations never move.
 - The whale family keeps its site beside a current where one fits.
 
+#### Marlo's rescue
+
 No persistent
 companion-following AI or escort is required. Back home, Ada chooses to meet her dog's needs; the lesson
 is expressed through her actions rather than a speech.
@@ -824,6 +822,8 @@ The call-out and the thanks are chapter story cues in the
 [in-flight box](#astra-and-penny-in-flight), so flight continues. Thanks that
 have not shown when the flight ends are lost. The call-out leaves a track on
 something else alone. Marlo's marker and Map entry read "Marlo".
+
+#### Space currents
 
 Whirlpool's space is teal and full of swirling debris. Archie's hunter drones
 chase the whale family; the roster is in [Ships](ships.md#whirlpool-roster).
@@ -887,8 +887,7 @@ them. All values are provisional tuning:
   breaks apart and stops colliding at the break. Only the visual fragments
   fade. Its path never steers toward Ada. The share of
   currents in the table carry one.
-- Currents show as flowing teal streaks whose direction reads at a glance,
-  drawn as a placeholder until Art's streak art lands.
+- Currents show as flowing teal streaks whose direction reads at a glance.
 
 All values are provisional tuning:
 
@@ -971,7 +970,7 @@ The Bobbin and the Braid each take a random position, drawn once per save:
 Debris in the channel drifts slowly and deals bump damage. The practice run, the
 Bobbin, the Braid and the Eye have the table's gate counts. A course's gates are evenly
 spaced along its channel from the green flag, and the Eye's holodisk lies beyond the last. No enemies
-enter a gate run. Crossbow waits outside the Eye's exit
+enter a gate run. Crossbow and its escorts wait beyond the Eye's exit, outside the channel
 ([Captain Cadence](quests.md#captain-cadence)).
 
 Objectives: explore; meet Elder Loom; light the practice gates; light the Bobbin's
@@ -982,17 +981,11 @@ and has no marker, label, map entry, discovery or Use action, in any save, and
 its position stays reserved in the layout. Once it appears, it is marked as the
 quest's destination.
 
-If a visible Use press targets Practice Channel, the Bobbin, the Braid or the Eye,
-give the standard refusal cue and show the current authored objective once per
-press.
-
 Channels and ring gate openings have the widths in the gate run table. A gate
 counts as passed when Ada's centre crosses it inside the opening;
 its rim bumps the ship aside like scenery but deals no damage. Every gate stands at least the minimum angle in the
 table off screen horizontal, so the upright hoop never reads edge-on. The Eye is
-an almond of drifting debris around its channel, with its gates along it and the
-holodisk past the last. Crossbow and its escorts wait beyond the exit, outside the
-channel.
+an almond of drifting debris around its channel.
 
 | Value              | Setting                                                              | Used by       |
 | ------------------ | -------------------------------------------------------------------- | ------------- |
@@ -1101,7 +1094,7 @@ of dark lamps from its place to the nearest settlement or settlers' station.
 - **Drones on the way:** one `swarm` pack of Andromeda's ordinary size waits at the lamp in the middle of
   each lane. Ada can fight it or light the lamp and drive it out of the light. The lane never
   needs it destroyed.
-- **Home:** lighting the last lamp counts the ship as helped. It flies on to the settlement and out of view.
+- **Home:** lighting the last lamp counts the ship as helped. It flies on towards home and out of view.
 - **Kept:** lit lamps stay lit for good, across flights, reloads and an emergency jump. The ship then waits at
   the newest one. Restart puts them out.
 - **Placement:** the lane follows from the ship's saved position, so it needs no draw of its own. On a
@@ -1186,11 +1179,13 @@ Ada's ore aboard and makes [giving ore](#giving-ore) available in the same docke
 Cartwheel's story ships are the miner, two regular visitors and the blocking
 pilot: non-hostile small craft drawn with 16 headings and thrust jets, which
 shots pass through and which never fight. Each scene is a short scripted path
-near the hub that plays without Ada steering it. At the first deposit milestone
+near the hub. At the first deposit milestone
 the blocking pilot cuts across the miner's approach and the miner turns
-away. After the second the miner talks with Ada. At the final milestone
+away, without Ada steering. After the second the miner talks with Ada. At the final milestone
 the miner and the visitors fly in together and the
-blocking pilot flies off. The ships move by the [friendly flight rules](ships.md#friendly-flight):
+blocking pilot flies off. Ada flies this approach with them: she joins them at a marked meeting
+point near the hub, then flies back to it, and the ships keep pace with her progress, waiting
+while she drifts away. The ships move by the [friendly flight rules](ships.md#friendly-flight):
 the blocking pilot comes from off screen and leaves past its edge. The hub has two berths: the miner docks at the left
 and the first visitor at the right, while the second visitor holds at its
 holding point beside the hub. Once the Second docking bay project is funded,
@@ -1208,7 +1203,7 @@ order. The gift awards the holodisk once and costs nothing. A save that finished
 exchange without the holodisk gets Quartz's gift lines at its next Talk at the hub.
 Completing the exchange restores ordinary Dock on later approaches.
 If the flight ends with a scene's reaction or exchange still due, the scene
-replays when Ada next reaches the hub. Continue restores the current authored
+replays when Ada next reaches the hub, where the approach together then plays without her steering. Continue restores the current authored
 Talk page when the save was made while docked in the exchange. The hub looks
 worn but working until its Hub repairs project is funded.
 
@@ -1259,8 +1254,8 @@ Talking to Mica after the second ore deposit milestone brings Captain Claim,
 an uncrewed drone commander. Ada must beat the carrier before the approach together, by the
 [Required captains](#required-captains) rule; Opal's talk and ore deposits can come before or after. The carrier
 requires a safe site by a seeded ore field, clear of the mining hub's story
-route, and prefers one [away from stations](#fights-and-stations). It takes the nearest one within the first search distance below, or, if
-there is none, within the second, or else the nearest one anywhere. The local map charts "Outrigger Carrier" as a
+route, and prefers one [away from stations](#fights-and-stations). It takes the nearest one within the search distance below, or, if
+there is none, the nearest one anywhere. The local map charts "Outrigger Carrier" as a
 normal-flight waypoint and the reserved field's rocks stay unavailable until
 resolution. Other ore fields remain available. Quartz's
 gift stays at the end of the docking story.
@@ -1273,10 +1268,9 @@ Mica and Pip fly with Ada in this fight
 ([Cartwheel allies](ships.md#cartwheel-allies)).
 Existing mines expire or can be cleared as usual.
 
-| Value | Setting                                          | Used by       |
-| ----: | ------------------------------------------------ | ------------- |
-|  7500 | First search distance from the hub, world units  | Claim's field |
-| 12000 | Second search distance from the hub, world units | Claim's field |
+| Value | Setting                                   | Used by       |
+| ----: | ----------------------------------------- | ------------- |
+| 12000 | Search distance from the hub, world units | Claim's field |
 
 Destroy the carrier's hull to open the same seeded field for ordinary mining
 and replace the boss's map waypoint with the field's [label](#ore-field-labels). Resolve the
@@ -1345,8 +1339,9 @@ field, crystals and tripled ore included.
 - The rocks keep clear of the waiting ships, their buoys and the way from the hub to them.
 - They return at the start of the next flight, not when Ada leaves and comes back.
 - A holding point has no ore field label, defence or platform.
+- The local map never shows the holding points: the hub stands for them.
 - Once the miner and the visitors leave their holding points for the hub at the final milestone, both points
-  lose their map entry, edge marker and place tag for good, and a track on either ends. Their rocks and
+  lose their marker, edge marker and place tag for good, and a track on either ends. Their rocks and
   buoys stay. A save already past that milestone loses them when it loads. A galaxy reset brings them back
   with the story.
 
@@ -1389,16 +1384,12 @@ Jasper's. The bullied child at home is Sam (they). The blocking pilot, the whale
 family, settlement greeters and the calf stay unnamed.
 
 Every station in all six galaxies has a distinct keeper with a unique display
-name, and every Andromeda settlement a settler who greets Ada. A keeper's stable
-identity derives from its station id and the galaxy's layout and is saved across revisits and reloads.
-Portrait ids are separate from keeper identities: a finite species portrait
-roster may be reused without cycling the same three NPC identities through
-stations. Tech owns serialization and deterministic name-collision handling,
-preserving saved identities. Cartwheel's mining hub remains Quartz's;
-other named story roles retain their identities.
+name, and every Andromeda settlement a settler who greets Ada. A keeper's
+name derives from its station id and the galaxy's layout, so it stays the same across revisits and
+reloads without a save field. Cartwheel's mining hub is always Quartz's.
 
-The existing keeper names below identify the finite portrait reference roster,
-not a limit of three station identities per galaxy.
+The keepers below are each galaxy's portraits. Its stations share them, except that Quartz's appears
+only at the mining hub, and each station's keeper still has a name of their own.
 
 | Galaxy    | Keepers                  |
 | --------- | ------------------------ |
@@ -1410,21 +1401,13 @@ not a limit of three station identities per galaxy.
 
 #### Generic station keeper interface and copy
 
-Logical keeper facts are `stationId`, stable station-derived `keeperId`, unique
-`displayName`, separate `portraitId`, supported services, three introduction
-lines and short return lines. Name components are `givenName`, `familyName` and
-the station-specific qualifier "of {station}". Generic keeper full names use
+Generic keeper full names use
 "{givenName} {familyName} of {station}", with the canonical station display name.
 A station display name, including its "Station" word, is at most 4 words, and
 3 where 4 cannot fit one row of the station card title at its minimum size, so
-the title is always one row; generic labels are 3 words.
-Station display names and keeper full names must be unique within a galaxy and
-stable across saves and revisits; nine given/family combinations are not a limit on station
-count or permission to reuse a full name. Do not expose raw coordinates or an
-unreviewed numeric NPC id as the qualifier. Existing named characters keep their
-identities; portrait reuse does not turn them into a new keeper. Tech owns the
-representation and deterministic collision handling; stability does
-not require a new save field.
+the title is always one row; generic labels are at most 3 words.
+Station display names and keeper full names are unique within a galaxy. Stations can share a
+given and family name, and the qualifier keeps the full names apart.
 
 A named point of interest has one canonical display name. Resolve it from its
 galaxy and POI ID through the same name lookup for the map, tracker, markers,
@@ -1458,18 +1441,14 @@ the map, tracker and in generated text. A cell holds at
 most one station, so a label is unique
 within its galaxy and may recur in another galaxy. Never derive labels from
 discovery order, a station index or a collision-prone hash, and never show raw
-coordinates or numeric ids. These words are a label code, not new NPC stories.
-Named story destinations and Quartz's mining hub retain their existing labels.
-Generic legacy keeper keys remain portrait references only; reusing a face does
-not reuse an NPC identity. Labels derive from the station id, and keeper names from it and the galaxy's layout.
-Saved identities are never rewritten.
+coordinates or numeric ids.
 
 The model supplies `StationGreeting.displayName` separately from
 `keeper: KeeperKey`, which selects the existing portrait. Its
 `GameModel.stationServices` is null off dock, or a readonly `StationServices`
-value with `exchange: true`, `jobs: true`, `shop: StationShop` and boolean
-`projects` and `heldTask` fields. `StationShop` is
-`readonly ["gear", "ammo"]`, the left and right stock panes in order. The UI consumes these facts and the formatted greeting; it never derives
+value with `exchange: true`, `jobs: true`, `shop: typeof STATION_SHOP` and boolean
+`projects` and `heldTask` fields. `STATION_SHOP` is
+`["gear", "ammo"]`, the left and right stock panes in order. The UI consumes these facts and the formatted greeting; it never derives
 service availability from dialogue. Projects preserve their existing
 availability. Active task details and Drop remain available at any station
 through `heldTask`.
@@ -1494,9 +1473,7 @@ through the three shared return lines in order, tracked per station. See
 
 The compact Dock card shows the generated keeper’s personal name,
 "{givenName} {familyName}", on one line. The full identity retains the
-station qualifier "of {station}". Authored keeper labels, including Quartz,
-retain their names. Portrait assignments use the finite existing assets
-separately from the named story identities. Quartz’s mining hub keeps its
+station qualifier "of {station}". Quartz and Admiral Archie have no qualifier. Quartz’s mining hub keeps its
 authored welcome. Story destinations keep their story characters’ arrival
 lines, and landmarks have no greeter.
 
@@ -1720,11 +1697,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   always offers Dock, and [giving ore](#giving-ore) is a choice in the conversation there. While a Cartwheel story scene plays near the hub, Dock waits
   until the scene and its line have ended.
 
-  | Value      | Setting                                 | Used by                                                      |
-  | ---------- | --------------------------------------- | ------------------------------------------------------------ |
-  | 1.5 times  | Drawn size relative to the earlier size | Stations, outposts, settlements and quest points of interest |
-  | 1.25 times | Drawn size relative to the earlier size | Mining hub                                                   |
-  | 2 pixels   | Ink outline on light fields             | Visited destinations                                         |
+  | Value      | Setting                               | Used by                                                      |
+  | ---------- | ------------------------------------- | ------------------------------------------------------------ |
+  | 1.5 times  | Multiplier on the art's display scale | Stations, outposts, settlements and quest points of interest |
+  | 1.25 times | Multiplier on the art's display scale | Mining hub                                                   |
+  | 2 pixels   | Ink outline on light fields           | Visited destinations                                         |
 
 - Space shows no in-world name labels. Each named destination has a distinct
   look by role, the current objective's destination is marked by the direction
@@ -1781,12 +1758,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   explicit live quest identity opens its matching details and returns to Ship;
   fallback nonquest details do not invent a quest link. Empty rows are not
   interactive. Existing icons/detail routing remain. This presentation adds
-  no cargo concurrency, capacity, reward or HUD rules. Source is integrated;
-  source presence alone is not rendered or device acceptance.
+  no cargo concurrency, capacity, reward or HUD rules.
   The local map's header shows the galaxy name with its landmark pips and
   "{percent}% mapped" below them, then a "Galaxies" button.
   Quests opens an icon-and-summary list of all accepted story quests, station
-  jobs and activities, grouped as "Story quests" and "Station jobs". Back returns
+  jobs and activities, grouped as "Story quests", "Friends" and "Jobs". Back returns
   to the list. A quest row opens one full-page detail with its complete
   approved description, actual next step,
   known From/To locations, the canonical final payout derived once from the
@@ -1880,7 +1856,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   successful local map jump. A refused jump leaves Ada and her balance where
   they were.
   Travel here is unavailable while Ada tows a craft or carries a job or activity
-  item, and refuses with the shared refusal feedback.
+  item, and refuses with the shared refusal feedback. It also refuses, with "Too close to warp", while
+  the station is within half the base view of Ada in both directions.
   An otherwise allowed local jump leaves a suspended conversation at its
   origin. Discard that conversation when Ada leaves its Talk range.
   The selected place shows Quest for a linked active quest and Job for a
@@ -1946,9 +1923,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
     joysticks appear only when the primary pointer is coarse (a touch screen).
   - Each row has its icon and a switch, as in Archie and Chibi. The Move controls
     and Aim controls icons are the move and aim stick control icons.
-  - Sound, as in Archie: a switch, on when sound is enabled, with the note "Plays
+  - Sound effects, as in Archie: a switch, on when sound is enabled, with the note "Plays
     gameplay sounds."
-  - Music: a switch, on by default and independent of Sound, with the note "Plays
+  - Music: a switch, on by default and independent of Sound effects, with the note "Plays
     background music."
   - Reduced motion, as in Archie: a switch, on when motion is reduced, with the
     note "Reduces motion and flashes." A player's first setting on a device
@@ -2082,7 +2059,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 - Damage and hit points share one unit: 1 damage removes 1 HP, and a level 1
   Laser shot deals 1 damage. Enemies fire the same six weapons at their
   equipped weapon level, with that level's damage, blast and spread and the
-  enemy reach below, plus three enemy-only weapons at level 1. Equipped levels, fire-rate shares
+  enemy reach below, plus three enemy-only weapons, which take only their
+  [damage](ships.md#enemy-only-damage) from that level. Equipped levels, fire-rate shares
   and projectile speeds are in [Ships](ships.md#enemy-weapons). Every shared-weapon projectile that an enemy or an
   ally fires flies at Ada's speed for that weapon at the shooter's level times the one
   shot speed multiplier in the combat table below. Neither has shot speeds of its own for these weapons. An engaged enemy fires each weapon whose reach
@@ -2108,11 +2086,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   An enemy's reach with any of these weapons, a boss's included, is this reach times the
   one enemy reach multiplier in the combat table below. The enemy-only weapons have these:
 
-  | Enemy-only weapon | Reach                    |
-  | ----------------- | ------------------------ |
-  | Ring burst        | 300                      |
-  | Charged Lance     | The game area's width    |
-  | Mine layer        | Contact with a laid mine |
+  | Enemy-only weapon | Reach                                                                                               |
+  | ----------------- | --------------------------------------------------------------------------------------------------- |
+  | Ring burst        | From the hull edge: 240 until the fight has begun, then 360 ([Opening fire](ships.md#opening-fire)) |
+  | Charged Lance     | The game area's width                                                                               |
+  | Mine layer        | Contact with a laid mine                                                                            |
 
 - Ada's shots and Phaser beams leave from her ship's nose, and weapon ranges are
   measured from there. For its whole beam time, Ada's Phaser beam runs from her
@@ -2249,7 +2227,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   ship while the shield recharges; the bar is the only recharge cue.
 - Tapping anywhere on the shield pill opens a shared-style shield detail card
   and pauses flight. Its header shows the canonical shield icon and "Shield",
-  with no suffix at level 1 and `[2]`, `[3]` or `[4]` at upgraded levels. Show live
+  with no suffix at level 1 and `[2]` to `[5]` at upgraded levels. Show live
   current and maximum shield HP and the recharge/depletion copy in
   [Player copy](player-copy.md). The delay comes from the current ship's
   `shieldRechargeDelay`; the free percentage comes from
@@ -2258,11 +2236,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   is centered. Close, the close X, Escape and other supported dismissals return
   to the same game or originating view, following other details' pause and
   resume lifecycle. Opening details does not change recharge or depletion rules.
-- While the recharge delay runs, a thin strip, of the table's thickness, along the
-  inside of the bar's bottom edge fills left to right across the bar's full
-  length, reaching full when recharge starts. Damage empties it and starts it
+- While the recharge delay runs, a thin strip, of the table's thickness, in its own
+  track inside the pill just below the bar fills left to right across the length of
+  the bar's fill area, reaching full when recharge starts. Damage empties it and starts it
   again. It is hidden while the shield is full or regenerating, is a steady
-  fill that reduced motion keeps, and sits inside the light-field outline.
+  fill that reduced motion keeps, and has its own ink border.
 
   | Value                   | Setting                                                                                                                 | Used by                               |
   | ----------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
@@ -2277,7 +2255,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 20%                     | Capacity that recharges free with no ore aboard                                                                         | `ECONOMY.shieldRecharge.freeCapacity` |
   | below 25%               | Low-shield threshold                                                                                                    | Red bar, pulse, "Shield low!"         |
   | 8, 6, 8                 | Pill gaps in logical pixels: edge to icon, icon to bar, bar to edge                                                     | Shield pill                           |
-  | about 2 logical pixels  | Thickness of the recharge delay strip                                                                                   | Shield bar                            |
+  | 1 logical pixel         | Thickness of the recharge delay strip                                                                                   | Shield bar                            |
 
 - The status pill at the top left, beside the pause button, shows the Stardust
   count. While Ada carries ore, a divider and an ore icon with its count follow.
@@ -2296,8 +2274,6 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   when available and the ship's name otherwise. Hammer's badge reads
   "Captain Tally". Nothing appears below the meter. The flagship's large HUD
   reads "Surrendered" on surrender.
-  Keep existing boss engagement behavior. Remove hardpoint meters and target
-  routing, and retire the Disabled and Salvage prompts.
 - Weapon equip notice: when Ada's equipped weapon changes in flight, show its
   name in the [scan notice style](quests.md#completion-presentation). Center it
   below the top HUD icon row, clear of any visible boss bar. When it overlaps
@@ -2451,8 +2427,7 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
 
 ## Ranges
 
-Each range below is one shared constant in source, checked by a test against
-this table. Distances are centre to centre, in world units, by the shortest
+Each range below is shared by everything that uses it. Distances are centre to centre, in world units, by the shortest
 wrapped displacement.
 
 | Range                      |                   Value | Used by                                                                                                                                                  |
@@ -2467,7 +2442,7 @@ wrapped displacement.
 | Station discovery          |                     320 | Discovering a station                                                                                                                                    |
 | Perception                 | 1000 to 1500, by galaxy | Every enemy's sight ([Ships](ships.md#observation-and-intents)); no enemy sees or tracks Ada beyond it                                                   |
 | Pack alert                 |                     600 | Pack members that wake together when one member spots Ada                                                                                                |
-| Home radius                |                    2500 | Every mobile enemy's pursuit leash from home                                                                                                             |
+| Home radius                |                    2500 | Every mobile enemy's pursuit leash from home, except that Phantom's blockades use their [hold radius](#galaxy-six-phantom-the-finale)                    |
 | Summons release            |                    2500 | A cued guard's release distance from Ada to the cue point                                                                                                |
 | Simulation radius          |                    2560 | Active space around Ada (5 chunks of 512); ordinary enemies despawn beyond it                                                                            |
 | Respawn                    |                    2048 | Ada's distance from a lattice cell's centre that re-rolls its ambient enemies                                                                            |
@@ -2577,9 +2552,7 @@ content ahead of arrival, not visibly spawn it on top of the player. Optional
 exploration sites pace by piloted fresh travel through
 [Lead pacing](quests.md#lead-pacing).
 
-The local map offers Travel only to discovered friendly stations. Travel is
-available only outside danger (defined under [Flight and combat](#flight-and-combat))
-and while Ada tows nothing and carries no job or activity item. Ada can return to Earth or jump to another unlocked galaxy voluntarily through
+[Flight and combat](#flight-and-combat) sets where and when Travel is offered. Ada can return to Earth or jump to another unlocked galaxy voluntarily through
 the local map's Galaxies.
 Teleporting cargo to the mining hub is allowed outside danger: mining's challenge
 is finding and extracting resources, not a mandatory return flight.
@@ -2931,7 +2904,7 @@ Only flying counts. An emergency jump, Travel here, a quantum jump, an arrival,
 a restart and loading a save are not crossings, nor is flying into the circle.
 Friendly stations are sparser outside the circle, and landmarks and hostile
 stations lie there too, so no line says the outer galaxy is empty. The
-the [charting line](#charting-line) marks the leaving line; the wrap
+[charting line](#charting-line) marks the leaving line; the wrap
 edge has no visual cue. Exact lines are in
 [the player copy](player-copy.md#in-flight-conversations).
 
@@ -2946,8 +2919,6 @@ retain long-range guidance.
 Known enemies, heavies, guards and stations retain their distinct marker art.
 The local map is the only galaxy map; there is no minimap. Discovery caches
 light within the discovery cache light range ([Ranges](#ranges)); the holodisk collects on contact like other pickups.
-These are approved design rules; source presence does not establish rendered
-acceptance or delivery.
 Discovery rewards use cargo and Stardust pickups. A discovery cache is one
 pickup drawn with the lit discovery cache art, so it never looks like an
 ordinary Stardust bundle, and pays its galaxy's
@@ -2992,7 +2963,7 @@ See [Hit flash](../art/layout.md#hit-flash).
 | 150 ms                                   | Shake duration                  | Hit feedback    |
 | [By galaxy](economy.md#earning-stardust) | Discovery cache payout          | Discovery cache |
 
-Asteroids come in more sizes, including much larger ones, with irregular shapes
+Asteroids come in the sizes in the rock size table below, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in
 [Spawn targets](#spawn-targets). Rocks keep their size-based HP and loot.
 Caches and other points of interest are independent of the rock targets,
@@ -3001,21 +2972,19 @@ The number and places of Cartwheel's ore fields come from the galaxy's
 [layout](#persistence-and-regeneration). Each field keeps its rock count range, loot,
 guards and platforms. Their rocks are ordinary medium and large
 asteroids with ordinary asteroid HP (see the ore field table below). Every ore-field rock is a crystal rock: when destroyed it
-skips the ammo roll, gives at least 1 ore and then triples its ore ([Economy](economy.md#earning-stardust)). Their approved variety catalog has eight total
+skips the ammo roll, gives at least 1 ore and then triples its ore ([Economy](economy.md#earning-stardust)). Their variety catalog has eight
 pattern families, each with realizations for every ore-field rock count: the count-specific
 records in the table, not distinct patterns. The families are loose cluster, crescent, two
 pockets, broken ring, scattered trail, three pockets, forked trail and open spiral.
-The loose-cluster family preserves the five existing layouts exactly.
 The version 2 catalog supplies these families to `oreFieldLayout(variantId, count)`.
 An independent seeded selection chooses uniformly among the eight families,
 apart from the placement, count and rotation draws. The selected
 variant id is transient; saved field and rock identities remain unchanged.
 
-The catalog keeps the catalog radius and footprint gap in the table. Each
-count realization preserves the existing rock-id order, start frames and large
-rock count (per rock count, in the table); new variety changes only
-positions, preserving comparable resource totals and clear ship routes. Art owns
-the layout geometry and Tech its catalog consumer. Preserve the existing seeded
+The catalog keeps the catalog radius and footprint gap in the table. Every
+realization of a rock count has the same rock-id order, start frames and large
+rock count (per rock count, in the table); families differ only in
+positions, with comparable resource totals and clear ship routes. Preserve the seeded
 rigid rotation where geometry permits and the authored seeded rock choices; the
 consumer does not reroll rock ids or start frames. Guards keep their
 independent placement angle and guard distance in the table; platforms retain their
@@ -3165,9 +3134,8 @@ blocked planning condition, not a whole empty route plan or story bypass. Preser
 required-guard assertions. Planning must not reveal hidden targets or grant a
 marker exception. Spawn guards near their station/objective outside its exclusion
 zone and patrol there, never remotely summon them toward Ada. The local
-Talk-range cue above is not a remote summons. Existing
-approved marker eligibility remains separate. Factory/world reservation interfaces are present at the inspected source;
-production lifecycle checks and acceptance are not established by this rule.
+Talk-range cue above is not a remote summons. [Marker eligibility](quests.md#marker-eligibility)
+is separate.
 
 ### Movement off screen
 
@@ -3259,8 +3227,8 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
 - An enemy's footprint is a circle of its spacing radius r
   ([Ships](ships.md#hulls)). Adjacent group members are spaced, centre to
   centre, by the larger of the galaxy's member spacing and 2r plus the placement gap: a Twin hull
-  pair in Andromeda sits about 135 world units apart and a Shoulder frigate pair in
-  Phantom about 147. A capital or frigate group has one escort ring centred
+  pair in Andromeda sits 136 world units apart and a Shoulder frigate pair in
+  Phantom 146. A capital or frigate group has one escort ring centred
   on the formation. Its radius includes the escort station offset, clearance
   from every heavy hull, and the placement gap between neighbouring escorts.
 - Stations and points of interest other than wreck sites never block a
@@ -3434,16 +3402,12 @@ spawn is placed and admitted. The check runs in the default test suite.
 
 ### Hostile station sites and map knowledge
 
-Approved implementation policy. Policy configuration and runtime/map entry
-points are present in the inspected source; production lifecycle checks, delivery
-and acceptance remain unverified here. Andromeda, Cartwheel and Phantom have seeded stable
+Andromeda, Cartwheel and Phantom have seeded stable
 hostile station geographic sites, at the distance from the galaxy
 center in the table below by shortest wrapped distance. Density is an expected
 one site per the table's area, not a fixed site count.
 Required sites/routes and their exclusion zones take precedence over placement.
 Do not convert friendly stations, remove required guards or create cap exceptions.
-Engineering owns the candidate algorithm while preserving existing random
-streams, geography and required routes.
 
 | Value             | Setting                                                  | Used by        |
 | ----------------- | -------------------------------------------------------- | -------------- |
@@ -3462,8 +3426,7 @@ unavailable at these sites.
 
 Defenders and combat retention follow
 [Ships](ships.md#hostile-station-defenders-and-encounter-lifetime); payouts follow
-[Economy](economy.md#earning-stardust). These approvals resolve these placement,
-defender, reward and map clauses only; independent guards remain in force.
+[Economy](economy.md#earning-stardust).
 
 ## Verification priorities
 
@@ -3473,6 +3436,3 @@ returning fire near stations, unlimited mining cargo and deposits, recoverable d
 fresh-chunk quest encounters, saved story progression, regeneration and exact
 interrupted-flight resume. Verify the five home resolutions unlock galaxies
 in order and completed stories remain resolved on replay.
-
-Evaluate these behaviors with the authored sprites, and with placeholders where
-art has not landed.

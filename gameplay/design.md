@@ -2,8 +2,7 @@
 
 [The version one rules](rules.md) define the current version one stories,
 mechanics, presentation and persistence rules. [Ideas](ideas.md) contains proposals
-outside the current version. These documents describe intended behavior; they do
-not claim that features are implemented.
+outside the current version.
 
 The [character voice guide](voices.md) covers the cast and their dialogue.
 
@@ -15,7 +14,7 @@ enjoys finding, digging up and polishing rocks.
 
 ## The rock, the ship and Astra
 
-Ada digs up an unusual rock. Polishing it reveals a faint glowing pattern.
+Penny digs up an unusual rock. Polishing it reveals a faint glowing pattern.
 When Ada picks up the glowing rock, its light fills her view and carries her
 and anyone she is holding aboard a small spaceship. The canopy has room for two:
 Ada can stand, take a few steps and sit in the pilot's chair, with Penny
@@ -48,7 +47,7 @@ her navigator.
 
 In each galaxy, Ada explores, meets aliens who need help, helps them and learns a
 lesson that she applies at home. She also recovers that galaxy's holodisk, which
-the aliens may give her as a reward, sell for a price, point her toward through a
+the aliens may give her as a reward, point her toward through a
 fight, or which she must take by force. Inserting it into Astra's disk drive
 restores part of her memory and reveals the next galaxy's coordinates.
 
@@ -81,9 +80,9 @@ the route, whichever galaxy holds that holodisk:
    her memory and stranded her near Earth.
 5. Fifth (Cartwheel): she remembers what he wants: obedient copies of her
    navigation mind. She fears what being whole might cost.
-6. Sixth (Phantom): Archie holds the last holodisk. Astra remembers what he
-   wants and fears that making her whole puts her at risk. She trusts Ada, takes
-   it and no longer needs to run or hide.
+6. Sixth (Phantom): Archie holds the last holodisk. Astra remembers falling
+   to Earth, where the last thing she saw was a girl and her dog looking up. She no
+   longer needs to run.
 
 Ada makes friends and allies across the galaxies, and they help her defeat Admiral
 Archie in Phantom. Ada shows him that there are infinitely many galaxies, so the

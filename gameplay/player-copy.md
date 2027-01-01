@@ -50,7 +50,8 @@ they speak. A PARTY heading never attributes every line to that party. Narration
 remains unattributed. Every completed thread, the story option's included, returns
 to its topic list, where every thread remains available ([Returning to the topic
 list](rules.md#returning-to-the-topic-list)). Skip reaches the existing outcome
-once when no material choice remains pending.
+once when no material choice remains pending. It stays hidden when the next page
+depends on an unvisited outcome.
 
 In-flight chatter and drone/Admiral broadcasts remain in the small conversation
 box with touch dismissal. Automatic gate and battle reactions below stay chatter;
@@ -100,29 +101,6 @@ objectives in order.
 | Andromeda | Explore; Go to the beacon; Find Pip; Follow Pip; Find the ships; Light the lamps; Find Pip; Fix the beacon; Head home            |
 | Phantom   | Explore; Break the blockades; Find the Blurbs; Fly to the flagship; Fight the flagship; Get the holodisk; Head home              |
 
-## Design status
-
-The six chapters have approved authored copy. Source presence, normal-route
-availability and play verification are separate:
-
-- All six chapters are enabled on the normal route: Sunflower, Whirlpool, Needle,
-  Andromeda, Cartwheel and Phantom.
-- Needle's arrival, practice and practice-complete exchanges have runtime steps.
-  Andromeda and Phantom have authored runtime source, including their essential
-  exchanges and Phantom's map-and-docks exchange. Surrender awards the final
-  holodisk. The surrender pages and the holodisk scene precede the aftermath card.
-- Rivet's "Spare parts really help!", Quartz's "There's docking space for
-  everyone." and Mica's "I'd like some company next time. That would help."
-  responses are present in runtime copy.
-- Earth story Skip follows Next across scenes and stops for material choices.
-  Space interaction Skip follows known continuations and stays hidden when the
-  next page depends on an unvisited outcome. See
-  [Dialogue navigation](rules.md#dialogue-navigation).
-
-Normal-route availability does not establish complete source/model, browser,
-ambient, rendering or final-polish acceptance. Those checks remain open until
-verified for the corresponding revision.
-
 ## Space PARTY inventory
 
 Use the [character voice guide](voices.md) for the full cast and authoring rules.
@@ -132,26 +110,23 @@ an existing role, not an additional character. Keepers remain in Dock cards.
 Admiral Archie is the antagonist dog in a red uniform. Gadget and Kiwi are Ada's
 household cats; Penny remains her dog.
 
-| Context                                | PARTY names                                                                                      |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Sunflower quest and handover           | Clover (Grower), Rivet (Workshop), Patch (Salvager)                                              |
-| Whirlpool quest                        | Marlo (Whale), Whale family                                                                      |
-| Needle quest                           | Elder Loom                                                                                       |
-| Andromeda quest                        | Wick (story Settler), Pip                                                                        |
-| Cartwheel quest                        | Quartz (hub Station), Mica (Miner), Opal (first Regular visitor), Jasper (final Regular visitor) |
-| Nonperson Use actions                  | Astra (guide, including Scan)                                                                    |
-| Phantom quest                          | Blurbs (first and second freed settlements), Dollop (third), Admiral Archie                      |
-| Sunflower Dock                         | Saffron, Bramble, Nectar                                                                         |
-| Whirlpool Dock                         | Ripple, Coral, Brine                                                                             |
-| Needle Dock                            | Sedge, Willow, Marsh                                                                             |
-| Andromeda Dock and settlement greeting | Lumen, Dial, Cog; unnamed settlement greeters                                                    |
-| Cartwheel Dock                         | Quartz at the hub; Slate, Garnet elsewhere                                                       |
-| Phantom Dock before completion         | A Blurb with a generated name                                                                    |
-| Phantom Dock after completion          | Admiral Archie                                                                                   |
+| Context                                                   | PARTY names                                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Sunflower quest and handover                              | Clover (Grower), Rivet (Workshop), Patch (Salvager)                                              |
+| Whirlpool quest                                           | Marlo (Whale), Whale family                                                                      |
+| Needle quest                                              | Elder Loom                                                                                       |
+| Andromeda quest                                           | Wick (story Settler), Pip, Lost pilot                                                            |
+| Cartwheel quest                                           | Quartz (hub Station), Mica (Miner), Opal (first Regular visitor), Jasper (final Regular visitor) |
+| Nonperson Use actions                                     | Astra (guide, including Scan)                                                                    |
+| Phantom quest                                             | Blurbs (first and second freed settlements), Dollop (third), Admiral Archie                      |
+| Station Dock, except the hub and Phantom after completion | The station's keeper, by [generated name](rules.md#species-and-greeters)                         |
+| Mining hub Dock                                           | Quartz                                                                                           |
+| Andromeda settlement greeting                             | An unnamed Settler                                                                               |
+| Phantom Dock after completion                             | Admiral Archie                                                                                   |
 
-Ada, Astra and Penny use their own portraits on their own lines. Reed is the
-existing young Avi pilot, with no essential exchange added here. The blocking
-pilot, calf and stranded travelers gain no speaking lines. The Admiral's
+Ada, Astra and Penny use their own portraits on their own lines. Reed, Glim, Pilot
+(the blocking pilot) and Whale calf are PARTY names only in
+[Friends' stories](#friends-stories). The calf has no spoken lines. The Admiral's
 broadcast retains Unknown voice and its silhouette until his existing reveal.
 
 ## Prologue
@@ -631,6 +606,17 @@ Optional topics:
 - "Why practice?" Elder Loom: "The Eye is our narrowest channel. Learn the gates here first."
 - "How many practice gates?" Elder Loom: "Two. One gate at a time."
 
+Elder Loom then asks "How would you like to practice?":
+
+| Ada's choice            | Elder Loom's answer                                                     |
+| ----------------------- | ----------------------------------------------------------------------- |
+| "Show me first."        | "Watch the approach. Slow down before the ring, then keep your course." |
+| "Let me try on my own." | "All right. You can ask me for help whenever you like."                 |
+| "Tell me how I did."    | "Try the first gate. I'll tell you what I notice."                      |
+
+"Change practice approach" asks again. After "Tell me how I did.", a gate passed at a good speed gets
+"That was steady. Keep that pace."
+
 ### Needle copy anchor: practice complete: PARTY Elder Loom
 
 - Elder Loom: "There. Two gates, one at a time."
@@ -905,7 +891,7 @@ answers in Pip's voice, one line per stage:
   slow this time, promise."
 - While Ada looks for the lost ships, at the settlers' station: Pip: "They're lost
   because of me. Please find them."
-- Stage 4, following Pip to the outpost: Pip: "The parts are at the
+- Stage 4, following Pip to the settlement: Pip: "The parts are at the
   settlement. Stay close!"
 - Stage 5, bringing the beacon parts to the dark beacon: Pip: "The beacon's
   this way. Let's fix it."
@@ -1597,6 +1583,19 @@ galaxy, in the in-flight box:
 | Cartwheel | Mica has friends at the hub now. Let's go home and see yours. Press {useIcon} when you're ready.      |
 | Phantom   | We found every last disk. Let's go home, Ada. Press {useIcon} when you're ready.                      |
 
+## Topic list exits
+
+A topic list's exit button names the next beat of its conversation:
+
+| Galaxy    | Exits                                                                                                                               |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Sunflower | Discuss the repairs; Ask who can help; Ask Astra about the holodisk; Ask about spare parts; Ask about the repair; Take what we need |
+| Whirlpool | Tell them about Marlo; Follow the song; Hear Marlo’s reaction; Ask how to help; Ask where Marlo will go                             |
+| Needle    | Ask about the disk; Ask for a shorter course; Talk about the Eye                                                                    |
+| Andromeda | Are the ships all right?; Hear Pip’s account; Tell Pip about the disk; Talk about fixing the beacon; Give Pip the parts             |
+| Cartwheel | Reassure Mica; Ask where to find ore; Hear Mica out; Hear what Opal saw                                                             |
+| Phantom   | Show the Admiral the map; Bring the holodisk aboard; Ask if they can leave; Ask about stranded travelers; Ask about the flagship    |
+
 ## End screens
 
 When a conversation puts a carried item aboard, its story option's thread ends on
@@ -1897,7 +1896,7 @@ Crossing the galaxy's edge to the opposite side, once per flight:
 - Astra: "That was the galaxy's edge. We've come back in on the opposite side."
   Ada: "Did you feel anything, Penny? Me neither."
 
-A guard still blocks the destination Ada reached, one variant in turn:
+A guard still blocks the destination Ada reached, one variant at random:
 
 - Astra: "Something's guarding this place. Here it comes!" Ada: "Get ready,
   Penny."
@@ -2665,7 +2664,7 @@ or replay rewards.
   remain available when the project has a known site.
 - Its details explain the disabled Donate with "You don't have enough Stardust to fund
   this yet." "This project is unavailable right now." is only for other reasons.
-- Trade: Buy ore and Sell ore offer the immediate amounts in the exact
+- Trade: Buy ore and Buy Stardust offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that
   table.
 - Scan outcome copy follows [Scan feedback](#canonical-astra-outcome-copy).
@@ -2725,7 +2724,7 @@ or replay rewards.
 - Settings rows, each with its note:
   - Move controls: "Touch still works when hidden"
   - Aim controls: "Touch still works when hidden"
-  - Sound: "Plays gameplay sounds."
+  - Sound effects: "Plays gameplay sounds."
   - Music: "Plays background music."
   - Reduced motion: "Reduces motion and flashes."
   - Difficulty: Easy, Normal or Hard. Its note follows the choice:
@@ -2911,16 +2910,16 @@ with the shared refusal feedback ([Rules](rules.md#flight-and-combat)). Each
 line says what to do, not what is refused. With several variants, each refusal
 draws one other than the last shown.
 
-| Case                                          | Astra's lines                                                                                                                                                                                                                  | Replaces                                   |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's shake these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`          |
-| Required guards still near the place          | "Those guards won't let us through. Let's take them out first." / "The guards are still out there. Let's deal with them, then dock."                                                                                           | `dockGuarded`                              |
-| Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              | `dockRange`                                |
-| Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                | `dockUnavailable`                          |
-| Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     | `towTravel`                                |
-| Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   | `carryTravel`                              |
-| A locked galaxy on the galaxy map             | "I still can't remember that galaxy. Let's keep helping here."                                                                                                                                                                 | `galaxyLockedAction` as a press answer     |
-| A locked galaxy that a visit home unlocks     | "I still can't remember that galaxy. Let's go home to Earth first."                                                                                                                                                            | `galaxyLockedHomeAction` as a press answer |
+| Case                                          | Astra's lines                                                                                                                                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's shake these attackers before we stop." / "Break away from the fight first. Then we can stop." |
+| Required guards still near the place          | "Those guards won't let us through. Let's take them out first." / "The guards are still out there. Let's deal with them, then dock."                                                                                           |
+| Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              |
+| Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                |
+| Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     |
+| Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   |
+| A locked galaxy on the galaxy map             | "I still can't remember that galaxy. Let's keep helping here."                                                                                                                                                                 |
+| A locked galaxy that a visit home unlocks     | "I still can't remember that galaxy. Let's go home to Earth first."                                                                                                                                                            |
 
 The maps keep a short disabled label on the refused row, reworded to say what
 to do:
@@ -2994,3 +2993,4 @@ Each named control's icon follows its name.
 | Pause, go back or skip | `Escape` acts on the top surface and invokes Skip when visible and eligible. You can also click or tap Pause, Menu, Back or Close. |
 | Move focus             | `WASD`, `HJKL` or arrow keys. `Tab` cycles focus. `Shift` + `Tab` cycles in reverse.                                               |
 | Activate a button      | Click, tap, or focus and press `E`, `F`, `Enter` or `Space`.                                                                       |
+| Exit                   | `Q` on Start when Exit is shown.                                                                                                   |
