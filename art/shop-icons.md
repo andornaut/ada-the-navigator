@@ -1,7 +1,8 @@
 # Shop icons
 
-The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
-`/art/ui/icons/`. The normal ink is cream `#ead4aa` on the navy
+The [Shop](shop.md), Jobs and Projects pages draw their glyphs from the icon
+sheets in `/art/ui/icons/`: a name below is the `<view>` id of its sheet. The normal
+ink is cream `#ead4aa` on the navy
 `#262b44` item well. Shop rows and their confirm dialogs share
 `src/ui/station/stationItemIcon.ts`.
 
@@ -15,15 +16,15 @@ The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 | Tractor beam              | `icon-shop-tractor-beam.svg`, a saucer lifting a rock in its beam | 20x20 |
 | Radar                     | `icon-shop-radar.svg`, a dot between two pairs of signal arcs     | 20x20 |
 | Ship paint equipment icon | `icon-shop-ship-paint.svg`, a paint roller                        | 20x20 |
-| Shop paint swatch         | The paint scheme's idle frame 12                                  | 32x32 |
+| Shop paint swatch         | The ship in the scheme at heading 48, `paintSwatch`               | 32x32 |
 | Owned and Active          | `icon-shop-check.svg`                                             | 12x8  |
 | Repeatable                | `icon-repeat-12`, a mask                                          | 12x12 |
 | Upgrade badge             | `icon-shop-upgrade-badge.svg`                                     | 12x12 |
 
 [Weapon icons](weapon-icons.md) lists each weapon and ammunition mask.
 Shop ammunition uses the stock glyph by itself in the well. Ship uses the
-equipment SVGs for its equipment rows. Paint schemes in Shop retain their
-ship swatches. In forced colours a one-colour Shop glyph draws as a mask in
+equipment SVGs for its equipment rows. Paint schemes in Shop draw their ship
+swatches. In forced colours a one-colour Shop glyph draws as a mask in
 `ButtonText`, `GrayText` when unaffordable; project glyphs keep their own colours. Ship and
 item detail glyphs stay cream on the card face, which keeps its colours. A greyed swatch draws the ship art as a mask in Disabled mark
 `#9a96ad` (`GrayText` in forced colours).
@@ -85,8 +86,8 @@ overlapped weapon mark.
   These assets supply their own cream and muted ink. The unaffordable row
   state selects the disabled file. Shop upgrades also swap to the disabled
   badge.
-- The check mark has one cream SVG for Owned and Active. The active glyphs
-  draw with smooth sampling. Paint swatches retain pixelated sampling.
+- The check mark has one cream SVG for Owned and Active. The glyphs draw with
+  smooth sampling, paint swatches with pixelated sampling.
 
 `art/tools/jobs-projects-svg.ts` writes the Jobs and Projects vectors.
 `art/tools/shop-equipment-svg.ts` writes equipment vectors, and
@@ -97,9 +98,9 @@ overlapped weapon mark.
 The UI manifest retains the generic double-chevron `icon-shop-weapon-upgrade`
 sheet. Weapon upgrade rows use the weapon and badge composite.
 
-The following original PNG hashes identify source art for the retired sheets
-and the retained generic upgrade sheet. Their PNG and JSON bytes are preserved
-under `public/art/ui/sprites/` in Git. Use the parent of `199128c0` for the
+These hashes identify the original PNGs of the retired sheets and the generic
+upgrade sheet. Git keeps their PNG and JSON bytes under `public/art/ui/sprites/`.
+Use the parent of `199128c0` for the
 weapon, ammo, Jobs and Projects rasters, the parent of `9fccb8f8` for equipment,
 and the parent of `ebc39cac` for the check and badge.
 

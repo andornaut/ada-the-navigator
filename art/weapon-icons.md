@@ -7,7 +7,7 @@ Weapon glyphs are bold vector shapes: filled bodies and round-capped strokes
 16.5 px of the box and keeps at least 2.4 px of padding on every side.
 Ammunition glyphs are whole-pixel grids with 2 px padding.
 
-## Current roster
+## Roster
 
 Six weapons share their 20 px SVG masks across the HUD, [Shop](shop-icons.md),
 and weapon details. Filename case follows the runtime IDs in
@@ -67,7 +67,7 @@ colours. It shows owned weapons only, left to right in the order Laser, Multi-La
 Rapid Missile, Heavy Missile, Scattershot, Phaser. The
 [upgrade pickup](weapons.md#pickups) shows no weapon glyph. Each non-Laser disc
 carries its ammunition [count pill](controls.md#ammunition-count), and an empty
-weapon's glyph dims to `#75748c`.
+weapon's glyph is muted.
 
 ## Projectiles
 
@@ -80,6 +80,4 @@ Gameplay owns weapon labels.
 Each SVG is decorative (`aria-hidden="true"`), with no embedded player strings.
 The caller supplies the accessible weapon label on its control or image element,
 using Gameplay's strings. Keep inline SVGs hidden from the accessibility tree.
-
-Use Chibi's dark navigation button background. Cream glyphs have poor contrast on
-cream cards; Tech owns button styling and final background contrast review.
+Draw cream glyphs on a dark ground: they have poor contrast on cream.

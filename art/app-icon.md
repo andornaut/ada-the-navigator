@@ -52,6 +52,4 @@ reduction. The ICO holds the 16 and 32 px favicon images as 32-bit PNG
 entries, written by the Art Kit's `encodeIco`. The maskable PNG is rendered
 from its own scaled master.
 
-Tech owns manifest and HTML icon links. Asset delivery does not enable PWA,
-service worker or offline behaviour. Keep contact-sheet imagery out of icon links.
-The integrated project gate and installed-device preview belong to Tech.
+Keep contact-sheet imagery out of the manifest and HTML icon links.
