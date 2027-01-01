@@ -55,6 +55,10 @@ describe("Reed's last ring", () => {
     expect(model.contextAction).toBe("talk");
     talkToReed(model);
     expect(story(model).step).toBe(2);
+    expect(model.map!.places.find(({ id }) => id === "friend:4:craft")).toMatchObject({
+      label: "Reed",
+      symbol: "person",
+    });
 
     let farthest = 0;
     let last = { ...reed(model) };

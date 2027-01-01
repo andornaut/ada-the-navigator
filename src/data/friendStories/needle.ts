@@ -80,7 +80,7 @@ export const NEEDLE_FRIEND_STORY: FriendStory<NeedleFriendStep | SharedFriendSte
       ],
     },
     {
-      at: { label: "Reed" },
+      at: { label: "Reed", symbol: "person" },
       follower: true,
       kind: "talk",
       objective: "Talk to Reed",
@@ -100,7 +100,7 @@ export const NEEDLE_FRIEND_STORY: FriendStory<NeedleFriendStep | SharedFriendSte
       },
     },
     {
-      at: { label: "Reed" },
+      at: { label: "Reed", symbol: "person" },
       bump: { speaker: "avi", text: "Ow! That was the edge. I'm going again!" },
       kind: "watchReed",
       objective: "Watch Reed fly the last ring",

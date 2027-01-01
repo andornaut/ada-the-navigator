@@ -96,6 +96,10 @@ describe("the pilot in trouble", () => {
     let model = accepted();
     expect(wing(model)).toEqual(["mica"]);
     expect(model.state.flight!.allyVisit).toBeUndefined();
+    expect(model.map!.places.find(({ id }) => id === "friend:2:craft")).toMatchObject({
+      label: "Pilot's ship",
+      symbol: "ship",
+    });
     expect(pilotShip(model)).toBeUndefined();
 
     const pack = model.state.flight!.objects.filter(({ enemy }) => enemy?.packId === "friend:2:0");
