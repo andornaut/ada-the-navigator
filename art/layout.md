@@ -2136,6 +2136,31 @@ else: it never reaches a control or the field under the box.
 | Name tab       | `CONVERSATION_BOX.tab`: 20 high, label width + `2 * SPACING.markGap`; 1 ink edge, radius 2 | `TYPE.label` in ink, `SPACING.markGap` (6) from the tab's left, centred on its 20 line                                            |
 | Tab position   | `tab.overhang` places the tab 10 logical px above the panel top                            | Aligns with the text start, 64 logical px from the left for Ada and 12 for right-side portraits or portrait-less transmissions.   |
 
+#### Place tag
+
+A line that sends Ada to a place shows that place after the name tab
+([Gameplay's rule](../gameplay/rules.md#place-tags)). It hangs over the panel's top
+edge as the tab does, so the box keeps its height. Values are logical px.
+
+| Part           | Value                             | Rule                                                                                             |
+| -------------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Position       | 6 after the name tab              | `SPACING.markGap` from the tab's right edge to the disc's left, centred on the tab's middle line |
+| Disc           | 24, 1 ink edge                    | The place's edge marker without its pointer: the same face, glyph and `?`                        |
+| Glyph          | 18                                | The marker's own glyph mask in ink, centred on the disc                                          |
+| Badge          | 11, centre `(-7.5, -7.5)`         | The marker's heart or repeat badge, 1 rim, its mark inset 2, above the disc                      |
+| Pill           | 20 high, radius 10, ink `#181425` | Solid, behind the disc, from 6 right of the disc's left edge; no border                          |
+| Name           | `TYPE.label`, cream `#ead4aa`     | One line, from 29 right of the disc's left edge, with 8 after it                                 |
+| Name tab + tag | At most 300 wide                  | Ends clear of the count pills of a full weapon row; the name never shrinks or cuts               |
+
+- The disc shows alone, with no pill, for a `?` and where the speaker is the place.
+- The speaker's tab is bright and square, and the place's pill dark and round, so the
+  two names stay apart. The tag has no button face and no hover, press or focus look.
+- It shares the name tab's layer, under the item notice and the `+N` labels.
+- Forced colors: the disc follows the edge marker, and the pill is `ButtonFace` with
+  `ButtonText`.
+
+#### Box behaviour
+
 - The tab draws over the panel's top edge. Its 10 inside the panel sit above
   the text block's top line box, so it never covers text.
 - The box is one press area, the panel and the name tab together. Each line
