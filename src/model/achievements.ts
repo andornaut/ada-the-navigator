@@ -64,7 +64,7 @@ export interface AchievementState extends Partial<Record<Feat, true>> {
   activities: number;
   completedActivities?: ActivityId[];
   secondWind?: true;
-  /** Environmental wrecks whose loot Scan recovered, over the lifetime of the save. */
+  /** Wrecks scanned, landmarks and environmental ones, over the lifetime of the save. */
   wrecksSalvaged?: number;
   emergencyReturns?: number;
   oreCollected?: number;
@@ -141,7 +141,7 @@ export type AchievementEvent =
   | { readonly kind: "shieldRecoveredFromCritical" }
   | { readonly kind: "emergencyReturn" }
   | { readonly kind: "featEarned"; readonly feat: Feat }
-  | { readonly kind: "wreckSalvaged" }
+  | { readonly kind: "wreckScanned" }
   | { readonly kind: "differentReplayAdvanced" }
   | { readonly kind: "oreCollected"; readonly amount: number }
   | { readonly kind: "dockedStation"; readonly galaxy: GalaxyNumber; readonly id: string }
@@ -203,7 +203,7 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
         (achievements.emergencyReturns ?? 0) + 1,
       );
       return;
-    case "wreckSalvaged":
+    case "wreckScanned":
       achievements.wrecksSalvaged = Math.min(
         Number.MAX_SAFE_INTEGER,
         (achievements.wrecksSalvaged ?? 0) + 1,
@@ -317,6 +317,24 @@ export function recordMappedCoverage(
   return mapped === 100;
 }
 
+/**
+ * The wrecks the galaxies' records hold as scanned. Each first Scan also raises the lifetime total,
+ * so the total falls below this only in a save from before landmarks counted.
+ */
+const scannedWrecks = (progress: AchievementGame["progress"]): number =>
+  GALAXY_NUMBERS.reduce((sum, galaxy) => {
+    const { charted, explorationSites, geography } = progress[galaxy];
+    const landmarks = charted.length
+      ? landmarkSites(layoutContext(geography), galaxy).filter(
+          ({ id, kind }) => kind === "wreck" && charted.includes(id),
+        )
+      : [];
+    const sites = Object.values(explorationSites ?? {}).filter(
+      (site) => typeof site !== "boolean" && site.kind === "salvage" && site.scanned,
+    );
+    return sum + landmarks.length + sites.length;
+  }, 0);
+
 /** Backfills facts retained by old saves before a Continue, Restart or galaxy reset. */
 export function recordSavedAchievementFacts(
   revealRadius: number,
@@ -334,6 +352,10 @@ export function recordSavedAchievementFacts(
       0,
     );
     recordCombatDefeats(achievements, historical);
+  }
+  const wrecks = scannedWrecks(progress);
+  if (wrecks > (achievements.wrecksSalvaged ?? 0)) {
+    achievements.wrecksSalvaged = wrecks;
   }
   for (const slots of Object.values(restock?.stations ?? {})) {
     for (const entry of Object.values(slots)) {

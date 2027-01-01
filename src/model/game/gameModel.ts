@@ -7531,10 +7531,10 @@ export class GameModel {
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
       );
       const recovered = wreck ? recoverExplorationWreck(this.content, flight, scan.id) : undefined;
-      if (recovered) {
-        this.recordAchievement({ kind: "wreckSalvaged" });
-      }
       const charted = this.scannedSite(scan.id);
+      if (wreck && !charted) {
+        this.recordAchievement({ kind: "wreckScanned" });
+      }
       const paid =
         wreck &&
         !recovered &&
@@ -7566,6 +7566,9 @@ export class GameModel {
       id: scan.id,
       kind: "landmarkCharted",
     });
+    if (landmarkById(flightWorldContext(flight), flight.galaxy, scan.id)?.kind === "wreck") {
+      this.recordAchievement({ kind: "wreckScanned" });
+    }
     if (!this.reconcileScannedSurvey(flight, "scan", scan.id)) {
       // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
       const charts = (this.current.unsoldCharts ??= []);

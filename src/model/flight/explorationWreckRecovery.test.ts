@@ -196,11 +196,11 @@ it("keeps a destroyed legacy site drawable and scannable after Continue", () => 
   expect(resumed.drainScanOutcomes()).toEqual([
     expect.objectContaining({ source: "scan", targetId: candidate.id }),
   ]);
-  // This Scan recovers no loot, so it is no salvage.
-  expect(resumed.state.achievements.wrecksSalvaged).toBeUndefined();
+  // A first Scan counts toward Finders Keepers without any loot.
+  expect(resumed.state.achievements.wrecksSalvaged).toBe(1);
 });
 
-it("counts a wreck toward Finders Keepers once, when Scan recovers its loot", () => {
+it("counts a wreck toward Finders Keepers once, on its first Scan", () => {
   const { candidate, flight, model, wreck } = admittedWreck();
   model.state.dialogue = null;
   flight.player = { x: wreck.x, y: wreck.y };

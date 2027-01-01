@@ -30,6 +30,7 @@ import { GameModel, newGameState } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { FlightInput, GameSave, GameState } from "./types.ts";
+import { flightWorldContext } from "./world/index.ts";
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -557,6 +558,49 @@ describe("collections and helping", () => {
     recordAchievement(state, { galaxy: 2, id: "b", kind: "landmarkCharted" });
     expect(achievementProgress(totals, goal("Astra's Atlas"), state)).toEqual({ have: 3, need: 9 });
     expect(unlockAchievements(ACHIEVEMENTS, totals, state, game)).toEqual([]);
+  });
+});
+
+describe("Finders Keepers", () => {
+  const ofKind = (model: GameModel, wreck: boolean) =>
+    landmarkSites(flightWorldContext(model.state.flight!), 1).filter(
+      ({ kind }) => (kind === "wreck") === wreck,
+    );
+
+  it("counts a wreck landmark on its first Scan, and no other kind", () => {
+    const model = launched();
+    const flight = model.state.flight!;
+    const scan = ({ id, x, y }: { id: string; x: number; y: number }) => {
+      flight.objects = [];
+      flight.player = { x, y };
+      flight.velocity = { x: 0, y: 0 };
+      model.state.dialogue = null;
+      expect(model.useTarget).toEqual({ action: "scan", id });
+      model.interact();
+      expect(model.state.progress[1].charted).toContain(id);
+    };
+    scan(ofKind(model, false)[0]!);
+    expect(model.state.achievements.wrecksSalvaged).toBeUndefined();
+    scan(ofKind(model, true)[0]!);
+    expect(model.state.achievements.wrecksSalvaged).toBe(1);
+  });
+
+  it("credits an old save's scanned wrecks once, never lowering a larger total", () => {
+    const model = launched();
+    const saved = model.saveDocument();
+    const wrecks = ofKind(model, true);
+    expect(wrecks.length).toBeGreaterThanOrEqual(25);
+    saved.progress[1].charted = [...wrecks.slice(0, 25), ofKind(model, false)[0]!].map(
+      ({ id }) => id,
+    );
+    saved.achievements.wrecksSalvaged = 3;
+    const once = relaunch(CONTENT, saved);
+    expect(once.state.achievements.wrecksSalvaged).toBe(25);
+    expect(view(once, "Finders Keepers").unlocked).toBe(true);
+    expect(relaunch(CONTENT, once.save()).state.achievements.wrecksSalvaged).toBe(25);
+
+    saved.achievements.wrecksSalvaged = 40;
+    expect(relaunch(CONTENT, saved).state.achievements.wrecksSalvaged).toBe(40);
   });
 });
 

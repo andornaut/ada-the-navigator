@@ -147,7 +147,7 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
   },
   {
     astra: "Twenty-five wrecks searched. Penny calls it fetch.",
-    condition: "Salvage 25 wrecks.",
+    condition: "Scan 25 wrecks.",
     counted: true,
     goal: { kind: "wrecksSalvaged", need: 25 },
     id: "findersKeepers",
