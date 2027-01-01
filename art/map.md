@@ -364,32 +364,35 @@ ring for the keep-clear calculation.
 | `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                    |
 | `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                  |
 
-| Symbol           | Place                       | Glyph                     | Type line    |
-| ---------------- | --------------------------- | ------------------------- | ------------ |
-| `station`        | A trading station           | `map-station.svg`         | Station      |
-| `growers`        | The growers' outpost        | `map-growers.svg`         | Outpost      |
-| `workshop`       | The workshop outpost        | `map-workshop.svg`        | Outpost      |
-| `salvagers`      | The salvagers' outpost      | `map-salvagers.svg`       | Outpost      |
-| `destination`    | Any other story destination | `map-destination.svg`     | Story place  |
-| `destination`    | A boss's waypoint           | `map-destination.svg`     | Story place  |
-| `holodisk`       | Known, unrecovered holodisk | `map-holodisk.svg`        | Holodisk     |
-| `nebula`         | A nebula landmark           | `map-nebula.svg`          | Nebula       |
-| `wreck`          | A wreck landmark            | `map-wreck.svg`           | Wreck        |
-| `beacon`         | A beacon landmark           | `map-beacon.svg`          | Beacon       |
-| `seedCloud`      | Sunflower's seed cloud      | `map-seed-cloud.svg`      | Seed cloud   |
-| `sunstone`       | Sunflower's sunstone        | `map-sunstone.svg`        | Sunstone     |
-| `iceComet`       | Whirlpool's ice comet       | `map-ice-comet.svg`       | Ice comet    |
-| `eddy`           | Whirlpool's eddy            | `map-eddy.svg`            | Eddy         |
-| `oldGate`        | Needle's old gate           | `map-old-gate.svg`        | Old gate     |
-| `crystalWeb`     | Needle's crystal web        | `map-crystal-web.svg`     | Crystal web  |
-| `starNursery`    | Andromeda's star nursery    | `map-star-nursery.svg`    | Star nursery |
-| `rogueMoon`      | Andromeda's rogue moon      | `map-rogue-moon.svg`      | Rogue moon   |
-| `spentMine`      | Cartwheel's spent mine      | `map-spent-mine.svg`      | Spent mine   |
-| `geode`          | Cartwheel's geode           | `map-geode.svg`           | Geode        |
-| `ghostLight`     | Phantom's ghost light       | `map-ghost-light.svg`     | Ghost light  |
-| `echoShell`      | Phantom's echo shell        | `map-echo-shell.svg`      | Echo shell   |
-| `hostileStation` | A hostile station           | `map-hostile-station.svg` | Station      |
-| `job`            | A held job's own spot       | `map-job-<type>.svg`      | None         |
+| Symbol           | Place                          | Glyph                     | Type line    |
+| ---------------- | ------------------------------ | ------------------------- | ------------ |
+| `station`        | A trading station              | `map-station.svg`         | Station      |
+| `miningHub`      | The mining hub                 | `map-mining-hub.svg`      | Station      |
+| `person`         | A character Ada meets in space | `map-person.svg`          | Story place  |
+| `ship`           | A ship to find                 | `map-ship.svg`            | Story place  |
+| `growers`        | The growers' outpost           | `map-growers.svg`         | Outpost      |
+| `workshop`       | The workshop outpost           | `map-workshop.svg`        | Outpost      |
+| `salvagers`      | The salvagers' outpost         | `map-salvagers.svg`       | Outpost      |
+| `destination`    | Any other story destination    | `map-destination.svg`     | Story place  |
+| `destination`    | A boss's waypoint              | `map-destination.svg`     | Story place  |
+| `holodisk`       | Known, unrecovered holodisk    | `map-holodisk.svg`        | Holodisk     |
+| `nebula`         | A nebula landmark              | `map-nebula.svg`          | Nebula       |
+| `wreck`          | A wreck landmark               | `map-wreck.svg`           | Wreck        |
+| `beacon`         | A beacon landmark              | `map-beacon.svg`          | Beacon       |
+| `seedCloud`      | Sunflower's seed cloud         | `map-seed-cloud.svg`      | Seed cloud   |
+| `sunstone`       | Sunflower's sunstone           | `map-sunstone.svg`        | Sunstone     |
+| `iceComet`       | Whirlpool's ice comet          | `map-ice-comet.svg`       | Ice comet    |
+| `eddy`           | Whirlpool's eddy               | `map-eddy.svg`            | Eddy         |
+| `oldGate`        | Needle's old gate              | `map-old-gate.svg`        | Old gate     |
+| `crystalWeb`     | Needle's crystal web           | `map-crystal-web.svg`     | Crystal web  |
+| `starNursery`    | Andromeda's star nursery       | `map-star-nursery.svg`    | Star nursery |
+| `rogueMoon`      | Andromeda's rogue moon         | `map-rogue-moon.svg`      | Rogue moon   |
+| `spentMine`      | Cartwheel's spent mine         | `map-spent-mine.svg`      | Spent mine   |
+| `geode`          | Cartwheel's geode              | `map-geode.svg`           | Geode        |
+| `ghostLight`     | Phantom's ghost light          | `map-ghost-light.svg`     | Ghost light  |
+| `echoShell`      | Phantom's echo shell           | `map-echo-shell.svg`      | Echo shell   |
+| `hostileStation` | A hostile station              | `map-hostile-station.svg` | Station      |
+| `job`            | A held job's own spot          | `map-job-<type>.svg`      | None         |
 
 | Task tint | Value     | Face of                                                 |
 | --------- | --------- | ------------------------------------------------------- |
@@ -531,7 +534,7 @@ footer, tools and panel. Within a layer, later places in the map's order draw on
 
 ### Glyphs
 
-Thirty-three 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Thirty-six 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
@@ -555,6 +558,14 @@ included, comes within 1 px of the rim. Rebuild with
 The hostile station's symbol, `map-hostile-station`, is four crossed beams
 with a blunt pod on each end, round a hub with an open core
 ([heavies](heavies.md#hostile-station)). It reaches 10.82, inside the face.
+
+The place icons, whose places are in [Gameplay's rule](../gameplay/rules.md#place-icons):
+
+| Glyph            | Drawing                                                           | Reach |
+| ---------------- | ----------------------------------------------------------------- | ----- |
+| `map-mining-hub` | Pickaxe, its handle to the lower left                             | 10.82 |
+| `map-person`     | Head over shoulders, 1 px apart                                   | 10.63 |
+| `map-ship`       | Rocket, nose up, round window, two swept fins, a flame 1 px below | 10.00 |
 
 `map-unknown` is a `?`: a hooked 2 px stroke over a 2 px dot, 10 wide and 16
 tall, centred on the grid (side bearings 5 and 2), reaching 8.54.
