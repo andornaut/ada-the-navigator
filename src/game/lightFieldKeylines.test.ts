@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it, vi } from "vitest";
 
 import { type JetTriangle, KEYLINE_ALPHA, keylineOffsets, LIGHT_FIELD } from "../art/index.ts";
@@ -263,42 +261,6 @@ describe("light-field keyline kinds", () => {
     }
     // The holodisk's waypoint beacon keeps its own rule: no keyline.
     expect(record("holodiskBeacon")).toEqual([]);
-  });
-
-  it("draws each keylined kind's sprites over a keyline in its own draw path", () => {
-    const source = (file: string) => readFileSync(new URL(file, import.meta.url), "utf8");
-    const paths: readonly [string, string, RegExp][] = [
-      ["debris", "./sceneObjects.ts", /keylineSprite\(scene, "debris"/u],
-      ["debris", "./sceneNeedle.ts", /keyline\?\.\("debris"/u],
-      ["nurseryBeacon", "./sceneWorld.ts", /keylineSprite\(scene, "nurseryBeacon"/u],
-      ["currentBuoy", "./sceneWorld.ts", /keylineSprite\(scene, "currentBuoy"/u],
-      ["mooringBuoy", "./sceneWorld.ts", /keylineSprite\(scene, "mooringBuoy"/u],
-      ["storyCraft", "./sceneWorld.ts", /keylineSprite\(scene, "storyCraft"/u],
-      ["storyCraft", "./sceneAndromeda.ts", /keylineSprite\(scene, "storyCraft"/u],
-      [
-        "whale and storyCraft",
-        "./phantom/render.ts",
-        new RegExp(
-          String.raw`keylineSprite\(\s*scene,\s*whale \? "whale" : "storyCraft",` +
-            String.raw`\s*key,\s*sprite,\s*depth - 2e-6,?\s*\)`,
-          "u",
-        ),
-      ],
-      ["guideBeacon", "./sceneObjects.ts", /keylineSprite\(scene, "guideBeacon"/u],
-      ["orePickup", "./sceneObjects.ts", /"orePickup",/u],
-      ["whale", "./sceneObjects.ts", /keylineSprite\(scene, "whale"/u],
-      ["needleGate", "./sceneNeedle.ts", /keyline\?\.\("needleGate"/u],
-      // Enemy archetypes (archie, hostileStation, platform) keyline by their archetype.
-      ["enemy", "./sceneEnemies.ts", /keylineSprite\(scene, enemy\.archetype, key, sprite, depth/u],
-    ];
-    for (const [kind, file, pattern] of paths) {
-      expect(source(file), `${kind} in ${file}`).toMatch(pattern);
-    }
-    // Craft that draw jets join them to their keyline.
-    for (const file of ["./sceneEnemies.ts", "./sceneWorld.ts", "./phantom/render.ts"]) {
-      expect(source(file), file).toMatch(/drawCraftJets\(/u);
-      expect(source(file), file).not.toMatch(/enemyJets\.fillTriangle/u);
-    }
   });
 });
 

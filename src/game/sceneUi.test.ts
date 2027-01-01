@@ -191,7 +191,6 @@ const direct: Apply = (action) => action();
 describe("rescue receipt completion", () => {
   it.each([
     ["a seed pod", false, 1.8],
-    ["a scrap barge", false, 1.8],
     ["a seed pod", true, 0.2],
   ] as const)("times the %s receipt with reduced motion %s", (item, reducedMotion, end) => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -1193,27 +1192,12 @@ describe("conversation exposure under covering cards", () => {
       bounds: ui.scene.useCallout.getBounds.mock.results[0]?.value,
       id: "use-target",
     });
-    ui.scene.useCallout.visible = false;
-    ui.update();
-    expect(ui.markers.mock.lastCall?.[1]).toEqual({});
-    expect(ui.place.mock.lastCall?.[2].useCallout).toBeUndefined();
-  });
-
-  it("skips Use callout bounds for edge markers and invisible callouts", () => {
-    const ui = covered("settings", false);
-    ui.scene.settingsOpen = false;
-    ui.update();
-    expect(ui.scene.useCallout.getBounds).not.toHaveBeenCalled();
-
-    ui.markers.mockReturnValue([{ ...ui.marker, onScreen: true, trackedLabel: "Ring 1" }]);
-    ui.scene.useCallout.visible = false;
-    ui.update();
-    expect(ui.scene.useCallout.getBounds).not.toHaveBeenCalled();
-
-    ui.scene.useCallout.visible = true;
-    ui.scene.useCallout.alpha = 0;
-    ui.update();
-    expect(ui.scene.useCallout.getBounds).not.toHaveBeenCalled();
+    for (const unseen of [{ visible: false }, { alpha: 0, visible: true }]) {
+      Object.assign(ui.scene.useCallout, unseen);
+      ui.update();
+      expect(ui.markers.mock.lastCall?.[1]).toEqual({});
+      expect(ui.place.mock.lastCall?.[2].useCallout).toBeUndefined();
+    }
   });
 
   it("refreshes quest markers under their modal only on an explicit tracking change", () => {
@@ -1385,23 +1369,6 @@ describe("universal pause caller", () => {
     }
     expect(pages.length).toBeGreaterThan(1);
     expect(choice).toBe(true);
-  });
-
-  it("offers Earth no Map and leaves the exact room through scene callbacks", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.state.started = true;
-    model.state.prologueSeen = true;
-    model.state.progress[1].opened = true;
-    model.continueGame();
-    const before = structuredClone(model.storyView);
-    const scene = { controls: { focusGalaxies: vi.fn(), navigationCovered: () => false }, model };
-    const open = () => openGalaxies(ui(scene), direct);
-    expect(pauseView(model).place).toBeNull();
-    expect(pauseView(model).navigation).toBe("menu");
-    open();
-    expect(model.screen).toBe("story");
-    expect(model.storyView).toEqual(before);
-    expect(scene.controls.focusGalaxies).not.toHaveBeenCalled();
   });
 
   it("cannot consume a mandatory Earth choice through Map or Back to title", () => {

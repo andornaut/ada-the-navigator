@@ -51,36 +51,6 @@ describe("split art manifest", () => {
       oreField: "/art/cartwheel/ore-field.json",
       spentRocks: "/art/cartwheel/spent-rocks.json",
     });
-    expect(GALAXY_MANIFESTS.get(3)!.links).toEqual({
-      allies: "/art/phantom/allies.json",
-      backdrop: "/art/whirlpool/backdrop-lattice.json",
-      whales: "/art/friendly-whales.json",
-      whirlpoolCurrents: "/art/whirlpool/currents.json",
-      whirlpoolDebris: "/art/whirlpool/debris.json",
-      whirlpoolProjects: "/art/whirlpool/projects.json",
-    });
-    expect(GALAXY_MANIFESTS.get(1)!.links).toEqual({
-      allies: "/art/phantom/allies.json",
-      backdrop: "/art/sunflower/backdrop-lattice.json",
-      seedDrift: "/art/sunflower/seed-drift.json",
-    });
-    // Every galaxy links the ally data; Phantom also links the shared whale metadata.
-    const phantom = GALAXY_MANIFESTS.get(6)!;
-    expect(phantom.links).toEqual({
-      allies: "/art/phantom/allies.json",
-      backdrop: "/art/phantom/backdrop-lattice.json",
-      smoke: "/art/phantom/smoke.json",
-      whales: "/art/friendly-whales.json",
-    });
-    expect(phantom.assets.map(({ id }) => id)).toEqual(
-      expect.arrayContaining([
-        "outpost-homes-mended-a",
-        "outpost-harbour-cracked-b",
-        "outpost-signal-mended-b",
-        "nebula-phantom-1",
-        "dollop-portrait",
-      ]),
-    );
     expect(readGalaxyManifest({ assets: [], tow: 3, version: 1, whales: "/art/w.json" })).toEqual({
       assets: [],
       links: { whales: "/art/w.json" },

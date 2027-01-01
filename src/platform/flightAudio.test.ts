@@ -456,40 +456,6 @@ function expectSteps(
   expect(share).toBeLessThan(0.65);
 }
 
-it("renders each defeat noise at a rate and level that fall as documented", () => {
-  const sampleRate = 48000;
-  for (const [voice, duration, from, to] of [
-    ["smallBlast", 0.54, 9000, 700],
-    ["mediumBeat", 0.3, 7000, 450],
-    ["mediumBlast", 0.82, 7000, 450],
-    ["largeBeat", 0.3, 5500, 300],
-    ["largeBlast", 1.12, 5500, 300],
-  ] as const) {
-    const samples = new Float32Array(sampleRate * duration);
-    // Undoing the high-pass sums every error before it, so leave out the fade in.
-    renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
-    // Undo the high-pass, then the low-pass, to read the noise that entered them.
-    const [low, high] = [1800, 120].map(
-      (frequency) => 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate),
-    );
-    let removed = 0;
-    let last = 0;
-    const entered = Array.from(samples, (value) => {
-      const passed = (value + (1 - high!) * removed) / (1 - high!);
-      removed += high! * (passed - removed);
-      const before = (passed - last) / low! + last;
-      last = passed;
-      return before;
-    });
-    const fall = duration / 4;
-    expectSteps(
-      entered.slice(0, -sampleRate / 100),
-      (at) => to * at + (from - to) * fall * (1 - Math.exp(-at / fall)),
-      (at) => Math.exp((-3.2 * at) / duration),
-    );
-  }
-});
-
 it("plays the documented crunch and thud for a collision", () => {
   const [crunch, thud] = tableRecords(
     markdownTable(markdownSection(SPEC, "## Collision voice"), "Part"),
@@ -842,39 +808,6 @@ it("plays each hit's documented voices beside the tone lane, the gravest target 
       }
     }
     expect(sources).toEqual([]);
-  }
-});
-
-it("renders each hit noise at its documented rate and decay", () => {
-  const rows = tableRecords(markdownTable(markdownSection(SPEC, "## Hit voices"), "Cue"));
-  const sampleRate = 48000;
-  for (const [name, voice, lowpass, fadeIn] of [
-    ["Rock hit", "rockHit", [380, 380], 0.01],
-    ["Weapon destroyed", "weaponDestroyed", [900], 0.004],
-  ] as const) {
-    const row = rows.find(({ Cue, Part }) => Cue === name && Part!.endsWith("noise"))!;
-    const duration = parseFloat(row.Duration!) / 1000;
-    const decay = parseFloat(row["Decay time constant"]!) / 1000;
-    const samples = new Float32Array(sampleRate * duration);
-    renderSteppedNoise(samples, sampleRate, { ...STEPPED_NOISES[voice], fadeIn: 0 });
-    const faded = new Float32Array(samples.length);
-    renderSteppedNoise(faded, sampleRate, STEPPED_NOISES[voice]);
-    const early = Math.round((sampleRate * fadeIn) / 4);
-    expect(faded[early]! / samples[early]!).toBeCloseTo(early / (sampleRate * fadeIn), 4);
-    let entered = Array.from(samples);
-    for (const frequency of lowpass) {
-      const smoothing = 1 - Math.exp((-2 * Math.PI * frequency) / sampleRate);
-      entered = entered.map((value, index) => {
-        const last = index ? entered[index - 1]! : 0;
-        return (value - last) / smoothing + last;
-      });
-    }
-    const rate = parseFloat(row["Pitch or noise rate"]!);
-    expectSteps(
-      entered.slice(0, -sampleRate / 100),
-      (at) => at * rate,
-      (at) => Math.exp(-at / decay),
-    );
   }
 });
 

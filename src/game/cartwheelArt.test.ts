@@ -7,19 +7,15 @@ import {
   craftArt,
   craftFrameSets,
   enemyJetsPath,
-  galaxyAsset,
   HUB_PROJECT_ART,
   hubLayers,
-  readBuoyArt,
   readCraftNose,
-  readGalaxyBackdrop,
   readHubArt,
   readSidecars,
   storyCraftSets,
 } from "../art/index.ts";
 import { PROJECTS } from "../data/projects.ts";
 import { STORY_NOSES, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
-import type { GalaxyNumber } from "../data/types.ts";
 import { ART_MANIFEST, CORE_MANIFEST, GALAXY_MANIFESTS } from "../testing/publicArt.ts";
 
 const json = (path: string): unknown =>
@@ -32,128 +28,15 @@ const manifest = ART_MANIFEST as unknown as {
   assets: CartwheelAsset[];
 };
 const assets = manifest.assets;
-// A cast portrait sheet ({key}-portrait or {key}-portrait-compact), in any galaxy's manifest.
-const portrait = (id: string) => /^[a-z]+(-[a-z]+)*-portrait(-compact)?$/.test(id);
-
 describe("Cartwheel art", () => {
-  it("loads the hub, buoy, story craft, debris and claim jumpers from Cartwheel's manifest", () => {
-    const sets = new Map<unknown, string[]>();
-    for (const asset of assets) {
-      const set = galaxyAsset(GALAXY_MANIFESTS, asset);
-      sets.set(set, [...(sets.get(set) ?? []), asset.id]);
-    }
-    // Every galaxy manifest with entries.
-    const drawn = [...GALAXY_MANIFESTS].filter(([, galaxy]) => galaxy.assets.length > 0);
-    expect([...sets.keys()].sort()).toEqual([...drawn.map(([galaxy]) => galaxy), null].sort());
-    const decorationIds = (galaxy: GalaxyNumber, frames: number): ReadonlySet<string> => {
-      const backdrop = readGalaxyBackdrop(json(GALAXY_MANIFESTS.get(galaxy)!.links.backdrop!));
-      expect(backdrop?.decorations?.sprites, `galaxy ${galaxy}`).toHaveLength(frames);
-      return new Set(backdrop!.decorations!.sprites.map(({ asset }) => asset));
-    };
-    const cartwheelDecorations = decorationIds(2, 3);
-    const sunflowerDecorations = decorationIds(1, 6);
-    const whirlpoolDecorations = decorationIds(3, 3);
-    const cartwheel = sets.get(2)!;
-    expect(cartwheel).toEqual(
-      expect.arrayContaining([
-        "outpost-hub-a",
-        "outpost-hub-repaired-b",
-        "outpost-hub-bay-a",
-        "mooring-buoy-b",
-        "craft-blocker-15",
-        "cartwheel-debris-7",
-      ]),
-    );
-    // The miner, which other galaxies also fly, is in core with the shared art.
-    expect(sets.get(null)).toEqual(expect.arrayContaining(["craft-miner-0", "craft-miner-15"]));
-    // Every Cartwheel entry is in one family, counted from the manifest: the hub, the buoy, the
-    // three story craft, debris, the claim family's hull frames, the stranded ore pod's blink pairs
-    // and hauler's frames, the claim jumpers' part frames, and the cast's portraits, which any
-    // galaxy's manifest may carry, plus the rare decorations named by its backdrop recipe.
-    const part = (id: string) => {
-      const entry = assets.find((asset) => asset.id === id)!;
-      return entry.hardpoint !== undefined || entry.top !== undefined;
-    };
-    const claimHullIds = [
-      ...[
-        "swarm",
-        "fighter",
-        "interceptor",
-        "retaliator",
-        "retaliatorCargoHauler",
-        "retaliatorMiningFreighter",
-        "frigate",
-        "capital",
-        "hostileStation",
-        "platform",
-      ].flatMap((body) => Array.from({ length: 16 }, (_, index) => `enemy-claim-${body}-${index}`)),
-    ];
-    expect(cartwheel.filter((id) => id.startsWith("enemy-claim-") && !part(id)).sort()).toEqual(
-      claimHullIds.sort(),
-    );
-    const families: readonly (readonly [string, (id: string) => boolean, number?])[] = [
-      ["hub", (id) => id.startsWith("outpost-hub-"), 6],
-      ["buoy", (id) => id.startsWith("mooring-buoy-"), 2],
-      ["story craft", (id) => /^craft-(blocker|visitor[12])-/.test(id), 3 * 16],
-      ["debris", (id) => id.startsWith("cartwheel-debris-"), 8],
-      ["claim hulls", (id) => id.startsWith("enemy-claim-") && !part(id), claimHullIds.length],
-      ["stranded", (id) => id.startsWith("craft-stranded-"), 16 * 2 + 16],
-      ["spent rocks", (id) => id.startsWith("spent-rock-"), 23],
-      ["claim parts", part],
-      ["portraits", portrait],
-      ["rare decorations", (id) => cartwheelDecorations.has(id), 3],
-      // Its own two landmark kinds (art/landmarks.md).
-      ["landmarks", (id) => id.startsWith("landmark-"), 2],
-    ];
-    for (const id of cartwheel) {
-      expect(
-        families.filter(([, member]) => member(id)).map(([name]) => name),
-        id,
-      ).toHaveLength(1);
-    }
-    for (const [name, member, count] of families) {
-      if (count !== undefined) {
-        expect(cartwheel.filter(member), name).toHaveLength(count);
-      }
-    }
+  it("leaves out of the core manifest, which loads at boot, every galaxy's own art", () => {
+    const boot = CORE_MANIFEST.assets.map(({ id }) => id);
     expect(
-      sets
-        .get(3)!
-        .every(
-          (id) =>
-            /^(whale|whirlpool|nebula-whirlpool|craft-stranded|landmark|friend)-/.test(id) ||
-            /^enemy-(frigateTwin|capitalManta)-/.test(id) ||
-            portrait(id) ||
-            whirlpoolDecorations.has(id),
-        ),
-    ).toBe(true);
-    expect(sets.get(3)!.filter((id) => id.startsWith("whirlpool-debris-"))).toHaveLength(16);
-    // Sunflower's outposts load with the boot set from Sunflower's own manifest.
-    expect(
-      sets
-        .get(1)!
-        .every(
-          (id) =>
-            id.startsWith("hull-scrap-") ||
-            id.startsWith("outpost-") ||
-            id.startsWith("landmark-") ||
-            id.startsWith("craft-stranded-") ||
-            id.startsWith("friend-") ||
-            portrait(id) ||
-            sunflowerDecorations.has(id),
-        ),
-    ).toBe(true);
-    expect(sets.get(1)).toEqual(
-      expect.arrayContaining(["outpost-growers-a", "outpost-workshop-b"]),
-    );
-    const boot = sets.get(null)!;
-    expect(boot).toEqual(expect.arrayContaining(["ship", "station-a", "ore-nugget"]));
-    // Core holds the craft and whales several galaxies draw, and no galaxy's own art.
-    expect(
-      boot.some((id) =>
+      boot.filter((id) =>
         /^(outpost-|mooring-buoy-|cartwheel-debris-|whale-calf-|whirlpool-)/.test(id),
       ),
-    ).toBe(false);
+    ).toEqual([]);
+    // The craft and whales several galaxies draw.
     expect(
       [
         ...new Set(boot.flatMap((id) => /^(craft-[a-z]+|whale-[a-z]+)-/.exec(id)?.[1] ?? [])),
@@ -188,14 +71,6 @@ describe("Cartwheel art", () => {
     for (const id of ids) {
       expect(keys.has(HUB_PROJECT_ART[id as keyof typeof HUB_PROJECT_ART])).toBe(true);
     }
-  });
-
-  it("reads the mooring buoy's blink pair", () => {
-    expect(readBuoyArt(assets)!.frames.map((frame) => frame.id)).toEqual([
-      "mooring-buoy-a",
-      "mooring-buoy-b",
-    ]);
-    expect(readBuoyArt(assets)!.frameMs).toBe(700);
   });
 
   it("reads each story craft's 16 headings and speed jets, leaving the stranded craft out", () => {

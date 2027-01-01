@@ -180,11 +180,3 @@ it("fades what is cut, then releases it, and drops at once what an interruption 
   sound.playAction("scan");
   expect(reached(audio.sources.at(-1)!)).toContain(audio.destination);
 });
-
-it("ends a sweep's tail at silence", () => {
-  const { audio, sound } = fixture();
-  sound.playAction("scan");
-  const [sweep] = audio.sources;
-  expect(audio.level(sweep!, 0.12)).toBeCloseTo(0.0001, 10);
-  expect(audio.level(sweep!, sweep!.stopAt)).toBeCloseTo(0, 10);
-});

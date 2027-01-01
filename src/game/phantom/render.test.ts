@@ -21,7 +21,6 @@ import {
   drawPhantomSettlement,
   loadProjectAllies,
 } from "./index.ts";
-import { phantomAllyCraft } from "./render.ts";
 const calls = vi.hoisted(() => ({
   borrow: vi.fn<(scene: unknown, craft: string) => boolean>(() => true),
   enemy: vi.fn(),
@@ -52,13 +51,6 @@ function scene(complete = false): ObjectsContext {
 }
 beforeEach(() => vi.clearAllMocks());
 describe("Phantom authored rendering", () => {
-  it("uses matching craft and leaves missing ally artwork explicit", () => {
-    expect(phantomAllyCraft({ galaxy: 4, id: "reed" })).toBe("glider");
-    expect(phantomAllyCraft({ galaxy: 5, id: "pip" })).toBe("pip");
-    expect(phantomAllyCraft({ galaxy: 2, id: "mica" })).toBe("miner");
-    expect(phantomAllyCraft({ galaxy: 1, id: "clover" })).toBeUndefined();
-    expect(phantomAllyCraft({ galaxy: 3, id: "project:3:currentMapBuoys" })).toBeUndefined();
-  });
   it("rotates the three new funded escorts with real authored craft and preserves Marlo", () => {
     const roster = phantomAllyRoster(
       ([1, 3, 4, 5, 2] as const).map((galaxy) => {

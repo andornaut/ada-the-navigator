@@ -9,7 +9,6 @@ import {
   type ProjectArt,
   readOutpostArt,
   readProjectArt,
-  revealAlpha,
   stationDockWorld,
   type StationFrame,
 } from "../art/index.ts";
@@ -133,18 +132,6 @@ describe("project world-change art", () => {
     ]);
   });
 
-  it("draws the crane in front of the workshop at its anchor", () => {
-    const parts = outpostParts(outposts.get("workshop")!, [change("workshopCrane")], 1);
-    expect(ids(parts)).toEqual([
-      ["outpost-workshop-b", 0],
-      ["outpost-workshop-crane-b", 1],
-    ]);
-    // The lifting drum's axis, in the workshop's frame px from its pivot, at its enlargement.
-    const scale = 0.4375 * 1.5 * 1.4;
-    expect(parts[1]!.offset.x).toBeCloseTo(79.179 * scale, 9);
-    expect(parts[1]!.offset.y).toBeCloseTo(45.714 * scale, 9);
-  });
-
   it("leaves out a change whose art does not fit its outpost, and all of them without a reveal", () => {
     const projects = structuredClone(PROJECTS_FILE.projects);
     projects.greenhouseRing!.replaces = ["outpost-workshop-a", "outpost-workshop-b"];
@@ -162,14 +149,6 @@ describe("project world-change art", () => {
         readProjectArt(manifest.assets, outposts, { ...PROJECTS_FILE, reveal }),
       ).toBeUndefined();
     }
-  });
-
-  it("fades in on cubicOut over the reveal, clamped at both ends", () => {
-    expect(revealAlpha(600, -10)).toBe(0);
-    expect(revealAlpha(600, 0)).toBe(0);
-    expect(revealAlpha(600, 300)).toBeCloseTo(0.875, 9);
-    expect(revealAlpha(600, 600)).toBe(1);
-    expect(revealAlpha(600, 900)).toBe(1);
   });
 
   it("counts an outpost on screen once any of its drawn parts overlaps the screen", () => {

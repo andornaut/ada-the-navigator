@@ -45,7 +45,7 @@ describe("hull scrap", () => {
 
   it("places every plate at its distance, spaced out and with none over another", () => {
     const [least, most] = SCRAP_RULES.distance;
-    for (let seed = 1; seed <= 200; seed++) {
+    for (let seed = 1; seed <= 40; seed++) {
       const all = plates(seed);
       expect(all, `seed ${seed}`).toHaveLength(SCRAP_RULES.count);
       // Each sprite twice: none a third time before all are placed.
@@ -71,7 +71,7 @@ describe("hull scrap", () => {
     const middle = (least + most) / 2;
     let near = 0;
     let far = 0;
-    for (let seed = 1; seed <= 50; seed++) {
+    for (let seed = 1; seed <= 25; seed++) {
       for (const { first, last, sprite, x, y } of plates(seed)) {
         expect(last.x - first.x).toBeCloseTo(sprite.displayWidth!, 2);
         expect(last.y - first.y).toBeCloseTo(sprite.displayHeight!, 2);

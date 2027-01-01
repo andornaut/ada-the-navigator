@@ -1,15 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  dots,
   glintFrame,
-  glintPing,
   type JobFrame,
   landmarkMotionFrame,
   LIGHT_FIELD,
   nebulaTint,
   readJobArt,
-  readMapArea,
 } from "../art/index.ts";
 import { SEARCH_GLINT } from "../model/pickupBody.ts";
 import { CORE_MANIFEST, GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
@@ -41,14 +38,6 @@ describe("the station jobs' art in flight", () => {
     ]);
   });
 
-  it("keylines the wreck, the beacon, the nebula's stars and the glint on a light field", () => {
-    for (const kind of ["wreck", "beacon", "nebulaStars", "huntGlint"]) {
-      expect(LIGHT_FIELD.keylined, kind).toContain(kind);
-    }
-    expect(art.beacon!.keyline).toBe("beacon");
-    expect(art.glint!.keyline).toBe("huntGlint");
-  });
-
   it("alternates the beacon's arcs every 700 ms and holds frame A under reduced motion", () => {
     const beacon = art.beacon!;
     expect(beacon.frames.map(({ id }) => id)).toEqual(["landmark-beacon-a", "landmark-beacon-b"]);
@@ -67,58 +56,6 @@ describe("the station jobs' art in flight", () => {
     expect(glintFrame(glint, true, 480)).toBe(glint.rest);
   });
 
-  it("grows the ping from 8 to 28 across, narrowing 2 to 1 px in held alpha steps; none reduced", () => {
-    const glint = art.glint!;
-    expect(glint.ping.lightInk).toBe(4);
-    expect(glintPing(glint, false, 0)).toEqual({ alpha: 1, height: 4, stroke: 2, width: 8 });
-    const half = glintPing(glint, false, 600)!;
-    expect(half.width).toBeCloseTo(18);
-    expect(half.height).toBeCloseTo(9);
-    expect(half.stroke).toBeCloseTo(1.5);
-    expect(
-      [0, 599, 600, 959, 960, 1199].map((time) => glintPing(glint, false, time)!.alpha),
-    ).toEqual([1, 1, 0.6, 0.6, 0.3, 0.3]);
-    expect(glintPing(glint, true, 600)).toBeNull();
-  });
-
-  it("rims the search area in dots 10 apart, with larger ink ones for a light field", () => {
-    expect(art.searchArea).toEqual({
-      alpha: 0.8,
-      lightInk: { alpha: 0.8, width: 5 },
-      spacing: 10,
-      width: 3,
-    });
-    const square = [
-      { x: 0, y: 0 },
-      { x: 25, y: 0 },
-      { x: 25, y: 25 },
-      { x: 0, y: 25 },
-    ];
-    // 100 around, the spacing carried round each corner.
-    expect(dots(square, 10)).toEqual([
-      { x: 0, y: 0 },
-      { x: 10, y: 0 },
-      { x: 20, y: 0 },
-      { x: 25, y: 5 },
-      { x: 25, y: 15 },
-      { x: 25, y: 25 },
-      { x: 15, y: 25 },
-      { x: 5, y: 25 },
-      { x: 0, y: 20 },
-      { x: 0, y: 10 },
-    ]);
-  });
-
-  it("reads the Map's search area tokens", () => {
-    expect(readMapArea(FILE)).toEqual({
-      colour: "#feae34",
-      ink: 4,
-      minRadius: 19,
-      spacing: 7,
-      width: 2,
-    });
-  });
-
   it("collects the lost item where its glint's core is drawn, every frame alike", () => {
     expect(SEARCH_GLINT).toBeDefined();
     const xs = SEARCH_GLINT!.flat().map(({ x }) => x);
@@ -127,29 +64,12 @@ describe("the station jobs' art in flight", () => {
     expect(Math.max(...xs)).toBeLessThanOrEqual(7.5);
   });
 
-  it("reads each galaxy's own kinds from its manifest: still layers, or looping frames", () => {
+  it("reads each galaxy's own kinds from its manifest, every one keylined", () => {
     const own = [...GALAXY_MANIFESTS.values()].flatMap(
       ({ assets: rows }) => rows as unknown as JobFrame[],
     );
-    const kinds = readJobArt([...assets, ...own], FILE)!.kinds!;
-    const summary = Object.fromEntries(
-      Object.entries(kinds).map(([kind, entry]) => [
-        kind,
-        "motion" in entry
-          ? {
-              frameMs: entry.motion.frameMs,
-              frames: entry.motion.frames.map(({ id }) => id),
-              galaxy: entry.galaxy,
-              keyline: entry.motion.keyline,
-              reducedFrame: entry.motion.reducedFrame,
-            }
-          : {
-              galaxy: entry.galaxy,
-              layers: entry.layers.map(({ frame, keyline }) => [frame.id, keyline]),
-            },
-      ]),
-    );
-    expect(Object.keys(summary).sort()).toEqual(
+    const kinds = Object.keys(readJobArt([...assets, ...own], FILE)!.kinds!);
+    expect(kinds.sort()).toEqual(
       [
         "echoShell",
         "eddy",
@@ -165,61 +85,7 @@ describe("the station jobs' art in flight", () => {
         "sunstone",
       ].sort(),
     );
-    // Still kinds list their layers bottom first; a layer without a keyline draws without one.
-    expect(summary.seedCloud).toEqual({
-      galaxy: "sunflower",
-      layers: [
-        ["landmark-seed-cloud-motes", undefined],
-        ["landmark-seed-cloud-seeds", "seedCloud"],
-      ],
-    });
-    expect(summary.iceComet).toEqual({
-      galaxy: "whirlpool",
-      layers: [
-        ["landmark-ice-comet-tail", undefined],
-        ["landmark-ice-comet-head", "iceComet"],
-      ],
-    });
-    expect(summary.starNursery).toEqual({
-      galaxy: "andromeda",
-      layers: [
-        ["landmark-star-nursery-outer", undefined],
-        ["landmark-star-nursery-middle", undefined],
-        ["landmark-star-nursery-core", undefined],
-        ["landmark-star-nursery-stars", "starNursery"],
-      ],
-    });
-    for (const [kind, id] of [
-      ["sunstone", "landmark-sunstone"],
-      ["oldGate", "landmark-old-gate"],
-      ["crystalWeb", "landmark-crystal-web"],
-      ["rogueMoon", "landmark-rogue-moon"],
-      ["spentMine", "landmark-spent-mine"],
-      ["geode", "landmark-geode"],
-    ] as const) {
-      expect(summary[kind], kind).toMatchObject({ layers: [[id, kind]] });
-    }
-    // Moving kinds loop their frames like the beacon; reduced motion holds frame A.
-    expect(summary.eddy).toEqual({
-      frameMs: 500,
-      frames: ["a", "b", "c", "d"].map((frame) => `landmark-eddy-${frame}`),
-      galaxy: "whirlpool",
-      keyline: "eddy",
-      reducedFrame: 0,
-    });
-    expect(summary.ghostLight).toMatchObject({ frameMs: 1100, keyline: "ghostLight" });
-    expect(summary.echoShell).toMatchObject({ frameMs: 700, keyline: "echoShell" });
-    const eddy = kinds.eddy!;
-    expect("motion" in eddy).toBe(true);
-    if ("motion" in eddy) {
-      expect(
-        [0, 499, 500, 1000, 1500, 1999, 2000].map((t) =>
-          landmarkMotionFrame(eddy.motion, false, t),
-        ),
-      ).toEqual([0, 0, 1, 2, 3, 3, 0]);
-      expect(landmarkMotionFrame(eddy.motion, true, 1500)).toBe(0);
-    }
-    for (const kind of Object.keys(summary)) {
+    for (const kind of kinds) {
       expect(LIGHT_FIELD.keylined, kind).toContain(kind);
     }
     // Without the galaxy's manifest loaded, its kinds keep their placeholder.

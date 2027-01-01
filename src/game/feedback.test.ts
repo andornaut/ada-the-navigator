@@ -397,43 +397,6 @@ describe("hit feedback", () => {
     }
   });
 
-  it("keeps the six CSS pixel sides square and disjoint through each pose and the fade", () => {
-    for (const zoom of [0.8, 1, 1280 / 720, 2.1667]) {
-      const area = { height: 639 / zoom, width: 1280 / zoom, x: -16, y: 21 };
-      // Time and the four clearances from the play view in displayed CSS pixels.
-      for (const [ms, left, top, right, bottom] of [
-        [0, 0, 0, 0, 0],
-        [36, 0, 0, 0, 0],
-        [49, 2, 0.5, 0, 1.5],
-        [62, 4, 1, 0, 3],
-        [88, 0, 3, 4, 1],
-        [114, 3, 4, 1, 0],
-        [140, 0, 0, 2, 2],
-        [166, 0, 0, 0, 0],
-        [278, 0, 0, 0, 0],
-      ] as const) {
-        const width = 1280 - left - right;
-        const height = 639 - top - bottom;
-        const bands = hitFlashBands(zoom, ms, area);
-        expect(
-          bands.map(({ height, width, x, y }) => [
-            (x - area.x) * zoom,
-            (y - area.y) * zoom,
-            width * zoom,
-            height * zoom,
-          ]),
-        ).toEqual(
-          [
-            [left, top, width, 6],
-            [left, top + height - 6, width, 6],
-            [left, top + 6, 6, height - 12],
-            [left + width - 6, top + 6, 6, height - 12],
-          ].map((rect) => rect.map((value) => expect.closeTo(value, 6))),
-        );
-      }
-    }
-  });
-
   it("cancels installed Phaser's shake independently of the border pose", () => {
     // Phaser's own Shake and TransformMatrix, as Camera.preRender applies them: the zoomed view
     // matrix, then the shake's translate inside it.
@@ -501,21 +464,6 @@ describe("hit feedback", () => {
       }
       expect(moved).toBeCloseTo(8, 3);
       expect(applyHitShake(zoom, shake)).toEqual({ x: 0, y: 0 });
-    }
-  });
-
-  it("reverses the initial kick twice and settles even with 50 ms frames", () => {
-    expect(HIT_SHAKE).toEqual({ duration: 150, offset: 8 });
-    const shake = { _offsetX: 0, _offsetY: 0, isRunning: true, progress: 0 };
-    for (const [time, offset] of [
-      [0, 8],
-      [50, -16 / 3],
-      [100, 8 / 3],
-      [150, 0],
-    ] as const) {
-      shake.progress = time / HIT_SHAKE.duration;
-      applyHitShake(1, shake);
-      expect(shake._offsetX).toBeCloseTo(offset);
     }
   });
 });

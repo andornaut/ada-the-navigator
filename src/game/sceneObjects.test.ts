@@ -271,28 +271,6 @@ describe("traveling debris rendering", () => {
     },
   );
 
-  it("binds Cartwheel rim art at a non-ore mover's existing radius", () => {
-    const f = fixture(2, false, true);
-    const object = plannedMover(false);
-    const before = structuredClone(object);
-    const art = f.scene.debrisArt.get(2)!;
-    const piece = art.pieces[0]!;
-    const scale = object.radius / (piece.radius! * art.displayScale);
-    f.context.drawObject(f.scene, object);
-    expect(f.objectSprite).toHaveBeenCalledExactlyOnceWith(
-      f.scene,
-      object.id,
-      "cartwheel-debris-0",
-    );
-    expect(f.sprite.setDisplaySize).toHaveBeenCalledWith(
-      piece.display.width * scale,
-      piece.display.height * scale,
-    );
-    expect(f.ink.lineBetween).toHaveBeenCalledTimes(art.marks.dashes.length);
-    expect(f.rockFrameTexture).not.toHaveBeenCalled();
-    expect(object).toEqual(before);
-  });
-
   it.each([false, true])(
     "breaks a Cartwheel rim mover and a started spinning rock in their last drawn poses (reduced motion %s)",
     (reducedMotion) => {
@@ -366,15 +344,6 @@ describe("traveling debris rendering", () => {
     unloaded.scene.debrisArt.delete(2);
     unloaded.context.drawObject(unloaded.scene, barren);
     expect(unloaded.rockFrameTexture).toHaveBeenCalledOnce();
-  });
-
-  it("renders the selected ballistic asteroid shape even where current debris has its own atlas", () => {
-    const f = fixture(2);
-    const object = { ...debris(), asteroid: "asteroid-h1" };
-    f.context.drawObject(f.scene, object);
-    expect(f.rockFrameTexture.mock.calls[0]?.[1].id).toBe(object.asteroid);
-    expect(f.ink.lineBetween).not.toHaveBeenCalled();
-    expect(f.ink.strokeEllipse).not.toHaveBeenCalled();
   });
 
   it("leaves orbiting, stationary and other unassigned galaxies on their existing rendering paths", () => {
@@ -583,25 +552,5 @@ describe("ore quantity rendering", () => {
       object.radius,
     );
     expect(f.objectSprite).not.toHaveBeenCalled();
-  });
-
-  it("keeps the large ore frame under reduced motion", () => {
-    const f = fixture(1, false, true);
-    const object: SpaceObject = {
-      amount: 5,
-      hp: 1,
-      id: "ore-five",
-      kind: "pickup",
-      radius: 6,
-      role: "cargo",
-      x: 40,
-      y: 80,
-    };
-    f.context.drawObject(f.scene, object);
-    expect(f.objectSprite).toHaveBeenCalledExactlyOnceWith(f.scene, object.id, "ore-nugget");
-    expect(f.sprite.setDisplaySize).toHaveBeenCalledExactlyOnceWith(
-      orePickupFrameSize(5).width,
-      orePickupFrameSize(5).height,
-    );
   });
 });

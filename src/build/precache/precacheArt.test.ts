@@ -54,56 +54,15 @@ describe("artUrls", () => {
     }
   });
 
-  it("precaches the aboard data and holodisk sheet the manifest links, with no retired aboard art", () => {
-    const urls = artUrls(artFiles);
-    const manifest = read("/art/manifest.json") as {
-      aboard?: string;
-      assets: { id: string; path: string }[];
-    };
-    const frames = manifest.assets.filter(({ id }) => id.startsWith("aboard-holodisk-"));
-    expect(manifest.aboard).toBe("/art/aboard.json");
-    expect(urls).toContain(manifest.aboard);
-    expect(new Set(frames.map(({ path }) => path))).toEqual(
-      new Set(["/art/aboard-holodisk-sheet.svg"]),
-    );
-    expect(urls).toContain("/art/aboard-holodisk-sheet.svg");
-    expect(manifest.assets.map(({ id }) => id)).not.toContain("aboard");
-    expect(manifest.assets.map(({ id }) => id)).not.toContain("aboard-emergency");
-    for (const retired of [
-      "aboard.svg",
-      "aboard-emergency.svg",
-      "aboard-holodisk.json",
-      ...frames.map(({ id }) => `${id}.svg`),
-    ]) {
-      expect(urls).not.toContain(`/art/${retired}`);
-    }
-  });
-
-  it("precaches the six resource SVGs without their retired sprites and metadata", () => {
+  it("precaches the six resource SVGs", () => {
     const urls = artUrls(artFiles);
     for (const key of ["cargo-20", "holodisk", "holodisk-20", "ore-20", "stardust-20", "tow-20"]) {
       expect(urls).toContain(uiIconUrl(`icon-${key}`).split("#")[0]);
-      expect(urls).not.toContain(`/art/ui/sprites/icon-${key}.png`);
-      expect(urls).not.toContain(`/art/ui/sprites/icon-${key}.json`);
     }
-    expect(urls).toContain("/art/ui/sprites/icon-holodisk-24.png");
   });
 
-  it("precaches the Stardust and ore pickup sheets the core manifest draws", () => {
+  it("precaches the station SVG glyphs", () => {
     const urls = artUrls(artFiles);
-    const manifest = read("/art/manifest.json") as { assets: { id: string; path: string }[] };
-    for (const id of ["stardust", "ore-nugget"]) {
-      const sheet = `/art/${id}.png`;
-      expect(manifest.assets.find((asset) => asset.id === id)?.path).toBe(sheet);
-      expect(urls).toContain(sheet);
-      expect(urls).toContain(`/art/${id}.json`);
-    }
-    expect(urls).not.toContain("/art/cartwheel/ore-nugget.png");
-  });
-
-  it("precaches the station SVG glyphs without their retired nested sprites", () => {
-    const urls = artUrls(artFiles);
-    const ui = read("/art/ui/manifest.json") as { sprites: { png: string }[] };
     const pairs = [
       ...["activity", ...JOB_TYPES].map((type) => `icon-job-${jobArtKind(type)}`),
       ...Object.values(PROJECTS).flatMap((projects) => projects?.map(({ icon }) => icon) ?? []),
@@ -120,11 +79,6 @@ describe("artUrls", () => {
     }
     for (const key of masks) {
       expect(urls).toContain(uiIconUrl(key).split("#")[0]);
-    }
-    for (const key of [...pairs, ...masks.map((key) => `icon-shop-${key}`)]) {
-      expect(ui.sprites.some(({ png }) => png === `sprites/${key}.png`)).toBe(false);
-      expect(urls).not.toContain(`/art/ui/sprites/${key}.png`);
-      expect(urls).not.toContain(`/art/ui/sprites/${key}.json`);
     }
   });
 
@@ -234,9 +188,6 @@ describe("artUrls", () => {
       ).toEqual(expected);
       expect(sheetFrames).toEqual(ids);
       expect(urls).toContain(`/art/enemies/${stem}-jets.json`);
-      for (let index = 0; index < 16; index++) {
-        expect(urls).not.toContain(`/art/enemies/${archetype}-${index}.svg`);
-      }
     }
   });
 

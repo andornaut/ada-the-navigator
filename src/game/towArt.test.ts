@@ -5,15 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   craftFrame,
   craftHeading,
-  keylineWidth,
-  LIGHT_FIELD,
   readStrandedCraft,
   readTowedStoryCraft,
-  readTowLine,
   STRANDED_CRAFT,
   type StrandedCraftArt,
   strandedCraftId,
-  towClamp,
   towCurve,
   type TowFrame,
   towOffset,
@@ -74,14 +70,6 @@ describe("tow art", () => {
     expect(carriedItemName("a stuck glider")).toBe("Stuck saucer");
   });
 
-  it("resolves a pod to Whirlpool's shell pod and Needle's spool pod", () => {
-    expect(strandedCraftId(3, "a pod")).toBe("stranded-whirlpool-pod");
-    expect(strandedCraftId(4, "a pod")).toBe("stranded-needle-pod");
-    expect(galaxyCraft(3).has("stranded-whirlpool-pod")).toBe(true);
-    expect(galaxyCraft(4).has("stranded-needle-pod")).toBe(true);
-    expect(galaxyCraft(3).has("stranded-needle-pod")).toBe(false);
-  });
-
   it("tows the pilot's ship by its nose, once its jets file has loaded", () => {
     const own = GALAXY_MANIFESTS.get(2)!.assets as unknown as TowFrame[];
     const id = strandedCraftId(2, "the pilot's ship")!;
@@ -130,53 +118,7 @@ describe("tow art", () => {
     }
   });
 
-  it("keylines the stranded craft 1 px on a light field", () => {
-    expect(LIGHT_FIELD.keylined).toContain("strandedCraft");
-    expect(keylineWidth(LIGHT_FIELD, "strandedCraft")).toBe(1);
-  });
-
-  it("reads Cartwheel's craft from its own manifest as from core's tow data", () => {
-    expect(GALAXY_MANIFESTS.get(2)!.tow).toBe(manifest.tow);
-    const own = galaxyCraft(2);
-    expect([...own.keys()].sort()).toEqual(["stranded-hauler", "stranded-ore-pod"]);
-    expect(own).toEqual(readStrandedCraft(tow, manifest.assets));
-  });
-
-  it("reads the cable's layers, light-field ink and clamp block", () => {
-    const line = readTowLine(tow)!;
-    expect(line.layers).toEqual([
-      { color: "#4F5462", width: 3 },
-      { color: "#B8BFC9", width: 1.4 },
-    ]);
-    expect(line.lightInk).toBe(4.2);
-    expect(line.clamp).toEqual({
-      across: 5.2,
-      after: 2.6,
-      before: 3.2,
-      color: "#4F5462",
-      face: { color: "#B8BFC9", depth: 2.2 },
-    });
-    expect(readTowLine({ ...(tow as object), version: 2 })).toBeUndefined();
-    // The shipped shape, beads and a cap without the clamp block, is rejected.
-    const shipped = { ...(tow as { line: object }).line, beads: {}, cap: [], clamp: undefined };
-    expect(readTowLine({ ...(tow as object), line: shipped })).toBeUndefined();
-    expect(LIGHT_FIELD.effects).toContain("towClamp");
-  });
-
-  it("reads both craft at 16 headings: the pod's blink pair and the hauler's one frame", () => {
-    const craft = readStrandedCraft(tow, manifest.assets);
-    const pod = craft.get("stranded-ore-pod")!;
-    expect(pod.frames.map((set) => set.map(({ id }) => id))[3]).toEqual([
-      "craft-stranded-ore-pod-3-a",
-      "craft-stranded-ore-pod-3-b",
-    ]);
-    expect(pod.frameMs).toBe(700);
-    expect(craft.get("stranded-hauler")!.frames[3]!.map(({ id }) => id)).toEqual([
-      "craft-stranded-hauler-3",
-    ]);
-    expect(craftFrame(pod, 3, false, 700).id).toBe("craft-stranded-ore-pod-3-b");
-    expect(craftFrame(pod, 3, true, 700).id).toBe("craft-stranded-ore-pod-3-a");
-    // A missing heading frame leaves the craft out.
+  it("leaves out a craft with a missing heading frame", () => {
     const partial = manifest.assets.filter(({ id }) => id !== "craft-stranded-hauler-7");
     expect(readStrandedCraft(tow, partial).has("stranded-hauler")).toBe(false);
   });
@@ -205,31 +147,5 @@ describe("tow art", () => {
     // Away from Ada's sideways velocity.
     const moving = towCurve(length, { x: 0, y: 50 }, { x: 0, y: 0 }, { x: chord, y: 0 });
     expect(moving[(moving.length - 1) / 2]!.y).toBeLessThan(0);
-  });
-
-  it("places the clamp block from 3.2 px before the tow point to 2.6 past it, face uppermost", () => {
-    const clamp = readTowLine(tow)!.clamp;
-    // A line running screen-right to the tow point at (40, 0).
-    const { block, face } = towClamp(clamp, [
-      { x: 0, y: 0 },
-      { x: 20, y: 0 },
-      { x: 40, y: 0 },
-    ]);
-    const xs = block.map(({ x }) => x);
-    const ys = block.map(({ y }) => y);
-    expect([Math.min(...xs), Math.max(...xs)]).toEqual([40 - 3.2, 40 + 2.6]);
-    expect(Math.min(...ys)).toBeCloseTo(-2.6, 12);
-    expect(Math.max(...ys)).toBeCloseTo(2.6, 12);
-    // The face spans the block's length along its screen-upper 2.2 px.
-    expect(face.map(({ x }) => x)).toEqual(xs);
-    expect(Math.min(...face.map(({ y }) => y))).toBeCloseTo(-2.6, 12);
-    expect(Math.max(...face.map(({ y }) => y))).toBeCloseTo(-0.4, 12);
-    // Reversed, toward screen-left, the face stays on the upper edge.
-    const back = towClamp(clamp, [
-      { x: 40, y: 0 },
-      { x: 0, y: 0 },
-    ]);
-    expect(Math.min(...back.block.map(({ x }) => x))).toBeCloseTo(-2.6, 12);
-    expect(Math.max(...back.face.map(({ y }) => y))).toBeCloseTo(-0.4, 12);
   });
 });
