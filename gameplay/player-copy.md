@@ -1652,7 +1652,7 @@ By the [Giving ore](rules.md#giving-ore) rule. The button:
 Optional topics:
 
 - "Why keep some ore?" Astra: "Without ore, my shield can only recharge up to twenty percent."
-- "When does recharge start?" Astra: "Fifteen seconds after our last hit. Save ore to get past twenty percent."
+- "When does recharge start?" Astra: "{Delay} seconds after our last hit. Save ore to get past twenty percent." `{Delay}` is the current [difficulty](ships.md#difficulty-setting)'s recharge delay in words: "Five", "Ten" or "Fifteen".
 
 A scene that the ore sets off follows after Ada undocks with its own speakers, including Ada's reaction
 to the first milestone.
