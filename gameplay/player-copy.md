@@ -320,7 +320,7 @@ Optional topics:
 Optional topics:
 
 - "What do you repair?" Rivet: "Tools, ships and growing equipment. Spare parts really help!"
-- "Why a tool kit?" Rivet: "They can use the tools. We could use the parts."
+- "Why a tool kit?" Rivet: "We've got spare tools. They've got the parts we need."
 
 ### 1.salvager: PARTY Patch
 
@@ -333,7 +333,7 @@ Optional topics:
 
 Optional topics:
 
-- "What do you salvage?" Patch: "Things people lose or leave behind. A lot of it still works."
+- "What do you salvage?" Patch: "Things people leave behind. A bent panel can still be a good patch."
 - "Who'll ask for food?" Patch: "We will. Thanks for telling us where to go!"
 
 At the spare-parts handoff, Patch asks “Which way will you fly?” The two route
@@ -441,7 +441,7 @@ Plays on Talk while a rock remains.
 
 Optional topics:
 
-- "Where do you go?" Marlo: "We follow the currents through space. We have places we like to visit together."
+- "Where do you go?" Marlo: "We ride the currents together. The calves like the gentle ones."
 - "Are you stuck?" Marlo: "Yes. If you clear these rocks, I can swim out."
 
 ### 3.rocksCleared: in-flight box, as the last rock breaks
@@ -464,7 +464,7 @@ If they have, it opens with:
 Both continue:
 
 - Ada: "Where will you go now?"
-- Marlo: "I don't know where my family went. Would you look for them?"
+- Marlo: "The rocks are clear, but I can't hear my family. Would you look for them?"
 - Ada: "I will. I'll bring you their coordinates."
 
 Talk repeats the form for an earlier talk until Ada finds the family.
@@ -483,7 +483,7 @@ Optional topics:
 
 Optional topics:
 
-- "Who's missing?" Whale family: "Marlo. They're all alone out there. We want them back with us."
+- "Who's missing?" Whale family: "Marlo. We keep singing so they can find us."
 - "What do I tell them?" Whale family: "Our coordinates. Then Marlo will know where to go."
 
 ### 3.reunion: PARTY Marlo
@@ -620,7 +620,7 @@ Elder Loom then asks "How would you like to practice?":
 ### Needle copy anchor: practice complete: PARTY Elder Loom
 
 - Elder Loom: "There. Two gates, one at a time."
-- Ada: "The short channel helped."
+- Ada: "By the second ring I knew when to slow down."
 - Elder Loom, by the next course:
   - The Bobbin: "Two longer channels to go before the Eye. First, the Bobbin."
   - The Braid: "The Braid is next. After that, the Eye."
@@ -630,7 +630,7 @@ Elder Loom then asks "How would you like to practice?":
 Optional topics:
 
 - "Where is the disk?" Elder Loom: "In the Eye, our narrowest channel."
-- "Can I go faster?" Elder Loom: "No. Take your time through every channel."
+- "Can I go faster?" Elder Loom: "Not through a ring. Ease off early, then glide."
 
 Automatic reactions remain short:
 
@@ -766,7 +766,7 @@ Optional topics:
 
 Optional topics:
 
-- "What needs fixing?" Wick: "The beacon that went dark. Ships need that light."
+- "What needs fixing?" Wick: "The light Pip clipped. Without it, ships miss the turn."
 
 ### Andromeda copy anchor: first lost ship: PARTY Lost pilot
 
@@ -983,14 +983,14 @@ Optional topics:
 Optional topics:
 
 - "Does Mica want company?" Ada: "Yes. I asked, and Mica said it would help."
-- "What will we do?" Opal: "We'll fly in together, make room and stay close."
+- "What will we do?" Opal: "Mica can lead. I'll stay close on the way in."
 
 ### 2.approach: PARTY Jasper
 
 - Jasper: "There's room for everyone here. Let them dock."
 - Ada: "We're right here, Mica."
 - Mica: "I'm coming in."
-- Jasper: "We're staying right here."
+- Jasper: "We'll stay right here till you're docked, Mica."
 
 Optional topics:
 
@@ -1002,7 +1002,7 @@ See you next trip." Then Quartz gives Ada the holodisk:
 
 - Quartz: "This came in with a load of ore, Ada. None of us can read it."
 - Astra: "That's one of mine!"
-- Quartz: "Then take it. You made this a better place to dock."
+- Quartz: "Then take it. I saw you stay with Mica all the way in."
 
 These closing lines belong to the same outcome, not a new quest step.
 
@@ -1087,7 +1087,7 @@ Space dialogue, in story order:
 - Blurbs: "Blub! The drones are gone!"
 - Ada: "Can you all come out now?"
 - Blurbs: "We haven't left since the Admiral came."
-- Ada: "You can get through now."
+- Ada: "You can take your ship out again."
 
 Optional topics:
 
@@ -1099,7 +1099,7 @@ Optional topics:
 - Blurbs: "You broke the blockade!"
 - Ada: "Were people stuck out there?"
 - Blurbs: "Yes! Now they can finally come home."
-- Ada: "I hope they're back soon."
+- Ada: "Keep a dock light on for them."
 
 Optional topics:
 
@@ -1108,7 +1108,7 @@ Optional topics:
 
 ### Phantom copy anchor: third settlement freed: PARTY Dollop
 
-- Dollop: "Thank you, Navigator."
+- Dollop: "All three ways in are open now. Thank you."
 - Ada: "Where's the Admiral's flagship?"
 - Dollop: "Past the dark nebula."
 - Dollop: "We'll send word to everyone you've helped."
@@ -1771,7 +1771,7 @@ Sunflower:
 - Astra: "There's a strange waypoint on our map. I think something's
   growing there." Ada: "Growing? In space? Let's go and see!" (happy)
 - Astra: "I'm picking up starlight, all gathered in one spot. I don't know why."
-  Ada: "Then let's investigate!" (happy)
+  Ada: "Like the sunny spot in Grandma's garden. Let's look!" (happy)
 
 Whirlpool:
 
@@ -2015,20 +2015,20 @@ cue for sensing a point of interest.
 | Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
 | Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
 
-| Galaxy    | Exchange                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------- |
-| Sunflower | Penny: “Sniff, sniff.” Ada: “That's for the workshop, Penny.”                             |
-| Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”                   |
-| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”           |
-| Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”            |
-| Needle    | Ada: “I made it through both!” Penny: “Huff.”                                             |
-| Needle    | Astra: “Both gates clear, Navigator.” Ada: “One at a time really works!”                  |
-| Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”                     |
-| Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.” |
-| Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                |
-| Cartwheel | Ada: “I could get the hang of this.” Astra: “The ore's in the hold.”                      |
-| Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                 |
-| Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”           |
+| Galaxy    | Exchange                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Sunflower | Penny: “Sniff, sniff.” Ada: “That's for the workshop, Penny.”                                  |
+| Sunflower | Astra: “The growers' food is safe in the hold.” Ada: “Penny thinks the workshop should share.” |
+| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”                |
+| Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”                 |
+| Needle    | Ada: “I made it through both!” Penny: “Huff.”                                                  |
+| Needle    | Astra: “Both gates clear, Navigator.” Ada: “One at a time really works!”                       |
+| Andromeda | Astra: “The beacon’s holding steady.” Ada: “That's the light the lost pilots needed.”          |
+| Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.”      |
+| Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                     |
+| Cartwheel | Ada: “I could get the hang of this.” Astra: “The ore's in the hold.”                           |
+| Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                      |
+| Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”                |
 
 ### Flight guidance for searches and supplies
 
@@ -2077,7 +2077,7 @@ varies with the moment.
 | Andromeda | First new chart after the guide beacon repair                             | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.”            |
 | Cartwheel | First required ore deposit milestone, after the receipt                   | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.”                                |
 | Cartwheel | First completed single-load Mining contract                               | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.”         |
-| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “That whole settlement's just one little dot on the map.” Astra: “And now they can get home.”   |
+| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “One little dot. That's where all those Blurbs live.” Astra: “They can leave that dock again.”  |
 | Phantom   | First completed Dock repair run, after the delivery receipt               | Penny: “Ruff!” Ada: “That's one crate delivered. I'd do that again.”                                 |
 
 After the first successfully completed ordinary Rescue job, Penny can give
@@ -2158,29 +2158,86 @@ See [Stations](economy.md#stations).
 
 ### Ordinary station welcome
 
-Where the common welcome applies, start with “Come on in.” and use one line of
-galaxy flavor on first docking. The galaxy flavor can also appear on later
-visits. When space permits, add the specialty line, “Need anything for your ship?”
+The galaxy's main quest sets the stage of its keepers' welcome: by the table below, or by the broken blockades in
+[Phantom](#phantom-station-welcome). Each station counts its dockings per stage.
 
-| Galaxy    | Flavor                                  | Alternate                                              | Alternate                                          |
-| --------- | --------------------------------------- | ------------------------------------------------------ | -------------------------------------------------- |
-| Sunflower | We hum while we work.                   | I'm keeping an eye on the growers' next harvest.       | We see a lot of tool kits coming through here.     |
-| Whirlpool | The currents are calmer by the docks.   | You get used to hearing the whales out here.           | I like watching the debris go by from inside.      |
-| Needle    | Take your time. There’s no hurry here.  | The first slow turn is the hardest one.                | New pilots practice their braking right out there. |
-| Andromeda | We leave a light on for travelers.      | There’s usually a courier passing through.             | The settlers know which beacons to follow home.    |
-| Cartwheel | Mind the dust. It gets into everything. | Miners can tell where a ship’s been by the dust on it. | We hear about new ore seams before the charts do.  |
+- **First docking at a station in a stage:** the stage's two first-visit lines, then the specialty line, "Need anything
+  for your ship?", when space permits.
+- **Later dockings there in that stage:** one of the stage's three later lines, in order, then one line of
+  [recognition](#recognition-after-helping-a-galaxy) when one is eligible.
+- **News:** a chart receipt, the [projects introduction](#projects-introduction) and a
+  [project reminder](#project-reminders) come right after the first line and take the place of the lines after it.
+- **Mid-visit:** the greeting chosen at docking stays across service tabs and Continue, even if the stage changes.
+- **Missed stages:** a stage that passes before Ada docks is never played later.
+- **The mining hub:** Quartz keeps [the hub's own lines](#retained-keeper-and-scene-copy).
+
+The welcome fits without scrolling in both [layout views](../docs/reference/development.md#layout-views).
+
+| Galaxy    | Stage   | Applies                                                                                   |
+| --------- | ------- | ----------------------------------------------------------------------------------------- |
+| Every one | Arrival | From entering the galaxy until the next stage                                             |
+| Every one | Boss    | Only while the galaxy's [required captain](rules.md#required-captains) is due             |
+| Every one | Done    | From Ada having the holodisk                                                              |
+| Sunflower | Partway | From Clover handing over the food, whenever neither Boss nor Done applies                 |
+| Whirlpool | Partway | From the last rock around Marlo breaking, whenever neither Boss nor Done applies          |
+| Needle    | Partway | From Elder Loom setting the Practice Channel, whenever neither Boss nor Done applies      |
+| Andromeda | Partway | From Pip owning up to Wick, whenever neither Boss nor Done applies                        |
+| Cartwheel | Partway | From the scene at the first ore deposit milestone, whenever neither Boss nor Done applies |
+
+First-visit lines:
+
+| Galaxy    | Stage   | First-visit line                                            | Second first-visit line                             |
+| --------- | ------- | ----------------------------------------------------------- | --------------------------------------------------- |
+| Sunflower | Arrival | Come on in! We hum while we work.                           | The growers could use a hand.                       |
+| Sunflower | Partway | Heard you met the growers!                                  | The workshop's good with tools and growing gear.    |
+| Sunflower | Boss    | Rivet needs those spare parts.                              | Mind Hammer on the way to the workshop.             |
+| Sunflower | Done    | Good to see you, Ada.                                       | The outposts trade every day now.                   |
+| Whirlpool | Arrival | Welcome, welcome. Get clear of the current and rest.        | You get used to hearing the whales out here.        |
+| Whirlpool | Partway | You got a whale out of the rocks!                           | Good thing you stopped when you did.                |
+| Whirlpool | Boss    | Word travels on the currents. The family is together again. | Mind the big drone ship out where their song leads. |
+| Whirlpool | Done    | Ada! Good to see you on this side of the current.           | The family is swimming together again.              |
+| Needle    | Arrival | Take your time. There's no hurry here.                      | We Avi like to look before we fly.                  |
+| Needle    | Partway | Elder Loom showed you the rings?                            | Take the next one. The rest can wait.               |
+| Needle    | Boss    | You cleared the Eye, every gate!                            | Crossbow's past the exit. Watch your approach.      |
+| Needle    | Done    | Welcome back, Ada. We tell new pilots about your run.       | Come tie up. Even a good pilot needs a rest.        |
+| Andromeda | Arrival | We leave a light on for travelers.                          | One guide beacon's gone dark. Watch your route.     |
+| Andromeda | Partway | We heard what happened to the beacon.                       | Now we know what needs fixing.                      |
+| Andromeda | Boss    | One pilot's got a route home. Good.                         | Broad Wing is still holding the other ship.         |
+| Andromeda | Done    | The guide beacon's lit again.                               | Ships can find their way between the settlements.   |
+| Cartwheel | Arrival | Mind the dust. It gets into everything.                     | Come on in. Miners dock here, dust and all.         |
+| Cartwheel | Partway | We heard what happened at the hub.                          | There's space at the dock. That's not the trouble.  |
+| Cartwheel | Boss    | A carrier's holding one of the ore fields.                  | That's where Claim's drones are waiting.            |
+| Cartwheel | Done    | Ada! Mica came in with the others.                          | Good to see those ships dock together.              |
+
+Later lines:
+
+| Galaxy    | Stage   | Later 1                                                    | Later 2                                                   | Later 3                                                |
+| --------- | ------- | ---------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
+| Sunflower | Arrival | Hear that hum? That's us at work.                          | We see a lot of tool kits coming through here.            | I wonder how the growers' next harvest will go.        |
+| Sunflower | Partway | A crate of greens is a fine way to say hello.              | A meal from the growers? I'd stop work for that.          | The salvagers are good at finding bits that still fit. |
+| Sunflower | Boss    | Hammer's in the way. Take care out there.                  | Rivet can wait. Get there in one piece.                   | Those little parts have a big ship in their way.       |
+| Sunflower | Done    | We saved you a berth. You're always welcome in Sunflower.  | Food one way, spare parts the other!                      | Rivet and the growers can sort the next load out.      |
+| Whirlpool | Arrival | The currents are calmer by the docks.                      | I like watching the debris go by from inside.             | Eight arms, and every one of them waving at you.       |
+| Whirlpool | Partway | A whale's call goes a long way on a current.               | We Voron ride the currents with the whales.               | Hard to spot a whale in all those rocks, isn't it?     |
+| Whirlpool | Boss    | The family's song can show you the way.                    | Listen for the song, but watch for that guard.            | That big ship heard the whales, too. Be careful.       |
+| Whirlpool | Done    | The calves have been following the grown-ups everywhere.   | It's good to hear the whales traveling together.          | You can always rest here before the next current.      |
+| Needle    | Arrival | Slowly in, slowly out.                                     | The first slow turn is the hardest one.                   | Rest your wings. Well, your engines.                   |
+| Needle    | Partway | A missed ring will still be there when you turn back.      | Give yourself room to slow down.                          | One slow turn, then the next.                          |
+| Needle    | Boss    | You can catch your breath before you face Crossbow.        | You flew the Eye. Don't let Crossbow rush your next turn. | The ship is outside the channel. Give it room.         |
+| Needle    | Done    | We tell new pilots how you flew through the Eye.           | You've earned a quiet dock, young pilot.                  | The Eye is still a fine place to take your time.       |
+| Andromeda | Arrival | Come in, out of the dark.                                  | It's easy to miss a turn when a guide light goes out.     | There's usually a courier passing through.             |
+| Andromeda | Partway | A dented light can put a whole lane out.                   | Pip offered to help fix the light.                        | Between settlements, those little lights matter.       |
+| Andromeda | Boss    | That second ship needs a way home, too.                    | Watch for Broad Wing when you answer the call.            | We hope both pilots get to see the beacon lit again.   |
+| Andromeda | Done    | Pip still tells new couriers about the day you went along. | The couriers can use that lane again.                     | Good to see you, Ada. Our lamp's still on.             |
+| Cartwheel | Arrival | Find any good rocks out there?                             | Miners can tell where a ship's been by the dust on it.    | Wipe your boots. Well, your thrusters.                 |
+| Cartwheel | Partway | Getting ore to the dock is work enough.                    | Nobody should have to wait for an empty sky to dock.      | It's good to have someone beside you on the way in.    |
+| Cartwheel | Boss    | One ore field is blocked. It isn't the only field.         | That carrier doesn't own those rocks.                     | Mind the carrier if you're headed for its field.       |
+| Cartwheel | Done    | Glad you're back. There's a berth waiting for you, too.    | Mica had room to bring the ore right in.                  | Still got plenty of dust. Still got room, too.         |
 
 The shop's pane titles are “Gear” and “Ammo”.
 
-Later dockings with the common welcome cycle through one line per visit in this
-order, per station.
-
-1. "Good to see you again."
-2. "Back to trade?"
-3. "How was the flight in?"
-
 When docking sells charts ([Chart sales](quests.md#chart-sales)), the keeper
-adds one receipt after the salutation, before any optional flavor or specialty lines:
+adds one receipt after the first line:
 
 - One chart: "A chart of {landmark}! Here's your {amount} Stardust."
 - Several: "You've been busy! Here's {amount} Stardust for your {count} new
@@ -2195,12 +2252,7 @@ a job reward or project contribution.
 #### Phantom station welcome
 
 While Blurbs keep the stations, the saved number of broken blockades sets the
-stage. On the first docking at each station in a stage, use its two first-visit
-lines. Later dockings at that station cycle through the three later lines in
-order. Use the same greeting across service tabs and Continue. Chart receipts,
-job recognition and other news take priority over the second line. The
-specialty line appears only when space permits. The welcome fits without
-scrolling in both [layout views](../docs/reference/development.md#layout-views).
+stage of the [ordinary welcome](#ordinary-station-welcome).
 
 | Blockades broken | First-visit line                                            | Second first-visit line                                        | Later 1                                 | Later 2                                             | Later 3                                            |
 | ---------------- | ----------------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------- | --------------------------------------------------- | -------------------------------------------------- |
@@ -2212,12 +2264,9 @@ Once the aftermath is complete, use [Admiral Archie's post-chapter lines](#retai
 
 ### Recognition after helping a galaxy
 
-The keeper may recognize Ada on her first visit to their station. Keep one
-short salutation, followed by a line about the local story, a fully funded
-local project or a completed local station job. A second flavor line can
-mention a different eligible topic or a service. If the visit has a chart
-receipt or projects introduction, give that news the available space first.
-Keep required story Talk exchanges in their existing order.
+On a later docking in a stage, one line about a fully funded local project or a
+completed local station job can follow the stage's line. Keep required story
+Talk exchanges in their existing order.
 
 Choose once per docking from the lines eligible in the current galaxy. Use
 a station-specific, seeded order across visits so the lines vary and avoid
@@ -2244,15 +2293,6 @@ Project invitations follow [Project reminders](#project-reminders).
 | Available board | Invitation                                      | Alternate                                                  |
 | --------------- | ----------------------------------------------- | ---------------------------------------------------------- |
 | Jobs            | If you have time, take a look at the job board. | There's a job on the board for a pilot who knows the area. |
-
-| Galaxy    | After its main space quest                                         | Alternate                                                         |
-| --------- | ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| Sunflower | Good to see you, Ada. The outposts trade every day now.            | We saved you a berth. You're always welcome in Sunflower.         |
-| Whirlpool | Word travels on the currents. The family is together again.        | Ada! The calves have been following the grown-ups everywhere.     |
-| Needle    | Welcome back. We tell new pilots about your run through the Eye.   | Come tie up, Ada. Even a good pilot needs a rest.                 |
-| Andromeda | We can see the guide lights from here again. Good to see you, Ada. | Pip still tells the new couriers about the day you went with him. |
-| Cartwheel | Ada! Mica came in with the others this morning.                    | Glad you're back. There’s a berth waiting for you, too.           |
-| Phantom   | The supply ships are coming through again. Welcome back, Ada.      | We leave a dock light on for you now.                             |
 
 | Funded project     | Greeting                                                     | Alternate                                                      |
 | ------------------ | ------------------------------------------------------------ | -------------------------------------------------------------- |
@@ -2309,7 +2349,7 @@ galaxy map. It shows once each time the galaxy is finished, and not when nothing
 | Phantom, while any galaxy has an unfunded project | "Some of our friends are still building. Let's visit their project boards!"                                     |
 
 **Keepers:** after the introduction above, while the galaxy has an unfunded project, every third docking in that galaxy,
-counted over all its stations, uses one of these lines as the welcome's second line. It comes before recognition and flavor,
+counted over all its stations, uses one of these lines as the welcome's second line. It comes before recognition and the stage's second line,
 and after a chart receipt. The lines take turns. {project} is the first project in table order that Ada can afford, or
 else the cheapest one left, in lower case. Quartz uses them too.
 
