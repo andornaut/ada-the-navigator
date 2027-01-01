@@ -6,11 +6,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import mainData from "../../public/art/ship-jets.json";
-import {
-  type JetGeometry,
-  readEngineJets,
-  staticShipJets,
-} from "../art/index.ts";
+import { type JetGeometry, readEngineJets, staticShipJets } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import type { RoutePosition } from "../data/galaxies.ts";
 import { noFrameInset } from "../testing/frameInsets.ts";
@@ -49,7 +45,6 @@ const destinationLabels = {
   stayEarth: CONTENT.labels.galaxyStayEarth,
   stayIn: CONTENT.labels.galaxyStayIn,
 };
-const display = { height: 64, width: 64 };
 
 function dom(orphan = false) {
   let request = 0;

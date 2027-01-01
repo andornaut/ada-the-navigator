@@ -385,7 +385,7 @@ describe("emergency return presentation", () => {
     expect(startZips).toHaveBeenLastCalledWith(scene, scene.flightClock);
   });
 
-  it("snapshots the source only for the confirmed return, never during ordinary flight or its held presentation", () => {
+  it("snapshots the source for the confirmed return, never in ordinary flight or while it is held", () => {
     const { flight, frame, scene, snapshotSource } = setup();
     const incoming = flight.shots[0]!;
     flight.shots = [];

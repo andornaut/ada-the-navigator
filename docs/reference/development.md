@@ -449,8 +449,7 @@ art: `fleet`, `fleet-tops`, `fleet-craft`, `hostile`,
   cover. `ada-0603-warp-landmarks` takes the same jump with three rocks at fixed
   places around Ada, at 2 device px per CSS px.
 - `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
-  enabled and disabled, the Ship card's disabled empty Carrying and Towing rows,
-  and the warp iris's rim and ink ring at each iris step of the jump to Whirlpool.
+  enabled and disabled, and the Ship card's disabled empty Carrying and Towing rows.
 
 The nose sets (`nose-laser`, `nose-scattershot`, `nose-multi-laser`,
 `nose-rapid-missile`, `nose-heavy-missile` and `nose-phaser`) fire one weapon into
