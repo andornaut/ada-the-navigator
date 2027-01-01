@@ -2,11 +2,6 @@ import { STATION_JOB_TYPE_LABELS } from "./jobs.ts";
 
 /** Every player string the game reads by name. */
 export const LABELS = {
-  aboutHeavyMissile: "One slow missile with a big blast.",
-  aboutMultiLaser: "A fan of laser bolts that grows with each level.",
-  aboutPhaser: "An instant beam that pierces targets in its path.",
-  aboutRapidMissile: "Quick missiles with a small blast.",
-  aboutScattershot: "A shotgun spread, strongest up close.",
   achievement: "Achievement unlocked: {name}",
   achievementProgress: "{have} of {need}",
   achievements: "Achievements",
@@ -54,7 +49,6 @@ export const LABELS = {
   communityProjects: "Community projects",
   confirmBuy: "Buy",
   confirmCancel: "Cancel",
-  confirmLeft: "{amount} left after",
   continue: "Continue",
   contractShipmentGoal: "Deliver {need} ore in one load",
   contractShipmentObjective: "Deliver ore to the hub: {have} of {need} aboard",

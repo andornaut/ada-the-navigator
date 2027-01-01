@@ -15,7 +15,7 @@ import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { type EnemyState, inBossMove } from "../ai/index.ts";
+import { type EnemyState, holdHullFire, inBossMove } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { bossFights, inFormation } from "../bossPursuit.ts";
 import { type Contact, hull, type Parts, partsReach, unionContact, worldParts } from "../convex.ts";
@@ -275,7 +275,11 @@ export function launchBossWave(
     Object.assign(escort, start);
     escort.enemy!.position = { ...start };
     canonicalObject(flight, escort);
-    escort.enemy!.primaryCooldown = BOSS_WAVE_GRACE_SECONDS;
+    holdHullFire(
+      enemyEquipmentDefinition(flight.galaxy, escort.enemy!),
+      BOSS_WAVE_GRACE_SECONDS,
+      escort.enemy!,
+    );
     launched.add(escort);
     flight.objects.push(escort);
   }

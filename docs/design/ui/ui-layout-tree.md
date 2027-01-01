@@ -22,15 +22,16 @@ in tree data.
 The station's job and activity Drop confirmation is native, not tree data.
 [src/ui/station/station.ts](../../../src/ui/station/station.ts) shows it in the station's
 small Kit confirmation card, shared with purchase confirmations, with authored labels,
-secondary Cancel and primary Drop actions. A contract job adds a secondary tracking
+secondary Back and primary Drop actions. A contract job adds a secondary tracking
 action between them.
 
 `resourceTree` in [src/ui/resource/resourceTree.ts](../../../src/ui/resource/resourceTree.ts) drives Resource
 content and footer reconciliation through a native card component port. The existing
 card, prose, quantity and footer nodes are retained. Caller-owned icon nodes,
 count formatting, current Quests callbacks, pause transitions and focus return
-stay outside configuration data. The shared footer rule counts native buttons
-and their canonical presentation wrappers when centering a single visible button regardless of its role.
+stay outside configuration data. The footer shows Quest, Track or Untrack, Use and the
+primary dismissal where the target offers them. Four actions, or fewer that do not fit one
+row, take the Kit footer grid of two columns.
 
 ## Current composition boundaries
 
@@ -40,21 +41,21 @@ reconciler from `@andornaut/game-kit/runtime/web/ui/dom/layoutTree`.
 [The local adapter](../../../src/ui/layoutTree.ts) supplies shared native card, button
 and prose ports; consumers can also supply their own native component ports.
 
-| Consumer                                                                                              | Typed composition                                                                                  | Native or caller-owned boundary                                                                         |
-| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [Station](../../../src/ui/station/station.ts)                                                         | `stationMenuTree`, `stationShopRowTree`, `stationJobsTree`, `stationJobRowTree`                    | Card shells, item icons, selection, purchasing and job policy, Buy and Drop confirmations, Back         |
-| [Restart](../../../src/ui/restart/index.ts)                                                           | `restartTree` card, optional body text and footer                                                  | Confirm callbacks, availability, focus and modal lifecycle                                              |
-| [Resource](../../../src/ui/resource/index.ts), [Weapon detail](../../../src/ui/weaponDetail/index.ts) | `resourceTree`, `weaponDetailTree` content and footer ports                                        | Existing card/header nodes, icons, quantity and level formatting, original actions and foreground scope |
-| [Settings](../../../src/ui/settings/index.ts)                                                         | `settingsTree` one or two device columns around a divider, build; Back and optional Install        | Stateful widgets, install guide, preferences and callbacks                                              |
-| [Pause and Menu](../../../src/ui/pause/index.ts)                                                      | Kit `columns` node, equal sizing: Pause's two Kit action groups or the Menu's one, axis `stack`    | Navigation, context, modal scope and return focus; Ship's Back is its Kit card's pinned footer action   |
-| [Ship](../../../src/ui/ship/index.ts)                                                                 | `shipTree` sections and rows                                                                       | Model-selected contents, canonical icons, completion widgets and detail callbacks                       |
-| [Achievements](../../../src/ui/achievements/index.ts)                                                 | `achievementsTree` entries; the Kit pager in the Kit card's pinned footer                          | Measured pagination, native card and Close footer, completion component and callbacks                   |
-| [Quests](../../../src/ui/quests/questsScreen.ts)                                                      | `questsBodyTree` list/detail body and `questsTree` in the Kit card's pinned footer                 | Objective and route facts, icon resolution, rewards, filtering, pagination and return context           |
-| [Start](../../../src/ui/start/startScreen.ts)                                                         | `startScreenTree` action row and optional note                                                     | Field, ship/jet and wordmark Art, canonical coordinates and shell actions                               |
-| [Local map](../../../src/ui/map/mapScreen.ts)                                                         | `mapPanelTree` selected-object panel and `mapChromeTrees` header, tools and navigation             | Canvas, place chips, current selection, survey/travel policy and native control handlers                |
-| [Galaxy selector](../../../src/ui/galaxy/galaxyMap.ts)                                                | `galaxyPanelTree` selected panel and footer                                                        | Route Art, current selection, unlock checks and jump/close callbacks                                    |
-| [Cheats](../../../src/ui/cheats/index.ts)                                                             | `cheatsTree` two natural-width action columns, resource grants above the tools; Back in the footer | Native text buttons, each action's availability and refusal reason, open state and callbacks            |
-| [Exchange](../../../src/ui/exchange/index.ts)                                                         | `exchangeTree` Stardust and ore buy rows of fixed 1/10/100 quantity actions, then status           | Model-owned availability and immediate atomic trades; row headings, rates, refusal text and callbacks   |
+| Consumer                                                                                              | Typed composition                                                                                           | Native or caller-owned boundary                                                                         |
+| ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Station](../../../src/ui/station/station.ts)                                                         | `stationMenuTree`, `stationShopRowTree`, `stationJobsTree`, `stationJobRowTree`                             | Card shells, item icons, selection, purchasing and job policy, Buy and Drop confirmations, Back         |
+| [Restart](../../../src/ui/restart/index.ts)                                                           | `restartTree` card, optional body text and footer                                                           | Confirm callbacks, availability, focus and modal lifecycle                                              |
+| [Resource](../../../src/ui/resource/index.ts), [Weapon detail](../../../src/ui/weaponDetail/index.ts) | `resourceTree`, `weaponDetailTree` content and footer ports                                                 | Existing card/header nodes, icons, quantity and level formatting, original actions and foreground scope |
+| [Settings](../../../src/ui/settings/index.ts)                                                         | `settingsTree` difficulty row, one or two device columns around a divider, build; Back and optional Install | Stateful widgets, install guide, preferences and callbacks                                              |
+| [Pause and Menu](../../../src/ui/pause/index.ts)                                                      | Kit `columns` node, equal sizing: Pause's two Kit action groups or the Menu's one, axis `stack`             | Navigation, context, modal scope and return focus; Ship's Back is its Kit card's pinned footer action   |
+| [Ship](../../../src/ui/ship/index.ts)                                                                 | `shipTree` three equal columns of rows around two dividers; `paintTree` for the Paint card                  | Model-selected contents, canonical icons, row values and detail callbacks                               |
+| [Achievements](../../../src/ui/achievements/index.ts)                                                 | `achievementsTree` entries; the Kit pager in the Kit card's pinned footer                                   | Measured pagination, native card and Close footer, completion component and callbacks                   |
+| [Quests](../../../src/ui/quests/questsScreen.ts)                                                      | `questsBodyTree` list/detail body and `questsTree` in the Kit card's pinned footer                          | Objective and route facts, icon resolution, rewards, filtering, pagination and return context           |
+| [Start](../../../src/ui/start/startScreen.ts)                                                         | `startScreenTree` action row and optional note                                                              | Field, ship/jet and wordmark Art, canonical coordinates and shell actions                               |
+| [Local map](../../../src/ui/map/mapScreen.ts)                                                         | `mapPanelTree` selected-object panel and `mapChromeTrees` header, tools and navigation                      | Canvas, place chips, current selection, survey/travel policy and native control handlers                |
+| [Galaxy selector](../../../src/ui/galaxy/galaxyMap.ts)                                                | `galaxyPanelTree` selected panel; footer with the destination action and optional Quest or Job              | Route Art, current selection, unlock checks and jump, close and quest callbacks                         |
+| [Cheats](../../../src/ui/cheats/index.ts)                                                             | `cheatsTree` two natural-width action columns, resource grants above the tools; Back in the footer          | Native text buttons, each action's availability and refusal reason, open state and callbacks            |
+| [Exchange](../../../src/ui/exchange/index.ts)                                                         | `exchangeTree` Stardust and ore buy rows of fixed 1/10/100 quantity actions, then status                    | Model-owned availability and immediate atomic trades; row headings, rates, refusal text and callbacks   |
 
 The update offer ([src/ui/updateCard.ts](../../../src/ui/updateCard.ts)) is the Game Kit
 update offer card (`mountUpdateOfferCard`) in Ada's modal and skin; the Kit builds its
@@ -140,7 +141,7 @@ acceptance or Art acceptance.
 
 ## Galaxy selector
 
-Earth is a selectable marker centered inside the route arc, aligned vertically with Sunflower. Its panel uses the canonical `story-ada-room` asset, Home kicker and Earth title. One centered primary action names the selected destination: Jump to Earth, Jump to the galaxy, Stay on Earth or Stay in the current galaxy. There is no separate Back action. Stay in the current galaxy invokes the contextual close callback without travel, returning to the local map; Stay on Earth at boarding returns Ada to her room without a jump; other destinations retain the existing return-home/jump callbacks and unlock checks. Locked destination actions display “Progress the story to unlock” and retain their guarded refusal behavior.
+Earth is a selectable marker centered inside the route arc, aligned vertically with Sunflower. Its panel uses the canonical `story-ada-room` asset, Home kicker and Earth title. One primary action names the selected destination: Jump to Earth, Jump to the galaxy, Stay on Earth or Stay in the current galaxy. While the ship sits on the galaxy Ada is flying in, a secondary Quest or Job action opens the details of the quest or job she tracks there. There is no separate Back action. Stay in the current galaxy invokes the contextual close callback without travel, returning to the local map; Stay on Earth at boarding returns Ada to her room without a jump; other destinations retain the existing return-home/jump callbacks and unlock checks. Locked destination actions display “Progress the story to unlock”, or “Go home to Earth to unlock” when only a visit home keeps the galaxy locked, and retain their guarded refusal behavior.
 
 ## Detail actions
 
@@ -152,15 +153,15 @@ same detail components.
 
 ## Quest details
 
-Each detail has one Objectives checklist, contextual description and a separate Reward. The first unchecked row is the next action. Checklist facts retain known completed deliveries and actual deposit quantities. Hunt collection completes the job without adding a return step. Unknown locations do not supply identity icons. Known targets use canonical map or inventory icons beside the shared read-only completion indicator. The existing two-column detail card and return actions are retained. Reward sits below Objectives while the contextual description and route span both rows.
+Each detail has one Objectives checklist, contextual description and a separate Reward. The first unchecked row is the next action. Checklist facts retain known completed deliveries and actual deposit quantities. Collecting the item of a Search job completes the job without adding a return step. Unknown locations do not supply identity icons. Known targets use canonical map or inventory icons beside the shared read-only completion indicator. The existing two-column detail card and return actions are retained. Reward sits below Objectives while the contextual description and route span both rows.
 
 ## Contextual quest route port
 
-`createQuestsScreen.openContext({ targetId, quests })` consumes only the active quest entries already selected by the canonical model resolver. It does not infer object links, ranges or availability from location labels. One quest opens details with Close to gameplay. Multiple quests open a filtered existing list; detail Back and X return to that list, and list Close and X dismiss to gameplay. Normal station/list entry remains unfiltered. Contextual Use dispatch remains caller-owned; the Use disc and the in-world Use icon show the generic Use symbol for it, never a quest icon.
+`createQuestsScreen.openContext({ targetId, quests, use })` consumes only the active quest entries already selected by the canonical model resolver. It does not infer object links, ranges or availability from location labels. One quest opens details, and multiple quests open a filtered existing list, where detail Back and X return to that list. Opened from flight, details or list dismiss to gameplay with Close. Opened from a local map place or the galaxy map, details return there with Back. The list opened from Pause shows the current galaxy's quests, jobs, charts and activity. Contextual Use dispatch remains caller-owned; the Use disc and the in-world Use icon show the generic Use symbol for it, never a quest icon.
 
 Accepted Use samples read `GameModel.contextQuestDetails` again before opening a
 quest view. A null getter forwards the original Use sample to the model, so
 current real actions, including every Dock visit, retain priority. A successful
 quest open consumes that sample and clears movement/fire for the opening frame.
-Both single and filtered plural routes have gameplay as their outer return;
+From Use, both single and filtered plural routes have gameplay as their outer return;
 plural detail Back returns to its filtered list.

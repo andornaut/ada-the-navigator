@@ -27,18 +27,22 @@ The HUD shows her shield and Stardust. Laser has unlimited ammunition. Multi-Las
 Heavy Missile, Scattershot and Phaser use separate ammunition, with the count shown by each
 weapon. Ada switches to Laser when the equipped weapon runs out.
 
+When the shield fails, Astra jumps Ada home to Earth and the ore she carries is lost. Her next flight
+in that galaxy starts at the nearest station she has found there, or at the galaxy's start if she has
+found none. Settings offers Easy, Normal and Hard fights, and the choice can change at any time.
+
 Stardust pays for weapons, upgrades, ammunition and paint at stations. Chapter completion unlocks
 community projects in galaxies that have them. Confirmed part payments persist. See the
 [economy](../../gameplay/economy.md) for shops, drops, weapon levels and project funding, and
 [galaxy art](../../art/galaxies.md) for the visual reference.
 
 Open Map from the Paused card to see discovered places and survey progress. Select a place to see
-its details and use any available Quest or tracking action. Travel takes Ada to a
+its details and use any available Quest, Job or tracking action. Travel takes Ada to a
 discovered friendly station for 50 Stardust when she is out of danger, towing nothing and carrying
 no job or activity item. Outside danger, Galaxies opens the galaxy map for travel between galaxies
 and back to Earth. The [flight rules](../../gameplay/rules.md#flight-and-combat) cover the travel conditions, and
 [quests](../../gameplay/quests.md) covers the story objective and jobs. See the
-[enemy rule interface](../../gameplay/enemies.md) for encounter and combat rules.
+[enemy rule interface](../../gameplay/ships.md#enemy-rule-interface) for encounter and combat rules.
 
 ## Controls
 

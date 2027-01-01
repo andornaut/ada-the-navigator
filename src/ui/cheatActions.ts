@@ -1,4 +1,4 @@
-/** A Cheats modal button: a cheat or Reset save (gameplay/cheats.md). */
+/** A Cheats modal button: a cheat or Reset save (docs/design/cheats.md). */
 export interface CheatAction {
   readonly id: string;
   readonly label: string;

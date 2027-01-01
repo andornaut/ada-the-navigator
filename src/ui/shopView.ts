@@ -4,7 +4,6 @@ import type { Weapon } from "../data/types.ts";
 import { ammoGlyphPath } from "../data/weaponGlyphs.ts";
 import {
   fill,
-  itemAbout,
   itemName,
   packCount,
   type ShopItem,
@@ -96,7 +95,7 @@ export function shopItemDetail(
     );
   }
   return {
-    description: itemAbout(catalog, labels, item),
+    description: "",
     name: itemName(catalog, labels, item),
   };
 }

@@ -771,7 +771,7 @@ export function batchCaptures(ctx) {
     await still("stations-needle-elder-loom", destinationModel(4, "elderLoom"));
   }
   // The station Jobs pane on a full board (gameplay/quests.md "Job board"), docked at Cartwheel's
-  // hub beside its two unfunded projects: a job held from another Cartwheel station, the hub's
+  // hub: a job held from another Cartwheel station, the hub's
   // mining contract, a posted lead and three offers, of which the pane shows the first four rows.
   // At 720x360 and at the default 1280x720, each asserting that no row is clipped.
   async function jobsBoard() {
@@ -3531,7 +3531,7 @@ export function batchCaptures(ctx) {
 
   // Edge markers (art/space-palette.md "Edge markers"), each target past a different edge or
   // corner of the game area: an identified fighter, frigate, route-guarding frigate and hostile
-  // station, and a sensed fighter drawn as the unidentified `?`, on Cartwheel's light field and
+  // station, and a sensed fighter marked as an enemy, on Cartwheel's light field and
   // Phantom's dark field, outlined in ink on the light field and in white on the dark one
   // (art/galaxies.md "Dark fields"). On Phantom the battle's flagship is the story's
   // target, the one enemy a task targets. Then Phantom's field with the ink edge on every
@@ -4314,8 +4314,8 @@ export function batchCaptures(ctx) {
   }
 
   // Fixed front Lasers (gameplay/ships.md "Difficulty"): Sunflower's frigate and capital and
-  // Phantom's flagship cruising nose on to Ada at two headings with only their front Lasers
-  // armed, then each with its first port destroyed. Each case is released from its saved start
+  // Phantom's flagship cruising nose on to Ada at two headings with only their front Laser
+  // armed, then each with it destroyed. Each case is released from its saved start
   // and stepped four frames 150 ms of clock time apart.
   async function heavyFrontLasers() {
     const ships = [

@@ -290,7 +290,7 @@ export function pressedCaptures(ctx) {
     await held(page, "shop-row", `[data-shop-stock] .ada-shop-row${row}`);
     await press(page, '[data-station] [data-action="open-jobs"]');
     await held(page, "jobs-row", `.ada-job-list .ada-job-row${row}`);
-    // A narrow view shows Projects beside Jobs, without its own page.
+    // Only a hub or station with projects has the page.
     const projects = '[data-station] [data-action="open-projects"]';
     if (await page.locator(`${projects} >> visible=true`).count()) {
       await press(page, projects);

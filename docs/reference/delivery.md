@@ -95,4 +95,4 @@ the protected tag namespace, repository permissions, and the
 The credential stays in the caller repository's protected `production`
 environment and is available only to the protected upload.
 
-Adopt runner changes only at the approved idle, drained boundary.
+Change the runner only with approval and while every project is idle; `delivery-kit runner stop` waits for that.

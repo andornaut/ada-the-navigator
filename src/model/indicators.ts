@@ -9,8 +9,9 @@ import { nearestImage } from "./world/index.ts";
 // Direction indicators (gameplay/rules.md "Space encounters and feedback"): rare arrows that
 // mark only the current objective's destination, where a carried quest item goes, the holodisk
 // waypoint, the held station job's target (gameplay/quests.md) and an undiscovered station, each
-// within the radar's points of interest range (gameplay/marker-design.md) while off screen. Optional discoveries
-// get none; Penny senses those instead. Seen enemies, heavies and stations get edge markers
+// within the radar's points of interest range (gameplay/quests.md "Unified target markers") while off
+// screen. Optional discoveries get none;
+// Penny senses those instead. Seen enemies, heavies and stations get edge markers
 // (edgeMarkers.ts) instead, which give way to an indicator on the same object. Each kind is one
 // source below, so a kind gains its rule without touching the others.
 

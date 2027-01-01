@@ -1,14 +1,14 @@
 ---
 title: Story and conversations
 read-when: You change a chapter, story page, choice, flight line, broadcast or station greeting
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 ## Current state
 
 Each galaxy has a home opening on Earth, a space quest, a holodisk to recover and a home resolution.
-Earth scenes are storybook pages. In flight, Astra, Penny and Ada speak in a small box that does not
-pause play; talking at a station or a place does.
+Earth scenes are storybook pages. In flight, Ada, Astra, Penny and callers speak in a small box that
+does not pause play. Talking at a station or a place does, as does a story call, which opens by itself.
 [Story progression](../../gameplay/rules.md#story-progression) and
 [Astra and Penny in flight](../../gameplay/rules.md#astra-and-penny-in-flight) hold the rules.
 
@@ -46,8 +46,10 @@ pause play; talking at a station or a place does.
   ([dialogue navigation](../../gameplay/rules.md#dialogue-navigation)).
 - Each character's manner of speech is set in one guide, and generated keepers share a voice. Check a
   new line against it (ada-0638, ada-0639, [character voices](../../gameplay/voices.md)).
-- A finished optional topic returns to its list, where every topic can be chosen again (ada-0430,
-  [dialogue navigation](../../gameplay/rules.md#dialogue-navigation)).
+- A finished optional topic returns to its list, where every topic can be chosen again. In space the
+  main conversation returns there too, and the list then shows a button that ends the conversation,
+  labelled with the next story step or Done (ada-0430, ada-0922, ada-0925,
+  [returning to the topic list](../../gameplay/rules.md#returning-to-the-topic-list)).
 - Skip passes optional pages and stops at a choice the player has not made or where play resumes. It
   shows only when this page and the next both offer Next (ada-0043,
   [Earth scenes](../../gameplay/rules.md#earth-scenes)).
@@ -62,6 +64,13 @@ pause play; talking at a station or a place does.
   immediate lines can, and the interrupted line resumes if it still applies (ada-0050, ada-0309,
   [Astra and Penny](../../gameplay/rules.md#astra-and-penny-in-flight),
   [schedule](../../src/model/conversations/flight/index.ts)).
+- A story call is a quest conversation that opens on Talk pages in flight once Ada is out of danger.
+  It has Skip but no close X. Each call but the surrender plays once per save, and again after a galaxy
+  reset (ada-0975,
+  [story calls](../../gameplay/rules.md#story-calls)).
+- A line that sends Ada to one marked place shows that place's marker icon and name beside the speaker's
+  name tab, and only the icon when the speaker is the place. Before she identifies it, the tag is a
+  bare `?` (ada-1014, [place tags](../../gameplay/rules.md#place-tags)).
 - Speech that belongs to a quest, job or project takes that task's colour and icon, in flight and in
   cards alike. Other speech keeps the plain style (ada-0516, ada-0517,
   [task categories](../../src/data/taskCategories.ts)).
@@ -83,5 +92,6 @@ pause play; talking at a station or a place does.
   [unlock feedback](../../gameplay/quests.md#unlock-feedback)).
 - Stardust, ore, cargo and tow icons in a line stand beside the amount or item name, which stays as
   text (ada-0548, ada-0559).
-- A station greets each docking through the keeper, in the story dialogue format. A station without
-  a keeper, as in Phantom before the aftermath, shows its menu without speech (ada-0083).
+- Every friendly station has a keeper, who greets each docking in the story dialogue format. In Phantom
+  the keeper is a Blurb until the aftermath is complete, then Admiral Archie (ada-0083,
+  [generic station keepers](../../gameplay/rules.md#generic-station-keeper-interface-and-copy)).

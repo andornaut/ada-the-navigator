@@ -6,6 +6,6 @@ Art owns the art rules, asset specifications and pipeline in [art/](../../art/RE
 - Space: every play object draws over an ink keyline, and palette roles are in [space palette](../../art/space-palette.md).
 - Ships and jets: hull, flame layers and the logical-size jet rule are in [ship](../../art/ship.md).
 - Map: the local map, galaxy selector and survey header are in [map](../../art/map.md).
-- Producers: generated assets come from `art/tools/` and are pinned by hash in `public/art/manifest.json`.
+- Producers: generated assets come from `art/tools/`. The manifests in `public/art/` list them, and the `art/*-fingerprints.json` receipts pin their inputs and outputs by hash.
 
 Reference: [art](../../art/README.md).

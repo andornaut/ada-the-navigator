@@ -41,8 +41,8 @@ import {
 import { capturePage } from "./browser-title-fit.mjs";
 
 // Art review captures (art/heavies.md, art/weapons.md, art/asteroids.md): screenshots of
-// canonical fixtures for Art to review, outside the gating smoke. A run fails only on a page
-// error, a failed request or a fixture that never draws Art's frames. The arguments name the
+// canonical fixtures for Art to review, outside the gating smoke. A run fails on a page
+// error, a failed request, a fixture that never draws Art's frames or a set's own assertion. The arguments name the
 // capture sets to run (SETS below); none runs DEFAULT_SETS.
 const events = {
   errors: [],

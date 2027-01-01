@@ -9,8 +9,8 @@ Quest requirements, including job objectives, use `step.checked` in
 `src/ui/quests/questsScreen.ts`. Scan feedback uses each checkbox part's `checked` in
 `src/ui/flightFeedback/scanFeedbackView.ts`.
 
-Quest requirements without a boolean completion state retain their existing text
-or counts. Station held, owned and selected states, galaxy selection and unlock
+A quest requirement without a recorded completion state shows as incomplete, beside
+its text and any count. Station held, owned and selected states, galaxy selection and unlock
 availability, Settings switches, shield recharge ticks and numeric progress are
 not completion checkboxes. They retain their separate semantics and renderers.
 

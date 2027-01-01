@@ -7,7 +7,7 @@ import { supportEntropy } from "../testing/launch.ts";
 import { rollAmmoDrop, rollRockAmmoDrop } from "./drops.ts";
 import { createFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { buy, itemAbout, onSale, packCount, shopRow } from "./shop.ts";
+import { buy, onSale, packCount, shopRow } from "./shop.ts";
 import { applyUpgrade } from "./upgradeDrops.ts";
 import { newEconomy } from "./upgrades.ts";
 import {
@@ -154,7 +154,6 @@ describe("world ammunition quantities", () => {
       const item = { kind: "ammo", weapon } as const;
       expect(onSale(6, item)).toBe(true);
       expect(packCount(ECONOMY, CONTENT.labels, weapon)).toBe(`×${shop}`);
-      expect(itemAbout(ECONOMY, CONTENT.labels, item)).toBe(`×${shop}`);
       expect(shopRow(ECONOMY, economy, item)).toMatchObject({ price });
       const before = economy.stardust;
       expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price });

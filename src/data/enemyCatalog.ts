@@ -217,7 +217,7 @@ export interface EnemyDefinition {
   perception: number;
   physics: ShipPhysics;
   /**
-   * Finite pursuit (gameplay/enemies.md "Finite pursuit"): the home radius, the pursuit clock's
+   * Finite pursuit (gameplay/ships.md "Finite pursuit"): the home radius, the pursuit clock's
    * limit, the unseen limit, and the seconds a returning ship waits before it can re-engage.
    */
   pursuit: { homeRadius: number; maxSeconds: number; rearmSeconds: number; unseenSeconds: number };

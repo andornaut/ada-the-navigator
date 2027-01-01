@@ -1,7 +1,7 @@
 import { removeItem } from "@andornaut/game-kit/runtime/arrays";
 
 // What back does in the game, as in Chibi: it closes the innermost open card; during flight with
-// nothing open it pauses (opens Settings), and with Settings open it resumes by closing it. Cards
+// nothing open it pauses, and with Pause open it resumes by closing it. Cards
 // join the stack as they are created, innermost last, and leave it with the function register
 // returns. The Kit's Back routing gives each Back to the update offer first while it shows or
 // switches (interceptPageBack), so none reaches the stack then.

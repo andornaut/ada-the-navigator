@@ -5,10 +5,12 @@ read-when: You change galaxy generation, placement, stations' positions, rocks o
 
 ## Current state
 
-Each galaxy is a square that wraps at its edges. Its seed is drawn on first entry and kept for the
-playthrough, so stations, landmarks and story places stay where they are once Ada has found them.
-Chunks build around Ada from that seed. Required sites and their guards are planned first, then
-wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-targets) and
+Each galaxy is a square that wraps at its edges. The first flight of a game draws the seed of every
+galaxy, which is kept until the galaxy is reset, so its places stay where they are. The seed also
+lays out and counts the stations, landmarks, unnamed sites, currents and ore fields, so they differ
+from game to game ([flight start](../../gameplay/rules.md#flight-start)). Chunks build around Ada
+from that seed. Required sites and their guards are planned first, then wrecks, enemy groups and
+rocks. [Spawn targets](../../gameplay/rules.md#spawn-targets) and
 [persistence](../../gameplay/rules.md#persistence-and-regeneration) hold the rules and values, and
 [enemy encounters](enemy-encounters.md) the enemies.
 
@@ -80,6 +82,9 @@ wrecks, enemy groups and rocks. [Spawn targets](../../gameplay/rules.md#spawn-ta
 - Near Ada's view, a moving asteroid ricochets off other asteroids, and a struck still one drifts
   and comes to rest where it settles. Farther out they pass through each other (ada-0378,
   [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).
+- A mined ore-field rock stays gone across flights until Ada has mined out enough other fields
+  ([mined ore fields](../../gameplay/rules.md#mined-ore-fields),
+  [record](../../src/model/minedOre.ts)).
 - Ore field layouts change only where rocks lie. The rock counts, large rocks and saved identities
   stay the same (ada-0094,
   [space encounters](../../gameplay/rules.md#space-encounters-and-feedback)).

@@ -151,7 +151,6 @@ export {
 export { hullOffset } from "./shipPhysics.ts";
 export {
   fill,
-  itemAbout,
   itemName,
   onSale,
   packCount,

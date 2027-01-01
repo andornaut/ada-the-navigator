@@ -103,10 +103,9 @@ describe("canonical quest object associations", () => {
     expect(model.state).toEqual(before);
   });
 
-  it("uses project only for an explicit eligible contributor after story and job", () => {
-    expect(taskMarkerCategory(true, true, true)).toBe("story");
-    expect(taskMarkerCategory(false, true, true)).toBe("job");
-    expect(taskMarkerCategory(false, false, true)).toBe("project");
+  it("puts story before job", () => {
+    expect(taskMarkerCategory(true, true)).toBe("story");
+    expect(taskMarkerCategory(false, true)).toBe("job");
     expect(taskMarkerCategory(false, false)).toBe("generic");
   });
 

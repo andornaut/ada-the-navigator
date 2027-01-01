@@ -5602,7 +5602,7 @@ export class GameModel {
     this.mappedAt = { explored, places };
     return recordMappedCoverage(places, this.state.achievements, f.galaxy, explored);
   }
-  /** Whether a cheat has anything left to grant (gameplay/cheats.md "Cheats"). */
+  /** Whether a cheat has anything left to grant (docs/design/cheats.md "Cheats"). */
   cheatAvailable(id: CheatId): boolean {
     if (id === "unlockAllGalaxies") {
       return GALAXY_NUMBERS.some((galaxy) => !this.state.unlocked.includes(galaxy));

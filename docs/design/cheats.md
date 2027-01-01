@@ -1,7 +1,6 @@
 # Cheats
 
 The [shared saves and cheats policy](https://github.com/andornaut/games-workspace/blob/main/docs/design/game-policies.md#saves-and-cheats) applies.
-The user approved this list on 2026-11-18.
 
 Choose **Cheats** directly from Menu or Pause in a browser tab or installed
 app. The modal has two unlabeled columns with three aligned rows each. The
@@ -10,7 +9,7 @@ side by side, Maximize weapon levels, then Reset this galaxy.
 The centered primary **Back** button and top-right X return to the invoking
 Menu or Pause and restore focus to **Cheats**.
 
-The **FPS counter** switch is at the top of the right column in Settings. The
+The **FPS counter** switch is in Settings, below Music. The
 choice persists on this device with the other Settings preferences. Its readout
 is the Game Kit's, 8 px in from the screen's bottom and right safe-area edges,
 above every layer; it follows the window, not a turned game frame, and may sit
@@ -57,8 +56,8 @@ what it clears and keeps.
   in a new game. Its jobs, activity, quests, story progress, holodisk, bosses,
   project funding and reveals, station stock and greetings, explored area,
   discovered stations, charted landmarks and conversations are cleared. A new
-  geography seed draws its story places, points of interest, wrecks, hostile
-  stations and enemies again; stations and landmarks stay where they were.
+  geography seed lays out its stations, landmarks, story places, points of
+  interest, wrecks and hostile stations again, so their places and totals change.
   - Contributions are not refunded. Its projects unlock again when its story is
     resolved again, at the current prices.
   - Ada keeps her ship, equipment, ammo, currency, the ore aboard and her
@@ -70,7 +69,8 @@ what it clears and keeps.
     Continue starts it. The galaxy's Earth opening does not play again. A held
     Earth page is dropped, and a scene of another galaxy still waiting plays on
     the next visit home.
-  - Disabled before Ada's first flight, and while a conversation, dock, jump or
-    galaxy map is open.
+  - Available only on the start screen and in flight, so an Earth page disables it.
+    Also disabled before Ada's first flight, and while a conversation, dock, jump
+    or galaxy map is open.
   - Cancel or X returns to Cheats. A failed write leaves the save and current view
     in place.

@@ -490,14 +490,6 @@ const TRACK_LABELS: Readonly<Record<UpgradeTrack, LabelKey>> = {
   tractor: "tractorBeam",
 };
 
-const ABOUT_LABELS: Readonly<Record<UpgradeWeapon, LabelKey>> = {
-  heavyMissile: "aboutHeavyMissile",
-  multiLaser: "aboutMultiLaser",
-  phaser: "aboutPhaser",
-  rapidMissile: "aboutRapidMissile",
-  scattershot: "aboutScattershot",
-};
-
 export function weaponName(labels: Labels, weapon: Weapon): string {
   return labels[WEAPON_LABELS[weapon]];
 }
@@ -505,21 +497,6 @@ export function weaponName(labels: Labels, weapon: Weapon): string {
 /** An ammunition pack's size line, such as "×200". */
 export function packCount(catalog: EconomyCatalog, labels: Labels, weapon: UpgradeWeapon): string {
   return fill(labels.ammoPackCount, { count: catalog.ammo.pack[weapon] });
-}
-
-/**
- * The buy confirm's one line under the glyph: a weapon's description or an ammunition pack's
- * size; other items have none.
- */
-export function itemAbout(catalog: EconomyCatalog, labels: Labels, item: ShopItem): string {
-  switch (item.kind) {
-    case "weapon":
-      return labels[ABOUT_LABELS[item.weapon]];
-    case "ammo":
-      return packCount(catalog, labels, item.weapon);
-    default:
-      return "";
-  }
 }
 
 /** The player-facing name used by rows and the confirm title. */

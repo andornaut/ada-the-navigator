@@ -6,7 +6,7 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 
 // The Station job copy review sets for tools/browser-captures.mjs (gameplay/quests.md "Station
 // jobs", two rendered lines for each description and checklist item). `job-copy-<view>-<galaxy>`
-// docks at the resolved galaxy's nearest seeded station, its Jobs pane beside Projects, with one
+// docks at the resolved galaxy's nearest seeded station, on its Jobs page, with one
 // offer of each job type the galaxy gives, each naming the longest pool item, landmark or
 // destination title its board can show. It measures the Jobs rows, then each offer's Accept, a
 // refused Accept while a job is held, its Drop and, held, its Quests detail; then, holding the

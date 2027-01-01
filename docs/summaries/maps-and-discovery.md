@@ -1,7 +1,7 @@
 ---
 title: Maps and discovery
 read-when: You change the local map, the galaxy map, markers, landmarks, Scan or Penny's sensing
-updated: 2026-12-25
+updated: 2027-01-01
 ---
 
 ## Current state
@@ -48,11 +48,14 @@ nearby points of interest, and Scan charts a landmark.
 - One target has one stable ID and at most one marker. Quests, jobs, sensing and encounters add to
   that marker and do not draw their own (ada-0253,
   [marker eligibility](../../gameplay/quests.md#marker-eligibility)).
+- The marker of an ore field or a search area stays while Ada is inside it, tracked or not
+  ([zone markers](../../gameplay/quests.md#zone-markers)).
 - When the Use callout and the marker belong to the same target on screen, the callout replaces the
   pin and the tracked name stays above it. For different targets the callout stays where it is and
   the marker moves clear (ada-0563, ada-0573,
   [marker state](../../gameplay/quests.md#marker-state-and-presentation)).
-- Ada has one track. Tracking a quest, job or place replaces the one before
+- Ada has one track. Tracking a quest, job or place replaces the one before. Each galaxy keeps its
+  own when she leaves, and her next flight there resumes it
   ([tracked quest objective](../../gameplay/quests.md#tracked-quest-objective)).
 - Flight markers, the local map and Quests change the track through one path in the model, so they
   agree on what is tracked (ada-0570).

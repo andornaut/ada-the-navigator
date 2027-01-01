@@ -48,12 +48,13 @@ describes their implementation.
 - **Data:** [`src/data/`](data/) holds the authored content: galaxies, ships,
   weapons, enemies, story pages, conversations and the base view (`screen.ts`).
 - **Game:** [`src/game/`](game/) holds the play scene (`scene.ts`), the
-  `scene*.ts` modules it delegates to (assets, interface, backdrop, objects,
-  enemies, world, HUD, effects, jump and sprites), its cameras and touch chrome.
+  `scene*.ts` modules it delegates to (such as assets, backdrop, objects,
+  enemies, HUD and jump), its cameras and touch chrome, and the controls
+  ([`src/game/controls/`](game/controls/)) that wire input to the scene and the interface.
 - **Art adapters:** [`src/art/index.ts`](art/index.ts) exposes Phaser-free
   helpers for scenery, sprite keys, stations, weapons and other scene art.
-- **Input:** [`src/input/`](input/) holds keyboard and stick state (`state.ts`)
-  and the controls that wire them to the scene and the interface (`controls.ts`).
+- **Input:** [`src/input/`](input/) holds the stick and control state (`state.ts`), the
+  keyboard and mouse bindings (`desktop.ts`) and the coarse pointer check (`coarsePointer.ts`).
 - **UI:** [`src/ui/`](ui/) holds the HTML interface drawn over the canvas: the
   start screen, cards, storybook, station, map, settings, HUD and touch sticks.
   [`src/ui/index.ts`](ui/index.ts) is its entry for the scene. The crash screen
@@ -98,8 +99,8 @@ describes their implementation.
 - **Test helpers:** [`src/testing/`](testing/) is importable only from tests and
   `src/testSetup.ts`: `launch.ts` pins launch seeds and drives a model through the
   opening and story pages, and `publicArt.ts` reads Art's manifests from
-  `public/art/`. [`src/tests/`](tests/) holds the repository-level tests (hooks,
-  check startup, kit consumption, page lifecycle) and the tests of `tools/`.
+  `public/art/`. [`src/tests/`](tests/) holds the repository-level tests (such as hooks,
+  check startup, import layers and source boundaries) and tests of `tools/`.
 
 Discrete UI controls bind to their owning Game Kit action root, which dispatches
 tap/hold gestures; surfaces check bindings with `assertBound` after building their
@@ -123,7 +124,8 @@ the same grid cells around Ada.
   in `package-lock.json`.
 - **Icons:** the build writes each icon in [`src/build/pages/icons.ts`](build/pages/icons.ts) again
   under a content-hashed name in `/assets/` and points the built pages and manifest
-  there.
+  there, so a redrawn icon reaches an installed app. The source pages and manifest keep
+  plain URLs.
 - **Build label:** `gameViteConfig` defines `__APP_VERSION__` and `__COMMIT__`;
   [`src/buildLabel.ts`](buildLabel.ts) formats them for the Settings card's last
   line. The checks pass the checked revision as the build's commit.
@@ -148,10 +150,12 @@ The persistence contract distinguishes an interrupted flight from leaving a gala
 - Every launch opens on the start screen. After closing mid-flight, Continue
   resumes the saved flight, including its geography and encounter seeds,
   position, cargo, shield, equipped weapon, tow and danger.
-- Leaving a galaxy ends its flight. Re-entering uses the saved geography seed
-  and site policy for that galaxy. The new flight draws its own encounter seed. The chart, story progress, known destinations, discovered
-  stations, deposited resources, activity counters, Stardust, owned weapons, levels,
-  ship upgrades and paint schemes persist. Voluntary travel keeps undeposited ore
+- Leaving a galaxy ends its flight. Re-entering uses the saved geography seed and site policy for
+  that galaxy. The new flight draws its own encounter seed and starts at the known station nearest
+  to where the last flight there ended, or at the origin with none known
+  ([flight start](../gameplay/rules.md#flight-start)). The chart, story progress, known
+  destinations, discovered stations, deposited resources, activity counters, Stardust, owned
+  weapons, levels, ship upgrades and paint schemes persist. Voluntary travel keeps undeposited ore
   aboard for the next flight.
 - Shield depletion jumps Ada home and ends the flight. Its open-space enemies,
   pickups, undeposited ore and any tow are lost. The galaxy's saved geography,
@@ -174,8 +178,8 @@ reject the save.
 
 The Saving codec validates the flight snapshot. The store uses `localStorage`
 with a primary save key and a separate repair backup key. Device settings (move
-stick, aim stick, sound, FPS counter and reduced motion) are stored under their
-own keys ([`src/ui/deviceSettings.ts`](ui/deviceSettings.ts)), outside the save.
+stick, aim stick, sound, music, FPS counter, reduced motion and difficulty) are stored
+under their own keys ([`src/ui/deviceSettings.ts`](ui/deviceSettings.ts)), outside the save.
 
 ## Phone
 
@@ -248,9 +252,6 @@ landmarks, debris and trails whose art is here are read: they load before a
 galaxy's other sheets.
 
 Both pages link `/manifest.webmanifest`, which installs the game at `/play/`.
-The build writes each icon in `src/build/pages/icons.ts` again under a content-hashed
-name in `/assets/` and points the built pages and manifest there, so a redrawn
-icon reaches an installed app; the source pages and manifest keep plain URLs.
 `src/pwa/index.ts` exposes the install state, its change listener, the install
 prompt and the browser whose own menu installs the game (iOS and Firefox for
 Android). The dev server registers no service worker. The landing page's
@@ -260,7 +261,7 @@ opens the browser's prompt or that browser's menu steps.
 
 ## Dev tools
 
-- **Cheats:** the browser-tab cheats are defined in [gameplay/cheats.md](../gameplay/cheats.md)
+- **Cheats:** the browser-tab cheats are defined in [docs/design/cheats.md](../docs/design/cheats.md)
   and implemented in [`src/ui/cheats/cheats.ts`](ui/cheats/cheats.ts) and
   [`src/model/cheats.ts`](model/cheats.ts).
 - **Launch worlds:** `ADA_LAUNCH_SEED=<n>` replays tests in another launch-seed world
@@ -269,18 +270,9 @@ opens the browser's prompt or that browser's menu steps.
   category runs only the default world.
 - **Pacing:** [`tools/pacing-sim.ts`](../tools/pacing-sim.ts) simulates Stardust
   pacing headlessly for Gameplay review. `--galaxy` takes 1 to 6. Only Sunflower,
-  Cartwheel and Whirlpool have route guard fights, and Andromeda and Phantom have no
-  measured typical income, so no pacing target.
+  Cartwheel and Whirlpool have route guard fights.
 - **Layout:** [`tools/layout-dump.ts`](../tools/layout-dump.ts) dumps every computed
   UI layout result as canonical JSON.
 - **Browser smoke:** [`tools/browser-check.mjs`](../tools/browser-check.mjs) runs
   [`tools/browser-smoke.mjs`](../tools/browser-smoke.mjs) against a gated build; see
   [check commands and evidence](../docs/reference/development.md).
-
-The shield's lighter outer pill contains one opaque dark rectangle behind both
-bars. The main border has the same gap to the dark rectangle's top, left and
-right as the gap from its bottom to the cream moving fill and from that fill's
-bottom to the dark rectangle's bottom. The recharge fill spans the main border's
-outer left and right edges at capacity. The main fill keeps its inner inset, and
-each fill's current progress remains independent. The icon
-retains its field-dependent outline. Shield timing and meter semantics are unchanged.

@@ -1731,6 +1731,26 @@ function computeFirePhases(definition: EnemyDefinition): ReadonlyMap<string, num
   );
 }
 
+/**
+ * How far a second hull gun starts behind the first: half the shorter interval, which keeps an
+ * interval that is a multiple of the other apart too.
+ */
+function secondGunPhase(first: FireProfile, second: FireProfile): number {
+  return Math.min(firingInterval(first), firingInterval(second)) / 2;
+}
+
+/** Keeps a ship's hull guns from firing for `seconds`, a second gun behind the first. */
+export function holdHullFire(
+  { fire, secondFire }: EnemyDefinition,
+  seconds: number,
+  state: EnemyState,
+): void {
+  state.primaryCooldown = seconds;
+  if (secondFire) {
+    state.secondCooldown = seconds + secondGunPhase(fire, secondFire);
+  }
+}
+
 /** Rounded, since equal intervals reached by different divisions differ in their last digits. */
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
   return Math.max(0.01, Math.round(profile.interval * 1e12) / 1e12);
@@ -2361,8 +2381,7 @@ export function stepEnemy(
     if (!resumed) {
       const phases = firePhases(definition);
       if (second) {
-        // Half the shorter interval keeps an interval that is a multiple of the other apart too.
-        secondCooldown = Math.min(firingInterval(definition.fire), firingInterval(second)) / 2;
+        secondCooldown = secondGunPhase(definition.fire, second);
       }
       for (const { part } of mounts) {
         const value = next.hardpoints.find((value) => value.id === part.id);

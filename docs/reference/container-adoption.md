@@ -34,10 +34,6 @@ Hook proof uses an owned scratch Git repository and explicit container evidence
 output, preserving dirty caller files, hooks and staged changes. Default native
 hook evidence stays in owned scratch. Ordinary lint-staged fixes remain enabled.
 
-This source package does not change delivery configuration, schedules, live
-control or the loaded resident. Publication and resident actions remain with
-their existing owners and approval requirements.
-
 ## Evidence
 
 CI executes Make directly and records stable source fingerprints, logs and the

@@ -28,6 +28,7 @@ export {
   hardpointOffset,
   type HardpointState,
   heldRange,
+  holdHullFire,
   hullOffScreen,
   leadPoint,
   nextVolleyAim,

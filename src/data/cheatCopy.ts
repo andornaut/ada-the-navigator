@@ -1,4 +1,4 @@
-/** The cheats in gameplay/cheats.md, in the Cheats modal's order. */
+/** The cheats in docs/design/cheats.md, in the Cheats modal's order. */
 export const CHEAT_IDS = [
   "unlockAllWeapons",
   "unlockAllEquipment",
@@ -10,7 +10,7 @@ export const CHEAT_IDS = [
 
 export type CheatId = (typeof CHEAT_IDS)[number];
 
-/** The Cheats modal's strings (gameplay/player-copy.md and gameplay/cheats.md). */
+/** The Cheats modal's strings (gameplay/player-copy.md and docs/design/cheats.md). */
 export const CHEAT_COPY = {
   addOre: "Add 1,000 ore",
   addStardust: "Add 1,000 Stardust",

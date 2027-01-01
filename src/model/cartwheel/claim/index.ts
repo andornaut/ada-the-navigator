@@ -9,8 +9,8 @@ import { worldDistance, worldPoint } from "../../world/index.ts";
 import { cartwheelRequiredSites } from "../sites/index.ts";
 
 /**
- * How far from the hub the claim's field is sought (gameplay/rules.md "Captain Claim"), the second
- * search distance: the nearest field that fits is also the first search's when that holds one.
+ * How far from the hub the claim's field is sought (gameplay/rules.md "Captain Claim"),
+ * before a due claim seeks one in the whole galaxy.
  */
 export const CARTWHEEL_CLAIM_SEARCH_RADIUS = 12_000;
 

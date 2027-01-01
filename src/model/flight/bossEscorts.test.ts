@@ -289,6 +289,18 @@ describe("a boss's escorts", () => {
     expect(firstShot).toBeGreaterThan(BOSS_WAVE_GRACE_SECONDS - 0.05);
   });
 
+  it("hold both guns of a launched interceptor for the grace", () => {
+    const launched = Array.from({ length: 60 }, (_, seed) => {
+      const { boss, flight, full } = fight(PHANTOM_FLAGSHIP, 250, seed);
+      setHull(boss, full * 0.45);
+      step(flight);
+      return escortsOf(flight).find(({ enemy }) => enemy!.archetype === "interceptor");
+    }).find((ship) => ship !== undefined);
+    const { primaryCooldown, secondCooldown } = launched!.enemy!;
+    expect(primaryCooldown).toBeGreaterThan(BOSS_WAVE_GRACE_SECONDS - 0.1);
+    expect(secondCooldown).toBeGreaterThan(primaryCooldown);
+  });
+
   /** Whether two ships' drawn shapes meet. */
   const overlap = (galaxy: GalaxyNumber, a: SpaceObject, b: SpaceObject) => {
     const drawn = (ship: SpaceObject) => enemyPhysicalBody(ROUTE_POSITION[galaxy], ship.enemy!)!;

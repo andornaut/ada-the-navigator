@@ -23,7 +23,6 @@ import {
   HEAVIES,
 } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { isLabelKey } from "../data/labels.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
@@ -47,7 +46,6 @@ import { shipBody } from "./shipBody.ts";
 import {
   buy,
   fill,
-  itemAbout,
   itemName,
   packCount,
   requestPurchase,
@@ -1925,20 +1923,6 @@ describe("shop purchases", () => {
     expect(state({ kind: "track", track: "tractor" })).toBe("owned");
   });
 
-  it("shows a weapon's one-line description or a pack's size in the buy confirm", () => {
-    const labels = CONTENT.labels;
-    const about = (weapon: UpgradeWeapon) => itemAbout(ECONOMY, labels, { kind: "weapon", weapon });
-    expect(about("heavyMissile")).toBe("One slow missile with a big blast.");
-    expect(about("rapidMissile")).toBe("Quick missiles with a small blast.");
-    expect(about("multiLaser")).toBe("A fan of laser bolts that grows with each level.");
-    expect(about("scattershot")).toBe("A shotgun spread, strongest up close.");
-    expect(about("phaser")).toBe("An instant beam that pierces targets in its path.");
-    expect(itemAbout(ECONOMY, labels, { kind: "track", track: "shield" })).toBe("");
-    expect(itemAbout(ECONOMY, labels, { kind: "ammo", weapon: "heavyMissile" })).toBe("×45");
-    expect(isLabelKey("aboutMissiles")).toBe(false);
-    expect(isLabelKey("aboutTripleLaser")).toBe(false);
-  });
-
   it("names the five shop weapons and their upgrades", () => {
     const labels = CONTENT.labels;
     expect(UPGRADE_WEAPONS.map((weapon) => weaponName(labels, weapon))).toEqual([
@@ -1992,7 +1976,6 @@ describe("shop purchases", () => {
     ]);
     expect(labels.inUse).toBe("In use");
     expect(labels.stationWelcome).toBe("Welcome aboard. Trade your Stardust, or take a job.");
-    expect(fill(labels.confirmLeft, { amount: 50 })).toBe("50 left after");
     expect(fill(labels.level, { level: 1, max: 3 })).toBe("Level 1 of 3");
     expect(fill(labels.stardustAmount, { amount: 7 })).toBe("7 Stardust");
   });
