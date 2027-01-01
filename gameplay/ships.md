@@ -162,7 +162,7 @@ and `f` is 1 ahead and the backing-off limit behind.
 
 The span column in [Values](#values) is each class's drawn width, set by
 `src/data/enemyDimensions.ts`. Every hull keeps its class width except the
-Cargo Hauler and the Shoulder frigate, which have their own spans in
+Cargo Hauler and the Twin hull, which have their own spans in
 [Values](#values). Each hull's drawn length follows its design. Sizes are
 display px at 1x, converted to world units with the scale below.
 

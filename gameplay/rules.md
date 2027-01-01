@@ -1760,7 +1760,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   interactive. Existing icons/detail routing remain. This presentation adds
   no cargo concurrency, capacity, reward or HUD rules.
   The local map's header shows the galaxy name with its landmark pips and
-  "{percent}% mapped" below them, then a "Galaxies" button.
+  "{percent}% mapped" below them. Its footer has a "Galaxies" button.
   Quests opens an icon-and-summary list of all accepted story quests, station
   jobs and activities, grouped as "Story quests", "Friends" and "Jobs". Back returns
   to the list. A quest row opens one full-page detail with its complete
@@ -1864,8 +1864,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   linked active job. Each opens its corresponding Details modal and stays
   available when Travel is blocked. Returning to the map with
   Back or X restores the selected place, map viewport and focus on Quest. The local
-  map also has "Galaxies", a labelled secondary button on its top row beside
-  the header, on every galaxy's local map, which opens the galaxy map with no
+  map also has "Galaxies", a labelled secondary button in its footer, on every galaxy's local map, which opens the galaxy map with no
   confirm, as for Travel here. Unlike Travel here it stays available while
   towing or carrying a job or activity item; leaving the galaxy returns the
   towed craft to where it was stranded. Leaving by Earth or Jump costs nothing.
@@ -2287,23 +2286,18 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 2 seconds | Hold time | Weapon equip notice |
   | 500 ms    | Fade time | Weapon equip notice |
 
-- Item notices: when Ada gains anything other than Stardust or ore (a holodisk,
+- Item notices: when Ada gains anything other than Stardust, ore or ammunition (a holodisk,
   a story item, a lost item, a job item, anything from an upgrade drop, or a
-  towed craft), a small notice shows just below the status
-  pill, then moves to where the gain shows and vanishes: the carried-item pill
-  segment for story, lost and job items and towed craft, the weapon icons for a
-  weapon, weapon level or ammunition, or the shield bar for a Shield level. A
-  holodisk, an Engine or Tractor beam level and a paint scheme have no HUD place,
-  so their notices fade in place. A new weapon's icon appears at pickup and the notice flies to it. Every
+  towed craft), a small notice shows at the top centre, just below
+  the status pill, then fades in place. Ammunition shows its gain at its weapon's icon. Every
   notice reads "+ {item}"; an upgrade drop's notice names what it gave (see
   [Economy](economy.md#earning-stardust)). Item names drop
   their article and start with a capital ("Spare parts", "Message"). Gains close
   together queue, one notice at a time; identical gains merge into one notice
-  ("+ Rapid Missile ammo ×2"), and each waiting notice holds half as long while
+  that ends in their count, such as "×2", and each waiting notice holds half as long while
   others wait. A notice may pass briefly over the conversation box's top edge
   and name tab in flight. Item notices add to, and never replace, the notices in
-  the conversation box's slot, such as "Job complete" and "Rapid Missile empty. Laser equipped.". Under
-  reduced motion a notice fades in place.
+  the conversation box's slot, such as "Job complete" and "Rapid Missile empty. Laser equipped.".
 - Game and save notices, such as the save-failure notice, show briefly in the
   conversation box's slot and style, without a portrait. A notice shows at once,
   ahead of ordinary conversation lines, which resume after it.
