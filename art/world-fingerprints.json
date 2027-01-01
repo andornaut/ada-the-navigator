@@ -142,7 +142,7 @@
     "src/data/enemyActors.test.ts": "241af7c697e78b4b03a600f90e2ac366bb3238596edbd459ac417a777b154951",
     "src/data/enemyActors.ts": "3003e6ab02d38a96f20d3bd5a2f67fb3060223acd32f88cf25f945b1fe823c49",
     "src/data/enemyCatalog.test.ts": "2bf2fc0e0ab211fdd067ee525cae56aa7272020fa0136ea145ce7a5f09d14110",
-    "src/data/enemyCatalog.ts": "3d43b34dd6f99f9cf91219db158858111cd0cb6e786a441812b55d54a2a46ec4",
+    "src/data/enemyCatalog.ts": "1921338386ca323146f1075016f5c69cf42a5e6489e9c32caa3d331d050f00f6",
     "src/data/enemyDefeat.ts": "de05dee898d8bfb47ea394fbbcfac0360ff01c878b6feaa5e159c5ffedc24a6a",
     "src/data/enemyDimensions.ts": "cc4490fcae389e71e874d2d683b3363ba9aee0b106f12354b36b8f774fce22d0",
     "src/data/enemyEngineLevels.test.ts": "23267c04d5f95b240d21250e5acc76159a5439b4594d577f625cc4205d2230ae",
