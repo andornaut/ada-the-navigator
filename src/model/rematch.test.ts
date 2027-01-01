@@ -320,6 +320,31 @@ describe("a held rematch", () => {
     expect(markers[0]).toMatchObject({ jobType: "rematch", taskCategory: "job" });
   });
 
+  it("keeps its marker's card working once Ada stops tracking it there", () => {
+    const model = finished(2);
+    const job = accept(model);
+    const quest = model.trackedQuest!;
+    const marker = model.targetMarkers(GAME_AREA).find(({ jobType }) => jobType === "rematch")!;
+    const shown = model.markerDetails(marker);
+    if (shown?.kind !== "quest") {
+      throw new Error("The rematch's marker should offer Quest Details");
+    }
+    const card = model.markerQuestActions(marker, shown.details);
+    expect(card.toggle()).toBe(true);
+    expect(model.trackedQuest).toBeNull();
+    expect(card.details()?.quests.map(({ id }) => id)).toEqual([quest]);
+    expect(card.tracking()?.tracked).toBe(false);
+    expect(card.toggle()).toBe(true);
+    expect(model.trackedQuest).toBe(quest);
+    expect(card.tracking()?.tracked).toBe(true);
+
+    expect(card.toggle()).toBe(true);
+    expect(model.dropJob()).toBe(true);
+    expect(model.state.tasks[2]).not.toEqual(job);
+    expect(card.details()).toBeNull();
+    expect(card.tracking()).toBeNull();
+  });
+
   it("launches its waves", () => {
     const model = finished(1);
     const job = accept(model);

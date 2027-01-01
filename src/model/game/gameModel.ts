@@ -2441,7 +2441,7 @@ export class GameModel {
         }
         this.rememberMarkerStop(
           marker,
-          current.action.tracked && Boolean(current.point),
+          current.action.tracked && (waypointQuest !== undefined || Boolean(current.point)),
           current.questId,
         );
         return true;
@@ -2629,8 +2629,9 @@ export class GameModel {
     ) {
       return null;
     }
-    const { known, markers, questTracks, storyTargets, useMarker, waypoints } =
+    const { known, markers, questTracks, storyTargets, useMarker, ...projected } =
       this.projectTargetMarkers(flight, view.area, true, view.useCallout ? marker.id : undefined);
+    let { waypoints } = projected;
     if (view.useCallout && !useMarker) {
       return null;
     }
@@ -2648,6 +2649,15 @@ export class GameModel {
       stoppedOwnQuest &&
       stoppedQuest === chartsQuestId(flight.galaxy) &&
       stationSite(flight, marker.id) !== null;
+    // Stopping a waypoint's quest ends the waypoint, so the open card keeps the marker it shows.
+    if (
+      options.allowTrackedLabelChange &&
+      stoppedOwnQuest &&
+      view.waypoints.get(marker.id) === stoppedQuest
+    ) {
+      current = marker;
+      waypoints = new Map([...waypoints, [marker.id, stoppedQuest]]);
+    }
     // Stopping a distant point can remove its edge marker while the same Details modal is open.
     // Only that marker's own successful Stop can admit an unprojected physical point here.
     if (
