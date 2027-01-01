@@ -1,4 +1,5 @@
 import { HUB_ORE_LINES } from "../../data/conversations.ts";
+import { RECHARGE_DELAY_WORDS } from "../../data/difficulty.ts";
 import { LABELS } from "../../data/labels.ts";
 import type { GameContent } from "../../data/types.ts";
 import { chapterComplete, heldActivity } from "../activities.ts";
@@ -91,12 +92,14 @@ export function hubOreThanks(
     : fill(HUB_ORE_LINES.more, { goal, total });
 }
 
-export function hubOrePanel(text: string, amount: number): DialogueState {
+/** `rechargeDelay` is the seconds Ada's shield waits at the current difficulty. */
+export function hubOrePanel(rechargeDelay: number, text: string, amount: number): DialogueState {
   return {
     choices: amount > 0 ? [{ id: GIVE_ORE, label: fill(LABELS.giveOre, { amount }) }] : [],
     context: HUB_ORE_TALK,
     presentation: { category: "story" },
     text,
     title: "Quartz",
+    topicValues: { Delay: RECHARGE_DELAY_WORDS[rechargeDelay] ?? String(rechargeDelay) },
   };
 }

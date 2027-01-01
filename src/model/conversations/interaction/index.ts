@@ -19,6 +19,7 @@ import { friendConversation } from "../../../data/friendStories/index.ts";
 import { isStoryCall, storyCallCopy } from "../../../data/storyCalls.ts";
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import { phantomSettlementCopy } from "../../phantom/authored/index.ts";
+import { fill } from "../../shop.ts";
 import { taskPanelInlineText } from "../../taskDialogue.ts";
 import type {
   ConversationRead,
@@ -798,7 +799,15 @@ export function interactionCopy(
       : (INTERACTION_COPY[`${galaxy}.${copyContext}`] ?? INTERACTION_COPY[copyContext]);
   if (authored) {
     if (authored.openList) {
-      return { ...authored, lines: [{ speaker: authored.party, text: panel.text }] };
+      const values = panel.topicValues ?? {};
+      return {
+        ...authored,
+        lines: [{ speaker: authored.party, text: panel.text }],
+        topics: authored.topics.map((topic) => ({
+          ...topic,
+          lines: topic.lines.map((line) => ({ ...line, text: fill(line.text, values) })),
+        })),
+      };
     }
     if (galaxy === 1 && panel.context === "salvager") {
       const lines =

@@ -656,6 +656,8 @@ export interface DialogueState {
    * whole thread as plain pages. Never saved.
    */
   finished?: { readonly copy: InteractionCopy };
+  /** What its topics' answers fill in for their `{name}` places. Never saved. */
+  topicValues?: Readonly<Record<string, string>>;
 }
 export interface GameState {
   /** Current save format; only the explicitly supported prior geography format migrates. */

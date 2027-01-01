@@ -1491,7 +1491,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Astra",
-            text: "Fifteen seconds after our last hit. Save ore to get past twenty percent.",
+            text: "{Delay} seconds after our last hit. Save ore to get past twenty percent.",
           },
         ],
         returnTo: "topics",

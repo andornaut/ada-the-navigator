@@ -4788,17 +4788,18 @@ export class GameModel {
     return reply?.cargo === flight.cargo ? reply : undefined;
   }
 
-  /** Quartz's ore talk, a new panel whenever its line or button changes. */
+  /** Quartz's ore talk, a new panel whenever its line, button or the recharge delay changes. */
   private hubOreTalk(flight: FlightState, docked: string): DialogueState {
     const gift = hubOreGift(this.content, this.state, flight);
     const visit = this.stationTalkVisit;
     const reply = this.hubOreReply(flight);
     const text = reply?.text ?? (gift ? hubOreAsk(this.content, this.current, gift) : "");
-    const panel = hubOrePanel(text, gift?.amount ?? 0);
+    const panel = hubOrePanel(this.shieldRechargeDelay, text, gift?.amount ?? 0);
     if (
       visit?.panel.context === HUB_ORE_TALK &&
       visit.panel.text === panel.text &&
-      visit.panel.choices[0]?.label === panel.choices[0]?.label
+      visit.panel.choices[0]?.label === panel.choices[0]?.label &&
+      visit.panel.topicValues?.Delay === panel.topicValues?.Delay
     ) {
       return visit.panel;
     }
@@ -4830,7 +4831,7 @@ export class GameModel {
     const next = hubOreGift(this.content, this.state, flight);
     this.stationTalkVisit = {
       flight,
-      panel: hubOrePanel(text, next?.amount ?? 0),
+      panel: hubOrePanel(this.shieldRechargeDelay, text, next?.amount ?? 0),
       reply: { cargo: flight.cargo, text },
       stationId: docked,
     };

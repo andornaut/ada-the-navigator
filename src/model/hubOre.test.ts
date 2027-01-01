@@ -55,6 +55,24 @@ describe("Quartz's talk about ore", () => {
     expect(shown(model)).toEqual(expected);
   });
 
+  it("names the current difficulty's recharge delay", () => {
+    const { model } = atHub(0);
+    const answer = () => {
+      const copy = interactionCopy(2, model.stationTalk!.panel!);
+      return copy.topics.find(({ id }) => id === "recharge-timing")!.lines[0]!.text;
+    };
+    for (const [difficulty, delay] of [
+      ["easy", "Five"],
+      ["normal", "Ten"],
+      ["hard", "Fifteen"],
+    ] as const) {
+      model.setDifficulty(difficulty);
+      expect(answer()).toBe(
+        `${delay} seconds after our last hit. Save ore to get past twenty percent.`,
+      );
+    }
+  });
+
   it("answers with the total, keeps the rest aboard and Ada docked", () => {
     const { flight, model, progress } = atHub(45);
     giveHubOreFixture(model);

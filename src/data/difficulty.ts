@@ -17,6 +17,13 @@ export interface DifficultyTuning {
   readonly shieldRechargeDelay: number;
 }
 
+/** The recharge delays as Astra says them. */
+export const RECHARGE_DELAY_WORDS: Readonly<Record<number, string>> = {
+  10: "Ten",
+  15: "Fifteen",
+  5: "Five",
+};
+
 /** Every value elsewhere in the data is the Hard one. */
 export const DIFFICULTY_TUNING: Readonly<Record<Difficulty, DifficultyTuning>> = {
   easy: { adaDamageShare: 0.5, enemyHullShare: 0.5, shieldRechargeDelay: 5 },
