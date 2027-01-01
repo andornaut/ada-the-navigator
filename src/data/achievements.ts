@@ -138,10 +138,10 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Completionist",
   },
   {
-    astra: "Twenty stations. Penny’s already picked her favorite welcome mat.",
-    condition: "Dock at 20 different stations.",
+    astra: "Thirty stations. Penny’s already picked her favorite welcome mat.",
+    condition: "Dock at 30 different stations.",
     counted: true,
-    goal: { kind: "dockedStations", need: 20 },
+    goal: { kind: "dockedStations", need: 30 },
     id: "portOfCall",
     name: "Port of Call",
   },

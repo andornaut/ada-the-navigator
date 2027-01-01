@@ -560,7 +560,7 @@ describe("collections and helping", () => {
   });
 });
 
-it("earns Port of Call on the twentieth real Dock and deduplicates a return visit", () => {
+it("earns Port of Call on the thirtieth real Dock and deduplicates a return visit", () => {
   const first = launched();
   const flight = first.state.flight!;
   const stations = worldStationsNear(
@@ -570,13 +570,13 @@ it("earns Port of Call on the twentieth real Dock and deduplicates a return visi
     60_000,
     flight.player,
   );
-  expect(stations.length).toBeGreaterThanOrEqual(20);
+  expect(stations.length).toBeGreaterThanOrEqual(30);
   const [destination, ...others] = stations;
   const saved = first.saveDocument();
-  saved.progress[1].greetings = Object.fromEntries(others.slice(0, 19).map(({ id }) => [id, 2]));
+  saved.progress[1].greetings = Object.fromEntries(others.slice(0, 29).map(({ id }) => [id, 2]));
   saved.progress[1].stations.push(destination!.id);
   const model = relaunch(CONTENT, saved);
-  expect(view(model, "Port of Call").progress).toEqual({ have: 19, need: 20 });
+  expect(view(model, "Port of Call").progress).toEqual({ have: 29, need: 30 });
   const current = model.state.flight!;
   current.objects = [];
   const station = ensureStation(CONTENT, destination!.id, current)!;
@@ -594,7 +594,7 @@ it("earns Port of Call on the twentieth real Dock and deduplicates a return visi
     continued.step(0.1, idle);
     if (
       continued.conversation?.text ===
-      "Twenty stations. Penny’s already picked her favorite welcome mat."
+      "Thirty stations. Penny’s already picked her favorite welcome mat."
     ) {
       break;
     }
@@ -603,10 +603,10 @@ it("earns Port of Call on the twentieth real Dock and deduplicates a return visi
   expect(continued.achievementNotice).toEqual({ name: "Port of Call" });
   expect(continued.state.achievements.pendingFlightCelebrations).toBeUndefined();
   continued.interact();
-  expect(continued.state.achievements.dockedStations?.[1]).toHaveLength(20);
+  expect(continued.state.achievements.dockedStations?.[1]).toHaveLength(30);
   expect(unlocked(continued).filter((id) => id === "portOfCall")).toHaveLength(1);
   expect(resetGalaxy(continued.saveDocument(), 173).achievements.dockedStations?.[1]).toHaveLength(
-    20,
+    30,
   );
 });
 
