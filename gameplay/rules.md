@@ -348,12 +348,12 @@ after the speaker's name tab. The tag is the place's own marker icon, then its m
 
 These places have their own icons on the map, the edge marker, the tag and everywhere else the place's icon shows:
 
-| Icon     | Places                                                                                                    |
-| -------- | --------------------------------------------------------------------------------------------------------- |
-| Pickaxe  | The mining hub. Its kind on the map stays Station                                                         |
-| A person | Characters Ada meets in space: Marlo, the whale family, Elder Loom, Pip, Mica, and Opal with the visitors |
-| A ship   | Andromeda's lost ships, and the pilot's ship in [The pilot in trouble](quests.md#friends-stories)         |
-| The flag | Every other story place                                                                                   |
+| Icon     | Places                                                                                                          |
+| -------- | --------------------------------------------------------------------------------------------------------------- |
+| Pickaxe  | The mining hub. Its kind on the map stays Station                                                               |
+| A person | Characters Ada meets in space: Marlo, the whale family, Elder Loom, Reed, Pip, Mica, and Opal with the visitors |
+| A ship   | Andromeda's lost ships, and the pilot's ship in [The pilot in trouble](quests.md#friends-stories)               |
+| The flag | Every other story place                                                                                         |
 
 ### Dialogue navigation
 
