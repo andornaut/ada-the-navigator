@@ -838,9 +838,9 @@ weapon's count pill using the short cadence in
 
 ### Edge markers
 
-[Gameplay's marker contract](../gameplay/marker-design.md#contract) owns
+[Gameplay's marker contract](../gameplay/quests.md#marker-eligibility) owns
 eligibility, range, lifetime and identification. Its
-[placement rule](../gameplay/marker-design.md#state-and-presentation) keeps
+[placement rule](../gameplay/quests.md#marker-state-and-presentation) keeps
 each marker on the projected Ada-to-target bearing. HUD and dialogue overlap
 does not shift or discard the marker. A tracked marker sits
 at the same edge intersection as every other marker and draws under the HUD;
@@ -1122,7 +1122,7 @@ The reset starts the galaxy over as in a new game and puts Ada on a new flight
 at its start, which waits for Continue on the start screen. Preserve the save
 and current view when the write fails, and keep the live action and save guards.
 
-[Gameplay's Cheats guide](../gameplay/cheats.md) covers cheat effects.
+[Cheats guide](../docs/design/cheats.md) covers cheat effects.
 [Reset and save details](../docs/design/cheats.md#other-actions) cover
 what the reset clears and keeps.
 

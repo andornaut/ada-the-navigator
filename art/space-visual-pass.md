@@ -70,7 +70,7 @@ pulse shapes, with damage styling reserved for damage.
 
 `drawIndicators` in `src/game/sceneHud.ts` draws the in-world holodisk pulse.
 Off-screen indicators share the DOM marker layer. Follow the
-[Gameplay target marker contract](../gameplay/marker-design.md#contract) for
+[Gameplay target marker contract](../gameplay/quests.md#marker-eligibility) for
 eligibility and knowledge and [Layout](layout.md#edge-markers) for placement.
 
 ## Geometry and readability constraints
