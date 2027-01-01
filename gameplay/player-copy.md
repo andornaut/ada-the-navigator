@@ -320,7 +320,7 @@ Optional topics:
 Optional topics:
 
 - "What do you repair?" Rivet: "Tools, ships and growing equipment. Spare parts really help!"
-- "Why a tool kit?" Rivet: "They can use the tools. We could use the parts."
+- "Why a tool kit?" Rivet: "We've got spare tools. They've got the parts we need."
 
 ### 1.salvager: PARTY Patch
 
@@ -333,7 +333,7 @@ Optional topics:
 
 Optional topics:
 
-- "What do you salvage?" Patch: "Things people lose or leave behind. A lot of it still works."
+- "What do you salvage?" Patch: "Things people leave behind. A bent panel can still be a good patch."
 - "Who'll ask for food?" Patch: "We will. Thanks for telling us where to go!"
 
 At the spare-parts handoff, Patch asks “Which way will you fly?” The two route
@@ -441,7 +441,7 @@ Plays on Talk while a rock remains.
 
 Optional topics:
 
-- "Where do you go?" Marlo: "We follow the currents through space. We have places we like to visit together."
+- "Where do you go?" Marlo: "We ride the currents together. The calves like the gentle ones."
 - "Are you stuck?" Marlo: "Yes. If you clear these rocks, I can swim out."
 
 ### 3.rocksCleared: in-flight box, as the last rock breaks
@@ -464,7 +464,7 @@ If they have, it opens with:
 Both continue:
 
 - Ada: "Where will you go now?"
-- Marlo: "I don't know where my family went. Would you look for them?"
+- Marlo: "The rocks are clear, but I can't hear my family. Would you look for them?"
 - Ada: "I will. I'll bring you their coordinates."
 
 Talk repeats the form for an earlier talk until Ada finds the family.
@@ -483,7 +483,7 @@ Optional topics:
 
 Optional topics:
 
-- "Who's missing?" Whale family: "Marlo. They're all alone out there. We want them back with us."
+- "Who's missing?" Whale family: "Marlo. We keep singing so they can find us."
 - "What do I tell them?" Whale family: "Our coordinates. Then Marlo will know where to go."
 
 ### 3.reunion: PARTY Marlo
@@ -620,7 +620,7 @@ Elder Loom then asks "How would you like to practice?":
 ### Needle copy anchor: practice complete: PARTY Elder Loom
 
 - Elder Loom: "There. Two gates, one at a time."
-- Ada: "The short channel helped."
+- Ada: "By the second ring I knew when to slow down."
 - Elder Loom, by the next course:
   - The Bobbin: "Two longer channels to go before the Eye. First, the Bobbin."
   - The Braid: "The Braid is next. After that, the Eye."
@@ -630,7 +630,7 @@ Elder Loom then asks "How would you like to practice?":
 Optional topics:
 
 - "Where is the disk?" Elder Loom: "In the Eye, our narrowest channel."
-- "Can I go faster?" Elder Loom: "No. Take your time through every channel."
+- "Can I go faster?" Elder Loom: "Not through a ring. Ease off early, then glide."
 
 Automatic reactions remain short:
 
@@ -766,7 +766,7 @@ Optional topics:
 
 Optional topics:
 
-- "What needs fixing?" Wick: "The beacon that went dark. Ships need that light."
+- "What needs fixing?" Wick: "The light Pip clipped. Without it, ships miss the turn."
 
 ### Andromeda copy anchor: first lost ship: PARTY Lost pilot
 
@@ -983,14 +983,14 @@ Optional topics:
 Optional topics:
 
 - "Does Mica want company?" Ada: "Yes. I asked, and Mica said it would help."
-- "What will we do?" Opal: "We'll fly in together, make room and stay close."
+- "What will we do?" Opal: "Mica can lead. I'll stay close on the way in."
 
 ### 2.approach: PARTY Jasper
 
 - Jasper: "There's room for everyone here. Let them dock."
 - Ada: "We're right here, Mica."
 - Mica: "I'm coming in."
-- Jasper: "We're staying right here."
+- Jasper: "We'll stay right here till you're docked, Mica."
 
 Optional topics:
 
@@ -1002,7 +1002,7 @@ See you next trip." Then Quartz gives Ada the holodisk:
 
 - Quartz: "This came in with a load of ore, Ada. None of us can read it."
 - Astra: "That's one of mine!"
-- Quartz: "Then take it. You made this a better place to dock."
+- Quartz: "Then take it. I saw you stay with Mica all the way in."
 
 These closing lines belong to the same outcome, not a new quest step.
 
@@ -1087,7 +1087,7 @@ Space dialogue, in story order:
 - Blurbs: "Blub! The drones are gone!"
 - Ada: "Can you all come out now?"
 - Blurbs: "We haven't left since the Admiral came."
-- Ada: "You can get through now."
+- Ada: "You can take your ship out again."
 
 Optional topics:
 
@@ -1099,7 +1099,7 @@ Optional topics:
 - Blurbs: "You broke the blockade!"
 - Ada: "Were people stuck out there?"
 - Blurbs: "Yes! Now they can finally come home."
-- Ada: "I hope they're back soon."
+- Ada: "Keep a dock light on for them."
 
 Optional topics:
 
@@ -1108,7 +1108,7 @@ Optional topics:
 
 ### Phantom copy anchor: third settlement freed: PARTY Dollop
 
-- Dollop: "Thank you, Navigator."
+- Dollop: "All three ways in are open now. Thank you."
 - Ada: "Where's the Admiral's flagship?"
 - Dollop: "Past the dark nebula."
 - Dollop: "We'll send word to everyone you've helped."
@@ -1771,7 +1771,7 @@ Sunflower:
 - Astra: "There's a strange waypoint on our map. I think something's
   growing there." Ada: "Growing? In space? Let's go and see!" (happy)
 - Astra: "I'm picking up starlight, all gathered in one spot. I don't know why."
-  Ada: "Then let's investigate!" (happy)
+  Ada: "Like the sunny spot in Grandma's garden. Let's look!" (happy)
 
 Whirlpool:
 
@@ -2015,20 +2015,20 @@ cue for sensing a point of interest.
 | Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
 | Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
 
-| Galaxy    | Exchange                                                                                  |
-| --------- | ----------------------------------------------------------------------------------------- |
-| Sunflower | Penny: “Sniff, sniff.” Ada: “That's for the workshop, Penny.”                             |
-| Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”                   |
-| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”           |
-| Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”            |
-| Needle    | Ada: “I made it through both!” Penny: “Huff.”                                             |
-| Needle    | Astra: “Both gates clear, Navigator.” Ada: “One at a time really works!”                  |
-| Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”                     |
-| Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.” |
-| Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                |
-| Cartwheel | Ada: “I could get the hang of this.” Astra: “The ore's in the hold.”                      |
-| Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                 |
-| Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”           |
+| Galaxy    | Exchange                                                                                       |
+| --------- | ---------------------------------------------------------------------------------------------- |
+| Sunflower | Penny: “Sniff, sniff.” Ada: “That's for the workshop, Penny.”                                  |
+| Sunflower | Astra: “The growers' food is safe in the hold.” Ada: “Penny thinks the workshop should share.” |
+| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”                |
+| Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”                 |
+| Needle    | Ada: “I made it through both!” Penny: “Huff.”                                                  |
+| Needle    | Astra: “Both gates clear, Navigator.” Ada: “One at a time really works!”                       |
+| Andromeda | Astra: “The beacon’s holding steady.” Ada: “That's the light the lost pilots needed.”          |
+| Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.”      |
+| Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                     |
+| Cartwheel | Ada: “I could get the hang of this.” Astra: “The ore's in the hold.”                           |
+| Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                      |
+| Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”                |
 
 ### Flight guidance for searches and supplies
 
@@ -2077,7 +2077,7 @@ varies with the moment.
 | Andromeda | First new chart after the guide beacon repair                             | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.”            |
 | Cartwheel | First required ore deposit milestone, after the receipt                   | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.”                                |
 | Cartwheel | First completed single-load Mining contract                               | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.”         |
-| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “That whole settlement's just one little dot on the map.” Astra: “And now they can get home.”   |
+| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “One little dot. That's where all those Blurbs live.” Astra: “They can leave that dock again.”  |
 | Phantom   | First completed Dock repair run, after the delivery receipt               | Penny: “Ruff!” Ada: “That's one crate delivered. I'd do that again.”                                 |
 
 After the first successfully completed ordinary Rescue job, Penny can give
