@@ -92,6 +92,8 @@ does not pause play. Talking at a station or a place does, as does a story call,
   [unlock feedback](../../gameplay/quests.md#unlock-feedback)).
 - Stardust, ore, cargo and tow icons in a line stand beside the amount or item name, which stays as
   text (ada-0548, ada-0559).
-- Every friendly station has a keeper, who greets each docking in the story dialogue format. In Phantom
+- Every friendly station has a keeper, who greets each docking in the story dialogue format, by the
+  stage of the galaxy's main quest (ada-1036,
+  [ordinary station welcome](../../gameplay/player-copy.md#ordinary-station-welcome)). In Phantom
   the keeper is a Blurb until the aftermath is complete, then Admiral Archie (ada-0083,
   [generic station keepers](../../gameplay/rules.md#generic-station-keeper-interface-and-copy)).

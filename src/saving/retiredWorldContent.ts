@@ -222,9 +222,21 @@ function dropRemovedLandmarks(layouts: SavedLayouts, value: Record<string, unkno
   }
 }
 
+/** Names the stage of Phantom's station welcomes, which earlier saves hold as a blockade count. */
+function nameGreetingStage(value: Record<string, unknown>): void {
+  const phantom = (value.progress as Record<string, unknown>)[6];
+  const greetings = isRecord(phantom) ? phantom.stageGreetings : undefined;
+  if (isRecord(greetings) && greetings.stage === undefined) {
+    const stages: Readonly<Record<number, string>> = { 0: "none", 1: "some", 3: "all" };
+    greetings.stage = stages[Number(greetings.minimumBroken)];
+    delete greetings.minimumBroken;
+  }
+}
+
 /** Remove retired world content from the cloned save before validating its references. */
 export function dropRetiredWorldContent(value: Record<string, unknown>): void {
   const layouts = savedLayouts(value.progress as Record<string, unknown>);
+  nameGreetingStage(value);
   dropRetiredStations(layouts, value);
   dropRemovedLandmarks(layouts, value);
   dropRetiredStock(value);

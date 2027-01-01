@@ -615,10 +615,10 @@ describe("chart sales", () => {
     expect(model.state.progress[1].charted).toEqual([first!.id, second!.id]);
     expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
     const greeting = model.stationGreeting!;
-    expect(greeting.count).toBe(3);
+    expect(greeting.count).toBe(2);
     const receipt = `You've been busy! Here's ${paid} Stardust for your 2 new charts.`;
     const plural = model.dockWelcome()!;
-    expect(plural.line).toContain(`Come on in. ${receipt} `);
+    expect(plural.line).toBe(`Come on in! We hum while we work. ${receipt}`);
     expect(plural.line.slice(...plural.chartPayout!)).toBe(`${paid} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(plural);
     expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);
@@ -644,7 +644,7 @@ describe("chart sales", () => {
     const name = landmarkLabel(label, landmarkSites({}, 1)[2]!);
     const singular = model.dockWelcome()!;
     expect(singular.line).toContain(
-      `Good to see you again. A chart of ${name}! Here's your ${price} Stardust.`,
+      `Hear that hum? That's us at work. A chart of ${name}! Here's your ${price} Stardust.`,
     );
     expect(singular.line.slice(...singular.chartPayout!)).toBe(`${price} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(singular);
@@ -652,7 +652,7 @@ describe("chart sales", () => {
     const after = model.state.economy.stardust;
     dock(model);
     expect(model.state.economy.stardust).toBe(after);
-    expect(model.dockWelcome()!.line).toMatch(/^Back to trade\? /u);
+    expect(model.dockWelcome()!.line).toMatch(/^We see a lot of tool kits coming through here\./u);
     expect(model.dockWelcome()!.chartPayout).toBeUndefined();
   });
 

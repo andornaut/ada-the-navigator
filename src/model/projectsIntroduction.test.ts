@@ -11,7 +11,7 @@ import {
   PROJECT_RELAYS,
   projectsWelcomeKey,
 } from "../data/projects.ts";
-import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
+import { STATION_KEEPER_COPY, STATION_WELCOMES } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -251,7 +251,7 @@ describe("projects introduction", () => {
     model.state.progress[1].unsoldCharts = [first!.id, second!.id];
     const welcome = dock(model);
     const opening = [
-      STATION_KEEPER_COPY.intro,
+      STATION_WELCOMES[1].done!.first[0],
       STATION_KEEPER_COPY.projects,
       `You've been busy! Here's ${chartsPrice({}, 1, [first!.id, second!.id])} Stardust for your 2 new charts.`,
     ].join(" ");

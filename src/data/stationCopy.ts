@@ -83,95 +83,248 @@ export const KEEPER_NAME_PARTS = {
   ],
 } as const;
 
+/** A keeper's lines in one stage of the galaxy's main quest. */
 export interface StationWelcomeStage {
   readonly first: readonly [string, string];
   readonly later: readonly [string, string, string];
-  readonly minimumBroken: number;
 }
+/** Where a galaxy's main quest stands for its keepers; Phantom's counts its broken blockades. */
+export type StationStage = "arrival" | "partway" | "boss" | "done" | "none" | "some" | "all";
 
-export const STATION_WELCOMES = {
+/** The ordinary welcome by quest stage (gameplay/player-copy.md "Ordinary station welcome"). */
+export const STATION_WELCOMES: Readonly<
+  Record<GalaxyNumber, Readonly<Partial<Record<StationStage, StationWelcomeStage>>>>
+> = {
   1: {
-    flavor: [
-      "We hum while we work.",
-      "I'm keeping an eye on the growers' next harvest.",
-      "We see a lot of tool kits coming through here.",
-    ],
+    arrival: {
+      first: ["Come on in! We hum while we work.", "The growers could use a hand."],
+      later: [
+        "Hear that hum? That's us at work.",
+        "We see a lot of tool kits coming through here.",
+        "I wonder how the growers' next harvest will go.",
+      ],
+    },
+    boss: {
+      first: ["Rivet needs those spare parts.", "Mind Hammer on the way to the workshop."],
+      later: [
+        "Hammer's in the way. Take care out there.",
+        "Rivet can wait. Get there in one piece.",
+        "Those little parts have a big ship in their way.",
+      ],
+    },
+    done: {
+      first: ["Good to see you, Ada.", "The outposts trade every day now."],
+      later: [
+        "We saved you a berth. You're always welcome in Sunflower.",
+        "Food one way, spare parts the other!",
+        "Rivet and the growers can sort the next load out.",
+      ],
+    },
+    partway: {
+      first: ["Heard you met the growers!", "The workshop's good with tools and growing gear."],
+      later: [
+        "A crate of greens is a fine way to say hello.",
+        "A meal from the growers? I'd stop work for that.",
+        "The salvagers are good at finding bits that still fit.",
+      ],
+    },
   },
   2: {
-    flavor: [
-      "Mind the dust. It gets into everything.",
-      "Miners can tell where a ship’s been by the dust on it.",
-      "We hear about new ore seams before the charts do.",
-    ],
+    arrival: {
+      first: [
+        "Mind the dust. It gets into everything.",
+        "Come on in. Miners dock here, dust and all.",
+      ],
+      later: [
+        "Find any good rocks out there?",
+        "Miners can tell where a ship's been by the dust on it.",
+        "Wipe your boots. Well, your thrusters.",
+      ],
+    },
+    boss: {
+      first: [
+        "A carrier's holding one of the ore fields.",
+        "That's where Claim's drones are waiting.",
+      ],
+      later: [
+        "One ore field is blocked. It isn't the only field.",
+        "That carrier doesn't own those rocks.",
+        "Mind the carrier if you're headed for its field.",
+      ],
+    },
+    done: {
+      first: ["Ada! Mica came in with the others.", "Good to see those ships dock together."],
+      later: [
+        "Glad you're back. There's a berth waiting for you, too.",
+        "Mica had room to bring the ore right in.",
+        "Still got plenty of dust. Still got room, too.",
+      ],
+    },
+    partway: {
+      first: [
+        "We heard what happened at the hub.",
+        "There's space at the dock. That's not the trouble.",
+      ],
+      later: [
+        "Getting ore to the dock is work enough.",
+        "Nobody should have to wait for an empty sky to dock.",
+        "It's good to have someone beside you on the way in.",
+      ],
+    },
   },
   3: {
-    flavor: [
-      "The currents are calmer by the docks.",
-      "You get used to hearing the whales out here.",
-      "I like watching the debris go by from inside.",
-    ],
+    arrival: {
+      first: [
+        "Welcome, welcome. Get clear of the current and rest.",
+        "You get used to hearing the whales out here.",
+      ],
+      later: [
+        "The currents are calmer by the docks.",
+        "I like watching the debris go by from inside.",
+        "Eight arms, and every one of them waving at you.",
+      ],
+    },
+    boss: {
+      first: [
+        "Word travels on the currents. The family is together again.",
+        "Mind the big drone ship out where their song leads.",
+      ],
+      later: [
+        "The family's song can show you the way.",
+        "Listen for the song, but watch for that guard.",
+        "That big ship heard the whales, too. Be careful.",
+      ],
+    },
+    done: {
+      first: [
+        "Ada! Good to see you on this side of the current.",
+        "The family is swimming together again.",
+      ],
+      later: [
+        "The calves have been following the grown-ups everywhere.",
+        "It's good to hear the whales traveling together.",
+        "You can always rest here before the next current.",
+      ],
+    },
+    partway: {
+      first: ["You got a whale out of the rocks!", "Good thing you stopped when you did."],
+      later: [
+        "A whale's call goes a long way on a current.",
+        "We Voron ride the currents with the whales.",
+        "Hard to spot a whale in all those rocks, isn't it?",
+      ],
+    },
   },
   4: {
-    flavor: [
-      "Take your time. There’s no hurry here.",
-      "The first slow turn is the hardest one.",
-      "New pilots practice their braking right out there.",
-    ],
+    arrival: {
+      first: ["Take your time. There's no hurry here.", "We Avi like to look before we fly."],
+      later: [
+        "Slowly in, slowly out.",
+        "The first slow turn is the hardest one.",
+        "Rest your wings. Well, your engines.",
+      ],
+    },
+    boss: {
+      first: ["You cleared the Eye, every gate!", "Crossbow's past the exit. Watch your approach."],
+      later: [
+        "You can catch your breath before you face Crossbow.",
+        "You flew the Eye. Don't let Crossbow rush your next turn.",
+        "The ship is outside the channel. Give it room.",
+      ],
+    },
+    done: {
+      first: [
+        "Welcome back, Ada. We tell new pilots about your run.",
+        "Come tie up. Even a good pilot needs a rest.",
+      ],
+      later: [
+        "We tell new pilots how you flew through the Eye.",
+        "You've earned a quiet dock, young pilot.",
+        "The Eye is still a fine place to take your time.",
+      ],
+    },
+    partway: {
+      first: ["Elder Loom showed you the rings?", "Take the next one. The rest can wait."],
+      later: [
+        "A missed ring will still be there when you turn back.",
+        "Give yourself room to slow down.",
+        "One slow turn, then the next.",
+      ],
+    },
   },
   5: {
-    flavor: [
-      "We leave a light on for travelers.",
-      "There’s usually a courier passing through.",
-      "The settlers know which beacons to follow home.",
-    ],
+    arrival: {
+      first: [
+        "We leave a light on for travelers.",
+        "One guide beacon's gone dark. Watch your route.",
+      ],
+      later: [
+        "Come in, out of the dark.",
+        "It's easy to miss a turn when a guide light goes out.",
+        "There's usually a courier passing through.",
+      ],
+    },
+    boss: {
+      first: ["One pilot's got a route home. Good.", "Broad Wing is still holding the other ship."],
+      later: [
+        "That second ship needs a way home, too.",
+        "Watch for Broad Wing when you answer the call.",
+        "We hope both pilots get to see the beacon lit again.",
+      ],
+    },
+    done: {
+      first: ["The guide beacon's lit again.", "Ships can find their way between the settlements."],
+      later: [
+        "Pip still tells new couriers about the day you went along.",
+        "The couriers can use that lane again.",
+        "Good to see you, Ada. Our lamp's still on.",
+      ],
+    },
+    partway: {
+      first: ["We heard what happened to the beacon.", "Now we know what needs fixing."],
+      later: [
+        "A dented light can put a whole lane out.",
+        "Pip offered to help fix the light.",
+        "Between settlements, those little lights matter.",
+      ],
+    },
   },
   6: {
-    stages: [
-      {
-        first: [
-          "Oh! You're not one of the Admiral's drones. Come in, quick.",
-          "You came to help? Others have tried. But I'm glad you're here.",
-        ],
-        later: [
-          "You came back. I wasn't sure you would.",
-          "Keep your voice down. Archie's drones pass by here.",
-          "We don't get many visitors since the Admiral came.",
-        ],
-        minimumBroken: 0,
-      },
-      {
-        first: [
-          "Is it true? You broke a blockade?",
-          "I didn't think anyone could. Please be careful.",
-        ],
-        later: [
-          "The Admiral won't like this. But we do.",
-          "People are starting to talk about going home.",
-          "Maybe you really can do it.",
-        ],
-        minimumBroken: 1,
-      },
-      {
-        first: [
-          "All three blockades are gone! I was wrong to doubt you.",
-          "But Archie's still out there. Be careful.",
-        ],
-        later: [
-          "Everyone's hoping you can stop him.",
-          "He's never lost before. But he's never met you.",
-          "Come back safe, all right?",
-        ],
-        minimumBroken: 3,
-      },
-    ],
+    all: {
+      first: [
+        "All three blockades are gone! I was wrong to doubt you.",
+        "But Archie's still out there. Be careful.",
+      ],
+      later: [
+        "Everyone's hoping you can stop him.",
+        "He's never lost before. But he's never met you.",
+        "Come back safe, all right?",
+      ],
+    },
+    none: {
+      first: [
+        "Oh! You're not one of the Admiral's drones. Come in, quick.",
+        "You came to help? Others have tried. But I'm glad you're here.",
+      ],
+      later: [
+        "You came back. I wasn't sure you would.",
+        "Keep your voice down. Archie's drones pass by here.",
+        "We don't get many visitors since the Admiral came.",
+      ],
+    },
+    some: {
+      first: [
+        "Is it true? You broke a blockade?",
+        "I didn't think anyone could. Please be careful.",
+      ],
+      later: [
+        "The Admiral won't like this. But we do.",
+        "People are starting to talk about going home.",
+        "Maybe you really can do it.",
+      ],
+    },
   },
-} as const satisfies Readonly<
-  Record<
-    GalaxyNumber,
-    | { readonly flavor: readonly [string, string, string] }
-    | { readonly stages: readonly [StationWelcomeStage, ...StationWelcomeStage[]] }
-  >
->;
+};
 
 export const STATION_KEEPER_COPY = {
   board: {
@@ -243,7 +396,6 @@ export const STATION_KEEPER_COPY = {
       "The workshop is taking on jobs we used to send away.",
     ],
   } satisfies Readonly<Record<string, readonly [string, string]>>,
-  intro: "Come on in.",
   job: {
     bounty: [
       "No one's had to dodge that drone ship since you took the job.",
@@ -281,33 +433,6 @@ export const STATION_KEEPER_COPY = {
   projects:
     "We're building again! Our community projects are posted beside the job board. " +
     "Lend a hand, and you'll make a friend out here.",
-  returning: ["Good to see you again.", "Back to trade?", "How was the flight in?"],
-  /** The first welcome's specialty line, after the galaxy's flavor. */
+  /** The specialty line of a station's first welcome in a stage. */
   shop: "Need anything for your ship?",
-  story: {
-    1: [
-      "Good to see you, Ada. The outposts trade every day now.",
-      "We saved you a berth. You're always welcome in Sunflower.",
-    ],
-    2: [
-      "Ada! Mica came in with the others this morning.",
-      "Glad you're back. There’s a berth waiting for you, too.",
-    ],
-    3: [
-      "Word travels on the currents. The family is together again.",
-      "Ada! The calves have been following the grown-ups everywhere.",
-    ],
-    4: [
-      "Welcome back. We tell new pilots about your run through the Eye.",
-      "Come tie up, Ada. Even a good pilot needs a rest.",
-    ],
-    5: [
-      "We can see the guide lights from here again. Good to see you, Ada.",
-      "Pip still tells the new couriers about the day you went with him.",
-    ],
-    6: [
-      "The supply ships are coming through again. Welcome back, Ada.",
-      "We leave a dock light on for you now.",
-    ],
-  },
 } as const;

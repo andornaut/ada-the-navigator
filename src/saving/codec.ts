@@ -1195,11 +1195,10 @@ function greetingCounts(layout: LayoutContext, galaxy: GalaxyNumber, value: unkn
   );
 }
 function validStageGreetingCounts(layout: LayoutContext, galaxy: GalaxyNumber, value: unknown) {
-  const copy = STATION_WELCOMES[galaxy];
   return (
-    "stages" in copy &&
     isRecord(value) &&
-    copy.stages.some(({ minimumBroken }) => minimumBroken === value.minimumBroken) &&
+    typeof value.stage === "string" &&
+    Object.hasOwn(STATION_WELCOMES[galaxy], value.stage) &&
     greetingCounts(layout, galaxy, value.visits)
   );
 }

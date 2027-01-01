@@ -682,6 +682,9 @@ It fails on any of these:
   (1280x720) dock at each galaxy's nearest station and Cartwheel's hub, whose title
   wraps to two lines, take the welcome and Talk, and fail if anything in either body
   scrolls.
+- `station-welcome-longest` takes the welcomes with the most text, a first docking
+  with the projects line and a chart sale, in both layout views, and fails if
+  anything in the body scrolls.
 - `shop-row-centring` docks at Cartwheel's hub on the notched phone and crops each
   control: the Shop's Gear rows Owned, priced, held pressed, focused and
   unaffordable, an ammo row, a job row, the footer's Talk and Undock, Undock pressed

@@ -4,7 +4,7 @@ import { galaxyProjects, projectsWelcomeKey } from "../../data/projects.ts";
 import {
   STATION_KEEPER_COPY,
   STATION_WELCOMES,
-  type StationWelcomeStage,
+  type StationStage,
 } from "../../data/stationCopy.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { chartSalePayoutRange } from "../chartSales.ts";
@@ -18,6 +18,7 @@ import {
   worldStationKeeper,
 } from "../keepers.ts";
 import { invitedProject, projectViews } from "../projects.ts";
+import { dueCaptain } from "../requiredCaptains.ts";
 import { fill } from "../shop.ts";
 import { type StationServices, stationShopSeed } from "../stations/commerce/index.ts";
 import { flightStationContext, HUB_STATION, stationDisplayName } from "../stations/index.ts";
@@ -67,12 +68,35 @@ export function keeperStationName(_galaxy: GalaxyNumber, id: string): string {
   return stationDisplayName(id);
 }
 
-function welcomeStage(
-  stages: readonly [StationWelcomeStage, ...StationWelcomeStage[]],
-  progress: GalaxyProgress,
-): StationWelcomeStage {
-  const broken = progress.phantom?.broken.length ?? 0;
-  return stages.findLast(({ minimumBroken }) => minimumBroken <= broken) ?? stages[0];
+/** From when Ada's quest is under way, short of a due boss and the holodisk. */
+const PARTWAY: Readonly<Partial<Record<GalaxyNumber, (progress: GalaxyProgress) => boolean>>> = {
+  // Clover's food is aboard.
+  1: ({ stage }) => stage >= 1,
+  // The first ore milestone's scene.
+  2: ({ stage }) => stage >= 2,
+  // The last rock around Marlo is gone.
+  3: ({ stage }) => stage >= 2,
+  // Elder Loom has set the Practice Channel.
+  4: ({ needle }) => needle?.briefed === true,
+  // Pip has owned up to Wick.
+  5: ({ stage }) => stage >= 4,
+};
+
+/** The quest stage a galaxy's keepers greet Ada by (gameplay/player-copy.md "Ordinary station welcome"). */
+export function stationStage(galaxy: GalaxyNumber, progress: GalaxyProgress): StationStage {
+  if (galaxy === 6) {
+    const broken = progress.phantom?.broken.length ?? 0;
+    return broken === 0 ? "none" : broken < 3 ? "some" : "all";
+  }
+  if (progress.holodisk) {
+    return "done";
+  }
+  // Whirlpool's guard is due from the family's reunion and is no captain's step.
+  const guard = galaxy === 3 && progress.sounder && progress.sounder.phase !== "resolved";
+  if (guard || dueCaptain(galaxy, progress)) {
+    return "boss";
+  }
+  return PARTWAY[galaxy]?.(progress) ? "partway" : "arrival";
 }
 
 export function recordStationGreeting(
@@ -87,15 +111,12 @@ export function recordStationGreeting(
     progress.archieGreetings = (progress.archieGreetings ?? 0) + 1;
     return;
   }
-  const welcome = STATION_WELCOMES[galaxy];
-  if ("stages" in welcome) {
-    const { minimumBroken } = welcomeStage(welcome.stages, progress);
-    if (progress.stageGreetings?.minimumBroken !== minimumBroken) {
-      progress.stageGreetings = { minimumBroken, visits: {} };
-    }
-    const { visits } = progress.stageGreetings;
-    visits[id] = (visits[id] ?? 0) + 1;
+  const stage = stationStage(galaxy, progress);
+  if (progress.stageGreetings?.stage !== stage) {
+    progress.stageGreetings = { stage, visits: {} };
   }
+  const { visits } = progress.stageGreetings;
+  visits[id] = (visits[id] ?? 0) + 1;
 }
 
 /** Dockings in a galaxy from one project invitation to the next. */
@@ -124,8 +145,8 @@ function projectInvitation(
 }
 
 /**
- * Select one welcome for this visit. The local introduction and chart receipt have first claim
- * on its two lines after the salutation, then a project invitation (gameplay/player-copy.md "Greeters").
+ * Select one welcome for this visit. The local introduction, a chart receipt and a project
+ * invitation take the place of the lines after the first (gameplay/player-copy.md "Greeters").
  */
 export function resolveStationGreeting(
   state: WelcomeContext,
@@ -163,59 +184,39 @@ function welcomeLines(
   }
   const copy = STATION_KEEPER_COPY;
   const docked = visitIndex(progress.greetings[id]);
-  const seed = stationShopSeed(id) + galaxy;
-  const pick = <T>(choices: readonly T[]): T | undefined =>
-    choices[(seed + docked) % choices.length];
-  const fundedCopy: Readonly<Partial<Record<string, readonly string[]>>> = copy.funded;
-  const recognition: (readonly string[])[] = [];
-  if (progress.questComplete && progress.holodisk) {
-    recognition.push(copy.story[galaxy]);
-  }
-  for (const project of projectViews(galaxyProjects(galaxy), progress)) {
-    const lines = fundedCopy[project.id];
-    if (project.funded && lines) {
-      recognition.push(lines);
-    }
-  }
-  const completed = progress.lastCompletedStationJob;
-  if (completed) {
-    recognition.push(copy.job[completed]);
-  }
-
-  const welcome = STATION_WELCOMES[galaxy];
-  if ("stages" in welcome) {
-    const stage = welcomeStage(welcome.stages, progress);
-    const recorded = progress.stageGreetings;
-    const visits = recorded?.minimumBroken === stage.minimumBroken ? recorded.visits[id] : 0;
-    const index = visitIndex(visits);
-    const own = greetingLines(stage, index);
-    const recognized = pick(pick(recognition) ?? []);
-    const followUp = recognized === undefined ? own.slice(1) : [recognized];
-    // News takes the follow-up space before optional copy; the specialty is for quiet arrivals.
-    const optional = news.length
-      ? [...news, ...(recognized === undefined ? [] : [recognized])]
-      : [...followUp, ...(index === 0 ? [copy.shop] : [])];
-    return [own[0]!, ...optional.slice(0, 2)];
-  }
-
-  const hub = id === HUB_STATION;
-  const first = docked === 0;
-  const hubLines = hub && keeper.greetings ? greetingLines(keeper.greetings, docked) : [];
-  const salutation =
-    hubLines[0] ?? (first ? copy.intro : copy.returning[(docked - 1) % copy.returning.length]!);
-  const topics: (readonly string[])[] = [welcome.flavor];
-  if (!first && !completed) {
-    if (services?.jobs) {
-      topics.push(copy.board.jobs);
-    }
-  }
-  const topic = pick(recognition) ?? pick(topics)!;
+  const stage = stationStage(galaxy, progress);
+  const recorded = progress.stageGreetings;
+  // The hub counts all its dockings through Quartz's own lines.
+  const hub = id === HUB_STATION ? keeper.greetings : undefined;
+  const visit = hub
+    ? docked
+    : visitIndex(recorded?.stage === stage ? recorded.visits[id] : undefined);
+  const own = greetingLines(hub ?? STATION_WELCOMES[galaxy][stage]!, visit);
   const invitation = projectInvitation(state, galaxy, options);
-  const optional =
-    first && hub && !recognition.length && invitation === undefined
-      ? hubLines.slice(1)
-      : [invitation ?? pick(topic)!, ...(first && !hub ? [copy.shop] : [])];
-  return [salutation, ...[...news, ...optional].slice(0, 2)];
+  const told = invitation === undefined ? news : [...news, invitation];
+  if (told.length) {
+    return [own[0]!, ...told.slice(0, 2)];
+  }
+  if (visit === 0) {
+    return hub ? own : [...own, copy.shop];
+  }
+  const fundedCopy: Readonly<Partial<Record<string, readonly string[]>>> = copy.funded;
+  const completed = progress.lastCompletedStationJob;
+  const recognition = [
+    ...projectViews(galaxyProjects(galaxy), progress).flatMap(({ funded, id: project }) =>
+      funded ? (fundedCopy[project] ?? []) : [],
+    ),
+    ...(completed ? copy.job[completed] : []),
+  ];
+  const turn = stationShopSeed(id) + galaxy + docked;
+  if (recognition.length) {
+    return [own[0]!, recognition[turn % recognition.length]!];
+  }
+  // Every other docking, outside Phantom, points a pilot without a local job to the board.
+  const { jobs } = copy.board;
+  return services?.jobs && galaxy !== 6 && turn % 2 === 0
+    ? [own[0]!, jobs[(turn / 2) % jobs.length]!]
+    : own;
 }
 
 export function projectStationGreeting(

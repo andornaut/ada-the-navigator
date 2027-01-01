@@ -6812,6 +6812,45 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // The welcomes with the most text, in the two layout views: each first docking of a galaxy whose
+  // projects have just unlocked, with two charts to sell, so the keeper adds both pieces of news.
+  // The set fails if anything in a welcome's body scrolls.
+  async function stationWelcomeLongest() {
+    const galaxies = [3, 4, 5];
+    const views = [
+      [{ height: 360, width: 720 }, false],
+      [NOTCH_VIEW.viewport, true],
+    ];
+    const cases = views.flatMap(([viewport, insets]) =>
+      galaxies.map((galaxy) => ({ galaxy, insets, viewport })),
+    );
+    await inTurn(cases, async ({ galaxy, insets, viewport }) => {
+      const model = stationModel(galaxy);
+      const charts = landmarkSites({}, galaxy)
+        .slice(0, 2)
+        .map(({ id }) => id);
+      const progress = model.state.progress[galaxy];
+      Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
+      progress.charted = [...charts];
+      progress.unsoldCharts = [...charts];
+      const shot = `station-welcome-longest-${sizeName(insets, viewport)}-${GALAXY_ID[galaxy]}`;
+      const page = await openView(shot, viewport, true, model);
+      await page.keyboard.press("KeyE");
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}.png`);
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      const welcome = await card.innerText();
+      assert.ok(welcome.includes(STATION_KEEPER_COPY.projects), `${shot}: projects: ${welcome}`);
+      assert.match(welcome, /2 new charts/u, `${shot}: the chart receipt`);
+      assert.deepEqual(await overflowing(card), [], `${shot}: nothing in the body scrolls`);
+    });
+  }
+
   // Ada-0494 projects introduction at 720x360: Sunflower's nearest station docked by Use before
   // its projects unlock, where the footer has Jobs and no Projects tab, and on the first docking
   // after, where it adds the Projects tab and the keeper adds the projects line; then each line of
@@ -12577,6 +12616,7 @@ export function batchCaptures(ctx) {
     "two-button-centre-station": twoButtonCentreStation,
     "station-welcome-fit": () => stationWelcomeFit(NOTCH_VIEW.viewport, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
+    "station-welcome-longest": stationWelcomeLongest,
     "focus-ring-flight": focusRingFlight,
     "focus-ring-home": focusRingHome,
     "focus-ring-station": focusRingStation,

@@ -7,6 +7,7 @@ import type { EnemyActorKind } from "../data/enemyActors.ts";
 import type { HeavyHullProfile, OrdinaryHeavy } from "../data/enemyIdentity.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
 import type { TaskReward } from "../data/questRewards.ts";
+import type { StationStage } from "../data/stationCopy.ts";
 import type { StorySceneId } from "../data/storyShips.ts";
 import type { DialogueCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec, Weapon } from "../data/types.ts";
@@ -439,8 +440,8 @@ export interface GalaxyProgress {
   greetings: Record<string, number>;
   /** Times Ada's shield has failed against the galaxy's boss; absent at none and once it is beaten. */
   bossLosses?: number;
-  /** Visits within the last greeted stage of a galaxy's staged welcome. */
-  stageGreetings?: { readonly minimumBroken: number; readonly visits: Record<string, number> };
+  /** Dockings at each station within the last quest stage its keepers greeted Ada in. */
+  stageGreetings?: { readonly stage: StationStage; readonly visits: Record<string, number> };
   /**
    * The last finished story conversation each station's Talk tab keeps, by station id: its opening
    * dialogue context. Restart clears it.
