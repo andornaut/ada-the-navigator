@@ -362,7 +362,7 @@ front Scattershot.
   counts as usual.
 - Obstacle clearance, leashes, exclusion zones and peer separation come first. A manoeuvre
   they block ends early and the next is drawn.
-- Station guards keep their station-centred circle.
+- Engaged station guards manoeuvre round Ada like other ships.
 
 ### Fighter attack runs
 
@@ -1629,9 +1629,7 @@ each have one model in every galaxy, recoloured per family; frigate and capital
 hulls follow [Hulls](#hulls). Sunflower keeps its three outposts; the growers'
 outpost is drawn as the leaf-petal station hull, with no new destination or
 mechanic. Asteroid
-sprites match the collision radii in the table below; large and huge rocks keep
-their silhouette radius plus the clearance margin below clear of stations,
-destinations and launch points. Shapes stay simple and readable at display size,
+sprites match the collision radii in the table below. Shapes stay simple and readable at display size,
 with distinct silhouettes by role: a small darting swarm craft, a baseline
 fighter, a fast interceptor with a prominent tail and a broad heavy retaliator. Enemy ships
 read as hostile and stay distinct from Ada's white and blue ship. Enemy craft
@@ -1642,14 +1640,13 @@ convex outline at the current heading, so they match what is drawn; the spacing
 radius ([Hulls](#hulls)) serves only spacing and placement. Sprites keep their
 drawn sizes.
 
-| Value                           | Setting                                      |
-| ------------------------------- | -------------------------------------------- |
-| Small asteroid sprite radius    | 12 to 18 world units                         |
-| Medium asteroid sprite radius   | 24 to 34 world units                         |
-| Large asteroid sprite radius    | 52 to 70 world units                         |
-| Huge asteroid sprite radius     | 84 to 104 world units                        |
-| Large and huge clearance margin | 160 world units beyond the silhouette radius |
-| Enemy heading frames            | 16                                           |
+| Value                         | Setting               |
+| ----------------------------- | --------------------- |
+| Small asteroid sprite radius  | 12 to 18 world units  |
+| Medium asteroid sprite radius | 24 to 34 world units  |
+| Large asteroid sprite radius  | 52 to 70 world units  |
+| Huge asteroid sprite radius   | 84 to 104 world units |
+| Enemy heading frames          | 16                    |
 
 ## Authored encounter difficulty
 
@@ -2021,8 +2018,7 @@ enemies and keep their own waiting behaviour.
 - **Siege circling:** a `siege` heavy within its preferred range circles Ada
   at mid-range at its fight speed, instead of pressing straight in, and breaks the
   circle with its [manoeuvres](#heavy-manoeuvres).
-  Its turrets track Ada as usual. Station guards keep their station-centred
-  circle.
+  Its turrets track Ada as usual. Engaged station guards do the same.
 - **Packs:** the members of one pack, two or more live ships sharing a pack ID,
   patrol one shared route instead of their own: the standard seeded ellipse,
   seeded from the pack ID, through the pack anchor, the mean of the live members'

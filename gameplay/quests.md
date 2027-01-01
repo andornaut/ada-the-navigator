@@ -899,13 +899,10 @@ The shared ranges are in the table below ([Ranges](rules.md#ranges)). The regist
   direction.
 - An eligible task tint describes the task category. A shared physical target
   draws one marker. Among eligible contributors, use story quest first, then
-  station job, then community project. Targets with no eligible task category
+  station job. Community projects add no marker or tint. Targets with no eligible task category
   use the generic state.
 - A tint does not identify a target or disclose its map location. Until normal
   identification, show the question mark without an object glyph or name.
-  A project contributes only when its active task resolves to an authoritative
-  physical site and passes the existing marker eligibility rules. A project
-  row or visual world change alone does not create a marker.
 - Ordinary eligible off-screen targets remain marked within the marker range,
   except enemies: every enemy, whatever its size, is marked within the enemy
   marker range, seen or not, or at any range while it is engaged with Ada, and required route guards and bosses Ada has seen
