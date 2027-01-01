@@ -554,7 +554,7 @@ right, each centred on the pill's row; placement is in
 | Panel       | 28 high, radius 4, ink at 0.65; padding measured to drawn pixels: `SHIELD_PILL.padding.left` 5 from the pill's left edge to the icon's 20 box, which with the glyph's 3 px side bearing is 8 to its drawn pixels, and `SHIELD_PILL.padding.right` 8 from the bar to the pill's right edge |
 | Shield icon | `art/ui/icons/shield.svg`, 20 (`HUD_BUTTON.glyph`), a mask in the state's icon colour; its drawn pixels span x 3 to 17, side bearings 3 and 3                                                                                                                                             |
 | Icon gap    | `SHIELD_PILL.iconGap` 3 from the icon's box to the bar, so 6 from its drawn pixels                                                                                                                                                                                                        |
-| Shield bar  | `SHIELD_PILL.bars[level - 1]` by 12: 1 rim around the track (ink at 0.65 over the panel), fill area `bar - 4` by 8 at inset 2                                                                                                                                                             |
+| Shield bar  | `SHIELD_PILL.bars[level - 1]` by 12: 1 rim around the opaque ink track, fill area `bar - 4` by 8 at inset 2                                                                                                                                                                               |
 | Delay strip | A 1 high fill, 1 below the main bar and as wide as it, inside a 1 px ink border; the track stays visible at zero progress                                                                                                                                                                 |
 | Width       | `5 + 20 + 3 + bar + 8` = `bar + 36`                                                                                                                                                                                                                                                       |
 
@@ -574,19 +574,18 @@ At level 5 the pill still clears both stick rings: 9 beside them and 10 below at
 720x360, and 40 beside and 3 below at 874x402.
 
 The fill area maps the current capacity to its length, so a full bar fills it
-at every level. Fill width is `(bar - 4) * shield / capacity`. The delay part
-and the flash are clipped to the remaining fill, so the emptied part always
-shows the track. Every part snaps to whole device px
+at every level. Fill width is `(bar - 4) * shield / capacity`, and the emptied
+part always shows the track. Every part snaps to whole device px
 (`shieldRasterGeometry`).
 
-| State  | Trigger                                   | Draw                                                                                                                                | Timing                                                                                                                                 |
-| ------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Normal | 25% of capacity or more, not regenerating | Fill, rim and icon in their normal colours                                                                                          | Static                                                                                                                                 |
-| Hit    | The shield drops                          | The flash colour, clipped to the remaining fill                                                                                     | One flash, 100 ms, then the part joins the delay part. A flash starts at most once per 334 ms; a hit inside that window does not flash |
-| Delay  | From a hit until regeneration starts      | The delay part in the delay colour, clipped to the remaining fill, and the delay strip filling left to right                        | Gameplay's recharge delay after the last hit: 5, 10 or 15 s on Easy, Normal or Hard                                                    |
-| Regen  | The delay ends, until the shield is full  | The delay part clears at once; the fill grows (Gameplay: 5% of capacity per s) with a 2 px leading edge inside the fill's right end | The edge shows while regenerating and is removed at capacity                                                                           |
-| Low    | Above 0 and below 25% of capacity         | Fill in the low colour; icon and rim pulse; a delay part keeps the delay colour                                                     | Pulse: low colour to the pulse peak and back, sine, 1000 ms per cycle, while low; ends at once at 25%                                  |
-| Empty  | The shield reaches 0                      | Empty track; icon and rim in the low colour, no pulse                                                                               | Held until the depletion outcome: Astra's jump home, or (upgrade selected) the refill, which draws full at once with no flash or edge  |
+| State  | Trigger                                   | Draw                                                                                                 | Timing                                                                                                                       |
+| ------ | ----------------------------------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Normal | 25% of capacity or more, not regenerating | Fill, rim and icon in their normal colours                                                           | Static                                                                                                                       |
+| Hit    | The shield drops                          | The fill shortens; nothing marks the lost part                                                       | At once                                                                                                                      |
+| Delay  | From a hit until regeneration starts      | The delay strip fills left to right                                                                  | Gameplay's recharge delay after the last hit: 5, 10 or 15 s on Easy, Normal or Hard                                          |
+| Regen  | The delay ends, until the shield is full  | The fill grows (Gameplay: 5% of capacity per s) with a 2 px leading edge inside the fill's right end | The edge shows while regenerating and is removed at capacity                                                                 |
+| Low    | Above 0 and below 25% of capacity         | Fill in the low colour; icon and rim pulse                                                           | Pulse: low colour to the pulse peak and back, sine, 1000 ms per cycle, while low; ends at once at 25%                        |
+| Empty  | The shield reaches 0                      | Empty track; icon and rim in the low colour, no pulse                                                | Held until the depletion outcome: Astra's jump home, or (upgrade selected) the refill, which draws full at once with no edge |
 
 The shield pill's drawn bottom sits on the HUD rect's bottom edge, `HUD_EDGE`
 (12) above the game area's bottom, as the pause disc's drawn top sits
@@ -611,7 +610,7 @@ length; `p` is `elapsed / delay`:
 |            4 | 300x12   | -1, 12, 302, 3       | 0, 13, `300 p`, 1   |
 |            5 | 360x12   | -1, 12, 362, 3       | 0, 13, `360 p`, 1   |
 
-One dark rectangle sits behind the main bar and the timer, with an equal 1 px
+One opaque ink rectangle sits behind the main bar and the timer, with an equal 1 px
 gap above, below and at each side of the bar and above and below the timer
 fill. Within the 28 high panel:
 
@@ -631,8 +630,7 @@ no cream fill.
   main bar's width.
 - At full, recharge starts: the strip hides at once, with no fade, and the
   regeneration edge takes over.
-- Damage restarts the delay and empties the strip at once, the same frame as
-  the hit flash; it grows again from 0. Nothing else resets it.
+- Damage restarts the delay and empties the strip at once; it grows again from 0. Nothing else resets it.
 - The timer never overlaps the main bar. Low-shield pulsing changes only the
   main icon and rim, leaving the timer's cream fill and ink border unchanged.
 - Light field: the timer's own ink border outlines it independently of the

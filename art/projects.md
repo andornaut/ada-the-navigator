@@ -101,9 +101,7 @@ centred. The quoted amount appears in
 the body and the accessible Donate label. When Ada cannot donate, the
 reason shows, and Donate is disabled and does not answer a press.
 
-An eligible contribution pays as much of the remaining cost as Ada's
-Stardust covers. After a partial contribution, the detail closes and
-focus returns to the project row. Full funding undocks Ada and queues the
+A donation pays the project's whole remaining cost at once, undocks Ada and queues the
 speaker's thank-you line.
 
 ## World changes
