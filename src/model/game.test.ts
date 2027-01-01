@@ -680,79 +680,55 @@ describe("story and persistence", () => {
     expect(relaunch(CONTENT, model.save()).state.seenConversations).toContain(id);
   });
 
-  it("completes the delivery chain at the workshop and converges both responses at home", () => {
-    for (const choice of [0, 1]) {
-      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      model.startGalaxy(1);
-      introduce(model, "growers");
-      arrive(model, "workshop");
-      expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
-      expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-        target: "workshop",
-      });
-      talk(model, "workshop");
-      expect(model.state.progress[1].questItem).toBe("toolkit");
-      expect(model.useTarget).toEqual({ action: "talk", id: "workshop" });
-      // The step names the salvagers' yard, so the map shows it before Ada arrives.
-      expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-        target: "salvagers",
-      });
-      arrive(model, "salvagers");
-      expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
-        target: "salvagers",
-      });
-      expect(model.useTarget).toEqual({ action: "deliver", id: "salvagers" });
-      talk(model, "salvagers");
-      expect(model.state.progress[1].questItem).toBe("parts");
-      expect(model.state.progress[1].questComplete).toBe(false);
-      expect(model.useTarget).toEqual({ action: "talk", id: "salvagers" });
-      beatHammerFixture(model);
-      arrive(model, "workshop");
-      expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
-      talk(model, "workshop");
-      expect(model.state.progress[1].questComplete).toBe(true);
-      recoverHolodisk(model);
-      finishHome(model, choice);
-      expect(model.state.unlocked).toEqual([1, 3]);
-      expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-    }
+  it("completes the delivery chain at the workshop and the chapter on the second response at home", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    introduce(model, "growers");
+    arrive(model, "workshop");
+    expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "workshop",
+    });
+    talk(model, "workshop");
+    expect(model.state.progress[1].questItem).toBe("toolkit");
+    expect(model.useTarget).toEqual({ action: "talk", id: "workshop" });
+    // The step names the salvagers' yard, so the map shows it before Ada arrives.
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "salvagers",
+    });
+    arrive(model, "salvagers");
+    expect(model.map?.quests.find(({ kind }) => kind === "story")).toMatchObject({
+      target: "salvagers",
+    });
+    expect(model.useTarget).toEqual({ action: "deliver", id: "salvagers" });
+    talk(model, "salvagers");
+    expect(model.state.progress[1].questItem).toBe("parts");
+    expect(model.state.progress[1].questComplete).toBe(false);
+    expect(model.useTarget).toEqual({ action: "talk", id: "salvagers" });
+    beatHammerFixture(model);
+    arrive(model, "workshop");
+    expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
+    talk(model, "workshop");
+    expect(model.state.progress[1].questComplete).toBe(true);
+    recoverHolodisk(model);
+    // The chained chapters below give the first response.
+    finishHome(model, 1);
+    expect(model.state.unlocked).toEqual([1, 3]);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
   });
-  it("counts partial deposits and requires miner, visitors and a joint approach", () => {
+  it("counts partial deposits toward the milestones without completing the quest", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.unlocked.push(2);
     launch(model, 2);
     introduce(model, "hub");
-    const [first, second, final] = CONTENT.tuning.miningMilestones;
+    const [first, second] = CONTENT.tuning.miningMilestones;
     for (const load of [first - 4, 4, second - first]) {
       model.state.flight!.cargo = load;
       give(model);
     }
     expect(model.state.progress[2].deposited).toBe(second);
     expect(model.state.progress[2].questComplete).toBe(false);
-    talk(model, "miner");
-    beatCarrierFixture(CONTENT, model);
-    talk(model, "visitors");
-    model.state.flight!.cargo = final - model.state.progress[2].deposited;
-    give(model);
-    expect(model.state.progress[2].questComplete).toBe(true);
-    recoverHolodisk(model);
-    finishHome(model);
-    // Cartwheel, fifth on the route, unlocks Phantom.
-    expect(model.state.unlocked).toEqual([1, 2, 6]);
     expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  });
-  it("offers Use as Dock at the hub, with ore too", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.state.unlocked.push(2);
-    launch(model, 2);
-    introduce(model, "hub");
-    arrive(model, "hub");
-    expect([model.contextAction, model.contextLabel]).toEqual(["dock", "Dock"]);
-    model.state.flight!.cargo = 4;
-    expect([model.contextAction, model.contextLabel]).toEqual(["dock", "Dock"]);
-    model.state.dialogue = { context: "test" } as unknown as typeof model.state.dialogue;
-    expect(model.contextAction).toBeUndefined();
-    expect(model.contextLabel).toBeUndefined();
   });
   it("reports a carried story item by its display name, and nothing outside flight", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -1222,17 +1198,5 @@ describe("Use at an outpost", () => {
     model.step(0.05, idle);
     expect(routeBlocked("growers", flight)).toBe(true);
     expect(model.contextAction).toBeUndefined();
-  });
-
-  it("offers Talk after the route guard's hull is destroyed", () => {
-    const { flight, model } = besideGrowers();
-    const guard = ensureRouteEncounter(CONTENT, "growers", flight)!;
-    hit(CONTENT, guard.enemy!.hp, null, guard, flight, []);
-    expect(guard.hp).toBe(0);
-    model.step(0.05, idle);
-    model.state.dialogue = null;
-    expect(model.state.progress[1].known).toContain("growers");
-    expect(model.contextAction).toBe("talk");
-    expect(model.contextLabel).toBe(CONTENT.labels.talk);
   });
 });

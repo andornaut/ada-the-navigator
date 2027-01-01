@@ -86,10 +86,9 @@ describe("titles", () => {
     expect(chapters.map(({ galaxy }) => galaxy)).toEqual([...GALAXY_NUMBERS]);
   });
 
-  it.each(TITLES)("%s is one sentence with no trailing period", (_source, text) => {
-    expect(text.trim()).not.toBe("");
-    expect(text).not.toMatch(/\.$/u);
-    expect(text).not.toMatch(/\.\s+\p{Lu}/u);
+  it("are each one sentence with no trailing period", () => {
+    const bad = TITLES.filter(([, text]) => !text.trim() || /\.$|\.\s+\p{Lu}/u.test(text));
+    expect(bad).toEqual([]);
   });
 });
 

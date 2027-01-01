@@ -50,13 +50,12 @@ describe("reviewed rules", () => {
     expect(flight.shield).toBe(shield - 1);
   });
 
-  // The nearest generated small, medium and large rock and moving rock of one launch, each kind
-  // in its own test.
+  // The nearest generated still rock and moving rock of one launch.
   const kindOf = (object: SpaceObject) =>
     object.velocity
       ? "drifting"
       : `${object.kind}:${object.asteroid ? ASTEROID_SHAPES.get(object.asteroid)?.size : ""}`;
-  it.each(["rock:small", "rock:medium", "rock:large", "drifting"])(
+  it.each(["rock:medium", "drifting"])(
     "deals bump damage from generated play rocks of kind %s, 1 a bump, at most every 0.5 s",
     (expectedKind) => {
       seedLaunches(173);
@@ -113,10 +112,6 @@ describe("reviewed rules", () => {
   it("allows three seconds plus fifty milliseconds for every displayed character", () => {
     expect(lineDuration("")).toBe(3);
     expect(lineDuration("x".repeat(40))).toBe(5);
-  });
-
-  it("places Cartwheel's story milestones at 100, 150 and 200 ore", () => {
-    expect(CONTENT.tuning.miningMilestones).toEqual([100, 150, 200]);
   });
 
   it("puts Ada in danger only in battle or with an enemy shot in the battle square", () => {

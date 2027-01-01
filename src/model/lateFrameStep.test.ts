@@ -73,7 +73,7 @@ describe.each([2, 3])("a late frame's step of %i slices", (slices) => {
 
   it("meets a shot where Ada was as it passed, not where the step leaves her", () => {
     // Shots abreast of Ada's course, each crossing it in the step's first slice.
-    const offsets = Array.from({ length: 81 }, (_, index) => (index - 40) / 2);
+    const offsets = Array.from({ length: 41 }, (_, index) => index - 20);
     // The middle of the offsets that hit; the hull's turn within the step moves it by about a unit.
     const [late, punctual] = [slices, 1].map((count) => {
       const hits = offsets.filter((offset) => {

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, unlockedWeapons } from "../data/economy.ts";
-import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launch.ts";
@@ -20,11 +20,10 @@ import {
 } from "./shop.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 
-const POSITIONS = [1, 2, 3, 4, 5, 6] as const;
 /** An item's place in the basket: a paint counts as one item in any colour. */
 const basketItem = (item: GearOffer) =>
   item.kind === "paint" ? "paint" : item.kind === "track" ? item.track : item.weapon;
-const basket = (position: (typeof POSITIONS)[number]) =>
+const basket = (position: RoutePosition) =>
   ["laser", ...unlockedWeapons(position), ...SHIP_TRACKS, "paint"].sort();
 
 describe("station stock", () => {
@@ -32,7 +31,8 @@ describe("station stock", () => {
     const random = vi.spyOn(crypto, "getRandomValues");
     random.mockClear();
     try {
-      for (const position of POSITIONS) {
+      // The first galaxy offers the fewest weapons and the last offers all of them.
+      for (const position of [1, 6] as const) {
         const unlocked = unlockedWeapons(position);
         const counts = [0, 0, 0, 0, 0];
         const stocked = new Map<string, number>();

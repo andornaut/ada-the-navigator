@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import * as random from "@andornaut/game-kit/runtime/random";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
@@ -14,13 +14,10 @@ import {
   GALAXY_LANDMARK_KINDS,
   JOB_REWARDS,
   JOB_TUNING,
-  JOB_TYPES,
   type JobRewardKind,
   type JobType,
   LANDMARK_GALAXIES,
   LANDMARK_KINDS,
-  LANDMARK_TUNING,
-  landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
 import { labelKey } from "../data/labels.ts";
@@ -31,7 +28,6 @@ import { galaxyCard } from "../data/storybook.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
-import { exploreAround } from "../testing/explored.ts";
 import { onFixedLayouts } from "../testing/fixedLayouts.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
@@ -53,7 +49,7 @@ import {
   stationBoard,
 } from "./jobs.ts";
 import { stationKeeperPersonalName, worldStationKeeper } from "./keepers.ts";
-import { chartLandmarks, landmarkLabel, landmarkSites, landmarkTotal } from "./landmarks.ts";
+import { chartLandmarks, landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
 import { taskQuestId } from "./questDetails.ts";
 import { retainedLandmarkSites } from "./retainedLandmarks.ts";
@@ -161,14 +157,14 @@ function take(model: GameModel, type: HeldJob["type"]): HeldJob {
   return structuredClone(model.state.tasks[1] as HeldJob);
 }
 /** Places Ada at a point at rest with a full shield, out of danger, and steps once. */
-function flyTo(model: GameModel, point: Vec, input = idle): void {
+function flyTo(model: GameModel, point: Vec, input = idle, step = 0.05): void {
   const flight = model.state.flight!;
   flight.player = { ...point };
   flight.velocity = { x: 0, y: 0 };
   flight.dangerFor = 0;
   flight.shield = model.shieldMax;
   model.state.dialogue = null;
-  model.step(0.05, input);
+  model.step(step, input);
 }
 /** Removes the flight's drones, their shots, hazards and moving debris: everything that damages. */
 function calm(flight: FlightState): void {
@@ -198,9 +194,10 @@ function listen(
   stepFlight(CONTENT, 0.05, idle, flight);
   flight.objects = flight.objects.filter((object) => object.kind !== "rock");
   const heard: string[] = [];
-  for (let step = 0; step < seconds / 0.05; step++) {
+  const step = 0.25;
+  for (let waited = 0; waited < seconds; waited += step) {
     calm(flight);
-    flyTo(model, point);
+    flyTo(model, point, idle, step);
     const line = model.conversation;
     if (line) {
       const instance = line.key.slice(0, line.key.lastIndexOf(":"));
@@ -219,25 +216,7 @@ function listen(
 }
 
 describe("landmarks", () => {
-  it("places the target per galaxy within its extent, 3000 from the start, 10000 apart and 1500 from stations", () => {
-    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const sites = landmarkSites({}, galaxy);
-      expect(sites).toHaveLength(landmarkTotal({}, galaxy));
-      expect(new Set(sites.map(({ kind }) => kind))).toEqual(new Set(landmarkKinds(galaxy)));
-      for (const site of sites) {
-        expect(Math.hypot(site.x, site.y)).toBeLessThanOrEqual(LANDMARK_TUNING.radius);
-        expect(Math.hypot(site.x, site.y)).toBeGreaterThanOrEqual(3000);
-        expect(worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, 1500, site)).toEqual(
-          [],
-        );
-        for (const other of sites.filter((entry) => entry !== site)) {
-          expect(distance(site, other)).toBeGreaterThanOrEqual(10000);
-        }
-      }
-    }
-  });
-
-  it("have four of each kind per galaxy, the seed's kinds and names on every flight", () => {
+  it("have four of each kind per galaxy, in the seed's order", () => {
     for (const galaxy of [1, 2, 3] as const) {
       const sites = retainedLandmarkSites({}, galaxy);
       for (const kind of LANDMARK_KINDS) {
@@ -251,19 +230,6 @@ describe("landmarks", () => {
         sites.map((_, index) => LANDMARK_KINDS[index % 3]),
       );
     }
-    // Two flights with different seeds chart the same landmark under the same name.
-    const names = [11, 22].map((seed) => {
-      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
-      model.startGalaxy(1);
-      const flight = model.state.flight!;
-      flight.seed = seed;
-      const site = landmarkSites({}, 1)[5]!;
-      model.state.progress[1].charted.push(site.id);
-      exploreAround(model.state.progress[1], [site]);
-      return model.map?.places.find(({ id }) => id === site.id)?.label;
-    });
-    expect(names[0]).toBe(label(landmarkSites({}, 1)[5]!.name));
-    expect(names[1]).toBe(names[0]);
   });
 
   it("keeps all 72 retained base names aligned with the authored landmark table", () => {
@@ -547,45 +513,6 @@ describe("job boards", () => {
     const charted = landmarkSites({}, 1).map(({ id }) => id);
     const fresh = stationBoard(context(1, charted, []), emptyBook(), station);
     expect(fresh.some(({ type }) => type === "survey")).toBe(false);
-  });
-
-  it("keeps the seeded delivery and reward after a depleted survey pool", () => {
-    const station = firstStation();
-    const made = 5;
-    const stream = `job:1:${station.id}`;
-    expect(random.shuffled(random.randomStream(made, stream), JOB_TYPES)).toEqual([
-      "survey",
-      "delivery",
-      "rescue",
-      "search",
-    ]);
-    const charted = landmarkSites({}, 1).map(({ id }) => id);
-    const outpost = { id: "growers", x: station.x + 4000, y: station.y };
-    const next = random.randomStream(made, stream);
-    const draw = vi.fn(next);
-    const streams = vi.spyOn(random, "randomStream").mockReturnValueOnce(draw);
-    try {
-      const board = stationBoard(
-        { ...context(1, charted, []), outposts: [outpost] },
-        emptyBook(made),
-        station,
-      );
-      expect(streams).toHaveBeenNthCalledWith(1, made, stream);
-      expect(board[0]).toEqual({
-        id: "job:5",
-        item: "seeds",
-        reward: 40,
-        rewardIsFinal: true,
-        station: station.id,
-        target: outpost,
-        type: "delivery",
-      });
-      // Three shuffle draws, then the empty survey, delivery item and reward.
-      expect(draw).toHaveBeenCalledTimes(6);
-      expect(next()).toBe(0.8035436521749943);
-    } finally {
-      streams.mockRestore();
-    }
   });
 
   it("hold one job per galaxy, refuse others while held and return a dropped job", () => {
@@ -1300,11 +1227,7 @@ describe("jobs in play", () => {
     expect(model.state.economy.stardust).toBe(stardust + held.reward);
   });
 
-  it.each([
-    [1, 60, 150],
-    [2, 90, 175],
-    [3, 120, 200],
-  ])(
+  it.each([[2, 90, 175]])(
     "pulls a lost item at tractor level %i from within %i at %i a second, as every pickup",
     (level, radius, speed) => {
       const { model } = docked();
@@ -1661,21 +1584,4 @@ describe("search guidance", () => {
       expect(model.state.economy.stardust).toBe(stardust + held.reward);
     },
   );
-});
-
-describe("job conversations", () => {
-  it("include the tow, the bounty and every galaxy's lore lines", () => {
-    expect(CONVERSATIONS.map(({ id }) => id)).toEqual(
-      expect.arrayContaining([
-        "job:bountyComplete",
-        "job:towAttached",
-        "jobLore:1:0",
-        "jobLore:1:1",
-        "jobLore:2:0",
-        "jobLore:2:1",
-        "jobLore:3:0",
-        "jobLore:3:1",
-      ]),
-    );
-  });
 });

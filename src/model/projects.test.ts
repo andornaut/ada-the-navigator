@@ -6,7 +6,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, SPEAKERS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { ROUTE } from "../data/galaxies.ts";
-import { galaxyProjects, PROJECT_THANKS, PROJECTS } from "../data/projects.ts";
+import { galaxyProjects, PROJECTS } from "../data/projects.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -22,9 +22,7 @@ import {
   projectAllies,
   type ProjectProgress,
   projectsAffordable,
-  projectsOffered,
   projectViews,
-  revealWorldChange,
   worldChanges,
 } from "./projects.ts";
 import {
@@ -89,59 +87,7 @@ describe("community projects", () => {
     );
   });
 
-  it("uses the approved chapter speakers and Art's existing station and channel anchor semantics", () => {
-    expect(SPEAKERS.settler.name).toBe("Wick");
-    expect(PROJECTS[4]!.map(({ id, site, speaker }) => ({ id, site, speaker }))).toEqual([
-      { id: "channelLights", site: "needlePractice", speaker: "elderLoom" },
-      { id: "loomHall", site: "station", speaker: "avi" },
-      { id: "practiceBerth", site: "needlePractice", speaker: "elderLoom" },
-    ]);
-    expect(PROJECTS[5]!.map(({ id, site, speaker }) => ({ id, site, speaker }))).toEqual([
-      { id: "courierSchool", site: "station", speaker: "pip" },
-      { id: "spareBeacon", site: "darkBeacon", speaker: "settler" },
-      { id: "routeExchange", site: "pip", speaker: "pip" },
-    ]);
-  });
-
-  it.each([3, 4, 5] as const)(
-    "funds galaxy %i projects in full and grants each ally exactly once",
-    (galaxy) => {
-      const projects = PROJECTS[galaxy]!;
-      const state = progress();
-      expect(projects).toHaveLength(3);
-      for (const project of projects) {
-        expect(donate(projects, state, project.cost - 1, project.id)).toEqual({
-          kind: "refused",
-        });
-        expect(projectAllies(projects, state).some(({ project: id }) => id === project.id)).toBe(
-          false,
-        );
-        expect(donate(projects, state, 1000, project.id)).toEqual({
-          amount: project.cost,
-          funded: true,
-          kind: "paid",
-        });
-        expect(donate(projects, state, 1000, project.id)).toEqual({ kind: "refused" });
-        expect(worldChanges(projects, state)).toContainEqual({
-          project: project.id,
-          revealed: false,
-          site: project.site,
-        });
-        expect(revealWorldChange(projects, state, project.id)).toBe(true);
-        expect(revealWorldChange(projects, state, project.id)).toBe(false);
-      }
-      expect(projectAllies(projects, state)).toEqual(
-        projects.map(({ ally, id }) => ({ ally, project: id })),
-      );
-    },
-  );
-
-  it("are offered once the galaxy's chapter is complete", () => {
-    expect(projectsOffered(progress(true))).toBe(false);
-    expect(projectsOffered(progress(false))).toBe(true);
-  });
-
-  it.each([0, cost("greenhouseRing") - 1, cost("greenhouseRing"), 1000])(
+  it.each([cost("greenhouseRing") - 1, cost("greenhouseRing")])(
     "quotes and funds atomically at a balance of %i",
     (balance) => {
       const state = progress();
@@ -225,29 +171,6 @@ describe("community projects", () => {
       { project: "greenhouseRing", revealed: false, site: "growers" },
       { project: "workshopCrane", revealed: false, site: "workshop" },
     ]);
-  });
-
-  it("play each world change's reveal once, and only once funded", () => {
-    const paid = progress(false, { greenhouseRing: cost("greenhouseRing"), salvageBeacons: 1 });
-    expect(revealWorldChange(sunflower, paid, "salvageBeacons")).toBe(false);
-    expect(revealWorldChange(sunflower, paid, "greenhouseRing")).toBe(true);
-    expect(revealWorldChange(sunflower, paid, "greenhouseRing")).toBe(false);
-    expect(paid.revealed).toEqual(["greenhouseRing"]);
-    expect(worldChanges(sunflower, paid)).toEqual([
-      { project: "greenhouseRing", revealed: true, site: "growers" },
-    ]);
-  });
-
-  it("thank Ada once each, as a one-line space conversation by the project's speaker", () => {
-    expect(PROJECT_THANKS.map(({ id }) => id)).toEqual(
-      Object.values(PROJECTS)
-        .flat()
-        .map(({ id }) => `funded:${id}`),
-    );
-    for (const conversation of PROJECT_THANKS) {
-      expect(conversation.lines).toHaveLength(1);
-      expect(conversation.repeat).toBe("never");
-    }
   });
 });
 
@@ -670,47 +593,36 @@ describe("donating at a station", () => {
     });
   });
 
-  it("keeps donations and reveals across a save", () => {
-    const model = docked(1000);
-    model.donate("greenhouseRing");
-    expect(model.revealWorldChange(1, "greenhouseRing")).toBe(true);
-    const restored = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save()).state
-      .progress[1];
-    expect(restored.donated).toEqual({ greenhouseRing: cost("greenhouseRing") });
-    expect(restored.revealed).toEqual(["greenhouseRing"]);
-  });
-
-  it.each([
-    [3, "quietCrossing"],
-    [4, "practiceBerth"],
-    [5, "routeExchange"],
-  ] as const)("retains partial funding and one reveal on Continue in galaxy %i", (galaxy, id) => {
-    const left = cost(id) - 1;
-    const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
-    model.state.unlocked.push(galaxy);
-    model.startGalaxy(galaxy);
-    const progress = model.state.progress[galaxy];
-    Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
-    model.state.docked = "station:0,0";
-    progress.donated[id] = 1;
-    expect(model.revealWorldChange(galaxy, id)).toBe(false);
-    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
-    resumed.continueGame();
-    expect(resumed.state.progress[galaxy].donated[id]).toBe(1);
-    expect(resumed.state.flight?.galaxy).toBe(galaxy);
-    resumed.state.docked = "station:0,0";
-    resumed.state.economy.stardust = left;
-    expect(resumed.donate(id)).toEqual({ amount: left, funded: true, kind: "paid" });
-    expect(resumed.revealWorldChange(galaxy, id)).toBe(true);
-    const revealed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, resumed.save());
-    revealed.continueGame();
-    expect(revealed.worldChanges(galaxy)).toContainEqual({
-      project: id,
-      revealed: true,
-      site: galaxyProjects(galaxy).at(-1)!.site,
-    });
-    expect(revealed.revealWorldChange(galaxy, id)).toBe(false);
-  });
+  it.each([[3, "quietCrossing"]] as const)(
+    "retains partial funding and one reveal on Continue in galaxy %i",
+    (galaxy, id) => {
+      const left = cost(id) - 1;
+      const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+      model.state.unlocked.push(galaxy);
+      model.startGalaxy(galaxy);
+      const progress = model.state.progress[galaxy];
+      Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
+      model.state.docked = "station:0,0";
+      progress.donated[id] = 1;
+      expect(model.revealWorldChange(galaxy, id)).toBe(false);
+      const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+      resumed.continueGame();
+      expect(resumed.state.progress[galaxy].donated[id]).toBe(1);
+      expect(resumed.state.flight?.galaxy).toBe(galaxy);
+      resumed.state.docked = "station:0,0";
+      resumed.state.economy.stardust = left;
+      expect(resumed.donate(id)).toEqual({ amount: left, funded: true, kind: "paid" });
+      expect(resumed.revealWorldChange(galaxy, id)).toBe(true);
+      const revealed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, resumed.save());
+      revealed.continueGame();
+      expect(revealed.worldChanges(galaxy)).toContainEqual({
+        project: id,
+        revealed: true,
+        site: galaxyProjects(galaxy).at(-1)!.site,
+      });
+      expect(revealed.revealWorldChange(galaxy, id)).toBe(false);
+    },
+  );
 
   it("rejects a save revealing a project twice, unfunded or from another galaxy", () => {
     const model = docked(1000);

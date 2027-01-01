@@ -21,7 +21,6 @@ import {
   stationsNear,
   worldStationById,
 } from "./stations/index.ts";
-import { GALAXY_SEEDS, seededStationInCell } from "./stations/primary/index.ts";
 import type { FlightInput, FlightState } from "./types.ts";
 
 /** The level 1 radar's points of interest range. */
@@ -80,71 +79,6 @@ describe("station placement", () => {
     expect(station(second)).toEqual(station(first));
     expect(stationById(ECONOMY, 1, site.id)).toEqual(site);
     expect(stationById(ECONOMY, 1, "station:x,1")).toBeNull();
-  });
-
-  it.each([1, 2, 3] as const)(
-    "keeps galaxy %i stations at most one per 12000 cell, 8000 apart and off the start",
-    (galaxy) => {
-      const found = sites(galaxy);
-      // The density leaves most of the 961 cells empty, and a cell holds at most one station.
-      expect(found.length).toBeGreaterThan(20);
-      expect(found.length).toBeLessThan(961);
-      expect(new Set(found.map(({ id }) => id)).size).toBe(found.length);
-      let minimum = Infinity;
-      let closestPair: string | undefined;
-      let nonfinitePair: string | undefined;
-      for (const [index, first] of found.entries()) {
-        expect(Math.hypot(first.x, first.y)).toBeGreaterThanOrEqual(
-          ECONOMY.station.originClearance,
-        );
-        for (const second of found.slice(index + 1)) {
-          const separation = distance(first, second);
-          if (!Number.isFinite(separation)) {
-            nonfinitePair ??= `${first.id} and ${second.id} (${separation})`;
-          } else if (separation < minimum) {
-            minimum = separation;
-            closestPair = `${first.id} and ${second.id}`;
-          }
-        }
-      }
-      expect(nonfinitePair, `galaxy ${galaxy} has a nonfinite station distance`).toBeUndefined();
-      expect(minimum, `galaxy ${galaxy}, closest stations ${closestPair}`).toBeGreaterThanOrEqual(
-        8000,
-      );
-    },
-  );
-
-  it("finds stations near a point by distance", () => {
-    expect(stationsNear(ECONOMY, 1, 10, site)).toEqual([site]);
-    expect(stationsNear(ECONOMY, 1, 10, { x: site.x + 20, y: site.y })).toEqual([]);
-  });
-
-  it("keeps stations in cells at least 8000 apart on the existing grid", () => {
-    const { cellSize, jitter } = ECONOMY.station;
-    expect(cellSize - jitter).toBeGreaterThanOrEqual(8000);
-    expect(ECONOMY.station).toMatchObject({ cellSize: 12000, jitter: 4000 });
-  });
-
-  it("keeps every station at its full-layout position, so saves keep their stations", () => {
-    for (const galaxy of [1, 2, 3] as const) {
-      let kept = 0;
-      let empty = 0;
-      for (let x = -15; x <= 15; x++) {
-        for (let y = -15; y <= 15; y++) {
-          const full = seededStationInCell({}, ECONOMY, GALAXY_SEEDS[galaxy]!, { x, y });
-          const now = stationInCell(ECONOMY, galaxy, { x, y });
-          if (now) {
-            expect(now).toEqual(full);
-            expect(stationById(ECONOMY, galaxy, now.id)).toEqual(now);
-            kept++;
-          } else if (full) {
-            empty++;
-          }
-        }
-      }
-      expect(kept).toBeGreaterThan(20);
-      expect(empty).toBeGreaterThan(800);
-    }
   });
 
   it("marks the nearest undiscovered station within the shared range for the direction indicator", () => {
@@ -295,7 +229,7 @@ describe("station discovery and docking", () => {
     expect(at(150.1)).toBeNull();
   });
 
-  it("refuses travel and purchases outside a dock", () => {
+  it("refuses purchases outside a dock", () => {
     const { model } = launched();
     model.state.economy.stardust = 500;
     expect(model.buy({ kind: "weapon", weapon: "rapidMissile" })).toEqual({

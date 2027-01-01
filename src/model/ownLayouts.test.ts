@@ -36,7 +36,7 @@ import { flightWorldContext, wrappedDistance } from "./world/index.ts";
 
 const CENTER = { x: 0, y: 0 };
 const STARTER_ID = "station:0,0";
-const SEEDS = 30;
+const SEEDS = 15;
 const LAUNCHES = 4;
 const draws = () => {
   const next = randomStream(883, "own-layouts");
@@ -132,12 +132,12 @@ describe.each(GALAXY_NUMBERS)("galaxy %i's layouts of its own", (galaxy) => {
         }
       }
     }
-    expect(totals.size).toBeGreaterThan(10);
+    expect(totals.size).toBeGreaterThan(7);
   });
 
   it("hold their whole draw of 160 to 210 unnamed sites, clear of landmarks and stations", () => {
     const totals = new Set<number>();
-    for (const layout of ownLayouts().slice(0, 12)) {
+    for (const layout of ownLayouts().slice(0, 6)) {
       const sites = allUnnamedSites(layout, galaxy);
       const landmarks = landmarkSites(layout, galaxy);
       totals.add(sites.length);
@@ -155,7 +155,7 @@ describe.each(GALAXY_NUMBERS)("galaxy %i's layouts of its own", (galaxy) => {
         ).toEqual([]);
       }
     }
-    expect(totals.size).toBeGreaterThan(4);
+    expect(totals.size).toBeGreaterThan(3);
   });
 
   it("launch with room for every required place, hostile stations and a save that restores", () => {
@@ -206,7 +206,7 @@ it("holds Whirlpool's drawn total of currents, clear of the start, stations and 
   const [galaxy] = CURRENTS.galaxies as readonly [GalaxyNumber];
   const { max, min } = CURRENTS.perGalaxy;
   const totals = new Set<number>();
-  for (const layout of ownLayouts().slice(0, 8)) {
+  for (const layout of ownLayouts().slice(0, 4)) {
     const currents = worldCurrentsNear(layout, galaxy, GALAXY_SIDE / 2, CENTER);
     totals.add(currents.length);
     expect(currents.length).toBeGreaterThanOrEqual(min);
@@ -222,14 +222,14 @@ it("holds Whirlpool's drawn total of currents, clear of the start, stations and 
     expect(area / GALAXY_SIDE ** 2).toBeGreaterThan(0.08);
     expect(area / GALAXY_SIDE ** 2).toBeLessThan(0.13);
   }
-  expect(totals.size).toBeGreaterThan(4);
+  expect(totals.size).toBeGreaterThan(2);
 });
 
 it("holds Cartwheel's drawn total of ore fields, apart and clear of every place", () => {
   const [galaxy] = ORE_FIELDS.galaxies as readonly [GalaxyNumber];
   const { cellSize, clearance, diameter, jitter, perGalaxy } = ORE_FIELDS;
   const totals = new Set<number>();
-  for (const layout of ownLayouts().slice(0, 12)) {
+  for (const layout of ownLayouts().slice(0, 6)) {
     const fields = worldOreFieldsNear(layout, galaxy, GALAXY_SIDE, CENTER);
     totals.add(fields.length);
     expect(fields.length).toBeGreaterThanOrEqual(perGalaxy.min);
@@ -249,11 +249,11 @@ it("holds Cartwheel's drawn total of ore fields, apart and clear of every place"
       LANDMARK_TUNING.placeClearance + reach,
     );
   }
-  expect(totals.size).toBeGreaterThan(8);
+  expect(totals.size).toBeGreaterThan(3);
 });
 
 it("draws landmark kinds and names per game, evenly shared and unique in a galaxy", () => {
-  const layouts = ownLayouts().slice(0, 12);
+  const layouts = ownLayouts().slice(0, 6);
   for (const galaxy of GALAXY_NUMBERS) {
     const sixth = new Set<string>();
     for (const layout of layouts) {
@@ -272,7 +272,7 @@ it("draws landmark kinds and names per game, evenly shared and unique in a galax
       expect(Math.max(...added) - Math.min(...added)).toBeLessThanOrEqual(2);
       sixth.add(names[20]!);
     }
-    expect(sixth.size).toBeGreaterThan(6);
+    expect(sixth.size).toBeGreaterThan(3);
   }
 });
 

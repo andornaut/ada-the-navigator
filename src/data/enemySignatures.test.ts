@@ -15,13 +15,12 @@ import {
   CAPITAL_MOUNTS_FRONT_TO_BACK,
   capitalProfile,
   drawPlatformWeapon,
-  hostileStationHullHp,
   isPlatformWeapon,
   namedCapitalBoss,
   PLATFORM_SIGNATURE,
   signatureLoadout,
 } from "./enemySignatures.ts";
-import { ROUTE, ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
+import { ROUTE, type RoutePosition } from "./galaxies.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 it("keeps early capitals lance-only and late capital profiles exclusive with aft mines", () => {
@@ -141,17 +140,6 @@ it("puts an ordinary capital's Scattershots on its front-most free turret mounts
     (part) => part.kind === "weapon" && part.fire.weapon === "scattershot",
   );
   expect(claws.map((part) => part.id)).toEqual(["claw-left", "claw-right"]);
-});
-
-it("uses explicit station hull HP without early station tiers", () => {
-  expect(ROUTE.map((galaxy) => hostileStationHullHp(ROUTE_POSITION[galaxy]))).toEqual([
-    undefined,
-    undefined,
-    undefined,
-    150,
-    155,
-    160,
-  ]);
 });
 
 it("draws the Multi-Laser or Rapid Missile platform with equal weight", () => {

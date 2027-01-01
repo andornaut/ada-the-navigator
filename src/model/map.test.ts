@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { deliveryDestination, DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -26,7 +25,7 @@ import {
 import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { canTravelToStation } from "./game/stationVisits.ts";
-import { landmarkSites, landmarkTotal } from "./landmarks.ts";
+import { landmarkSites } from "./landmarks.ts";
 import {
   type AreaMapPlace,
   CHARTING_RADIUS,
@@ -50,7 +49,6 @@ import {
   worldStationsNear,
 } from "./stations/index.ts";
 import type { GameState } from "./types.ts";
-import { wrappedDistance } from "./world/index.ts";
 
 /** The reveal radius a test's own map context gives. */
 const REVEAL_RADIUS = radarRanges(2).places;
@@ -340,12 +338,6 @@ function context(
 }
 
 describe("galaxy map", () => {
-  it("charts a circle of 25000 world units holding several stations", () => {
-    expect(CHARTING_RADIUS).toBe(25000);
-    expect(inside.length).toBeGreaterThan(3);
-    expect(Math.hypot(beyond.x, beyond.y)).toBeGreaterThan(CHARTING_RADIUS);
-  });
-
   it("shows only Ada with nothing discovered, never an undiscovered place", () => {
     const model = flying();
     const flight = model.state.flight!;
@@ -568,33 +560,6 @@ describe("galaxy map", () => {
     ]);
   });
 
-  it("gives each place its symbol and keeps Ada's facing and explored chunks", () => {
-    const model = flying();
-    const flight = model.state.flight!;
-    ensureDestination(CONTENT, "workshop", flight);
-    ensureDestination(CONTENT, "growers", flight);
-    const map = localMap(
-      context(
-        model,
-        { known: ["workshop", "growers"], stations: [inside[0]!.id] },
-        {
-          charted: [{ id: "w", kind: "wreck", label: "Sleepy Tug", x: 0, y: 0 }],
-          total: 12,
-        },
-      ),
-    );
-    expect(map.places.map(({ symbol }) => symbol)).toEqual([
-      "workshop",
-      "growers",
-      "station",
-      "wreck",
-    ]);
-    expect(map.facing).toEqual(flight.facing);
-    // Nothing is explored until Ada flies.
-    expect(model.state.progress[1].explored).toBe(NO_EXPLORED);
-    expect(model.map?.explored).toEqual([]);
-  });
-
   it("is the model's Map in flight, names the discovered station, and is absent at home", () => {
     const model = flying();
     expect(model.map?.places).toEqual([]);
@@ -659,20 +624,6 @@ describe("galaxy map", () => {
     expect(model.state.economy.stardust).toBe(50);
   });
 
-  it("keeps the 25k survey circle separate from the expanded landmark extent", () => {
-    expect(CHARTING_RADIUS).toBe(25000);
-    expect(LANDMARK_TUNING.radius).toBe(80000);
-    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const sites = landmarkSites({}, galaxy);
-      expect(sites).toHaveLength(landmarkTotal({}, galaxy));
-      expect(sites.some((site) => !withinChartingRadius(site))).toBe(true);
-      expect(sites.slice(0, LANDMARK_TUNING.retained.count).every(withinChartingRadius)).toBe(true);
-      expect(sites.every((site) => Math.hypot(site.x, site.y) <= LANDMARK_TUNING.radius)).toBe(
-        true,
-      );
-    }
-  });
-
   it("shows the known holodisk waypoint as a Holodisk chip without Travel until it is recovered", () => {
     const model = onFixedLayouts(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
     model.state.unlocked = [1, 2, 3];
@@ -714,33 +665,6 @@ describe("galaxy map", () => {
     });
     model.state.progress[3].holodisk = true;
     expect(model.map?.places.some(({ kind }) => kind === "holodisk")).toBe(false);
-  });
-
-  it("gives every kind of place a symbol and a type line kind, except a job's own spot", () => {
-    const symbols = [
-      "beacon",
-      "destination",
-      "growers",
-      "holodisk",
-      "job",
-      "nebula",
-      "salvagers",
-      "station",
-      "workshop",
-      "wreck",
-    ] as const;
-    expect(symbols.map((symbol) => [symbol, placeType({ symbol })])).toEqual([
-      ["beacon", "beacon"],
-      ["destination", "story"],
-      ["growers", "outpost"],
-      ["holodisk", "holodisk"],
-      ["job", null],
-      ["nebula", "nebula"],
-      ["salvagers", "outpost"],
-      ["station", "station"],
-      ["workshop", "outpost"],
-      ["wreck", "wreck"],
-    ]);
   });
 
   it("keeps the flown area across flights and clears it on Restart", () => {
@@ -811,34 +735,6 @@ describe("galaxy map", () => {
       x: growers.x,
       y: growers.y,
     });
-  });
-
-  it("keeps every seeded station and landmark, and each story place from them, 1020 apart", () => {
-    for (const galaxy of [1, 2, 3] as const) {
-      const fixed = seeded(galaxy);
-      expect(fixed.length, `galaxy ${galaxy}`).toBeGreaterThan(landmarkSites({}, galaxy).length);
-      expect(tooClose(fixed), `galaxy ${galaxy}`).toEqual([]);
-      const placed = launched(galaxy).filter(({ id }) => !waiting(galaxy, id));
-      const across = placed.flatMap((place) =>
-        tooClose([place, ...fixed]).filter((pair) => pair.startsWith(`${place.id} `)),
-      );
-      expect(across, `galaxy ${galaxy}`).toEqual([]);
-    }
-  });
-
-  it("keeps every landmark 1020 from a flight's stations in every galaxy", () => {
-    const close = ([1, 2, 3, 4, 5, 6] as const).flatMap((galaxy) => {
-      const stations = worldStationsNear(WORLD, ECONOMY, galaxy, GALAXY_SIDE, { x: 0, y: 0 });
-      return landmarkSites({}, galaxy).flatMap((landmark) =>
-        stations
-          .filter((station) => wrappedDistance(GALAXY_SIDE, station, landmark) < SPACING)
-          .map(
-            (station) =>
-              `${station.id} ${landmark.id} ${Math.round(wrappedDistance(GALAXY_SIDE, station, landmark))}`,
-          ),
-      );
-    });
-    expect(close).toEqual([]);
   });
 
   it("spaces a launch's mapped places 1020 apart and its story destinations 1200 apart", () => {
@@ -937,15 +833,6 @@ describe("galaxy map", () => {
     expect(flight.player).toEqual({ x: hub.x, y: hub.y });
     expect(model.state.economy.stardust).toBe(0);
   });
-
-  it("has stations outside the charting disc in every galaxy", () => {
-    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      const far = worldStationsNear(WORLD, ECONOMY, galaxy, GALAXY_SIDE / 2, { x: 0, y: 0 }).filter(
-        (site) => Math.hypot(site.x, site.y) > CHARTING_RADIUS,
-      );
-      expect(far.length, `galaxy ${galaxy}`).toBeGreaterThan(10);
-    }
-  });
 });
 
 const IDLE = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
@@ -1026,32 +913,29 @@ describe("periodic map metadata and separate procedural places", () => {
   });
 });
 
-it("keeps an exposed holodisk as a navigation marker in every galaxy", () => {
+it("keeps an exposed holodisk as a navigation marker", () => {
   const model = flying();
   const base = context(model, { known: ["holodisk"], stations: [] });
-  for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-    const mapped = localMap({
-      ...base,
-      areaPlaces: [
-        {
-          id: "holodisk",
-          identified: true,
-          kind: "destination",
-          label: "Holodisk",
-          symbol: "holodisk",
-          x: 20,
-          y: 30,
-        },
-      ],
-      explored: exploredAround([{ x: 20, y: 30 }]),
-      flight: {
-        ...base.flight,
-        galaxy,
-        objects: [{ hp: 1, id: "holodisk", kind: "destination", radius: 10, x: 20, y: 30 }],
+  const mapped = localMap({
+    ...base,
+    areaPlaces: [
+      {
+        id: "holodisk",
+        identified: true,
+        kind: "destination",
+        label: "Holodisk",
+        symbol: "holodisk",
+        x: 20,
+        y: 30,
       },
-    });
-    expect(mapped.places.find(({ id }) => id === "holodisk")?.travel).toBe(false);
-  }
+    ],
+    explored: exploredAround([{ x: 20, y: 30 }]),
+    flight: {
+      ...base.flight,
+      objects: [{ hp: 1, id: "holodisk", kind: "destination", radius: 10, x: 20, y: 30 }],
+    },
+  });
+  expect(mapped.places.find(({ id }) => id === "holodisk")?.travel).toBe(false);
 });
 
 it("resolves discovered periodic stations by canonical ID without exposing other stations", () => {

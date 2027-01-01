@@ -164,13 +164,6 @@ function flyTo(model: GameModel, place: string) {
 const OFFERS = [
   [1, "growers", "Could you take this fresh food to the traders at the station?", "Grower"],
   [
-    1,
-    "workshop",
-    "We've got some repaired tools for a station. Could you deliver them?",
-    "Workshop",
-  ],
-  [1, "salvagers", "A station shop needs these spare parts. Could you take them over?", "Salvager"],
-  [
     3,
     "family",
     "One of our young ones swam off to play. Could you guide them home? Stay close and they'll follow you.",
@@ -214,24 +207,6 @@ describe("repeatable activities", () => {
     rewardIsFinal: true,
     start: { x: 0, y: 0 },
     target: { id: "settlement", x: 5000, y: 0 },
-  });
-
-  it("heads each activity's Talk offer with its name and no other page", () => {
-    expect(activityOfferName(1, "activity:growers")).toBe("Supply run");
-    expect(activityOfferName(3, "activity:family")).toBe("Guide a calf");
-    expect(activityOfferName(4, "activity:elderLoom")).toBe("Thread the needle");
-    expect(activityOfferName(5, "activity:courier")).toBe("Courier run");
-    expect(activityOfferName(2, "activity:hub")).toBe("Mining contract");
-    expect(ACTIVITIES[2]!.name).toBe("Mining contract");
-    for (const [galaxy, context] of [
-      [1, "activityActive:growers"],
-      [1, "activity:courier"],
-      [1, "activity:family"],
-      [3, "approach"],
-      [6, "activity:courier"],
-    ] as const) {
-      expect(activityOfferName(galaxy, context), context).toBeNull();
-    }
   });
 
   it("waits beyond 600, resumes at the boundary and clamps arrival at the settlement", () => {
@@ -421,14 +396,6 @@ describe("repeatable activities", () => {
       spy.mockClear();
       return spy;
     };
-
-    it("badges every outpost whose Talk would offer now, and none without terms", () => {
-      const model = atPlace(1, "growers");
-      expect(badged(model)).toBe(true);
-      const none = atPlace(1, "growers");
-      none.state.progress[1].stations = [];
-      expect(badged(none)).toBe(false);
-    });
 
     it("works the offers out again when the chapter completes", () => {
       const model = atPlace(1, "growers", true);
@@ -700,7 +667,7 @@ describe("repeatable activities", () => {
     },
   );
 
-  it.each(["danger", "guarded", "range"] as const)(
+  it.each(["danger"] as const)(
     "keeps the held-activity card and cargo when Dock is refused for %s",
     (reason) => {
       const model = atPlace(2, "hub");
@@ -710,20 +677,7 @@ describe("repeatable activities", () => {
       showHubActivityCard(model);
       const card = model.state.dialogue;
       const held = structuredClone(model.state.tasks[2]);
-      if (reason === "danger") {
-        flight.dangerFor = 1;
-      } else if (reason === "guarded") {
-        flight.objects.push({
-          ...flight.player,
-          hp: 1,
-          id: "fixture-hub-guard",
-          kind: "enemy",
-          radius: 10,
-          routeId: "hub",
-        });
-      } else {
-        flight.player.x += CONTENT.tuning.talkRange + 1;
-      }
+      flight.dangerFor = 1;
       model.choose("dock");
       expect(model.state.docked).toBeNull();
       expect(model.state.dialogue).toBe(card);

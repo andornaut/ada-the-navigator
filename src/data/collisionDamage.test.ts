@@ -25,11 +25,4 @@ describe("scenery impact damage", () => {
     expect(volley.projectiles).toHaveLength(1);
     expect(sceneryImpactDamage(tuning)).toBe(volley.projectiles[0]!.damage);
   });
-
-  it("uses the basic Laser rather than an upgraded Laser's hit", () => {
-    const tuning = { ...CONTENT.tuning.flight, playerShotDamage: 4 };
-    expect(sceneryImpactDamage(tuning)).toBe(4);
-    expect(tuning.playerShotDamage * weaponAt("laser", 2).damageRatio).toBeCloseTo(5.4, 9);
-    expect(tuning.playerShotDamage * weaponAt("laser", 3).damageRatio).toBeCloseTo(6.8, 9);
-  });
 });

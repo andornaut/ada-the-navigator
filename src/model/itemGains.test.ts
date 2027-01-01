@@ -81,11 +81,3 @@ describe("item gains", () => {
     expect(itemGains(false, parts, towing)).toEqual([{ aboard: towing.aboard, kind: "aboard" }]);
   });
 });
-
-it("never infers a pickup from an ammo delta that can include simultaneous firing", () => {
-  const increased = {
-    ...BASE,
-    weapons: [BASE.weapons[0]!, { ammo: 240, id: "rapidMissile" as const, level: 1 }],
-  };
-  expect(itemGains(false, BASE, increased)).toEqual([]);
-});

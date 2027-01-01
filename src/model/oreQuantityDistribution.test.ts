@@ -1,5 +1,3 @@
-import { writeFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_SIZES } from "../data/asteroidCatalog.ts";
@@ -38,8 +36,7 @@ function segments(cuts: readonly number[]): Segment[] {
  * Partitions every classified unit outcome, the last unit's residual at the ore rounding and
  * Stardust keep cuts, and every other Stardust unit's residual at the keep cut, without sampling.
  */
-function distributionProof() {
-  const rows = [];
+function expectExactDistribution() {
   for (const size of ASTEROID_SIZES) {
     const { minimum, weights } = ASTEROID_LOOT.totals[size];
     const cap = minimum + weights.length - 1;
@@ -59,14 +56,8 @@ function distributionProof() {
       oreMean = 0,
       stardustMean = 0;
     let beforeBundles = 0,
-      afterBundles = 0,
-      beforeAppearance = 0,
-      afterAppearance = 0;
-    let beforeSingles = 0,
-      afterSingles = 0,
-      beforeMax = 0,
-      afterMax = 0;
-    const support = new Set<number>();
+      afterBundles = 0;
+    let afterSingles = 0;
     const violations: unknown[] = [];
     for (const [index, weight] of weights.entries()) {
       const total = minimum + index;
@@ -80,9 +71,6 @@ function distributionProof() {
         const stardust = total - ore;
         const probability = (weight / 100) * p ** ore * (1 - p) ** stardust;
         beforeBundles += probability * Math.floor(ore / 5);
-        beforeAppearance += probability * Number(ore >= 5);
-        beforeSingles += probability * (ore % 5);
-        beforeMax += probability * Number(total === cap);
         const protectedOne = minimum === 1 && ore === 1 && stardust === 0;
         const target = protectedOne ? 1 : ore * scale;
         const isOre = (bit: number) => (mask & (1 << bit)) !== 0;
@@ -141,10 +129,7 @@ function distributionProof() {
           oreMean += joint * actual.ore;
           stardustMean += joint * actual.stardust;
           afterBundles += joint * Math.floor(actual.ore / 5);
-          afterAppearance += joint * Number(actual.ore >= 5);
           afterSingles += joint * (actual.ore % 5);
-          afterMax += joint * Number(actualTotal === cap);
-          support.add(actualTotal);
         }
         expect(conditionalOre).toBeCloseTo(target, 12);
         expect(conditionalStardust).toBeCloseTo(keptMean, 12);
@@ -156,41 +141,12 @@ function distributionProof() {
     expect(stardustMean).toBeCloseTo(expectedTotal * 0.25 * 0.8, 12);
     expect(afterSingles).toBeCloseTo(oreMean - 5 * afterBundles, 12);
     expect(afterBundles).toBeLessThanOrEqual(beforeBundles);
-    rows.push({
-      afterAppearance,
-      afterBundles,
-      afterMax,
-      afterSingles,
-      beforeAppearance,
-      beforeBundles,
-      beforeMax,
-      beforeSingles,
-      cap,
-      keep,
-      minimum,
-      oreMean,
-      scale,
-      size,
-      stardustMean,
-      support: [...support].sort((a, b) => a - b),
-      totalMean: oreMean + stardustMean,
-    });
   }
-  return rows;
 }
 
 describe("reduced ore quantity distribution", () => {
   it("scales each class's ore mean to 0.6 and Stardust mean to 0.8, with unchanged draw counts", () => {
-    const rows = distributionProof();
-    const output = process.env.ORE_QUANTITY_PROOF_OUTPUT;
-    if (output) {
-      const proof = {
-        method: "Exact weighted masks and residual intervals; no random or pacing simulation.",
-        metric: "Ore quantity per resource outcome; five-unit pickups are packing only.",
-        rows,
-      };
-      writeFileSync(output, `${JSON.stringify(proof, null, 2)}\n`);
-    }
+    expectExactDistribution();
   });
 
   it("rejects invalid or infeasible targets rather than silently increasing ore or missing the target", () => {
