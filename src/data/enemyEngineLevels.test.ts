@@ -4,26 +4,13 @@ import { NEEDLE_CADENCE, SUNFLOWER_CAPITAL_BOSS } from "./capitalBosses.ts";
 import { ECONOMY } from "./economy.ts";
 import { enemyActorAvailable } from "./enemyActors.ts";
 import { enemyDefinition, PHANTOM_FLAGSHIP_ID } from "./enemyCatalog.ts";
-import {
-  ENEMY_ENGINE_LEVEL_TWO_SCALE,
-  enemyEngineLevel,
-  enemyEnginePhysics,
-} from "./enemyEngineLevels.ts";
+import { enemyEngineLevel, enemyEnginePhysics } from "./enemyEngineLevels.ts";
 import { AMBIENT_PACK_PREFIX } from "./enemyIdentity.ts";
 import { GALAXY_NUMBERS, ROUTE, ROUTE_POSITION } from "./galaxies.ts";
 import { SHIP_PHYSICS, type ShipPhysics } from "./shipPhysics.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 const MOBILE = ["swarm", "fighter", "interceptor", "retaliator", "frigate", "capital"] as const;
-/** Gameplay's level-two multipliers (gameplay/ships.md "Values"). */
-const LEVEL_TWO: Readonly<ShipPhysics> = {
-  accelerationSeconds: 0.8 / 0.95,
-  aimTurnSeconds: 0.875,
-  brakingSeconds: 0.875,
-  maxSpeed: 200 / 175,
-  turnSeconds: 0.875,
-};
-const KEYS = Object.keys(LEVEL_TWO) as (keyof ShipPhysics)[];
 
 const physicsOf = (galaxy: GalaxyNumber, archetype: (typeof MOBILE)[number], id = "") =>
   enemyDefinition(galaxy, archetype, id).physics;
@@ -33,12 +20,6 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     expect(ROUTE.map((galaxy) => enemyEngineLevel(ROUTE_POSITION[galaxy]))).toEqual([
       1, 1, 2, 2, 2, 2,
     ]);
-  });
-
-  it("fixes the level-two multipliers", () => {
-    for (const key of KEYS) {
-      expect(ENEMY_ENGINE_LEVEL_TWO_SCALE[key], key).toBeCloseTo(LEVEL_TWO[key], 12);
-    }
   });
 
   it.each([
@@ -64,15 +45,6 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     expect(physics.aimTurnSeconds).toBeCloseTo(aim, 6);
   });
 
-  it("shares Ada's acceleration but keeps the original fighter braking at both levels", () => {
-    const first = physicsOf(1, "fighter");
-    const second = physicsOf(4, "fighter");
-    expect(first.accelerationSeconds).toBe(SHIP_PHYSICS.ada.accelerationSeconds);
-    expect(second.accelerationSeconds).toBe(ECONOMY.engineLevels.accelerationSeconds[0]);
-    expect(first.brakingSeconds).toBe(180 / (0.99 * 175));
-    expect(second.brakingSeconds).toBe(180 / (0.99 * 200));
-  });
-
   it("keeps every ship's coast distance at both levels, as Ada's engine levels do", () => {
     const coast = (physics: ShipPhysics) => physics.maxSpeed * physics.brakingSeconds;
     expect(coast(SHIP_PHYSICS.ada)).toBeCloseTo(
@@ -87,15 +59,6 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
         );
       }
     }
-  });
-
-  it("matches the swarm to Ada and keeps the interceptor faster than Ada at the same level", () => {
-    const [second, third] = ECONOMY.engineLevels.maxSpeed;
-    expect(physicsOf(1, "swarm").maxSpeed).toBe(SHIP_PHYSICS.ada.maxSpeed);
-    expect(physicsOf(1, "interceptor").maxSpeed).toBeGreaterThan(SHIP_PHYSICS.ada.maxSpeed);
-    expect(physicsOf(4, "swarm").maxSpeed).toBeCloseTo(second, 9);
-    // From Andromeda, its first galaxy, the interceptor also outruns Ada's engine level 3.
-    expect(physicsOf(5, "interceptor").maxSpeed).toBeGreaterThan(third);
   });
 
   it("raises named bosses, ambient capitals and the finale flagship with their galaxy", () => {

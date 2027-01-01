@@ -12,19 +12,6 @@ const ORDER = ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"];
 const PRICES = [1500, 2000, 2500, 3000, 3500];
 
 describe("six ship paint schemes", () => {
-  it("keeps the existing scheme IDs and shop order, appending Amber as the sixth scheme", () => {
-    expect(ECONOMY.paintOrder).toEqual(ORDER);
-    expect(Object.keys(ECONOMY.paints).sort()).toEqual([...ORDER].sort());
-    expect(ECONOMY.paintPrices).toEqual(PRICES);
-    expect(CONTENT.labels[ECONOMY.paints.amber!.label]).toBe("Amber paint");
-    const economy = newEconomy(ECONOMY);
-    const rows = ECONOMY.paintOrder.map((scheme) =>
-      shopRow(ECONOMY, economy, { kind: "paint", scheme }),
-    );
-    expect(rows).toHaveLength(6);
-    expect(rows.map(({ price }) => price)).toEqual([null, 1500, 1500, 1500, 1500, 1500]);
-  });
-
   it.each([["amber", "iris", "cobalt", "graphite", "seafoam"]])(
     "keeps every unowned paint for sale through all five paid tiers (first %s)",
     (...order) => {

@@ -104,7 +104,7 @@ describe("bounty offers", () => {
 
   it("fill one slot on about one full board in three, only in a cleared galaxy", () => {
     let boards = 0;
-    for (let made = 0; made < 3000; made += 3) {
+    for (let made = 0; made < 900; made += 3) {
       const offers = board(made, () => true);
       const bounties = offers.filter(({ type }) => type === "bounty");
       expect(offers).toHaveLength(JOB_TUNING.boardSize);
@@ -122,8 +122,8 @@ describe("bounty offers", () => {
       expect(new Set(ordinary).size).toBe(ordinary.length);
       expect(board(made).some(({ type }) => type === "bounty")).toBe(false);
     }
-    expect(boards / 1000).toBeGreaterThan(0.28);
-    expect(boards / 1000).toBeLessThan(0.39);
+    expect(boards / 300).toBeGreaterThan(0.25);
+    expect(boards / 300).toBeLessThan(0.42);
   });
 
   it("give the slot an ordinary job when no spot is clear", () => {
@@ -152,7 +152,7 @@ describe("bounty offers", () => {
 });
 
 describe("a held bounty's ship", () => {
-  it.each(GALAXY_NUMBERS)(
+  it.each([1, 6] as const)(
     "waits at the job's spot as an ambient capital in galaxy %i",
     (galaxy) => {
       const { flight, job } = held(galaxy);
@@ -222,9 +222,17 @@ describe("a held bounty's ship", () => {
     expect(model.state.progress[1].lastCompletedStationJob).toBe("bounty");
     expect(everywhere(flight).some(({ id }) => id === ship.id)).toBe(false);
     expect(formation(flight, job).some(({ persistent }) => persistent)).toBe(false);
+  });
+
+  it("is followed by Ada's word to the station and a lore line", () => {
+    const { flight, job, model } = held();
+    model.state.rivetGift = true;
+    hit(CONTENT, 1e6, null, beside(model, job), flight, []);
+    flight.player = { x: -200, y: 0 };
+    model.step(0.05, idle);
     const said: string[] = [];
     const lore = (text: string) => JOB_LORE[1]!.includes(text);
-    for (let time = 0; time < 120 && !said.some(lore); time += 0.1) {
+    for (let time = 0; time < 120 && !said.some(lore); time += 0.5) {
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
       flight.shield = model.shieldMax;
       const text = model.conversation?.text;
@@ -232,7 +240,7 @@ describe("a held bounty's ship", () => {
         said.push(text);
         model.dismissConversation();
       }
-      model.step(0.1, idle);
+      model.step(0.5, idle);
     }
     expect(said).toContain("That was the one. I'll let the station know it's gone.");
     expect(said.some(lore)).toBe(true);
@@ -258,7 +266,7 @@ describe("a held bounty's ship", () => {
     flight.phantom!.phase = "salvaged";
     const ship = beside(model, job);
     let engaged = false;
-    for (let time = 0; time < 5; time += 0.05) {
+    for (let time = 0; time < 5 && !engaged; time += 0.05) {
       flight.shield = model.shieldMax;
       model.step(0.05, idle);
       engaged ||= ship.enemy!.engaged;

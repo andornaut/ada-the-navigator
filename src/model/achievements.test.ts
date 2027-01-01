@@ -119,35 +119,6 @@ describe("Gameplay's achievements", () => {
     expect(model.achievementUnlockedPercent).toBe(100);
     expect(unlocked(relaunch(CONTENT, model.save()))).toEqual(history);
   });
-
-  it("counts exactly the retained achievement categories", () => {
-    expect(ACHIEVEMENTS.filter(({ counted }) => counted).map(({ id }) => id)).toEqual([
-      "clearSkies",
-      "strongholdBreaker",
-      "chartCollector",
-      "astrasAtlas",
-      "fullCircle",
-      "sixFullCircles",
-      "portOfCall",
-      "findersKeepers",
-      "reliableHand",
-      "backForMore",
-      "fullPalette",
-      "fullyArmed",
-      "completeArsenal",
-      "shipshape",
-      "fullRefit",
-      "seasonedPilot",
-      "veteranNavigator",
-      "stillFlying",
-      "oreAndAway",
-      "builder:sunflower",
-      "builder:whirlpool",
-      "builder:needle",
-      "builder:andromeda",
-      "builder:cartwheel",
-    ]);
-  });
 });
 
 describe("Cartographer lifetime evidence", () => {

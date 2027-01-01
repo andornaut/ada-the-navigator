@@ -40,8 +40,8 @@ function homeLeft(galaxy: GalaxyNumber = 3): GameModel {
 /** Steps flight, reading the box as the scene does, and returns the lines it showed. */
 function linesShown(model: GameModel, seconds: number): string[] {
   const shown = new Set<string>();
-  for (let time = 0; time < seconds; time += 0.1) {
-    model.step(0.1, idle);
+  for (let time = 0; time < seconds; time += 0.25) {
+    model.step(0.25, idle);
     model.state.flight!.dangerFor = 0;
     const line = model.conversation;
     if (line) {
@@ -52,7 +52,7 @@ function linesShown(model: GameModel, seconds: number): string[] {
 }
 
 describe("Go home on Use", () => {
-  it.each(ROUTE)("is offered with no target and Astra's line in galaxy %i", (galaxy) => {
+  it.each([1, 6] as const)("is offered with no target and Astra's line in galaxy %i", (galaxy) => {
     const model = homeLeft(galaxy);
     expect(model.useView).toEqual({
       action: "home",

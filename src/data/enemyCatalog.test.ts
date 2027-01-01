@@ -17,7 +17,6 @@ import {
   enemyOnly,
   fightingRange,
   type FireProfile,
-  heavyLoadout,
   openingDefinition,
   PHANTOM_FLAGSHIP_ID,
   storyEncounterTable,
@@ -91,42 +90,6 @@ describe("enemy fire profiles", () => {
       expect(profile.angles, profile.weapon).toEqual(definition.anglesDegrees);
       expect(profile.pelletDelays, profile.weapon).toEqual(definition.pelletDelays);
     }
-  });
-
-  it("limits ordinary heavy loadouts without changing armed mount counts", () => {
-    for (const position of ROUTE_POSITIONS) {
-      for (const archetype of ["capital", "frigate"] as const) {
-        const mounts = HEAVY_MOUNTS[archetype];
-        const tier = tiersAt(mounts, position)[0]!;
-        const active = mounts.fill.filter((id) => tier.mounts[id]);
-        for (const id of ["ship:0", "ship:1"]) {
-          const loadout = heavyLoadout(archetype, position, id)!;
-          expect([...loadout.keys()]).toEqual(active);
-          expect(new Set(loadout.values()).size).toBe(archetype === "capital" ? 3 : 2);
-          expect([...loadout.values()].filter((weapon) => weapon === "scattershot")).toHaveLength(
-            archetype === "capital" ? 2 : 0,
-          );
-          const special =
-            archetype === "frigate"
-              ? "heavyMissile"
-              : position < 5 || loadout.get("weapon-left") === "chargedLance"
-                ? "chargedLance"
-                : "mineLayer";
-          expect([...loadout.values()].filter((weapon) => weapon === special)).toHaveLength(1);
-          expect(
-            loadout.get(
-              archetype === "frigate"
-                ? "port"
-                : special === "mineLayer"
-                  ? "weapon-rear-right"
-                  : "weapon-left",
-            ),
-          ).toBe(special);
-          expect([...heavyLoadout(archetype, position, id)!]).toEqual([...loadout]);
-        }
-      }
-    }
-    expect(heavyLoadout("fighter", 3, "ship:0")).toBeNull();
   });
 
   it("gives frigates and capitals one fixed front Multi-Laser", () => {

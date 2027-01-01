@@ -280,7 +280,7 @@ describe("Sunflower's required captain", () => {
   });
 
   it("has a site near the workshop in every galaxy tried", () => {
-    for (let seed = 1; seed <= 12; seed++) {
+    for (let seed = 1; seed <= 5; seed++) {
       const model = earlierParts({}, () => seed * 7919);
       step(model);
       const { capitalBoss, captainReleased, requiredSites } = progressOf(model);

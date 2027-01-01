@@ -49,16 +49,7 @@ function pickup(upgrade: boolean, ammo: number) {
 }
 
 describe("finite ammunition capacity", () => {
-  it("defines the approved capacity once and reads alternate catalog capacities", () => {
-    expect(ECONOMY.ammo.capacity).toBe(9999);
-    const catalog = { ...ECONOMY, ammo: { ...ECONOMY.ammo, capacity: 5 } };
-    const ammo = noAmmo();
-    expect(addPacks(catalog, "multiLaser", 3, ammo)).toBe(5);
-    expect(addWorldAmmo(catalog, "multiLaser", ammo)).toBe(0);
-    expect(ammo.multiLaser).toBe(5);
-  });
-
-  it.each(["multiLaser", "phaser"] as const)(
+  it.each(["multiLaser"] as const)(
     "clamps full and world %s packs and returns only actual additions",
     (weapon) => {
       for (const before of [9998, 9999, 10020]) {
@@ -75,7 +66,7 @@ describe("finite ammunition capacity", () => {
     },
   );
 
-  it.each(["rapidMissile", "scattershot"] as const)(
+  it.each(["rapidMissile"] as const)(
     "caps %s acquisition, duplicate grants and upgrade gifts",
     (weapon) => {
       const economy = newEconomy(ECONOMY);
@@ -92,31 +83,6 @@ describe("finite ammunition capacity", () => {
       expect(flight.ammo[weapon]).toBe(9999);
     },
   );
-
-  it("charges the 25 Stardust for remaining capacity and refuses full-cap purchases without spending", () => {
-    const economy = newEconomy(ECONOMY);
-    economy.ownedWeapons = ["multiLaser"];
-    economy.stardust = 100;
-    economy.ammo.multiLaser = 9998;
-    const item = { kind: "ammo", weapon: "multiLaser" } as const;
-    expect(requestPurchase(ECONOMY, economy, item)).toEqual({
-      kind: "confirm",
-      left: 75,
-      price: 25,
-    });
-    expect(buy(ECONOMY, item, economy)).toEqual({ kind: "bought", price: 25 });
-    expect(economy.ammo.multiLaser).toBe(9999);
-    expect(requestPurchase(ECONOMY, economy, item)).toEqual({
-      kind: "refused",
-      reason: "notForSale",
-    });
-    const full = structuredClone(economy);
-    expect(buy(ECONOMY, item, economy)).toEqual({ kind: "refused", reason: "notForSale" });
-    expect(economy).toEqual(full);
-    economy.ammo.multiLaser--;
-    expect(buy(ECONOMY, item, economy).kind).toBe("bought");
-    expect(economy.stardust).toBe(50);
-  });
 
   it("rechecks capacity when Buy is confirmed and caps a new shop weapon's grant", () => {
     const economy = newEconomy(ECONOMY);

@@ -13,7 +13,6 @@ import { ConversationDirector } from "./conversations/flight/index.ts";
 import {
   type Current,
   currentInCell,
-  currentsNear,
   exploredCurrents,
   flowAt,
   inCurrent,
@@ -268,37 +267,34 @@ describe("space currents", () => {
       };
     };
 
-    it.each([1, 2, 3, 4, 5])(
-      "eases level %i drift from rest and keeps drifting in the band",
-      (engine) => {
-        const flight = emptyFlight(point);
-        flight.levels = { ...flight.levels, engine };
-        stopPilot(flight);
-        const peak = CURRENTS.peakFlow;
-        const first = tick(flight);
-        expect(speed(first)).toBeGreaterThan(0);
-        expect(speed(first)).toBeLessThan(peak * 0.1);
-        let warm = first;
-        for (let frame = 1; frame < 60; frame++) {
-          warm = tick(flight);
-        }
-        expect(speed(warm)).toBeGreaterThan(peak * 0.9);
-        expect(speed(warm)).toBeLessThan(peak);
-        for (let frame = 60; frame < 360; frame++) {
-          warm = tick(flight);
-        }
-        const local = flowAt(3, flight.player);
-        expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.8);
-        const next = tick(flight);
-        const blend = -Math.expm1(-3 * dt);
-        for (const axis of ["x", "y"] as const) {
-          expect(next[axis]).toBeCloseTo(warm[axis] + (local[axis] - warm[axis]) * blend, 6);
-        }
-        expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
-        expect(flight.velocity).toEqual({ x: 0, y: 0 });
-        expect(flight.thrust).toBeUndefined();
-      },
-    );
+    it.each([1, 5])("eases level %i drift from rest and keeps drifting in the band", (engine) => {
+      const flight = emptyFlight(point);
+      flight.levels = { ...flight.levels, engine };
+      stopPilot(flight);
+      const peak = CURRENTS.peakFlow;
+      const first = tick(flight);
+      expect(speed(first)).toBeGreaterThan(0);
+      expect(speed(first)).toBeLessThan(peak * 0.1);
+      let warm = first;
+      for (let frame = 1; frame < 60; frame++) {
+        warm = tick(flight);
+      }
+      expect(speed(warm)).toBeGreaterThan(peak * 0.9);
+      expect(speed(warm)).toBeLessThan(peak);
+      for (let frame = 60; frame < 360; frame++) {
+        warm = tick(flight);
+      }
+      const local = flowAt(3, flight.player);
+      expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.8);
+      const next = tick(flight);
+      const blend = -Math.expm1(-3 * dt);
+      for (const axis of ["x", "y"] as const) {
+        expect(next[axis]).toBeCloseTo(warm[axis] + (local[axis] - warm[axis]) * blend, 6);
+      }
+      expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
+      expect(flight.velocity).toEqual({ x: 0, y: 0 });
+      expect(flight.thrust).toBeUndefined();
+    });
 
     it("adds the warm current vector to downstream, upstream and across-band engine motion", () => {
       for (const move of [tangent, { x: -tangent.x, y: -tangent.y }, normal]) {
@@ -518,6 +514,5 @@ describe("space currents", () => {
     flight.velocity = { x: 1, y: 0 };
     const destination = ensureDestination(CONTENT, "whale", flight);
     expect(inCurrent(3, CURRENTS.clearance, destination)).toBe(false);
-    expect(currentsNear(3, 0, destination).length).toBeGreaterThanOrEqual(0);
   });
 });

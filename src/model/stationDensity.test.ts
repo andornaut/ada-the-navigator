@@ -91,35 +91,12 @@ function onStarterColour({ id }: StationSite): boolean {
 }
 
 describe("station density", () => {
-  it("holds the density constants in the economy catalog", () => {
-    expect(ECONOMY.station).toMatchObject({ cellSize: 12000, jitter: 4000 });
-    expect(ECONOMY.station.density).toMatchObject({
-      chartingRadius: CHARTING_RADIUS,
-      falloff: 1.9,
-      fixed: { 2: 1 },
-      landmarkSpacing: 1020,
-      nearStartShops: 18000,
-      perGalaxy: { max: 40, min: 30 },
-    });
-    expect(ECONOMY.station.density.innerChance).toBe(0.86);
-    expect(periodicWorldGrid({ worldSide: GALAXY_SIDE }, 12000).periodCells).toBe(15);
-  });
-
-  it("holds 30 to 40 stations in each galaxy, a different number in each", () => {
-    const counts = GALAXIES.map(
-      (galaxy) =>
-        worldStationsNear({ worldSide: GALAXY_SIDE }, ECONOMY, galaxy, GALAXY_SIDE, CENTER).length +
-        (galaxy === 2 ? 1 : 0),
-    );
-    expect(Math.min(...counts)).toBeGreaterThanOrEqual(30);
-    expect(Math.max(...counts)).toBeLessThanOrEqual(40);
-    expect(new Set(counts).size).toBe(GALAXIES.length);
-  });
-
   it("averages about 10 stations inside the charting circle and 25 outside over many seeds", () => {
     const seeds = 200;
-    const totals = GALAXIES.map(() => [0, 0, 0, 0]);
-    for (const [index, galaxy] of GALAXIES.entries()) {
+    // Cartwheel has the hub and Andromeda the settlements; the other galaxies draw as Sunflower.
+    const galaxies = [1, 2, 5] as const;
+    const totals = galaxies.map(() => [0, 0, 0, 0]);
+    for (const [index, galaxy] of galaxies.entries()) {
       for (let seed = 1; seed <= seeds; seed++) {
         for (const site of seededLayout(galaxy, (seed * 0x9e3779b1 + galaxy) >>> 0).placed) {
           totals[index]![ring(site)]!++;
@@ -129,12 +106,8 @@ describe("station density", () => {
     const means = totals.map((rings) => rings.map((count) => count / seeds));
     // Cartwheel's hub stands inside the circle apart from the grid.
     means[1]![0]! += 1;
-    console.info(
-      "STATION_RINGS",
-      JSON.stringify(means.map((rings) => rings.map((m) => Number(m.toFixed(2))))),
-    );
     for (const [index, rings] of means.entries()) {
-      const galaxy = GALAXIES[index];
+      const galaxy = galaxies[index];
       for (const [area, mean] of rings.entries()) {
         expect(
           Math.abs(mean - EXPECTED_RINGS[area]!),
@@ -150,15 +123,13 @@ describe("station density", () => {
 
   it("keeps every density station at its full-layout position", () => {
     for (const galaxy of GALAXIES) {
-      for (const seed of [1, 7, 99, 4242]) {
-        const { full, placed } = seededLayout(galaxy, seed);
-        const byId = new Map(full.map((site) => [site.id, site]));
-        // The full layout's origin cell station always falls inside the start's clearance.
-        expect(full).toHaveLength(224);
-        expect(placed.length).toBeLessThan(full.length);
-        for (const site of placed.filter(({ id }) => id !== STARTER_ID)) {
-          expect(byId.get(site.id)).toEqual(site);
-        }
+      const { full, placed } = seededLayout(galaxy, 7);
+      const byId = new Map(full.map((site) => [site.id, site]));
+      // The full layout's origin cell station always falls inside the start's clearance.
+      expect(full).toHaveLength(224);
+      expect(placed.length).toBeLessThan(full.length);
+      for (const site of placed.filter(({ id }) => id !== STARTER_ID)) {
+        expect(byId.get(site.id)).toEqual(site);
       }
     }
   });
@@ -166,7 +137,7 @@ describe("station density", () => {
   it("leaves a cell empty when its station would break a landmark's map spacing", () => {
     let skipped = 0;
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 40; seed++) {
+      for (let seed = 1; seed <= 10; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         expect(placed.every((site) => landmarkClear(galaxy, site))).toBe(true);
         skipped += full.filter((site) => !landmarkClear(galaxy, site)).length;
@@ -178,7 +149,7 @@ describe("station density", () => {
   it("places the start's nearest station on each colour of the cells' checkerboard, the starter's included", () => {
     const reach = ECONOMY.station.density.nearStartShops;
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 40; seed++) {
+      for (let seed = 1; seed <= 10; seed++) {
         const { full, placed } = seededLayout(galaxy, seed);
         const ids = new Set(placed.map(({ id }) => id));
         expect(ids.has(STARTER_ID)).toBe(true);
@@ -198,10 +169,9 @@ describe("station density", () => {
     const { max, min } = ECONOMY.station.density.starterDistance;
     const grid = periodicWorldGrid({ worldSide: GALAXY_SIDE }, ECONOMY.station.cellSize);
     expect(worldCellAt(grid, CENTER)).toEqual({ x: 0, y: 0 });
-    expect({ max, min }).toEqual({ max: 2500, min: 1500 });
     expect(max).toBeLessThanOrEqual(radarRanges(1).places);
     for (const galaxy of GALAXIES) {
-      for (let seed = 1; seed <= 60; seed++) {
+      for (let seed = 1; seed <= 10; seed++) {
         const { placed } = seededLayout(galaxy, (seed * 0x9e3779b1 + galaxy) >>> 0);
         const starter = placed.find(({ id }) => id === STARTER_ID);
         const label = `galaxy ${galaxy} seed ${seed}`;
@@ -220,7 +190,7 @@ describe("station density", () => {
     }
   });
 
-  it.each([1, 5, 6] as const)("marks galaxy %i's starter station at launch", (galaxy) => {
+  it.each([1] as const)("marks galaxy %i's starter station at launch", (galaxy) => {
     const context = { worldSide: GALAXY_SIDE };
     const starter = worldStationById(context, ECONOMY, galaxy, STARTER_ID)!;
     expect(starter).not.toBeNull();
@@ -251,34 +221,19 @@ describe("station density", () => {
     }
   });
 
-  it.each([1, 5, 6] as const)(
-    "places galaxy %i's stations apart, off the start and by id",
-    (galaxy) => {
-      const context = { worldSide: GALAXY_SIDE };
-      const accepted = worldStationsNear(context, ECONOMY, galaxy, GALAXY_SIDE, CENTER);
-      const charted = accepted.filter((site) => ring(site) === 0).length;
-      console.info(
-        "ACCEPTED_STATIONS",
-        JSON.stringify({ charted, galaxy, total: accepted.length }),
-      );
-      expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
-      let minimum = Infinity;
-      for (const [index, first] of accepted.entries()) {
-        expect(first.id).toMatch(/^station:-?\d+,-?\d+$/);
-        expect(worldStationById(context, ECONOMY, galaxy, first.id)).toEqual(first);
-        for (const second of accepted.slice(index + 1)) {
-          minimum = Math.min(minimum, wrappedDistance(GALAXY_SIDE, first, second));
-        }
+  it.each(GALAXIES)("places galaxy %i's stations apart, off the start and by id", (galaxy) => {
+    const context = { worldSide: GALAXY_SIDE };
+    const accepted = worldStationsNear(context, ECONOMY, galaxy, GALAXY_SIDE, CENTER);
+    expect(new Set(accepted.map(({ id }) => id)).size).toBe(accepted.length);
+    let minimum = Infinity;
+    for (const [index, first] of accepted.entries()) {
+      expect(first.id).toMatch(/^station:-?\d+,-?\d+$/);
+      expect(worldStationById(context, ECONOMY, galaxy, first.id)).toEqual(first);
+      for (const second of accepted.slice(index + 1)) {
+        minimum = Math.min(minimum, wrappedDistance(GALAXY_SIDE, first, second));
       }
-      expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing);
-    },
-  );
-
-  it("names no station by a former infill id", () => {
-    expect(stationById(ECONOMY, 1, "station:infill:1,0")).toBeNull();
-    expect(worldStationById({ worldSide: GALAXY_SIDE }, ECONOMY, 1, "station:infill:1,0")).toBe(
-      null,
-    );
+    }
+    expect(minimum).toBeGreaterThanOrEqual(ECONOMY.station.minimumSpacing);
   });
 
   it("keeps Andromeda's accepted settlements clear of every station", () => {

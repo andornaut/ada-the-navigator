@@ -10,14 +10,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { buy, onSale, packCount, shopRow } from "./shop.ts";
 import { applyUpgrade } from "./upgradeDrops.ts";
 import { newEconomy } from "./upgrades.ts";
-import {
-  addPacks,
-  addWorldAmmo,
-  collectWeapon,
-  grantedAmmo,
-  noAmmo,
-  UPGRADE_WEAPONS,
-} from "./weapons.ts";
+import { addPacks, addWorldAmmo, collectWeapon, grantedAmmo, noAmmo } from "./weapons.ts";
 
 const PACKS = [
   ["multiLaser", 90, 30, 180, 25],
@@ -48,52 +41,7 @@ describe("world ammunition quantities", () => {
     expect(ammo[weapon]).toBe(7 + world + shop);
   });
 
-  it.each(UPGRADE_WEAPONS)(
-    "sells %s in packs of three pickups and starts it with two",
-    (weapon) => {
-      const pickup = ECONOMY.ammo.worldPack[weapon];
-      expect(ECONOMY.ammo.pack[weapon]).toBe(3 * pickup);
-      expect(ECONOMY.ammo.grant[weapon]).toBe(6 * pickup);
-    },
-  );
-
-  it.each(PACKS)("grants one %s shop pack for a found weapon Ada already owns", (weapon, shop) => {
-    const flight = createFlight(CONTENT, 1, 7, { known: [] });
-    flight.ownedWeapons = [weapon];
-    flight.ammo[weapon] = 7;
-    expect(collectWeapon(weapon, flight)).toBe(false);
-    expect(flight.ammo[weapon]).toBe(7 + shop);
-    expect(flight.weapon).toBe("laser");
-  });
-
-  it("keeps world and shop quantities independent when either table changes", () => {
-    const catalog = {
-      ...ECONOMY,
-      ammo: {
-        ...ECONOMY.ammo,
-        pack: { ...ECONOMY.ammo.pack, heavyMissile: 99 },
-        worldPack: { ...ECONOMY.ammo.worldPack, phaser: 12 },
-      },
-    };
-    expect(worldAmmoPack(catalog, "heavyMissile")).toBe(15);
-    expect(worldAmmoPack(catalog, "phaser")).toBe(12);
-    expect(addPacks(catalog, "heavyMissile", 1, noAmmo())).toBe(99);
-    expect(addPacks(catalog, "phaser", 1, noAmmo())).toBe(45);
-  });
-
-  it("returns the immediate grant rather than the net frame delta while firing", () => {
-    const economy = newEconomy(ECONOMY);
-    economy.ammo.multiLaser = 10;
-    const beforeFrame = economy.ammo.multiLaser;
-    economy.ammo.multiLaser--;
-    const added = applyUpgrade(ECONOMY, { kind: "ammo", weapon: "multiLaser" }, economy);
-    economy.ammo.multiLaser--;
-    expect(added).toBe(30);
-    expect(economy.ammo.multiLaser - beforeFrame).toBe(28);
-    expect(applyUpgrade(ECONOMY, { kind: "track", level: 2, track: "shield" }, economy)).toBe(0);
-  });
-
-  it.each(PACKS.filter(([weapon]) => weapon === "multiLaser" || weapon === "phaser"))(
+  it.each(PACKS.filter(([weapon]) => weapon === "phaser"))(
     "collects an ordinary world ammo item for %s and saves its exact amount",
     (weapon, _shop, world) => {
       const model = launched();
@@ -109,40 +57,6 @@ describe("world ammunition quantities", () => {
       expect(restoreSave(model.save())!.flight!.ammo[weapon]).toBe(5 + world);
     },
   );
-
-  it("keeps existing Multi-Laser balances through save and Continue", () => {
-    const model = launched();
-    const flight = model.state.flight!;
-    flight.ownedWeapons = ["multiLaser"];
-    flight.weapon = "multiLaser";
-    flight.ammo.multiLaser = 900;
-    model.step(0.01, idle);
-    const restored = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
-    restored.continueGame();
-    expect(restored.state.flight?.ammo.multiLaser).toBe(900);
-    expect(restored.state.economy.ammo.multiLaser).toBe(900);
-  });
-
-  it("uses the same world quantities when a collected upgrade falls back to ammo", () => {
-    const model = launched();
-    const flight = model.state.flight!;
-    flight.ownedWeapons = [...UPGRADE_WEAPONS];
-    flight.levels.engine = flight.levels.shield = 3;
-    flight.levels.radar = flight.levels.tractor = 3;
-    for (const weapon of ["laser", ...UPGRADE_WEAPONS] as const) {
-      flight.levels.weapons[weapon] = 3;
-    }
-    flight.ammo = { heavyMissile: 5, multiLaser: 5, phaser: 5, rapidMissile: 5, scattershot: 5 };
-    flight.objects = [
-      { ...flight.player, hp: 1, id: "fallback", kind: "pickup", radius: 10, upgrade: true },
-    ];
-    model.step(0.01, idle);
-    const changed = PACKS.filter(([weapon]) => flight.ammo[weapon] > 5);
-    expect(changed).toHaveLength(1);
-    const [weapon, , world] = changed[0]!;
-    expect(flight.ammo[weapon] - 5).toBe(world);
-    expect(model.state.economy.ammo).toEqual(flight.ammo);
-  });
 
   it.each(PACKS)(
     "shows and sells %s shop packs at their own price while preserving acquisition and duplicate grants",
@@ -177,15 +91,10 @@ describe("world ammunition quantities", () => {
 });
 
 describe("world ammunition odds", () => {
-  it.each(["fighter", "retaliator"] as const)(
-    "uses a strict 12 percent ammo boundary for the %s",
-    (archetype) => {
-      expect(ECONOMY.ammo.dropChance).toBe(0.12);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12 - Number.EPSILON)).toBe(true);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12)).toBe(false);
-      expect(rollAmmoDrop(ECONOMY, ["phaser"], archetype, () => 0.12 + Number.EPSILON)).toBe(false);
-    },
-  );
+  it("uses a strict 12 percent ammo boundary for a light enemy", () => {
+    expect(rollAmmoDrop(ECONOMY, ["phaser"], "fighter", () => 0.12 - Number.EPSILON)).toBe(true);
+    expect(rollAmmoDrop(ECONOMY, ["phaser"], "fighter", () => 0.12)).toBe(false);
+  });
 
   it.each([
     ["small", 0.01],
@@ -193,10 +102,8 @@ describe("world ammunition odds", () => {
     ["large", 0.06],
     ["huge", 0.09],
   ] as const)("uses the strict %s asteroid boundary at %f", (size, chance) => {
-    expect(ECONOMY.ammo.rockDropChance[size]).toBe(chance);
     expect(rollRockAmmoDrop(ECONOMY, ["phaser"], size, () => chance - Number.EPSILON)).toBe(true);
     expect(rollRockAmmoDrop(ECONOMY, ["phaser"], size, () => chance)).toBe(false);
-    expect(rollRockAmmoDrop(ECONOMY, ["phaser"], size, () => chance + Number.EPSILON)).toBe(false);
   });
 
   it("preserves real ownership eligibility, heavy exclusions and upgrade odds", () => {

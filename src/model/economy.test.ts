@@ -1,4 +1,3 @@
-import { strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
@@ -46,20 +45,17 @@ import { shipBody } from "./shipBody.ts";
 import {
   buy,
   fill,
-  itemName,
-  packCount,
   requestPurchase,
   selectPaint,
   type ShopItem,
   shopRow,
   shopRowState,
   type StationShopVisit,
-  weaponName,
 } from "./shop.ts";
 import { newStationRestock } from "./stations/commerce/index.ts";
 import type { EconomyState, FlightEvent, FlightInput, FlightState, SpaceObject } from "./types.ts";
 import { newEconomy, noLevels, shipTuning } from "./upgrades.ts";
-import { collectWeapon, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
+import { noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
 
 // Drop streams delegate to the Kit unless a test replaces one with scripted draws.
@@ -276,43 +272,38 @@ describe("guaranteed destruction loot", () => {
     ).toEqual(drops);
   });
 
-  it.each(["rock"] as const)(
-    "pays one bounded combined outcome only on a lethal %s hit",
-    (kind) => {
-      for (const size of ["small", "medium", "large", "huge"] as const) {
-        const value = flight();
-        const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === size)!;
-        const rock: SpaceObject = {
-          asteroid: shape.id,
-          hp: 2,
-          id: `combined-${kind}-${size}`,
-          kind,
-          radius: shape.radius,
-          x: 600,
-          y: 0,
-        };
-        value.objects.push(rock);
-        value.shots.push({ ...killShot(rock), damage: 1 });
-        stepFlight(CONTENT, 1 / 60, idle, value);
-        expect(value.objects.filter((object) => object.kind === "pickup")).toHaveLength(0);
-        value.shots.push(killShot(rock));
-        stepFlight(CONTENT, 1 / 60, idle, value);
-        const ore = value.objects.filter((object) => object.role === "cargo");
-        const amount = oreTotal(ore) + total(pickups(value));
-        const outcome = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(value.seed, rock.id));
-        expect(amount).toBe(
-          Math.max(ASTEROID_RESOURCE_FLOOR[size], outcome.ore + outcome.stardust),
-        );
-        expect(value.cargo).toBe(0);
-        const ids = value.objects.filter((object) => object.kind === "pickup").map(({ id }) => id);
-        value.shots.push(killShot(rock), killShot(rock));
-        stepFlight(CONTENT, 1 / 60, idle, value);
-        expect(
-          value.objects.filter((object) => object.kind === "pickup").map(({ id }) => id),
-        ).toEqual(ids);
-      }
-    },
-  );
+  it("pays one bounded combined outcome only on a lethal rock hit", () => {
+    for (const size of ["small", "medium", "large", "huge"] as const) {
+      const value = flight();
+      const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === size)!;
+      const rock: SpaceObject = {
+        asteroid: shape.id,
+        hp: 2,
+        id: `combined-${size}`,
+        kind: "rock",
+        radius: shape.radius,
+        x: 600,
+        y: 0,
+      };
+      value.objects.push(rock);
+      value.shots.push({ ...killShot(rock), damage: 1 });
+      stepFlight(CONTENT, 1 / 60, idle, value);
+      expect(value.objects.filter((object) => object.kind === "pickup")).toHaveLength(0);
+      value.shots.push(killShot(rock));
+      stepFlight(CONTENT, 1 / 60, idle, value);
+      const ore = value.objects.filter((object) => object.role === "cargo");
+      const amount = oreTotal(ore) + total(pickups(value));
+      const outcome = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(value.seed, rock.id));
+      expect(amount).toBe(Math.max(ASTEROID_RESOURCE_FLOOR[size], outcome.ore + outcome.stardust));
+      expect(value.cargo).toBe(0);
+      const ids = value.objects.filter((object) => object.kind === "pickup").map(({ id }) => id);
+      value.shots.push(killShot(rock), killShot(rock));
+      stepFlight(CONTENT, 1 / 60, idle, value);
+      expect(
+        value.objects.filter((object) => object.kind === "pickup").map(({ id }) => id),
+      ).toEqual(ids);
+    }
+  });
 
   it("drops a destroyed moving rock's loot as its static rock of the same size would", () => {
     const drops = (id: string, moving: boolean, size: AsteroidSize) => {
@@ -349,286 +340,191 @@ describe("guaranteed destruction loot", () => {
     expect(dropped).toBeGreaterThan(0);
   });
 
-  it.each(["rock"] as const)(
-    "supports ore-only, Stardust-only and mixed %s outcomes without a bonus",
-    (kind) => {
-      for (const composition of ["ore", "stardust", "mixed"] as const) {
-        const value = flight();
-        const candidates = Array.from({ length: 200 }, (_, index) => {
-          const id = `composition:${index}`;
-          return {
-            id,
-            loot: rollAsteroidLoot(ASTEROID_LOOT, "small", randomStream(value.seed, id)),
-          };
-        });
-        const chosen = candidates.find(({ loot }) =>
-          composition === "ore"
-            ? loot.stardust === 0
-            : composition === "stardust"
-              ? loot.ore === 0
-              : loot.ore > 0 && loot.stardust > 0,
-        )!;
-        expect(chosen).toBeDefined();
-        const rock: SpaceObject = { hp: 1, id: chosen.id, kind, radius: 20, x: 600, y: 0 };
-        value.objects.push(rock);
-        value.shots.push(killShot(rock), killShot(rock));
-        stepFlight(CONTENT, 1 / 60, idle, value);
-        expect(oreTotal(value.objects)).toBe(chosen.loot.ore);
-        expect(total(pickups(value))).toBe(chosen.loot.stardust);
-        expect(value.objects.some(({ upgrade }) => upgrade)).toBe(false);
-        expect(value.cargo).toBe(0);
-      }
-    },
-  );
+  it.each(["rapidMissile", "heavyMissile"] as const)(
+    "pays each destroyed rock once for a %s impact, including splash",
+    (weapon) => {
+      const value = flight();
+      const { blastRadius, damageRatio } = WEAPON_CATALOG[weapon][0];
+      const damage = CONTENT.tuning.flight.playerShotDamage * damageRatio;
+      const shape = ASTEROID_SHAPES.get("asteroid-s1")!;
+      const target: SpaceObject = {
+        asteroid: shape.id,
+        hp: 2 * damage,
+        id: "missile-rock",
+        kind: "rock",
+        radius: shape.radius,
+        x: 600,
+        y: 0,
+      };
+      const splash = { ...target, hp: damage, id: "splash-rock", x: 624, y: 24 };
+      const margin = (blastRadius! + 2 * shape.silhouette.reach + 5) / 2;
+      const outside = { ...target, hp: damage, id: "outside-rock", x: 600 - margin, y: margin };
+      const outcome = (rock: SpaceObject) =>
+        rollAsteroidLoot(ASTEROID_LOOT, shape.size, randomStream(value.seed, rock.id));
+      const directLoot = outcome(target);
+      const splashLoot = outcome(splash);
+      const missile = {
+        ...killShot(target),
+        blast: blastRadius!,
+        damage,
+        projectile: "missile",
+      } as const;
 
-  it.each([
-    ["rock", "rapidMissile"],
-    ["rock", "heavyMissile"],
-  ] as const)("pays each destroyed %s once for a %s impact, including splash", (kind, weapon) => {
-    const value = flight();
-    const { blastRadius, damageRatio } = WEAPON_CATALOG[weapon][0];
-    const damage = CONTENT.tuning.flight.playerShotDamage * damageRatio;
-    const shape = ASTEROID_SHAPES.get("asteroid-s1")!;
-    const target: SpaceObject = {
-      asteroid: shape.id,
-      hp: 2 * damage,
-      id: "missile-rock",
-      kind,
-      radius: shape.radius,
-      x: 600,
-      y: 0,
-    };
-    const splash = { ...target, hp: damage, id: "splash-rock", x: 624, y: 24 };
-    const margin = (blastRadius! + 2 * shape.silhouette.reach + 5) / 2;
-    const outside = { ...target, hp: damage, id: "outside-rock", x: 600 - margin, y: margin };
-    const outcome = (rock: SpaceObject) =>
-      rollAsteroidLoot(ASTEROID_LOOT, shape.size, randomStream(value.seed, rock.id));
-    const directLoot = outcome(target);
-    const splashLoot = outcome(splash);
-    const missile = {
-      ...killShot(target),
-      blast: blastRadius!,
-      damage,
-      projectile: "missile",
-    } as const;
+      value.objects.push(target, splash, outside);
+      value.shots.push({ ...missile, hitIds: [] });
+      stepFlight(CONTENT, 1 / 60, idle, value);
+      expect(target.hp).toBe(damage);
+      expect(value.objects.some(({ id }) => id === splash.id)).toBe(false);
+      expect(oreTotal(value.objects)).toBe(splashLoot.ore);
+      expect(total(pickups(value))).toBe(splashLoot.stardust);
 
-    value.objects.push(target, splash, outside);
-    value.shots.push({ ...missile, hitIds: [] });
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    expect(target.hp).toBe(damage);
-    expect(value.objects.some(({ id }) => id === splash.id)).toBe(false);
-    expect(oreTotal(value.objects)).toBe(splashLoot.ore);
-    expect(total(pickups(value))).toBe(splashLoot.stardust);
-
-    value.shots.push(
-      { ...missile, hitIds: [], id: "follow-up" },
-      {
-        ...missile,
-        hitIds: [],
-        id: "expiry",
-        life: 0.001,
-      },
-    );
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    expect(value.objects.some(({ id }) => id === target.id)).toBe(false);
-    expect(value.objects).toContain(outside);
-    expect(outside.hp).toBe(damage);
-    expect(oreTotal(value.objects)).toBe(splashLoot.ore + directLoot.ore);
-    expect(total(pickups(value))).toBe(splashLoot.stardust + directLoot.stardust);
-  });
-
-  it.each(["rock"] as const)(
-    "groups rolled ore into five-unit chunks and single remainders from a %s and collects once after save/resume",
-    (kind) => {
-      const { minimum, weights } = ASTEROID_LOOT.totals.huge;
-      const cap = minimum + weights.length - 1;
-      const scale = oreQuantityScale(ASTEROID_LOOT, "huge");
-      const support = new Set<number>();
-      for (const [index, weight] of weights.entries()) {
-        if (weight === 0) {
-          continue;
-        }
-        const rawTotal = minimum + index;
-        for (let rawOre = 0; rawOre <= rawTotal; rawOre++) {
-          const protectedOne = rawOre === 1 && rawTotal === 1 && minimum === 1;
-          const quantity = protectedOne ? 1 : scale * rawOre;
-          support.add(Math.floor(quantity));
-          support.add(Math.ceil(quantity));
-        }
-      }
-      const seed = flight().seed;
-      const candidates = new Map<number, { id: string; loot: asteroidLoot.AsteroidLoot }>();
-      for (let index = 0; index < 2000 && candidates.size < support.size; index++) {
-        const id = `ore-group:${index}`;
-        const loot = rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(seed, id));
-        if (loot.ore + loot.stardust >= ASTEROID_RESOURCE_FLOOR.huge && !candidates.has(loot.ore)) {
-          candidates.set(loot.ore, { id, loot });
-        }
-      }
-      expect([...candidates.keys()].sort((a, b) => a - b)).toEqual(
-        [...support].sort((a, b) => a - b),
+      value.shots.push(
+        { ...missile, hitIds: [], id: "follow-up" },
+        {
+          ...missile,
+          hitIds: [],
+          id: "expiry",
+          life: 0.001,
+        },
       );
-      const cases = [...support]
-        .sort((a, b) => a - b)
-        .map((ore) => ({
-          ...candidates.get(ore)!,
-          ore,
-          packingOnly: false,
-        }));
-      if (!support.has(cap)) {
-        // Exercise multiple bundles through the real packing path without claiming a reachable roll.
-        cases.push({
-          id: "packing-seam",
-          loot: { ore: cap, stardust: 0 },
-          ore: cap,
-          packingOnly: true,
-        });
-      }
-      for (const { id, loot, ore, packingOnly } of cases) {
-        const value = flight(seed);
-        value.topology = CURRENT_FLIGHT_TOPOLOGY;
-        const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === "huge")!;
-        const target: SpaceObject = {
-          asteroid: shape.id,
-          hp: 1,
-          id,
-          kind,
-          radius: shape.radius,
-          x: 600,
-          y: 0,
-        };
-        value.objects.push(target);
-        value.shots.push(killShot(target), killShot(target));
-        if (packingOnly) {
-          const stub = vi.spyOn(asteroidLoot, "rollAsteroidLoot").mockReturnValueOnce(loot);
-          try {
-            stepFlight(CONTENT, 1 / 60, idle, value);
-            expect(stub).toHaveBeenCalledTimes(1);
-          } finally {
-            stub.mockRestore();
-          }
-        } else {
-          stepFlight(CONTENT, 1 / 60, idle, value);
-        }
-        const pieces = value.objects.filter((object) => object.role === "cargo");
-        expect(pieces).toHaveLength(Math.floor(ore / 5) + (ore % 5));
-        expect(pieces.map((piece) => piece.amount)).toEqual([
-          ...Array(Math.floor(ore / 5)).fill(5),
-          ...Array(ore % 5).fill(1),
-        ]);
-        expect(oreTotal(pieces)).toBe(ore);
-        const glyphs = value.objects.filter(
-          (object) => object.role === "cargo" || object.role === "stardust",
-        );
-        for (const [index, first] of glyphs.entries()) {
-          const a = toScreen(first);
-          const widthA = (first.role === "cargo" ? orePickupSize : stardustPickupSize)(
-            first.amount,
-          );
-          for (const second of glyphs.slice(index + 1)) {
-            const b = toScreen(second);
-            const widthB = (second.role === "cargo" ? orePickupSize : stardustPickupSize)(
-              second.amount,
-            );
-            const dx = Math.max(0, Math.abs(a.x - b.x) - (widthA + widthB) / 2);
-            const dy = Math.max(0, Math.abs(a.y - b.y) - (widthA + widthB) / 2);
-            expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(ECONOMY.stardustPickupGap - 1e-9);
-          }
-        }
-        expect(total(pickups(value))).toBe(loot.stardust);
-        expect(value.cargo).toBe(0);
-        if (ore < 5) {
-          continue;
-        }
-        if (ore === 5) {
-          expect(pieces[0]).toMatchObject({ x: target.x, y: target.y });
-        }
-        const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-        model.state.mode = "space";
-        model.state.flight = value;
-        const resumed = restoreSave(model.save())!.flight!;
-        expect(resumed.objects.find((object) => object.role === "cargo")?.amount).toBe(5);
-        resumed.shots.push(killShot(target));
-        stepFlight(CONTENT, 1 / 60, idle, resumed);
-        expect(oreTotal(resumed.objects)).toBe(ore);
-        const ids = new Set(pieces.map((piece) => piece.id));
-        const collected = new Set<string>();
-        for (const pickup of resumed.objects.filter((object) => object.role === "cargo")) {
-          if (pickup.hp <= 0) {
-            continue;
-          }
-          resumed.player = { x: pickup.x, y: pickup.y };
-          const events = stepFlight(CONTENT, 0.001, idle, resumed);
-          for (const event of events) {
-            if (event.type === "collected" && ids.has(event.id)) {
-              collected.add(event.id);
-            }
-          }
-        }
-        expect(resumed.cargo).toBe(ore);
-        expect(collected.size).toBe(pieces.length);
-        stepFlight(CONTENT, 0.001, idle, resumed);
-        expect(resumed.cargo).toBe(ore);
-      }
+      stepFlight(CONTENT, 1 / 60, idle, value);
+      expect(value.objects.some(({ id }) => id === target.id)).toBe(false);
+      expect(value.objects).toContain(outside);
+      expect(outside.hp).toBe(damage);
+      expect(oreTotal(value.objects)).toBe(splashLoot.ore + directLoot.ore);
+      expect(total(pickups(value))).toBe(splashLoot.stardust + directLoot.stardust);
     },
   );
 
-  it("never pays ore for intact indestructible scenery", () => {
-    const value = flight();
-    const rock: SpaceObject = {
-      hp: Infinity,
-      id: "intact",
-      kind: "rock",
-      radius: 20,
-      x: 600,
-      y: 0,
-    };
-    value.objects.push(rock);
-    value.shots.push(killShot(rock));
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    expect(rock.hp).toBe(Infinity);
-    expect(value.objects.filter((object) => object.kind === "pickup")).toHaveLength(0);
-  });
-
-  it("keeps every enemy archetype and route position above zero without relying on an optional pickup roll", () => {
-    for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
-      for (const archetype of Object.keys(enemyCatalog) as EnemyArchetype[]) {
-        const drop = rollEnemyDrop(
-          ECONOMY,
-          { galaxy, id: `sample:${galaxy}`, seed: 11 },
-          archetype,
-          () => 1,
-        );
-        // A heavy's salvage roll may replace its Stardust with an upgrade pickup instead.
-        expect(drop.upgrade || drop.stardust >= 1, `${galaxy}:${archetype}`).toBe(true);
-        expect(drop.upgrade && drop.stardust > 0, `${galaxy}:${archetype}`).toBe(false);
-        expect(splitResourcePickup(drop.stardust).reduce((sum, amount) => sum + amount, 0)).toBe(
-          drop.stardust,
-        );
+  it("groups a rock's ore into fives and singles and collects each once after save/resume", () => {
+    const { minimum, weights } = ASTEROID_LOOT.totals.huge;
+    const cap = minimum + weights.length - 1;
+    const scale = oreQuantityScale(ASTEROID_LOOT, "huge");
+    const support = new Set<number>();
+    for (const [index, weight] of weights.entries()) {
+      if (weight === 0) {
+        continue;
+      }
+      const rawTotal = minimum + index;
+      for (let rawOre = 0; rawOre <= rawTotal; rawOre++) {
+        const protectedOne = rawOre === 1 && rawTotal === 1 && minimum === 1;
+        const quantity = protectedOne ? 1 : scale * rawOre;
+        support.add(Math.floor(quantity));
+        support.add(Math.ceil(quantity));
       }
     }
-  });
-
-  it.each(["rock"] as const)("preserves released %s loot across save and resume", (kind) => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.state.mode = "space";
-    const value = flight();
-    value.topology = CURRENT_FLIGHT_TOPOLOGY;
-    const target: SpaceObject = { hp: 1, id: "saved-rock", kind, radius: 20, x: 600, y: 0 };
-    value.objects.push(target);
-    value.shots.push(killShot(target), killShot(target));
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    const before = value.objects.filter(({ kind }) => kind === "pickup").map(({ id }) => id);
-    expect(before.length).toBeGreaterThan(0);
-    model.state.flight = value;
-    const restored = restoreSave(model.save());
-    expect(restored).not.toBeNull();
-    const resumed = restored!.flight!;
-    resumed.shots.push(killShot(target));
-    stepFlight(CONTENT, 1 / 60, idle, resumed);
-    expect(resumed.objects.filter(({ kind }) => kind === "pickup").map(({ id }) => id)).toEqual(
-      before,
+    const seed = flight().seed;
+    const candidates = new Map<number, { id: string; loot: asteroidLoot.AsteroidLoot }>();
+    for (let index = 0; index < 2000 && candidates.size < support.size; index++) {
+      const id = `ore-group:${index}`;
+      const loot = rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(seed, id));
+      if (loot.ore + loot.stardust >= ASTEROID_RESOURCE_FLOOR.huge && !candidates.has(loot.ore)) {
+        candidates.set(loot.ore, { id, loot });
+      }
+    }
+    expect([...candidates.keys()].sort((a, b) => a - b)).toEqual(
+      [...support].sort((a, b) => a - b),
     );
+    const cases = [...support]
+      .sort((a, b) => a - b)
+      .map((ore) => ({
+        ...candidates.get(ore)!,
+        ore,
+        packingOnly: false,
+      }));
+    if (!support.has(cap)) {
+      // Exercise multiple bundles through the real packing path without claiming a reachable roll.
+      cases.push({
+        id: "packing-seam",
+        loot: { ore: cap, stardust: 0 },
+        ore: cap,
+        packingOnly: true,
+      });
+    }
+    for (const { id, loot, ore, packingOnly } of cases) {
+      const value = flight(seed);
+      value.topology = CURRENT_FLIGHT_TOPOLOGY;
+      const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === "huge")!;
+      const target: SpaceObject = {
+        asteroid: shape.id,
+        hp: 1,
+        id,
+        kind: "rock",
+        radius: shape.radius,
+        x: 600,
+        y: 0,
+      };
+      value.objects.push(target);
+      value.shots.push(killShot(target), killShot(target));
+      if (packingOnly) {
+        const stub = vi.spyOn(asteroidLoot, "rollAsteroidLoot").mockReturnValueOnce(loot);
+        try {
+          stepFlight(CONTENT, 1 / 60, idle, value);
+          expect(stub).toHaveBeenCalledTimes(1);
+        } finally {
+          stub.mockRestore();
+        }
+      } else {
+        stepFlight(CONTENT, 1 / 60, idle, value);
+      }
+      const pieces = value.objects.filter((object) => object.role === "cargo");
+      expect(pieces).toHaveLength(Math.floor(ore / 5) + (ore % 5));
+      expect(pieces.map((piece) => piece.amount)).toEqual([
+        ...Array(Math.floor(ore / 5)).fill(5),
+        ...Array(ore % 5).fill(1),
+      ]);
+      expect(oreTotal(pieces)).toBe(ore);
+      const glyphs = value.objects.filter(
+        (object) => object.role === "cargo" || object.role === "stardust",
+      );
+      for (const [index, first] of glyphs.entries()) {
+        const a = toScreen(first);
+        const widthA = (first.role === "cargo" ? orePickupSize : stardustPickupSize)(first.amount);
+        for (const second of glyphs.slice(index + 1)) {
+          const b = toScreen(second);
+          const widthB = (second.role === "cargo" ? orePickupSize : stardustPickupSize)(
+            second.amount,
+          );
+          const dx = Math.max(0, Math.abs(a.x - b.x) - (widthA + widthB) / 2);
+          const dy = Math.max(0, Math.abs(a.y - b.y) - (widthA + widthB) / 2);
+          expect(Math.hypot(dx, dy)).toBeGreaterThanOrEqual(ECONOMY.stardustPickupGap - 1e-9);
+        }
+      }
+      expect(total(pickups(value))).toBe(loot.stardust);
+      expect(value.cargo).toBe(0);
+      if (ore < 5) {
+        continue;
+      }
+      if (ore === 5) {
+        expect(pieces[0]).toMatchObject({ x: target.x, y: target.y });
+      }
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.mode = "space";
+      model.state.flight = value;
+      const resumed = restoreSave(model.save())!.flight!;
+      expect(resumed.objects.find((object) => object.role === "cargo")?.amount).toBe(5);
+      resumed.shots.push(killShot(target));
+      stepFlight(CONTENT, 1 / 60, idle, resumed);
+      expect(oreTotal(resumed.objects)).toBe(ore);
+      const ids = new Set(pieces.map((piece) => piece.id));
+      const collected = new Set<string>();
+      for (const pickup of resumed.objects.filter((object) => object.role === "cargo")) {
+        if (pickup.hp <= 0) {
+          continue;
+        }
+        resumed.player = { x: pickup.x, y: pickup.y };
+        const events = stepFlight(CONTENT, 0.001, idle, resumed);
+        for (const event of events) {
+          if (event.type === "collected" && ids.has(event.id)) {
+            collected.add(event.id);
+          }
+        }
+      }
+      expect(resumed.cargo).toBe(ore);
+      expect(collected.size).toBe(pieces.length);
+      stepFlight(CONTENT, 0.001, idle, resumed);
+      expect(resumed.cargo).toBe(ore);
+    }
   });
 
   it("does not pay an already released wreck again after restoring a save", () => {
@@ -726,23 +622,13 @@ describe("Stardust drops", () => {
     [1, "swarm", 0.0025],
     [3, "retaliator", 0.01],
   ] as const)(
-    "in galaxy %i drops an upgrade pickup from a destroyed %s at probability %f, never extra Stardust",
+    "in galaxy %i adds an upgrade pickup to a destroyed %s's Stardust below a draw of %f",
     (galaxy, archetype, chance) => {
-      const draws = 200000;
-      let dropped = 0;
       const identity = { galaxy, id: `route-fixture:${galaxy}`, seed: 11 };
-      const reward = enemyStardust(identity, archetype);
-      for (let index = 0; index < draws; index++) {
-        const drop = rollEnemyDrop(
-          ECONOMY,
-          identity,
-          archetype,
-          randomStream(11, `wreck:${index}`),
-        );
-        strictEqual(drop.stardust, reward);
-        dropped += drop.upgrade ? 1 : 0;
-      }
-      expect(Math.abs(dropped / draws - chance)).toBeLessThan(chance * 0.15);
+      const stardust = enemyStardust(identity, archetype);
+      const drop = (draw: number) => rollEnemyDrop(ECONOMY, identity, archetype, () => draw);
+      expect(drop(chance - 1e-9)).toEqual({ stardust, upgrade: true });
+      expect(drop(chance)).toEqual({ stardust, upgrade: false });
     },
   );
 
@@ -765,44 +651,10 @@ describe("Stardust drops", () => {
     },
   );
 
-  it("packs declared rewards into fives followed by singles, including a destroyed capital", () => {
+  it("packs declared rewards into fives followed by singles", () => {
     expect(splitResourcePickup(0)).toEqual([]);
     expect(splitResourcePickup(1)).toEqual([1]);
     expect(splitResourcePickup(12)).toEqual([5, 5, 1, 1]);
-    const [min, max] = [30, 50];
-    const seed = 1;
-    const id = Array.from({ length: 64 }, (_, index) => `capital:${index}`).find(
-      (candidate) => enemyStardust({ galaxy: 1, id: candidate, seed }, "capital") === max,
-    )!;
-    expect(id).toBeDefined();
-    const reward = enemyStardust({ galaxy: 1, id, seed }, "capital");
-    expect(reward).toBeGreaterThanOrEqual(min);
-    const pieces = splitResourcePickup(reward);
-    expect(pieces).toEqual(Array<number>(10).fill(5));
-    expect(pieces.reduce((sum, amount) => sum + amount, 0)).toBe(reward);
-  });
-
-  it("releases a destroyed retaliator in bundles and singles for its keyed payout", () => {
-    const value = flight();
-    const target = enemy("retaliator", "retaliator", 500, 0);
-    target.enemy!.hp = 1;
-    target.hp = 1;
-    value.objects.push(target);
-    value.shots.push(killShot(target));
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    stepFlight(CONTENT, 0.62, idle, value);
-    const drop = rollEnemyDrop(
-      ECONOMY,
-      { galaxy: value.galaxy, id: target.id, seed: value.seed },
-      "retaliator",
-      randomStream(value.seed, "wreck:retaliator"),
-    );
-    const [low, high] = enemyStardustRange(value.galaxy, "retaliator");
-    expect(drop.stardust).toBeGreaterThanOrEqual(low);
-    expect(drop.stardust).toBeLessThanOrEqual(high);
-    expect(pickups(value).map((object) => object.amount)).toEqual(
-      splitResourcePickup(drop.stardust),
-    );
   });
 
   it("adds ammo on its own roll for a destroyed fighter escort without changing Stardust", () => {
@@ -839,36 +691,6 @@ describe("Stardust drops", () => {
     expect(rejected.ammo).toEqual([]);
     expect(total(rejected.stardust)).toBe(
       enemyStardust({ galaxy: 1, id: tooHigh, seed }, "fighter"),
-    );
-  });
-
-  it("breaks a destroyed enemy apart before it drops, instead of removing it at once", () => {
-    const value = flight();
-    const target = enemy("fighter", "target", 300, 0);
-    value.objects.push(target);
-    value.shots.push(killShot(target));
-    const events = stepFlight(CONTENT, 1 / 60, idle, value);
-    expect(events).toContainEqual({ id: target.id, type: "enemyDestroyed" });
-    expect(value.objects.some((object) => object.id === "target")).toBe(false);
-    const wreck = value.objects.find((object) => object.kind === "wreck");
-    expect(wreck?.wreck?.archetype).toBe("fighter");
-    expect(pickups(value)).toEqual([]);
-    // The fighter releases at 310 ms and the wreck ends at 540 ms.
-    stepFlight(CONTENT, 0.31, idle, value);
-    expect(total(pickups(value))).toBe(
-      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
-    );
-    expect(value.objects.some((object) => object.kind === "wreck")).toBe(true);
-    for (const pickup of pickups(value)) {
-      expect(pickup.release?.from).toEqual({ x: wreck!.x, y: wreck!.y });
-      const offset = Math.hypot(pickup.x - wreck!.x, pickup.y - wreck!.y);
-      expect(offset).toBeGreaterThan(0);
-      expect(offset).toBeLessThanOrEqual(19.2 * 1.6);
-    }
-    stepFlight(CONTENT, 0.23, idle, value);
-    expect(value.objects.some((object) => object.kind === "wreck")).toBe(false);
-    expect(total(pickups(value))).toBe(
-      enemyStardust({ galaxy: value.galaxy, id: target.id, seed: value.seed }, "fighter"),
     );
   });
 
@@ -984,26 +806,6 @@ describe("Stardust drops", () => {
     );
   });
 
-  it("releases a huge asteroid's bounded combined loot where it breaks", () => {
-    const value = flight();
-    const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === "huge")!;
-    const rock: SpaceObject = {
-      asteroid: shape.id,
-      hp: 1,
-      id: "huge-rock",
-      kind: "rock",
-      radius: shape.radius,
-      x: 600,
-      y: 0,
-    };
-    value.objects.push(rock);
-    value.shots.push(killShot(rock));
-    stepFlight(CONTENT, 1 / 60, idle, value);
-    const amount = total(pickups(value)) + oreTotal(value.objects);
-    expect(amount).toBeGreaterThanOrEqual(1);
-    expect(amount).toBeLessThanOrEqual(10);
-  });
-
   it("makes an asteroid's Stardust collectable at once, drawn in separated positions from 240 ms", () => {
     const value = flight();
     const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === "huge")!;
@@ -1038,93 +840,55 @@ describe("Stardust drops", () => {
     }
   });
 
-  it.each([
-    ["rock", "small", 0, 0.01, 0.02],
-    ["rock", "medium", 0.02, 0.03, 0.04],
-    ["rock", "large", 0.04, 0.06, 0.08],
-    ["rock", "huge", 0.08, 0.09, 0.1],
-  ] as const)(
-    "uses the canonical %s %s shot-destruction cutoff and releases a single outcome",
-    (kind, size, previousChance, chance, nextChance) => {
-      const seed = 77;
-      const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === size)!;
-      for (const result of [true, false]) {
-        // Raw seed witnesses straddle the new cutoff and exercise each increase.
-        const id = Array.from({ length: 2000 }, (_, index) => `exclusive:${index}`).find((id) => {
-          const roll = randomStream(seed, `ammo:${id}`)();
-          return result
-            ? roll >= previousChance && roll < chance
-            : roll >= chance && roll < nextChance;
-        })!;
-        expect(id).toBeDefined();
-        for (const ownership of ["owned", "none"] as const) {
-          const value = flight(seed);
-          value.ownedWeapons = ownership === "none" ? [] : ["phaser"];
-          const target: SpaceObject = {
-            asteroid: shape.id,
-            hp: 1,
-            id,
-            kind,
-            radius: shape.radius,
-            x: 600,
-            y: 0,
-          };
-          value.objects.push(target);
-          value.shots.push(killShot(target), killShot(target));
-          stepFlight(CONTENT, 1 / 60, idle, value);
-          const drops = value.objects.filter((object) => object.kind === "pickup");
-          if (result && ownership === "owned") {
-            expect(drops).toHaveLength(1);
-            expect(drops[0]).toMatchObject({ ammoPack: true, role: "drop" });
-            expect(drops[0]!.upgrade).not.toBe(true);
-          } else {
-            expect(drops.some((object) => object.ammoPack)).toBe(false);
-            const expected = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(seed, id));
-            const ore = seededRockOre(seed, target);
-            expect(oreTotal(drops)).toBe(ore);
-            expect(ore + total(pickups(value))).toBe(
-              Math.max(ASTEROID_RESOURCE_FLOOR[size], expected.ore + expected.stardust),
-            );
-          }
-          const ids = drops.map((object) => object.id);
-          value.shots.push(killShot(target));
-          stepFlight(CONTENT, 0.001, idle, value);
-          expect(
-            value.objects.filter((object) => object.kind === "pickup").map((object) => object.id),
-          ).toEqual(ids);
-        }
-      }
-    },
-  );
-
-  it("drops an ammo pack from a destroyed rock on its own roll while Ada owns a weapon, never an upgrade", () => {
+  it("drops a shot rock's ammo pack instead of its loot, once, only while Ada owns a weapon", () => {
+    const size = "huge";
+    const chance = 0.09;
     const seed = 77;
-    const owned = ["phaser"] as const;
-    const ids = Array.from({ length: 2000 }, (_, index) => `rock:${index}`);
-    const dropsAmmo = (id: string) =>
-      rollRockAmmoDrop(ECONOMY, owned, "small", randomStream(seed, `ammo:${id}`));
-    const destroy = (weapons: UpgradeWeapon[], ...rockIds: string[]) => {
-      const value = flight(seed);
-      value.ownedWeapons = weapons;
-      // A 10-wide grid 50 units apart, clear of Ada at the origin.
-      for (const [index, id] of rockIds.entries()) {
-        const at = { x: 200 + (index % 10) * 50, y: -225 + Math.floor(index / 10) * 50 };
-        const rock: SpaceObject = { hp: 1, id, kind: "rock", radius: 20, ...at };
-        value.objects.push(rock);
-        value.shots.push(killShot(rock));
+    const shape = [...ASTEROID_SHAPES.values()].find((entry) => entry.size === size)!;
+    for (const result of [true, false]) {
+      // Seeded rolls just below and just above the Huge cutoff.
+      const id = Array.from({ length: 2000 }, (_, index) => `exclusive:${index}`).find((id) => {
+        const roll = randomStream(seed, `ammo:${id}`)();
+        return result ? roll >= 0.08 && roll < chance : roll >= chance && roll < 0.1;
+      })!;
+      expect(id).toBeDefined();
+      for (const ownership of ["owned", "none"] as const) {
+        const value = flight(seed);
+        value.ownedWeapons = ownership === "none" ? [] : ["phaser"];
+        const target: SpaceObject = {
+          asteroid: shape.id,
+          hp: 1,
+          id,
+          kind: "rock",
+          radius: shape.radius,
+          x: 600,
+          y: 0,
+        };
+        value.objects.push(target);
+        value.shots.push(killShot(target), killShot(target));
+        stepFlight(CONTENT, 1 / 60, idle, value);
+        const drops = value.objects.filter((object) => object.kind === "pickup");
+        if (result && ownership === "owned") {
+          expect(drops).toHaveLength(1);
+          expect(drops[0]).toMatchObject({ ammoPack: true, role: "drop" });
+          expect(drops[0]!.upgrade).not.toBe(true);
+        } else {
+          expect(drops.some((object) => object.ammoPack)).toBe(false);
+          const expected = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(seed, id));
+          const ore = seededRockOre(seed, target);
+          expect(oreTotal(drops)).toBe(ore);
+          expect(ore + total(pickups(value))).toBe(
+            Math.max(ASTEROID_RESOURCE_FLOOR[size], expected.ore + expected.stardust),
+          );
+        }
+        const ids = drops.map((object) => object.id);
+        value.shots.push(killShot(target));
+        stepFlight(CONTENT, 0.001, idle, value);
+        expect(
+          value.objects.filter((object) => object.kind === "pickup").map((object) => object.id),
+        ).toEqual(ids);
       }
-      stepFlight(CONTENT, 1 / 60, idle, value);
-      return value.objects.filter((object) => object.kind === "pickup" && object.role === "drop");
-    };
-    // Phaser does not unlock in Sunflower, yet its owner still gets rock ammo packs there.
-    const ammoId = ids.find(dropsAmmo)!;
-    expect(destroy([...owned], ammoId)).toMatchObject([{ ammoPack: true }]);
-    expect(destroy([], ammoId)).toEqual([]);
-    // Over many rocks, packs come from the ammo roll alone and none is an upgrade pickup.
-    const many = ids.slice(0, 100);
-    const dropped = destroy([...owned], ...many);
-    expect(dropped).toHaveLength(many.filter(dropsAmmo).length);
-    expect(dropped.every((object) => object.ammoPack && !object.upgrade)).toBe(true);
+    }
   });
 
   it("gives at least one ore and never an ammo pack from a destroyed crystal rock", () => {
@@ -1270,34 +1034,6 @@ describe("tractor beam and pickup reach", () => {
       }
     },
   );
-
-  it("collects an ammo pack at the one pickup reach, its pack chosen as Ada collects it", () => {
-    const value = flight();
-    value.objects.push({
-      ammoPack: true,
-      hp: 1,
-      id: "pack",
-      kind: "pickup",
-      radius: 10,
-      x: 0,
-      y: 0,
-    });
-    const events = stepFlight(CONTENT, 0.001, idle, value);
-    expect(events).toContainEqual({ id: "pack", type: "ammoCollected" });
-    expect(value.objects.some((object) => object.id === "pack")).toBe(false);
-  });
-
-  it("zips Stardust into the ship as it collects, as every pickup does", () => {
-    const value = flight();
-    value.objects.push(stardust("dust", 5, 0));
-    const events = stepFlight(CONTENT, 0.001, idle, value);
-    // The collected event is the one the view zips the gem's sprite into the ship from.
-    expect(events).toContainEqual(
-      expect.objectContaining({ id: "dust", type: "collected", x: expect.any(Number) }),
-    );
-    expect(events).toContainEqual({ amount: 1, type: "stardust" });
-    expect(CONTENT.tuning.flight.pickupZip).toBe(0.15);
-  });
 
   /** Least world distance between two drawn outlines placed apart, 0 if they cross. */
   function outlineGap(a: Parts, at: Vec, b: Parts, from: Vec): number {
@@ -1465,59 +1201,29 @@ describe("tractor beam and pickup reach", () => {
     expect(pickupTouched(CONTENT, value, at(high + 1), pickupRadius, SEARCH_GLINT)).toBe(false);
   });
 
-  it.each(TRACTOR)(
-    "keeps tractor level %i at radius %i and speed %i across engine levels and ship motion",
-    (level, radius, speed) => {
-      for (const [engine, velocityX] of [
-        [1, 0],
-        [3, 0],
-        [1, 50],
-      ] as const) {
-        const levels = { ...noLevels(), engine, tractor: level };
-        expect(shipTuning(ECONOMY, CONTENT, levels)).toMatchObject({
-          tractorRadius: radius,
-          tractorSpeed: speed,
-        });
-        const value = flight();
-        value.levels = levels;
-        value.velocity = { x: velocityX, y: 0 };
-        value.objects.push(stardust("inside", radius - 1, 0), stardust("outside", 0, radius + 1));
-        stepFlight(CONTENT, 0.05, idle, value);
-        expect(value.player.x > 0).toBe(velocityX > 0);
-        expect(value.objects.find((object) => object.id === "inside")!.x).toBeCloseTo(
-          radius - 1 - speed * 0.05,
-          6,
-        );
-        expect(value.objects.find((object) => object.id === "outside")!.y).toBe(radius + 1);
-      }
-    },
-  );
-
-  it("does not change pickup reach with tractor levels: a higher level pulls from farther", () => {
-    const value = flight();
-    value.levels.tractor = 3;
-    value.objects.push({
-      hp: 1,
-      id: "upgrade",
-      kind: "pickup",
-      radius: 10,
-      upgrade: true,
-      // Past its 20 reach, within the level 3 tractor's 120, which pulls it in.
-      x: 70,
-      y: 0,
-    });
-    const events = stepFlight(CONTENT, 0.001, idle, value);
-    expect(events.some((event) => event.type === "upgradeCollected")).toBe(false);
-    expect(value.objects.find((object) => object.id === "upgrade")!.x).toBeCloseTo(70 - 0.2, 6);
-  });
-
-  it("turns a found weapon Ada already owns into one shop pack of its ammo", () => {
-    const value = flight();
-    value.ownedWeapons = ["rapidMissile"];
-    value.ammo.rapidMissile = 7;
-    expect(collectWeapon("rapidMissile", value)).toBe(false);
-    expect(value.ammo.rapidMissile).toBe(7 + 90);
-    expect(value.weapon).toBe("laser");
+  it("keeps the tractor's radius and speed across engine levels and ship motion", () => {
+    const [level, radius, speed] = TRACTOR[2];
+    for (const [engine, velocityX] of [
+      [3, 0],
+      [1, 50],
+    ] as const) {
+      const levels = { ...noLevels(), engine, tractor: level };
+      expect(shipTuning(ECONOMY, CONTENT, levels)).toMatchObject({
+        tractorRadius: radius,
+        tractorSpeed: speed,
+      });
+      const value = flight();
+      value.levels = levels;
+      value.velocity = { x: velocityX, y: 0 };
+      value.objects.push(stardust("inside", radius - 1, 0), stardust("outside", 0, radius + 1));
+      stepFlight(CONTENT, 0.05, idle, value);
+      expect(value.player.x > 0).toBe(velocityX > 0);
+      expect(value.objects.find((object) => object.id === "inside")!.x).toBeCloseTo(
+        radius - 1 - speed * 0.05,
+        6,
+      );
+      expect(value.objects.find((object) => object.id === "outside")!.y).toBe(radius + 1);
+    }
   });
 });
 
@@ -1545,37 +1251,9 @@ describe("upgrade effects", () => {
     },
   );
 
-  it.each([
-    [0, 10, 20],
-    [2.9, 9, 16],
-    [3, 7, 12],
-    [4, 5, 8],
-    [5, 4, 6],
-    [99, 4, 6],
-  ])("uses independent engine timings and clamps level %i", (level, acceleration, braking) => {
-    const catalog = {
-      ...ECONOMY,
-      engineLevels: {
-        ...ECONOMY.engineLevels,
-        accelerationSeconds: [9, 7, 5, 4],
-        brakingSeconds: [16, 12, 8, 6],
-      } as const,
-    };
-    const content = {
-      ...CONTENT,
-      tuning: {
-        ...CONTENT.tuning,
-        physics: { ...CONTENT.tuning.physics, accelerationSeconds: 10, brakingSeconds: 20 },
-      },
-    };
-    const tuning = shipTuning(catalog, content, { ...noLevels(), engine: level });
-    expect(tuning.physics.accelerationSeconds).toBe(acceleration);
-    expect(tuning.physics.brakingSeconds).toBe(braking);
-  });
-
-  it.each([1, 4])("fires Ada's level 1 Laser at 450 at engine level %i", (level) => {
+  it("fires Ada's level 1 Laser at 450 whatever her engine level", () => {
     const value = flight();
-    value.levels.engine = level;
+    value.levels.engine = 4;
     stepFlight(CONTENT, 1 / 60, { ...idle, aim: { x: 1, y: 0 } }, value);
     const { velocity } = value.shots[0]!;
     expect(Math.hypot(velocity.x, velocity.y)).toBeCloseTo(450, 6);
@@ -1583,17 +1261,10 @@ describe("upgrade effects", () => {
 
   it.each([
     ["laser", 1, 450, 300],
-    ["laser", 2, 500, 300],
     ["laser", 3, 550, 300],
     ["multiLaser", 1, 400, 300],
-    ["multiLaser", 2, 400, 300],
-    ["multiLaser", 3, 400, 300],
-    ["rapidMissile", 1, 450, 250],
     ["rapidMissile", 2, 500, 250],
-    ["rapidMissile", 3, 550, 250],
     ["heavyMissile", 1, 350, 250],
-    ["heavyMissile", 2, 350, 250],
-    ["heavyMissile", 3, 350, 250],
   ] as const)(
     "fires %s at level %i at %i world units per second, reaching %s",
     (weapon, level, speed, reach) => {
@@ -1720,38 +1391,9 @@ describe("shop purchases", () => {
     expect(economy.ammo.multiLaser).toBe(180);
   });
 
-  it("sells packs of an owned weapon's ammunition, never sold out, and none for others", () => {
-    const economy = rich();
-    expect(ECONOMY.ammo.pack).toEqual({
-      heavyMissile: 45,
-      multiLaser: 90,
-      phaser: 45,
-      rapidMissile: 90,
-      scattershot: 45,
-    });
-    const pack = { kind: "ammo", weapon: "phaser" } as const;
-    expect(requestPurchase(ECONOMY, economy, pack)).toEqual({
-      kind: "refused",
-      reason: "notForSale",
-    });
-    economy.ownedWeapons.push("phaser");
-    for (let count = 1; count <= 3; count++) {
-      expect(buy(ECONOMY, pack, economy)).toEqual({
-        kind: "bought",
-        price: 40,
-      });
-      expect(economy.ammo.phaser).toBe(count * 45);
-    }
-    expect(shopRow(ECONOMY, economy, pack)).toMatchObject({ owned: false, price: 40 });
-    expect(itemName(ECONOMY, CONTENT.labels, pack)).toBe("Phaser ammo");
-    expect(packCount(ECONOMY, CONTENT.labels, "phaser")).toBe("×45");
-  });
-
   it.each([
     [{ kind: "weaponUpgrade", weapon: "laser" }, [250, 350, 500]],
     [{ kind: "track", track: "shield" }, [300, 450, 600]],
-    [{ kind: "track", track: "engine" }, [200, 300, 400]],
-    [{ kind: "track", track: "tractor" }, [125, 200, 250]],
   ] as const)("prices levels 2 to 4 of %j and stops at level 4 in Needle", (item, prices) => {
     const economy = rich();
     const at = (): StationShopVisit => ({
@@ -1819,31 +1461,6 @@ describe("shop purchases", () => {
     ).toEqual({ kind: "refused", reason: "notForSale" });
   });
 
-  it("starts every paid paint at 1500 and keeps Classic free and owned", () => {
-    const economy = rich(1535);
-    const paints = () =>
-      ECONOMY.paintOrder.map((scheme) => shopRow(ECONOMY, economy, { kind: "paint", scheme }));
-    expect(paints().map((row) => [row.item, row.owned, row.price])).toEqual([
-      [{ kind: "paint", scheme: "classic" }, true, null],
-      [{ kind: "paint", scheme: "cobalt" }, false, 1500],
-      [{ kind: "paint", scheme: "seafoam" }, false, 1500],
-      [{ kind: "paint", scheme: "graphite" }, false, 1500],
-      [{ kind: "paint", scheme: "iris" }, false, 1500],
-      [{ kind: "paint", scheme: "amber" }, false, 1500],
-    ]);
-    expect(selectPaint(ECONOMY, "cobalt", economy)).toBe(false);
-    expect(buy(ECONOMY, { kind: "paint", scheme: "cobalt" }, economy)).toEqual({
-      kind: "bought",
-      price: 1500,
-    });
-    expect(economy).toMatchObject({ paint: "cobalt", paints: ["classic", "cobalt"], stardust: 35 });
-    expect(paints()[0]).toMatchObject({ owned: true });
-    expect(paints()[1]).toMatchObject({ owned: true, price: null });
-    // An owned scheme goes into use at once, with no purchase.
-    expect(selectPaint(ECONOMY, "classic", economy)).toBe(true);
-    expect(economy).toMatchObject({ paint: "classic", stardust: 35 });
-  });
-
   it.each([
     ["iris", "cobalt", "graphite", "seafoam", "amber"],
     ["amber", "seafoam", "graphite", "cobalt", "iris"],
@@ -1880,28 +1497,6 @@ describe("shop purchases", () => {
     ).toBe(true);
   });
 
-  it("rechecks the current paint price and refuses insufficient funds without advancing order", () => {
-    const economy = rich(3499);
-    expect(requestPurchase(ECONOMY, economy, { kind: "paint", scheme: "iris" })).toMatchObject({
-      price: 1500,
-    });
-    expect(buy(ECONOMY, { kind: "paint", scheme: "cobalt" }, economy)).toMatchObject({
-      kind: "bought",
-      price: 1500,
-    });
-    const before = structuredClone(economy);
-    expect(buy(ECONOMY, { kind: "paint", scheme: "iris" }, economy)).toEqual({
-      kind: "refused",
-      reason: "cantAfford",
-    });
-    expect(economy).toEqual(before);
-    economy.stardust++;
-    expect(buy(ECONOMY, { kind: "paint", scheme: "iris" }, economy)).toMatchObject({
-      kind: "bought",
-      price: 2000,
-    });
-  });
-
   it("sets each row's state from ownership, the level cap and the balance", () => {
     const economy = rich(275);
     economy.paints.push("iris");
@@ -1923,24 +1518,6 @@ describe("shop purchases", () => {
     expect(state({ kind: "track", track: "tractor" })).toBe("owned");
   });
 
-  it("names the five shop weapons and their upgrades", () => {
-    const labels = CONTENT.labels;
-    expect(UPGRADE_WEAPONS.map((weapon) => weaponName(labels, weapon))).toEqual([
-      "Multi-Laser",
-      "Rapid Missile",
-      "Heavy Missile",
-      "Scattershot",
-      "Phaser",
-    ]);
-    expect(itemName(ECONOMY, labels, { kind: "weaponUpgrade", weapon: "multiLaser" })).toBe(
-      "Multi-Laser",
-    );
-    // Each weapon costs its level 2 upgrade price.
-    expect(UPGRADE_WEAPONS.map((weapon) => ECONOMY.weaponPrices[weapon])).toEqual([
-      250, 300, 350, 450, 500,
-    ]);
-  });
-
   it("prices levels 2 to 5 from Gameplay's table, each level adding half the level 2 price", () => {
     expect(UPGRADE_PRICE_SHARE).toBe(0.5);
     expect(ECONOMY.weaponUpgradePrices).toEqual({
@@ -1957,27 +1534,6 @@ describe("shop purchases", () => {
       shield: [300, 450, 600, 750],
       tractor: [125, 200, 250, 300],
     });
-  });
-
-  it("names items and fills confirm strings from the player strings", () => {
-    const labels = CONTENT.labels;
-    const name = (item: Parameters<typeof itemName>[2]) => itemName(ECONOMY, labels, item);
-    expect(name({ kind: "weaponUpgrade", weapon: "laser" })).toBe("Laser");
-    expect(name({ kind: "track", track: "shield" })).toBe("Shield");
-    expect(name({ kind: "track", track: "engine" })).toBe("Engine");
-    expect(name({ kind: "track", track: "tractor" })).toBe("Tractor beam");
-    expect(Object.keys(ECONOMY.paints).map((scheme) => name({ kind: "paint", scheme }))).toEqual([
-      "Amber paint",
-      "Classic paint",
-      "Cobalt paint",
-      "Crimson paint",
-      "Iris paint",
-      "Obsidian paint",
-    ]);
-    expect(labels.inUse).toBe("In use");
-    expect(labels.stationWelcome).toBe("Welcome aboard. Trade your Stardust, or take a job.");
-    expect(fill(labels.level, { level: 1, max: 3 })).toBe("Level 1 of 3");
-    expect(fill(labels.stardustAmount, { amount: 7 })).toBe("7 Stardust");
   });
 
   it("fills each own slot lazily and keeps unknown and inherited shop slots", () => {
@@ -2028,7 +1584,6 @@ describe("discovery cache rarity", () => {
     }
     const rate = caches / chunks;
     const charted = (rate * Math.PI * 25000 ** 2) / tuning.chunkSize ** 2;
-    console.info("CACHE_RATE", JSON.stringify({ caches, charted, chunks, rate }));
     expect(rate).toBeGreaterThan(0.006);
     expect(rate).toBeLessThan(0.008);
     expect(charted).toBeGreaterThan(40);

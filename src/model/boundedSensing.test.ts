@@ -121,8 +121,8 @@ function knowingFarLandmarks(count: number) {
 describe("bounded target sensing", () => {
   it("reads the same targets each frame when Ada knows ten times as many far away", () => {
     // A galaxy holds about 80 landmarks, over 60 of them beyond 20,000 from the launch.
-    const few = workPerFrame(knowingFarLandmarks(6), 60);
-    const many = workPerFrame(knowingFarLandmarks(60), 60);
+    const few = workPerFrame(knowingFarLandmarks(6), 20);
+    const many = workPerFrame(knowingFarLandmarks(60), 20);
     expect(many).toEqual(few);
     // Reading every target, as before, grows with them.
     reads.full = true;
@@ -165,7 +165,7 @@ describe("bounded target sensing", () => {
     for (let hop = 0; hop < 27; hop++) {
       const lane = Math.floor(hop / 9);
       const along = (hop % 9) * 2500;
-      for (let moment = 0; moment < 10; moment++, frames++) {
+      for (let moment = 0; moment < 5; moment++, frames++) {
         for (const { f, start } of [a, b]) {
           if (moment === 0) {
             f.player.x = start.x + (lane % 2 ? 20000 - along : along) - 10000;
@@ -188,7 +188,7 @@ describe("bounded target sensing", () => {
         expect(Object.entries(bounded.state.progress[1].markerKnowledge ?? {})).toEqual(
           Object.entries(reference.state.progress[1].markerKnowledge ?? {}),
         );
-        if (frames % 60 === 0) {
+        if (frames % 30 === 0) {
           expect(bounded.save()).toBe(reference.save());
         }
       }

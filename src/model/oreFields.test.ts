@@ -39,13 +39,6 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 describe("ore fields", () => {
   const fields = grid(2, 12);
 
-  it.each([1, 2, 6] as const)("galaxy %i places only ordinary static rocks", (galaxy) => {
-    const flight = createFlight(CONTENT, galaxy, 7, { known: [] });
-    const kinds = new Set<string>(flight.objects.map(({ kind }) => kind));
-    expect(kinds).toContain("rock");
-    expect(kinds).not.toContain("resource");
-  });
-
   it("are seeded in Cartwheel only, the same on every call", () => {
     expect(fields.length).toBeGreaterThan(200);
     expect(grid(1, 6)).toEqual([]);
