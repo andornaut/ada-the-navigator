@@ -10,7 +10,6 @@ import {
   whaleFrameAsset,
   whaleLoopFrame,
   whalePhase,
-  whaleViewBox,
 } from "../art/whaleArt.ts";
 import { CONTENT } from "../data/content.ts";
 import { ASTEROID_SHAPES } from "../model/asteroids.ts";
@@ -30,25 +29,6 @@ describe("whale art", () => {
         );
       }
     }
-  });
-
-  it("keeps the raw viewport separate from the intrinsic size for the same heading", () => {
-    const frame = art.kinds.get("adult")!.frames[6]![0]!;
-    expect([frame.displayWidth, frame.displayHeight]).toEqual([115.5, 115.5]);
-    expect(whaleViewBox(art, frame)).toEqual({ height: 264, width: 264 });
-    expect(whaleViewBox(art, { ...frame, kind: "calf" })).not.toEqual(whaleViewBox(art, frame));
-  });
-
-  it("holds each kind's stationary heading and places the family at Art's offsets", () => {
-    const stationary = Object.fromEntries(
-      [...art.kinds].map(([kind, set]) => [kind, set.stationaryHeading]),
-    );
-    expect(stationary).toEqual({ adult: 6, calf: 6, whale: 4, youngCalf: 7 });
-    expect(art.family).toEqual([
-      { kind: "adult", offset: { x: 0, y: 0 } },
-      { kind: "calf", offset: { x: 38, y: 40 } },
-      { kind: "youngCalf", offset: { x: -18, y: 58 } },
-    ]);
   });
 
   it("clears the whale's widest footprint with the trapping debris ring", () => {

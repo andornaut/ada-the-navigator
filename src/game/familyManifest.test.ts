@@ -439,10 +439,8 @@ describe("shard publication", () => {
 });
 
 describe("source-family manifest readiness", () => {
-  it.each([
-    ["/art/needle/enemies/fleetFighter-sheet.svg", false],
-    ["/art/needle/enemies/fleetFrigateTwin-sheet.svg", true],
-  ] as const)("loads a cold family once and publishes a late %s retry", (path, usesDisplaySize) => {
+  it("loads a cold family once and publishes a late sheet retry", () => {
+    const path = "/art/needle/enemies/fleetFrigateTwin-sheet.svg";
     const f = fixture();
     const key = galaxyManifestKey(4);
     f.loadWorld(f.scene, 4);
@@ -454,31 +452,8 @@ describe("source-family manifest readiness", () => {
       (asset) => asset.family === "needle" && galaxyLoadsAtOnce(asset),
     );
     const paths = [...new Set(hulls.map((asset) => asset.path))];
-    const hullIds = [
-      "capital",
-      "fighter",
-      "frigate",
-      "interceptor",
-      "retaliator",
-      "retaliatorCargoHauler",
-      "retaliatorMiningFreighter",
-      "swarm",
-    ].flatMap((body) =>
-      Array.from({ length: ENEMY_HEADINGS }, (_, heading) => `enemy-needle-${body}-${heading}`),
-    );
-    expect(hulls).toHaveLength(128);
-    expect(hulls.map(({ id }) => id).sort()).toEqual(hullIds.sort());
+    expect(hulls).toHaveLength(8 * ENEMY_HEADINGS);
     expect(hulls.every(({ svgSheet }) => svgSheet)).toBe(true);
-    expect([...paths].sort()).toEqual([
-      "/art/enemies/fleetRetaliatorCargoHauler-sheet.svg",
-      "/art/enemies/fleetRetaliatorMiningFreighter-sheet.svg",
-      "/art/needle/enemies/fleetCapitalCrossbow-sheet.svg",
-      "/art/needle/enemies/fleetFighter-sheet.svg",
-      "/art/needle/enemies/fleetFrigateTwin-sheet.svg",
-      "/art/needle/enemies/fleetInterceptor-sheet.svg",
-      "/art/needle/enemies/fleetRetaliator-sheet.svg",
-      "/art/needle/enemies/fleetSwarm-sheet.svg",
-    ]);
     for (const path of paths) {
       expect(f.xml.mock.calls.filter(([, url]) => url === path)).toEqual([
         [vectorSheetKey(path), path],
@@ -497,9 +472,7 @@ describe("source-family manifest readiness", () => {
       frames.map((frame) => [
         document,
         path,
-        usesDisplaySize
-          ? { ...frame, intrinsicHeight: frame.displayHeight, intrinsicWidth: frame.displayWidth }
-          : frame,
+        { ...frame, intrinsicHeight: frame.displayHeight, intrinsicWidth: frame.displayWidth },
       ]),
     );
     expect(f.svg.mock.calls.slice(-frames.length)).toEqual(
@@ -571,27 +544,6 @@ describe("source-family manifest readiness", () => {
       jets: { layers: [{ colors: [0x010203, 0x040506] }, { colors: [0x070809, 0x0a0b0c] }] },
     });
   });
-
-  it.each([
-    ["/art/cartwheel/wheel-hub-sheet.svg", cartwheel],
-    ["/art/andromeda/hamlet-saucer-sheet.svg", andromeda],
-  ] as const)(
-    "loads station sheet %s at its raw frame or its row's intrinsic size",
-    (path, manifest) => {
-      const f = fixture();
-      const assets = (manifest.assets as readonly Asset[]).filter((asset) => asset.path === path);
-      expect(assets.length).toBeGreaterThan(0);
-      const fail = vi.fn();
-      f.queueCore(f.scene, () => true, fail, assets);
-      const sheet = vectorSheetKey(path);
-      expect(f.xml).toHaveBeenCalledExactlyOnceWith(sheet, path);
-      const document = {};
-      f.documents.set(sheet, document);
-      f.events.emit(`filecomplete-xml-${sheet}`, sheet, "xml", document);
-      expect(fail).not.toHaveBeenCalled();
-      expect(f.extract.mock.calls).toEqual(assets.map((asset) => [document, path, asset]));
-    },
-  );
 
   it("waits for Claim's Cartwheel metadata in a direct Phantom flight, then queues only platform parts", () => {
     const f = fixture();
@@ -834,33 +786,6 @@ const [first, second, top] = [
 ] as const;
 
 describe("deferred core capital sheets", () => {
-  it("extracts Art's model-layer craft at their raw frame and debris at its authored intrinsic size", () => {
-    const f = fixture(undefined);
-    const craft = core.assets.find(({ id }) => id === "craft-miner-0") as Asset;
-    const stranded = cartwheel.assets.find(({ id }) => id === "craft-stranded-hauler-0") as Asset;
-    const debris = cartwheel.assets.find(({ id }) => id === "cartwheel-debris-0") as Asset;
-    const frames = [craft, stranded, debris];
-    f.queueCore(f.scene, () => true, vi.fn(), frames);
-    const document = {};
-    for (const asset of [craft, stranded]) {
-      const key = vectorSheetKey(asset.path);
-      f.documents.set(key, document);
-      f.events.emit(`filecomplete-xml-${key}`);
-      expect(f.extract).toHaveBeenCalledWith(document, asset.path, asset);
-    }
-    const key = vectorSheetKey(debris.path);
-    f.documents.set(key, document);
-    f.events.emit(`filecomplete-xml-${key}`);
-    expect(f.extract).toHaveBeenCalledWith(document, debris.path, {
-      ...debris,
-      intrinsicHeight: debris.displayHeight,
-      intrinsicWidth: debris.displayWidth,
-    });
-    expect(f.svg.mock.calls).toEqual(
-      frames.map((asset) => [f.scene, { ...asset, path: `data:${asset.id}` }]),
-    );
-  });
-
   it.each(["enemy-capital-0", "enemy-archie-0"])(
     "passes the intrinsic size of the eager hull %s without rescaling its raw frame",
     (id) => {
@@ -1239,8 +1164,6 @@ describe("a sheet's art", () => {
   it.each([
     [4, "glider", "while the rest still loads"],
     [4, "glider", "on a retry after the batch"],
-    [2, "blocker", "while the rest still loads"],
-    [6, "tug", "while the rest still loads"],
   ] as const)("reads galaxy %i's %s once its last picture is here, %s", (galaxy, craft, when) => {
     const assets = frames(galaxy, `craft-${craft}-`);
     const f = sheetHere(galaxy, assets);

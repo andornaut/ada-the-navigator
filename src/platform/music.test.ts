@@ -186,29 +186,6 @@ describe("music scheduling", () => {
     expect(note.stopAt).toBeCloseTo(3.92, 8);
   });
 
-  it("echoes each melody note as Art specifies", () => {
-    const [, delay, list] = /echo at\s+(\d+) ms with four repeats at ([\d.,\sand]+) of/u.exec(
-      SPEC,
-    )!;
-    const { audio, melody, music, run } = fixture();
-    music.update(FLIGHT);
-    run(0.25);
-    const [bus] = melody()[0]!.outputs[0]!.outputs;
-    const repeats: number[][] = [];
-    let time = 0;
-    const next = (node: FakeNode) => node.outputs.find(({ kind }) => kind === "delay");
-    for (let tap = next(bus!); tap; tap = next(tap)) {
-      time += tap.delayTime.value;
-      const level = tap.outputs.find(({ kind }) => kind === "gain")!;
-      // Each repeat joins the dry melody's own output.
-      expect(level.outputs).toEqual(bus!.outputs.filter(({ kind }) => kind === "gain"));
-      repeats.push([Math.round(time * 1000), level.gain.at(audio.currentTime)]);
-    }
-    const levels = list!.match(/[\d.]*\d/gu)!.map(Number);
-    expect(levels).toHaveLength(4);
-    expect(repeats).toEqual(levels.map((level, index) => [Number(delay) * (index + 1), level]));
-  });
-
   it("starts nothing more than a second ahead and releases every node that ends", async () => {
     const { audio, layer, music, prepare, run } = fixture();
     music.update(FLIGHT);

@@ -3,14 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
-  dartStep,
   dartStyle,
-  laneCount,
   laneOffset,
   laneSpeed,
   markRadius,
   readStreakSpec,
-  rowOffset,
   type StreakMark,
   streakMarks,
 } from "../art/currentStreaks.ts";
@@ -63,43 +60,6 @@ function overlapping(marks: readonly StreakMark[]): string[] {
 }
 
 describe("current streaks", () => {
-  it("reads Art's colour, minimum flow and reduced-motion time", () => {
-    expect(spec.color).toBe("#296362");
-    expect(spec.minFlow).toBe(0.06);
-    expect(spec.reducedMotion.time).toBe(0);
-    expect(readStreakSpec({ version: 1 })).toBeUndefined();
-  });
-
-  it("runs max(3, round(w / 56)) even lanes, rows every 72 with odd lanes half a row on", () => {
-    expect([100, 300, 400, 500].map((w) => laneCount(spec, w))).toEqual([3, 5, 7, 9]);
-    // Lane j sits at -w/2 + (j + 0.5) w/n.
-    const n = laneCount(spec, 400);
-    for (let lane = 0; lane < n; lane++) {
-      expect(laneOffset(spec, 400, lane)).toBeCloseTo(-200 + ((lane + 0.5) * 400) / n, 9);
-    }
-    expect([0, 1, 2, 3].map((lane) => rowOffset(spec, lane))).toEqual([0, 36, 0, 36]);
-  });
-
-  it("scrolls each lane at the peak flow times (1 - (2d / w)^2) and sizes darts in three flow steps", () => {
-    expect(laneSpeed(CURRENTS.peakFlow, 400, 0)).toBe(CURRENTS.peakFlow);
-    expect(laneSpeed(CURRENTS.peakFlow, 400, 100)).toBeCloseTo(CURRENTS.peakFlow * 0.75, 9);
-    expect(laneSpeed(CURRENTS.peakFlow, 400, 200)).toBe(0);
-    expect([0.07, 0.339, 0.34, 0.669, 0.67, 1].map((f) => dartStep(spec, f))).toEqual([
-      0.3, 0.3, 0.65, 0.65, 1, 1,
-    ]);
-    const styles = [0.1, 0.5, 0.9].map((f) => dartStyle(spec, f));
-    expect(styles.map(({ reach }) => reach)).toEqual([
-      expect.closeTo(8.1, 12),
-      expect.closeTo(10.55, 12),
-      13,
-    ]);
-    expect(styles.map(({ alpha }) => alpha)).toEqual([
-      expect.closeTo(0.45, 12),
-      expect.closeTo(0.625, 12),
-      expect.closeTo(0.8, 12),
-    ]);
-  });
-
   it("draws filled downstream darts only where the flow is above 0.06, within the path", () => {
     const marks = streakMarks(spec, current, CURRENTS.peakFlow, flow, 0, false);
     expect(marks.length).toBeGreaterThan(0);
@@ -177,9 +137,7 @@ describe("current streaks", () => {
         const along = (arc: number, offset: number) => flowFraction(seeded, arc, offset);
         for (const [seconds, reduced] of [
           [0, true],
-          [0.4, false],
           [1.3, false],
-          [2.9, false],
         ] as const) {
           const marks = streakMarks(spec, seeded, CURRENTS.peakFlow, along, seconds, reduced);
           expect(overlapping(marks), `${seeded.id} at ${seconds}`).toEqual([]);

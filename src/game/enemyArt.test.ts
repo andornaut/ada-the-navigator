@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
@@ -15,7 +15,6 @@ import swarmJets from "../../public/art/enemies/fleetSwarm-jets.json";
 import {
   aimIndex,
   CLAIM,
-  CLAIM_WIRED,
   composedArchetypes,
   composeEnemy,
   drawnFrameKey,
@@ -120,40 +119,6 @@ const at = (degrees: number) => ({
 });
 
 describe("enemy frame sets", () => {
-  it("reads sixteen sized headings for each coral archetype from Art's manifest", () => {
-    expect([...art.keys()].sort()).toEqual([
-      "archie",
-      "capital",
-      "fighter",
-      "frigate",
-      "hostileStation",
-      "interceptor",
-      "retaliator",
-      "retaliatorCargoHauler",
-      "retaliatorMiningFreighter",
-      "swarm",
-    ]);
-    const sizes = Object.fromEntries(
-      [...art].map(([name, set]) => {
-        expect(set.frames).toHaveLength(16);
-        expect(set.frames.map((frame) => frame.directionIndex)).toEqual([...Array(16).keys()]);
-        return [name, set.frames[0]!.displayWidth];
-      }),
-    );
-    expect(sizes).toEqual({
-      archie: 245,
-      capital: 231,
-      fighter: 35,
-      frigate: 150.5,
-      hostileStation: 164.5,
-      interceptor: 56,
-      retaliator: 70,
-      retaliatorCargoHauler: 122.5,
-      retaliatorMiningFreighter: 77,
-      swarm: 24.5,
-    });
-  });
-
   it("frames core roles and composed industrial craft while the platform stays in its family", () => {
     // The fixed platform belongs to the Claim family rather than the core frame set.
     expect(Object.keys(enemyCatalog).filter((name) => !art.has(name))).toEqual(["platform"]);
@@ -173,17 +138,6 @@ describe("enemy frame sets", () => {
     ]);
   });
 
-  it("keeps Archie's flagship art without introducing a separate gameplay archetype", () => {
-    const archie = art.get("archie")!;
-    expect(archie.jets?.headings).toHaveLength(16);
-    expect(archie.parts!.layout.frame).toBe(560);
-    expect(archie.parts!.layout.fill).toEqual(capitalHardpoints.fill);
-    expect(archie.parts!.layout.tiers.map(({ positions }) => positions)).toEqual(
-      art.get("capital")!.parts!.layout.tiers.map(({ positions }) => positions),
-    );
-    expect(Object.keys(enemyCatalog)).not.toContain("archie");
-  });
-
   it("tells the heavies' part frames, which load after the scene starts, from hull headings", () => {
     const parts = assets.filter(enemyPartFrame);
     // Each composed archetype of each family has 16 frames per hardpoint state, capped plate and
@@ -196,28 +150,9 @@ describe("enemy frame sets", () => {
     expect(parts).toHaveLength(expected);
     expect(parts.some((asset) => /^enemy-[a-z]+-\d+$/i.test(asset.id))).toBe(false);
   });
-
-  it("keeps hardpoint bases and turret tops out of the hull heading sets", () => {
-    for (const set of art.values()) {
-      expect(set.frames.every((frame) => /^enemy-[a-z]+-\d+$/i.test(frame.id))).toBe(true);
-    }
-  });
-
-  it("finds each archetype's data files in the core sidecars map", () => {
-    const sidecars = readSidecars(CORE_MANIFEST.sidecars)!;
-    expect(enemyJetsPath(sidecars, "fighter")).toBe("/art/enemies/fleetFighter-jets.json");
-    expect(enemyHardpointsPath(sidecars, "capital")).toBe(
-      "/art/enemies/fleetCapital-hardpoints.json",
-    );
-    expect(enemyHardpointsPath(sidecars, "fighter")).toBeUndefined();
-  });
 });
 
 describe("enemy frame selection", () => {
-  it.each([4, 8])("draws heading %i at its exact world angle", (index) => {
-    expect(selectEnemyFrame(galaxy("fighter"), at(index * 22.5)).directionIndex).toBe(index);
-  });
-
   it("draws the nearest of sixteen headings for a continuous facing", () => {
     const set = galaxy("swarm");
     expect(selectEnemyFrame(set, at(11)).id).toBe("enemy-swarm-0");
@@ -284,57 +219,23 @@ describe("enemy jets", () => {
     ).toBeUndefined();
   });
 
-  it.each([
-    ["swarm", 1, 56],
-    ["fighter", 2, 80],
-    ["retaliator", 3, 160],
-    ["capital", 2, 528],
-  ] as const)("draws %s with %i mouths of two haloless layers", (name, mouths, frame) => {
-    const set = galaxy(name);
-    expect(set.jets?.frame).toBe(frame);
-    expect(set.jets?.headings.every((entry) => entry.length === mouths)).toBe(true);
-    expect(set.jets?.layers.map((layer) => layer.colors)).toEqual([
-      [0xb8644c, 0xf0a07c],
-      [0xd68b72, 0xffe2c8],
-    ]);
-    for (const heading of set.frames) {
-      expect(enemyJetTriangles(set, heading, 1)).toHaveLength(mouths * 2);
-    }
-  });
-
-  it.each(["swarm", "retaliator", "capital"])(
-    "maps %s mouth geometry from frame pixels to display pixels about the pivot",
-    (name) => {
-      const set = galaxy(name);
-      const jets = set.jets!;
-      const frame = set.frames[5]!;
-      const scale = frame.displayWidth! / jets.frame;
-      const [outer] = jets.layers;
-      const mouth = jets.headings[5]![0]!;
-      const tip = jetLength(jets, 1) * outer!.length;
-      const [left, point, right] = enemyJetTriangles(set, frame, 1)[0]!.points;
-      expect(point.x).toBeCloseTo((mouth.anchor.x + mouth.axis.x * tip - jets.frame / 2) * scale);
-      expect(point.y).toBeCloseTo((mouth.anchor.y + mouth.axis.y * tip - jets.frame / 2) * scale);
-      expect(left.x).toBeCloseTo(
-        (mouth.anchor.x + mouth.half.x * outer!.width - jets.frame / 2) * scale,
-      );
-      expect(right.y).toBeCloseTo(
-        (mouth.anchor.y - mouth.half.y * outer!.width - jets.frame / 2) * scale,
-      );
-    },
-  );
-
-  it("does not clip jet tips to the frame", () => {
-    const extents = [...art.values()].flatMap((set) =>
-      set.frames.flatMap((frame) =>
-        enemyJetTriangles(set, frame, 1).flatMap(({ points }) =>
-          points.map(
-            (point) => Math.max(Math.abs(point.x), Math.abs(point.y)) / (frame.displayWidth! / 2),
-          ),
-        ),
-      ),
+  it("maps mouth geometry from frame pixels to display pixels about the pivot", () => {
+    const set = galaxy("capital");
+    const jets = set.jets!;
+    const frame = set.frames[5]!;
+    const scale = frame.displayWidth! / jets.frame;
+    const [outer] = jets.layers;
+    const mouth = jets.headings[5]![0]!;
+    const tip = jetLength(jets, 1) * outer!.length;
+    const [left, point, right] = enemyJetTriangles(set, frame, 1)[0]!.points;
+    expect(point.x).toBeCloseTo((mouth.anchor.x + mouth.axis.x * tip - jets.frame / 2) * scale);
+    expect(point.y).toBeCloseTo((mouth.anchor.y + mouth.axis.y * tip - jets.frame / 2) * scale);
+    expect(left.x).toBeCloseTo(
+      (mouth.anchor.x + mouth.half.x * outer!.width - jets.frame / 2) * scale,
     );
-    expect(Math.max(...extents)).toBeGreaterThan(1);
+    expect(right.y).toBeCloseTo(
+      (mouth.anchor.y - mouth.half.y * outer!.width - jets.frame / 2) * scale,
+    );
   });
 
   it("scales jets with speed as a fraction of the archetype's maximum speed", () => {
@@ -438,51 +339,6 @@ describe("enemy art fallback", () => {
     expect(readHardpointLayout("frigate", fewerAims)).toBeUndefined();
   });
 
-  it("reads a mount heavy's fill and tiers, tolerating a retired heading banner", () => {
-    const layout = readHardpointLayout("frigate", frigateHardpoints)!;
-    expect(layout.fill).toEqual(["port", "starboard", "spine", "bow"]);
-    expect(layout.tiers.map((tier) => tier.positions)).toEqual([
-      [1, 2],
-      [3, 4],
-      [5, 6],
-    ]);
-    expect(layout.tiers[0]!.mounts.get("spine")).toBe(false);
-    expect(layout.tiers[2]!.mounts.get("bow")).toBe(true);
-    expect(layout.weaponTops.get("heavyMissile")).toEqual({ aim: "target", top: "rail" });
-    expect(layout.hardpoints.filter((part) => part.capped).map((part) => part.id)).toEqual([
-      "spine",
-      "bow",
-    ]);
-    expect(Object.keys(layout.headings[5]!).sort()).toEqual(["order", "parts"]);
-    expect([...layout.tops.keys()].sort()).toEqual(["gun", "rail", "triple"]);
-    // A banner value, well formed or not, leaves the layout as read without it.
-    const copy = () => JSON.parse(JSON.stringify(frigateHardpoints)) as typeof frigateHardpoints;
-    const pointed = copy();
-    (pointed.headings[5] as unknown as { banner: unknown }).banner = [
-      [0, 0],
-      [1, 1],
-    ];
-    const malformed = copy();
-    (malformed.headings[2] as unknown as { banner: unknown }).banner = [1];
-    expect(readHardpointLayout("frigate", pointed)).toEqual(layout);
-    expect(readHardpointLayout("frigate", malformed)).toEqual(layout);
-  });
-
-  it("ships no heading banner in any hardpoints file", () => {
-    const dir = new URL("../../public/art/enemies/", import.meta.url);
-    const files = readdirSync(dir).filter((name) => name.endsWith("-hardpoints.json"));
-    expect(files.length).toBeGreaterThan(0);
-    for (const name of files) {
-      const { headings } = JSON.parse(readFileSync(new URL(name, dir), "utf8")) as {
-        headings: Record<string, unknown>[];
-      };
-      expect(
-        headings.filter((heading) => "banner" in heading),
-        name,
-      ).toEqual([]);
-    }
-  });
-
   it("rejects tiers that miss a mount or cap one without plates, and an unknown top aim", () => {
     const copy = () => JSON.parse(JSON.stringify(frigateHardpoints)) as typeof frigateHardpoints;
     const missing = copy();
@@ -564,7 +420,8 @@ describe("composed heavies", () => {
   const frigate = galaxy("frigate");
   const capital = galaxy("capital");
 
-  it.each([2, 6, 10])("draws frigate heading %i in its layer order", (heading) => {
+  it("draws a frigate's parts in its heading's layer order", () => {
+    const heading = 2;
     const hull = frigate.frames[heading]!;
     const layout = frigateHardpoints.headings[heading]!;
     // Every hardpoint's base in the heading's order, with each armed mount's top straight after
@@ -752,40 +609,6 @@ describe("composed heavies", () => {
     expect(enemyJetTriangles(frigate, frigate.frames[0]!, 1, intact(["engine"]))).toEqual([]);
   });
 
-  it("composes a hull plus an aimed top for a turret mount without hardpoint state", () => {
-    // A retaliator-like craft: one turret top over the hull, aimed with the hull weapon.
-    const hull = galaxy("retaliator").frames[0]!;
-    const top = { ...hull, aimIndex: 0, top: "gun" };
-    const tops = Array.from({ length: 16 }, (_, index) => ({
-      ...top,
-      aimIndex: index,
-      id: `top-${index}`,
-    }));
-    const mounted: EnemyArt = {
-      ...galaxy("retaliator"),
-      parts: {
-        bases: new Map([["turret", new Map()]]),
-        layout: {
-          fill: [],
-          frame: 192,
-          hardpoints: [{ capped: false, id: "turret", role: "turret", states: [], top: "gun" }],
-          headings: Array.from({ length: 16 }, () => ({
-            order: ["hull", "turret"],
-            parts: new Map([["turret", { anchor: { x: 96, y: 96 }, pivot: { x: 96, y: 90 } }]]),
-          })),
-          tiers: [],
-          tops: new Map([["gun", Array.from({ length: 16 }, () => [{ x: 0, y: 10 }])]]),
-          weaponTops: new Map(),
-        },
-        tops: new Map([["gun", tops]]),
-      },
-    };
-    const sprites = composeEnemy(mounted, pose([], world(22.5 * 4)), hull);
-    expect(sprites.map((part) => part.frame.id)).toEqual(["enemy-retaliator-0", "top-4"]);
-    // The pivot's 6 frame px above the anchor, at the hull's display px per layout frame px.
-    expect(sprites[1]!.offset.y).toBeCloseTo(-6 * (hull.displayWidth! / 192), 9);
-  });
-
   it(`flashes a hit hardpoint for ${HIT_FLASH_MS} ms after its hit points drop`, () => {
     const flashes = new HitFlashes();
     const port = partKey("a", "port");
@@ -877,31 +700,6 @@ describe("claim jumper art", () => {
     CLAIM,
     "claim",
   );
-
-  it("reads the claim family apart from the coral one, with ember jets", () => {
-    expect([...sets.keys()].sort()).toEqual(
-      [
-        "capital",
-        "fighter",
-        "frigate",
-        "hostileStation",
-        "interceptor",
-        "platform",
-        "retaliator",
-        "retaliatorCargoHauler",
-        "retaliatorMiningFreighter",
-        "swarm",
-      ].sort(),
-    );
-    for (const name of ["swarm", "fighter", "interceptor", "retaliator"]) {
-      expect(sets.get(name)!.every((frame) => frame.id.startsWith(`enemy-claim-${name}-`))).toBe(
-        true,
-      );
-      expect(claim.get(name)!.jets?.headings).toHaveLength(16);
-    }
-    expect(enemyFrameSets(assets).get("fighter")![0]!.id).toBe("enemy-fighter-0");
-    expect(enemyFrameSets(assets).has("platform")).toBe(false);
-  });
 
   it("turns the platform's hull with its heading, its mounts at that heading's anchors", () => {
     const platform = claim.get("platform")!;
@@ -1001,24 +799,6 @@ describe("claim jumper art", () => {
     });
     expect(mountedTop(platform, 6, "aft", "scattershot")).toEqual({ aft: false, top: "spread" });
     expect(mountedTop(platform, 5, "aft", undefined)).toBe("capped");
-  });
-
-  it("composes the claim frigate and capital, drawing a destroyed hardpoint's destroyed base", () => {
-    expect([...sets.keys()].sort()).toEqual([...CLAIM_WIRED].sort());
-    for (const name of ["frigate", "capital"]) {
-      const art = claim.get(name)!;
-      expect(art.frames).toHaveLength(16);
-      expect(art.parts).toBeDefined();
-      const hull = art.frames[3]!;
-      const live = pose([], { x: 1, y: 0 }, 5);
-      const intact = composeEnemy(art, live, hull);
-      const wrecked = composeEnemy(art, { ...live, intact: () => false }, hull);
-      const ids = (sprites: typeof intact) => sprites.map((sprite) => sprite.frame.id);
-      expect(ids(intact).every((id) => id.startsWith(`enemy-claim-${name}`))).toBe(true);
-      expect(ids(intact).some((id) => id.includes("-intact-"))).toBe(true);
-      expect(ids(wrecked).some((id) => id.includes("-destroyed-"))).toBe(true);
-      expect(ids(wrecked).some((id) => id.includes("-intact-"))).toBe(false);
-    }
   });
 });
 

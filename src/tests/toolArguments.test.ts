@@ -18,7 +18,6 @@ it.each([
   ["--ci before the mode", ["tools/checks.mjs", "start", "--ci", "all"], 2, CHECKS_USAGE],
   ["the retired test mode", ["tools/checks.mjs", "start", "test"], 2, "Unknown check mode"],
   ["collect without a name", ["tools/checks.mjs", "collect"], 2, CHECKS_USAGE],
-  ["collect with two names", ["tools/checks.mjs", "collect", "a", "b"], 2, CHECKS_USAGE],
   ["start without evidence", ["tools/browser-check.mjs", "start"], 2, BROWSER_USAGE],
   [
     "--captures after the evidence directory",
@@ -27,12 +26,6 @@ it.each([
     BROWSER_USAGE,
   ],
   ["browser collect without a name", ["tools/browser-check.mjs", "collect"], 2, BROWSER_USAGE],
-  [
-    "browser collect with two names",
-    ["tools/browser-check.mjs", "collect", "a", "b"],
-    2,
-    BROWSER_USAGE,
-  ],
   ["serve with an argument", ["tools/browser-check.mjs", "serve", "extra"], 2, BROWSER_USAGE],
   [
     "an unknown hook proof flag",

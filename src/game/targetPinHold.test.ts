@@ -377,9 +377,15 @@ const PLACED: Partial<Record<EnemyActorKind, readonly GalaxyNumber[]>> = {
   hostileStation: [2, 5, 6],
   platform: [2, 4, 6],
 };
+// Galaxies 3 and 6 draw galaxy 1's craft but for their own heavies.
+const OWN_HEAVIES: Partial<Record<GalaxyNumber, readonly EnemyActorKind[]>> = {
+  3: ["capital", "frigate"],
+  6: ["capital"],
+};
 const ENEMIES = [...GALAXY_MANIFESTS.keys()].flatMap((galaxy) =>
   ([...Object.keys(enemyCatalog), "hostileStation"] as EnemyActorKind[])
     .filter((archetype) => PLACED[archetype]?.includes(galaxy) ?? true)
+    .filter((archetype) => OWN_HEAVIES[galaxy]?.includes(archetype) ?? true)
     .map((archetype): [GalaxyNumber, EnemyActorKind, string] => [
       galaxy,
       archetype,

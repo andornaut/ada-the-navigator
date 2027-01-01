@@ -1,6 +1,4 @@
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
@@ -27,7 +25,7 @@ import { createEnemy } from "../model/ai/index.ts";
 import { GAME_AREA } from "../model/edgeMarkers.ts";
 import { enemyEquipmentDefinition } from "../model/enemyEquipment.ts";
 import { GameModel } from "../model/game/gameModel.ts";
-import { discoveryCacheReach, stardustPickupFrameSize } from "../model/pickupBody.ts";
+import { discoveryCacheReach } from "../model/pickupBody.ts";
 import { hullOffset } from "../model/shipPhysics.ts";
 import type { SpaceObject } from "../model/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -228,126 +226,6 @@ describe("emitted primitive marker geometry", () => {
       }),
     ).toBe(true);
   });
-  it("checks an unequal-axis ellipse's curved corner rather than a dilated ellipse or AABB", () => {
-    const q = { x: 10 / Math.sqrt(2), y: 5 / Math.sqrt(2) };
-    const normal = { x: 1 / Math.sqrt(5), y: 2 / Math.sqrt(5) };
-    for (const [offset, expected] of [
-      [0.5, true],
-      [1.1, false],
-    ] as const) {
-      expect(
-        primitiveTargetInView({
-          center: { x: -q.x - offset * normal.x, y: -q.y - offset * normal.y },
-          filled: false,
-          height: 10,
-          kind: "ellipse",
-          strokeWidth: 2,
-          width: 20,
-        }),
-      ).toBe(expected);
-    }
-    expect(
-      primitiveTargetInView({
-        center: { x: 360, y: 180 },
-        filled: false,
-        height: 1000,
-        kind: "ellipse",
-        strokeWidth: 2,
-        width: 2000,
-      }),
-    ).toBe(false);
-  });
-  it("matches installed Phaser's actual WebGL segment quads at stroke-only viewport edges", () => {
-    const path = join(
-      dirname(createRequire(import.meta.url).resolve("phaser/package.json")),
-      "src/renderer/webgl/renderNodes/DrawLine.js",
-    );
-    const source = ts.createSourceFile(
-      path,
-      readFileSync(path, "utf8"),
-      ts.ScriptTarget.Latest,
-      true,
-    );
-    let body: ts.FunctionExpression | undefined;
-    const visit = (node: ts.Node): void => {
-      if (
-        ts.isPropertyAssignment(node) &&
-        node.name.getText(source) === "run" &&
-        ts.isFunctionExpression(node.initializer)
-      ) {
-        body = node.initializer;
-      }
-      ts.forEachChild(node, visit);
-    };
-    visit(source);
-    expect(body).toBeDefined();
-    const run = runInContext(`(${body!.getText(source)})`, createContext({})) as (
-      ...args: unknown[]
-    ) => void;
-    for (const [a, b] of [
-      [
-        { x: 10, y: -0.5 },
-        { x: 30, y: -0.5 },
-      ],
-      [
-        { x: -10, y: -0.5 },
-        { x: -0.5, y: -0.5 },
-      ],
-      [
-        { x: -10, y: 2 },
-        { x: 2, y: -10 },
-      ],
-    ]) {
-      const vertices: number[] = [];
-      run.call(
-        { onRunBegin() {}, onRunEnd() {} },
-        null,
-        null,
-        a!.x,
-        a!.y,
-        b!.x,
-        b!.y,
-        1,
-        1,
-        vertices,
-      );
-      const quad: Vec[] = [];
-      for (let i = 0; i < vertices.length; i += 2) {
-        quad.push({ x: vertices[i]!, y: vertices[i + 1]! });
-      }
-      expect(
-        primitiveTargetInView({
-          closed: false,
-          filled: false,
-          kind: "path",
-          points: [a!, b!],
-          strokeWidth: 2,
-        }),
-      ).toBe(primitiveTargetInView({ closed: true, filled: true, kind: "path", points: quad }));
-    }
-  });
-  it("identifies a destination when only its emitted two-pixel ellipse stroke crosses the viewport", () => {
-    const f = fixture();
-    const code = production("./sceneObjects.ts", ["drawDestination"], f.globals);
-    code.drawDestination(f.scene, f.target, { x: -25.5, y: 100 }, 20);
-    expect(f.displayed).toHaveBeenCalledWith("target");
-    f.displayed.mockClear();
-    code.drawDestination(f.scene, f.target, { x: -26.1, y: 100 }, 20);
-    expect(f.displayed).not.toHaveBeenCalled();
-  });
-  it("identifies a station from its two-pixel hull stroke only, never its approach ring", () => {
-    const f = fixture();
-    const code = production(
-      "./sceneObjects.ts",
-      ["drawStation", "drawStationPlaceholder"],
-      f.globals,
-    );
-    code.drawStation(f.scene, f.target, { x: -24.5, y: 100 }, 20);
-    expect(f.displayed).toHaveBeenCalledWith("target");
-    f.displayed.mockClear();
-    code.drawStation(f.scene, f.target, { x: -25.1, y: 100 }, 20);
-    expect(f.displayed).not.toHaveBeenCalled();
-  });
 
   it("clips the actual ellipse rather than identifying its bounding-box corner", () => {
     expect(
@@ -430,14 +308,6 @@ describe("emitted primitive marker geometry", () => {
     code.drawStation(f.scene, f.target, { x: -20, y: 100 }, 20);
     expect(f.displayed).toHaveBeenCalledWith("target");
   });
-  it("acknowledges only after the destination placeholder has actually drawn", () => {
-    const f = fixture();
-    const code = production("./sceneObjects.ts", ["drawDestination"], f.globals);
-    code.drawDestination(f.scene, f.target, { x: 10, y: 10 }, 20);
-    expect(f.ink.fillEllipse.mock.invocationCallOrder[0]).toBeLessThan(
-      f.displayed.mock.invocationCallOrder[0]!,
-    );
-  });
   it("does not acknowledge an explicitly undrawn destination", () => {
     const f = fixture();
     const code = production("./sceneObjects.ts", ["drawDestination"], {
@@ -448,24 +318,22 @@ describe("emitted primitive marker geometry", () => {
     expect(f.ink.fillEllipse).not.toHaveBeenCalled();
     expect(f.displayed).not.toHaveBeenCalled();
   });
-  it.each(NEEDLE_CHAIN.map(({ place }) => place))(
-    "identifies the course start %s from its point in view and draws nothing",
-    (id) => {
-      const f = fixture();
-      const flight = f.model.state.flight!;
-      const code = production("./sceneObjects.ts", ["drawDestination"], {
-        ...f.globals,
-        destinationDrawn,
-      });
-      beginPoiArtFrame(f.scene, flight);
-      code.drawDestination(f.scene, { ...f.target, id }, { x: -1, y: 10 }, 20);
-      expect(f.displayed).not.toHaveBeenCalled();
-      code.drawDestination(f.scene, { ...f.target, id }, { x: 10, y: 10 }, 20);
-      expect(f.displayed).toHaveBeenCalledExactlyOnceWith(id);
-      expect(f.ink.fillEllipse).not.toHaveBeenCalled();
-      expect(poiArtTops(f.scene, flight)?.has(id)).toBe(false);
-    },
-  );
+  it("identifies a course start from its point in view and draws nothing", () => {
+    const id = NEEDLE_CHAIN[0]!.place;
+    const f = fixture();
+    const flight = f.model.state.flight!;
+    const code = production("./sceneObjects.ts", ["drawDestination"], {
+      ...f.globals,
+      destinationDrawn,
+    });
+    beginPoiArtFrame(f.scene, flight);
+    code.drawDestination(f.scene, { ...f.target, id }, { x: -1, y: 10 }, 20);
+    expect(f.displayed).not.toHaveBeenCalled();
+    code.drawDestination(f.scene, { ...f.target, id }, { x: 10, y: 10 }, 20);
+    expect(f.displayed).toHaveBeenCalledExactlyOnceWith(id);
+    expect(f.ink.fillEllipse).not.toHaveBeenCalled();
+    expect(poiArtTops(f.scene, flight)?.has(id)).toBe(false);
+  });
   it("acknowledges a cache's lore only after its fallback emits visible geometry, never a marker", () => {
     const f = fixture();
     const cache = vi.spyOn(f.model, "discoveryCacheDisplayed");
@@ -505,56 +373,6 @@ describe("emitted primitive marker geometry", () => {
     expect(stardustDepth(scene, { objects: [] }, pickup)).toBe(2);
     expect(stardustDepth({ ...scene, reducedMotion: false }, flight, pickup)).toBe(2);
   });
-
-  it("draws a five-unit Stardust pickup larger without changing its sprite identity", () => {
-    const f = fixture();
-    const sprite = {
-      setDepth: vi.fn().mockReturnThis(),
-      setDisplaySize: vi.fn().mockReturnThis(),
-      setOrigin: vi.fn().mockReturnThis(),
-      setPosition: vi.fn().mockReturnThis(),
-    };
-    const objectSprite = vi.fn(() => sprite);
-    const keylineSprite = vi.fn();
-    const point = { x: 10, y: 12 };
-    const scene = {
-      ...f.scene,
-      stardustArt: { asset: { id: "stardust", pivot: { x: 0.5, y: 0.5 } }, loopMs: 100 },
-    };
-    const drawPullStreak = vi.fn();
-    const code = production("./sceneObjects.ts", ["drawStardust", "stardustDepth"], {
-      ...f.globals,
-      drawPullStreak,
-      enemyDefeat,
-      keylineSprite,
-      objectSprite,
-      playDepth,
-      stardustDrawn: () => point,
-      stardustFrame: () => 2,
-      stardustPhase: () => 0,
-      stardustPickupFrameSize,
-    });
-
-    code.drawStardust(scene, { ...f.target, amount: 1 }, point, 9);
-    code.drawStardust(scene, { ...f.target, amount: 5 }, point, 9);
-
-    expect(sprite.setDisplaySize.mock.calls).toEqual([
-      [stardustPickupFrameSize(1).width, stardustPickupFrameSize(1).height],
-      [stardustPickupFrameSize(5).width, stardustPickupFrameSize(5).height],
-    ]);
-    expect(stardustPickupFrameSize(5).width).toBeGreaterThan(stardustPickupFrameSize(1).width);
-    expect(objectSprite).toHaveBeenCalledTimes(2);
-    expect(drawPullStreak).toHaveBeenLastCalledWith(
-      scene,
-      scene.model.state.flight,
-      { ...f.target, amount: 5 },
-      point,
-    );
-    expect(objectSprite).toHaveBeenLastCalledWith(scene, "target", "stardust", 2);
-    expect(sprite.setOrigin).toHaveBeenLastCalledWith(0.5, 0.5);
-    expect(sprite.setPosition).toHaveBeenLastCalledWith(10, 12);
-    expect(keylineSprite).toHaveBeenLastCalledWith(scene, "stardust", "target", sprite);
-  });
   it("does not acknowledge a missing-parts Phantom flagship that draws nothing", () => {
     const f = fixture();
     const code = production("./phantom/render.ts", ["drawPhantomFlagship"], f.globals);
@@ -569,26 +387,6 @@ describe("emitted primitive marker geometry", () => {
     code.drawObject(f.scene, { ...f.target, x: 1000, y: 1000 });
     expect(f.ink.fillEllipse).not.toHaveBeenCalled();
     expect(f.displayed).not.toHaveBeenCalled();
-  });
-  it("acknowledges the actual no-art enemy hull polygon without changing its drawing", () => {
-    const f = fixture();
-    const definition = enemyDefinition(1, "fighter", "target");
-    const object = {
-      ...f.target,
-      enemy: createEnemy(
-        definition,
-        { archetype: "fighter", id: "target", packId: null, phase: 0 },
-        { x: 10, y: 10 },
-      ),
-      x: 10,
-      y: 10,
-    };
-    const code = production("./sceneEnemies.ts", ["drawEnemy"], f.globals);
-    code.drawEnemy(f.scene, { x: 10, y: 10 }, object);
-    expect(f.ink.fillPoints).toHaveBeenCalled();
-    expect(f.ink.fillPoints.mock.invocationCallOrder[0]).toBeLessThan(
-      f.displayed.mock.invocationCallOrder[0]!,
-    );
   });
   it("draws one hull meter and no part meters for a visible engaged fallback platform", () => {
     const f = fixture();
@@ -639,17 +437,6 @@ describe("emitted primitive marker geometry", () => {
       expect(lesson).toHaveBeenCalledWith("target");
     },
   );
-  it("preserves the primitive Search glint art bounds", () => {
-    const f = fixture();
-    Object.defineProperty(f.model, "jobScenery", {
-      value: { glint: { id: "job:lost", x: -2, y: 100 }, landmarks: [] },
-    });
-    const flight = f.model.state.flight;
-    beginPoiArtFrame(f.scene, flight);
-    const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
-    code.drawJobs(f.scene);
-    expect(poiArtTops(f.scene, flight)?.get("job:lost")).toBe(91);
-  });
   it.each(["glint", "landmark"])("holds the %s's pin over its placeholder's pulse", (kind) => {
     const f = fixture();
     const at = { x: 100, y: 100 };

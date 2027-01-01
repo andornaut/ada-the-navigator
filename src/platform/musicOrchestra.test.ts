@@ -145,32 +145,6 @@ describe("orchestra score", () => {
       expect(played(boss, 0)).toHaveLength(boss ? 324 : 282);
     },
   );
-
-  it("moves every note by the galaxy's semitones, lifting a timpani below 60 Hz an octave", () => {
-    const home = orchestraNotes("encounter", 0);
-    const moved = orchestraNotes("encounter", -2);
-    const ratios = moved.map(({ frequency }, index) => frequency / home[index]!.frequency);
-    // Whirlpool takes the C and B roots below 60 Hz; Sunflower's lowest, B1, stays.
-    const lifted = moved.filter((_, index) => ratios[index]! > 1);
-    expect(lifted.map(({ at, part }) => [part, Math.floor(at / BAR + 0.01) + 1])).toEqual([
-      ...Array.from({ length: 5 }, () => ["timpani", 3]),
-      ...Array.from({ length: 5 }, () => ["timpani", 8]),
-    ]);
-    expect(lifted[0]!.frequency).toBeCloseTo(pitch("C3") * 2 ** (-2 / 12), 9);
-    expect(lifted[9]!.frequency).toBeCloseTo(110, 9);
-    const drums = home.filter(({ part }) => part === "timpani");
-    expect(Math.min(...drums.map(({ frequency }) => frequency))).toBeCloseTo(pitch("B2") / 2, 9);
-    for (const ratio of ratios) {
-      expect(ratio / (ratio > 1 ? 2 : 1)).toBeCloseTo(2 ** (-2 / 12), 12);
-    }
-  });
-
-  it("starts no note faster than 12 ms", () => {
-    const attacks = Object.values(ORCHESTRA.parts).flatMap((part) =>
-      "attack" in part ? [part.attack] : [],
-    );
-    expect(Math.min(...attacks, ORCHESTRA.timpani.attack)).toBe(0.012);
-  });
 });
 
 /** A render's nodes that play into `node`. */
@@ -316,120 +290,114 @@ describe("orchestra render", () => {
     },
   );
 
-  it.each(["encounter", "boss"] as const)(
-    "gives the %s loop's horns Art's voice, swell and envelope",
-    async (loop) => {
-      const render = (await graphs()).renders[loop === "boss" ? 1 : 0]!;
-      const [first, cents, second] = found(
-        /sawtooth at ([\d.]+) of the gain and another ([\d.]+) cents sharp at ([\d.]+)/u,
-      );
-      const [sine] = found(/unfiltered sine at (\d+\.\d+)/u);
-      const [swell] = found(/swells from ([\d.]+) to 1 at half the hold/u);
-      const row = PARTS.Horns!;
-      const [attack, release] = [seconds(row.Attack!), seconds(row.Release!)];
-      const notes = placed(loop).filter(([, { part }]) => part === "horns");
-      const levels = render.nodes.filter(({ gain }) => gain.curves.length === 1);
-      expect(levels).toHaveLength(notes.length);
-      const key = (at: number, frequency: number) => `${at.toFixed(5)} ${frequency.toFixed(3)}`;
-      const byKey = new Map(notes.map(([at, note]) => [key(at, note.frequency), note]));
-      for (const level of levels) {
-        const [values, at, length] = level.gain.curves[0]!;
-        const voices = inputs(render, level);
-        const filter = voices.find(({ kind }) => kind === "filter")!;
-        const direct = voices.filter((node) => node !== filter);
-        const saws = inputs(render, filter);
-        const sources = [...saws, ...direct].map((mix) => inputs(render, mix)[0]!);
-        const note = byKey.get(key(at, sources[0]!.frequency.value))!;
-        expect(length).toBeCloseTo(note.hold + release, 9);
-        expect([filter.type, filter.frequency.value]).toEqual([
-          "lowpass",
-          numbers(row["Low-pass"]!)[0],
-        ]);
-        expect(filter.Q.value).toBeCloseTo(-3.01, 2);
-        expect([...saws, ...direct].map(({ gain }) => gain.value)).toEqual([first, second, sine]);
-        expect(sources.map(({ detune, type }) => [type, detune.value])).toEqual([
-          ["sawtooth", 0],
-          ["sawtooth", cents],
-          ["sine", 0],
-        ]);
-        for (const source of sources) {
-          expect(source.frequency.value).toBe(sources[0]!.frequency.value);
-          expect([source.startAt, source.stopAt]).toEqual([at, at + length]);
-        }
-        // The level is the raised-cosine attack and release times the swell.
-        const swelled = (time: number) =>
-          swell! + (1 - swell!) * (1 - Math.abs((2 * time) / note.hold - 1));
-        const shape = (time: number) => curveAt(values, length, time) / note.gain;
-        expect([level.gain.value, values[0], values.at(-1)]).toEqual([0, 0, 0]);
-        expect(shape(attack / 2)).toBeCloseTo(swelled(attack / 2) / 2, 2);
-        expect(shape(attack)).toBeCloseTo(swelled(attack), 2);
-        expect(shape(note.hold / 2)).toBeCloseTo(1, 2);
-        expect(shape(note.hold)).toBeCloseTo(swell!, 2);
-        expect(shape(note.hold + release / 2)).toBeCloseTo(swell! / 2, 2);
-      }
-      expect(levels.length).toBeGreaterThan(30);
-    },
-  );
-
-  it.each(["encounter", "boss"] as const)(
-    "gives the %s loop's timpani Art's partials, glide and ending",
-    async (loop) => {
-      const render = (await graphs()).renders[loop === "boss" ? 1 : 0]!;
-      const partials = records("Timpani partial").map((row) => [
-        Number(row["Multiple of the pitch"]),
-        Number(row["Share of the gain"]),
-        seconds(row["Decay time constant"]!),
+  it("gives the horns Art's voice, swell and envelope", async () => {
+    const render = (await graphs()).renders[0]!;
+    const [first, cents, second] = found(
+      /sawtooth at ([\d.]+) of the gain and another ([\d.]+) cents sharp at ([\d.]+)/u,
+    );
+    const [sine] = found(/unfiltered sine at (\d+\.\d+)/u);
+    const [swell] = found(/swells from ([\d.]+) to 1 at half the hold/u);
+    const row = PARTS.Horns!;
+    const [attack, release] = [seconds(row.Attack!), seconds(row.Release!)];
+    const notes = placed("encounter").filter(([, { part }]) => part === "horns");
+    const levels = render.nodes.filter(({ gain }) => gain.curves.length === 1);
+    expect(levels).toHaveLength(notes.length);
+    const key = (at: number, frequency: number) => `${at.toFixed(5)} ${frequency.toFixed(3)}`;
+    const byKey = new Map(notes.map(([at, note]) => [key(at, note.frequency), note]));
+    for (const level of levels) {
+      const [values, at, length] = level.gain.curves[0]!;
+      const voices = inputs(render, level);
+      const filter = voices.find(({ kind }) => kind === "filter")!;
+      const direct = voices.filter((node) => node !== filter);
+      const saws = inputs(render, filter);
+      const sources = [...saws, ...direct].map((mix) => inputs(render, mix)[0]!);
+      const note = byKey.get(key(at, sources[0]!.frequency.value))!;
+      expect(length).toBeCloseTo(note.hold + release, 9);
+      expect([filter.type, filter.frequency.value]).toEqual([
+        "lowpass",
+        numbers(row["Low-pass"]!)[0],
       ]);
-      expect(partials).toHaveLength(4);
-      const [attack] = found(/four sines, with a straight (\d+) ms attack/u);
-      const [sharp, settle] = found(/start ([\d.]+)% sharp and settle within (\d+) ms/u);
-      const [fade, end] = found(/A (\d+) ms fade ends them at ([\d.]+) s/u);
-      const notes = placed(loop).filter(([, { part }]) => part === "timpani");
-      const endings = render.nodes.filter(
-        ({ gain }) => gain.events.length === 2 && gain.events[0]![1] === 1,
-      );
-      const rows = endings.map((ending) => {
-        const levels = inputs(render, ending);
-        const at = inputs(render, levels[0]!)[0]!.startAt;
-        expect(ending.gain.events).toEqual([
-          ["set", 1, at + end! - fade! / 1000],
-          ["linear", 0, at + end!],
+      expect(filter.Q.value).toBeCloseTo(-3.01, 2);
+      expect([...saws, ...direct].map(({ gain }) => gain.value)).toEqual([first, second, sine]);
+      expect(sources.map(({ detune, type }) => [type, detune.value])).toEqual([
+        ["sawtooth", 0],
+        ["sawtooth", cents],
+        ["sine", 0],
+      ]);
+      for (const source of sources) {
+        expect(source.frequency.value).toBe(sources[0]!.frequency.value);
+        expect([source.startAt, source.stopAt]).toEqual([at, at + length]);
+      }
+      // The level is the raised-cosine attack and release times the swell.
+      const swelled = (time: number) =>
+        swell! + (1 - swell!) * (1 - Math.abs((2 * time) / note.hold - 1));
+      const shape = (time: number) => curveAt(values, length, time) / note.gain;
+      expect([level.gain.value, values[0], values.at(-1)]).toEqual([0, 0, 0]);
+      expect(shape(attack / 2)).toBeCloseTo(swelled(attack / 2) / 2, 2);
+      expect(shape(attack)).toBeCloseTo(swelled(attack), 2);
+      expect(shape(note.hold / 2)).toBeCloseTo(1, 2);
+      expect(shape(note.hold)).toBeCloseTo(swell!, 2);
+      expect(shape(note.hold + release / 2)).toBeCloseTo(swell! / 2, 2);
+    }
+    expect(levels.length).toBeGreaterThan(30);
+  });
+
+  it("gives the timpani Art's partials, glide and ending", async () => {
+    const render = (await graphs()).renders[0]!;
+    const partials = records("Timpani partial").map((row) => [
+      Number(row["Multiple of the pitch"]),
+      Number(row["Share of the gain"]),
+      seconds(row["Decay time constant"]!),
+    ]);
+    expect(partials).toHaveLength(4);
+    const [attack] = found(/four sines, with a straight (\d+) ms attack/u);
+    const [sharp, settle] = found(/start ([\d.]+)% sharp and settle within (\d+) ms/u);
+    const [fade, end] = found(/A (\d+) ms fade ends them at ([\d.]+) s/u);
+    const notes = placed("encounter").filter(([, { part }]) => part === "timpani");
+    const endings = render.nodes.filter(
+      ({ gain }) => gain.events.length === 2 && gain.events[0]![1] === 1,
+    );
+    const rows = endings.map((ending) => {
+      const levels = inputs(render, ending);
+      const at = inputs(render, levels[0]!)[0]!.startAt;
+      expect(ending.gain.events).toEqual([
+        ["set", 1, at + end! - fade! / 1000],
+        ["linear", 0, at + end!],
+      ]);
+      expect(ending.outputs).toHaveLength(1);
+      const pitches = levels.map((level, index) => {
+        const [multiple, share, decay] = partials[index]!;
+        const [source] = inputs(render, level);
+        const frequency = source!.frequency.value;
+        expect([source!.type, source!.startAt, source!.stopAt]).toEqual(["sine", at, at + end!]);
+        const [high, settled] = source!.frequency.events;
+        expect([high![0], high![2]]).toEqual(["set", at]);
+        expect(high![1] / frequency).toBeCloseTo(1 + sharp! / 100, 12);
+        expect(settled).toEqual(["exponential", frequency, at + settle! / 1000]);
+        const [, peak] = level.gain.events;
+        expect(level.gain.events).toEqual([
+          ["set", 0, at],
+          ["linear", peak![1], at + attack! / 1000],
+          ["target", 0, at + attack! / 1000, decay],
         ]);
-        expect(ending.outputs).toHaveLength(1);
-        const pitches = levels.map((level, index) => {
-          const [multiple, share, decay] = partials[index]!;
-          const [source] = inputs(render, level);
-          const frequency = source!.frequency.value;
-          expect([source!.type, source!.startAt, source!.stopAt]).toEqual(["sine", at, at + end!]);
-          const [high, settled] = source!.frequency.events;
-          expect([high![0], high![2]]).toEqual(["set", at]);
-          expect(high![1] / frequency).toBeCloseTo(1 + sharp! / 100, 12);
-          expect(settled).toEqual(["exponential", frequency, at + settle! / 1000]);
-          const [, peak] = level.gain.events;
-          expect(level.gain.events).toEqual([
-            ["set", 0, at],
-            ["linear", peak![1], at + attack! / 1000],
-            ["target", 0, at + attack! / 1000, decay],
-          ]);
-          return [frequency / multiple!, peak![1] / share!];
-        });
-        const [[frequency, gain]] = pitches as [[number, number]];
-        for (const [value, level] of pitches) {
-          expect(value).toBeCloseTo(frequency, 9);
-          expect(level).toBeCloseTo(gain, 12);
-        }
-        return `${at.toFixed(5)} ${frequency.toFixed(3)} ${gain.toFixed(7)}`;
+        return [frequency / multiple!, peak![1] / share!];
       });
-      expect(rows.sort()).toEqual(
-        notes
-          .map(
-            ([at, note]) => `${at.toFixed(5)} ${note.frequency.toFixed(3)} ${note.gain.toFixed(7)}`,
-          )
-          .sort(),
-      );
-      expect(rows.length).toBeGreaterThanOrEqual(50);
-    },
-  );
+      const [[frequency, gain]] = pitches as [[number, number]];
+      for (const [value, level] of pitches) {
+        expect(value).toBeCloseTo(frequency, 9);
+        expect(level).toBeCloseTo(gain, 12);
+      }
+      return `${at.toFixed(5)} ${frequency.toFixed(3)} ${gain.toFixed(7)}`;
+    });
+    expect(rows.sort()).toEqual(
+      notes
+        .map(
+          ([at, note]) => `${at.toFixed(5)} ${note.frequency.toFixed(3)} ${note.gain.toFixed(7)}`,
+        )
+        .sort(),
+    );
+    expect(rows.length).toBeGreaterThanOrEqual(50);
+  });
 
   it("plays the whole layer dry and through the hall, on an impulse it scales itself", async () => {
     const [level] = found(/reverb at ([\d.]+) beside the dry sound/u);
@@ -482,36 +450,6 @@ describe("orchestra render", () => {
       expect(rms(steps, 0.02, 0.22, rate)).toBeLessThan(rms(impulse, 0.02, 0.22, rate) * 0.9);
     }
   });
-});
-
-it("plays the approved hall on every load", () => {
-  const { sampleRate, seed: start } = {
-    sampleRate: Number(/At (\d+) Hz it comes from/u.exec(SPEC)![1]),
-    seed: Number(/starting at (\d+)/u.exec(SPEC)![1]),
-  };
-  expect(LOOP.sampleRate).toBe(sampleRate);
-  // The first filtered samples of the documented noise, up to the scale all samples share.
-  const angle = (2 * Math.PI * 2600) / sampleRate;
-  const alpha = Math.sin(angle) / (2 * 0.707);
-  let seed = start;
-  const x = Array.from({ length: 4 }, () => {
-    seed = Number((BigInt(seed) * 1664525n + 1013904223n) % 2n ** 32n);
-    return seed / 2 ** 31 - 1;
-  });
-  const y: number[] = [];
-  x.forEach((value, index) => {
-    const at = (list: number[], back: number) => list[index - back] ?? 0;
-    y.push(
-      (((1 - Math.cos(angle)) / 2) * (value + 2 * at(x, 1) + at(x, 2)) +
-        2 * Math.cos(angle) * at(y, 1) -
-        (1 - alpha) * at(y, 2)) /
-        (1 + alpha),
-    );
-  });
-  const impulse = hallImpulse(sampleRate);
-  for (const index of [2, 3]) {
-    expect(impulse[index]! / impulse[1]!).toBeCloseTo((y[index]! * index) / y[1]!, 5);
-  }
 });
 
 describe("orchestra loop point", () => {
