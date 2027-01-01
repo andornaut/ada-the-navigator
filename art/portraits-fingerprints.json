@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
-    "art/build-paths.json": "67467badb93a64f64e97fff73fa506014d5d6d2e86ecd7a8c9927e5bddb91989",
+    "art/build-paths.json": "547a65cefd9e5c14413f50bcbefdd975879fe4ccc01869326eb50dbfa414c154",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/portraits-check.ts": "67428b9b57d375c4043d22adf7c7bf446b5d8f7ba6107189c8d80b7ff4753ff4",
     "art/sources/admiral-archie-neutral.png": "cccdc6efeeeb954c57958eaf4856dc7c187ba0b0317abc0aa84f18275d6b70d1",
@@ -36,7 +36,7 @@
     "public/art/andromeda/portraits/settler-greeter-compact.png": "ca310d600a69f8c1452c5518ad1185ecbc30b5f59a084cc53621da4af51ea357",
     "public/art/andromeda/portraits/settler-greeter.png": "0bcf1d71a187dd51f15e00c1c8ccbb86b9526574c3c4d964868bc246f1f0e21a",
     "public/art/cartwheel/manifest.json": "6e188d77334c18a92b1d9aa37e2bc9114fec8d0a8ffea922d83351eef9278b0d",
-    "public/art/manifest.json": "36d304ee3595d895525efc87a39073efdc22fab20008d825a6b58b011381c0ac",
+    "public/art/manifest.json": "da84937db1b97e68a62cd8199cecb0db06013fb9f270f6f9ec94111dca266f11",
     "public/art/needle/manifest.json": "faddec902cafd84b108b943e336afbb43541e627e40536f9dd681061a803197d",
     "public/art/phantom/manifest.json": "2df72a5c6ef9b1cf5a0ec518fe8b35ecbba2c9efd3726704a5dccc5f10a1d48e",
     "public/art/portraits/ada.png": "46633962fb8d3d4757954009b614a940d0e918dccb90e350b4b7e60d2f9deaa3",

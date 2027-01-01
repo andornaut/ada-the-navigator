@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "67467badb93a64f64e97fff73fa506014d5d6d2e86ecd7a8c9927e5bddb91989",
+    "art/build-paths.json": "547a65cefd9e5c14413f50bcbefdd975879fe4ccc01869326eb50dbfa414c154",
     "art/tools/capital-tops.ts": "e53e8d150dc3e3c9e1990cf3f7bb01d8a3d1c4eb133131f0a145271ce0032583",
     "art/tools/crafts.ts": "1f6e6e87491547470931a9b537873054e73dd27fa6fd724765a723316592aefb",
     "art/tools/debris.ts": "e00ae86aaa5f89a63e575a610865007352337bd8fff57380050b00e449f23c4a",
@@ -42,7 +42,7 @@
     "public/art/andromeda/manifest.json": "592e44594b134edca3c6141e3b5a5b4f49417f2cb72463b6e6031862388cc5c2",
     "public/art/cartwheel/manifest.json": "6e188d77334c18a92b1d9aa37e2bc9114fec8d0a8ffea922d83351eef9278b0d",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
-    "public/art/manifest.json": "36d304ee3595d895525efc87a39073efdc22fab20008d825a6b58b011381c0ac",
+    "public/art/manifest.json": "da84937db1b97e68a62cd8199cecb0db06013fb9f270f6f9ec94111dca266f11",
     "public/art/needle/manifest.json": "faddec902cafd84b108b943e336afbb43541e627e40536f9dd681061a803197d",
     "public/art/phantom/manifest.json": "2df72a5c6ef9b1cf5a0ec518fe8b35ecbba2c9efd3726704a5dccc5f10a1d48e",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",

@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     "art/backdrop-check.ts": "c11189e4bb00612746927c69ef749ef378c5cce2a67519248557c3544e70fcca",
-    "art/build-paths.json": "67467badb93a64f64e97fff73fa506014d5d6d2e86ecd7a8c9927e5bddb91989",
+    "art/build-paths.json": "547a65cefd9e5c14413f50bcbefdd975879fe4ccc01869326eb50dbfa414c154",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
     "art/sources/archie-heavy-packing.json": "fb442c9c988e2c95bd22d5cef3a510461749302e5b7c8d173f3370ee0c1997c9",
     "art/tools/backdrop-decorations.ts": "6430f4ac61e43144ab20513e4ce7f9c3deec72868e4fd350bf9f9bb81e2326bf",
@@ -60,7 +60,7 @@
     "public/art/enemies/fleetRetaliatorMiningFreighter-hardpoints.json": "a49932b3b1e2fae86369feb607d46bdc8f2554a54cb47b0fc9d93630fc9b1834",
     "public/art/enemies/hostileStationCoral-hardpoints.json": "020a32aa95fa35eb54519031e1e1d33c1f1f856ae5821dd64f0f76bdcc1f30fa",
     "public/art/galaxies.json": "77980b2477172cd1d7c71f2ca0149dfbc7999f0a52d043656deb4d285b6bfb6b",
-    "public/art/manifest.json": "36d304ee3595d895525efc87a39073efdc22fab20008d825a6b58b011381c0ac",
+    "public/art/manifest.json": "da84937db1b97e68a62cd8199cecb0db06013fb9f270f6f9ec94111dca266f11",
     "public/art/needle/band.json": "1da960531f3fd3f948e52fad9dc8e3656f1cdd5df34502a0d9cfbff7a293c324",
     "public/art/needle/manifest.json": "faddec902cafd84b108b943e336afbb43541e627e40536f9dd681061a803197d",
     "public/art/phantom/manifest.json": "2df72a5c6ef9b1cf5a0ec518fe8b35ecbba2c9efd3726704a5dccc5f10a1d48e",
