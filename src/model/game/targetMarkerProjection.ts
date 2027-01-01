@@ -5,7 +5,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { huntsShip } from "../../data/jobs.ts";
-import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { radarRanges } from "../../data/ranges.ts";
 import type { Vec } from "../../data/types.ts";
@@ -344,19 +343,17 @@ export function projectTargetMarkers(
       place(null, true, id);
       return { state: "unresolved" };
     }
-    // Course flags stay physical places. Their flight guidance comes from the active course step.
-    if (!trackedTarget && f.galaxy === 4 && isNeedleCourseStart(id)) {
-      place(null, vanished(id), id);
-      return { state: "unresolved" };
-    }
-    const point = waypoint ?? search?.waypoint ?? model.markerPoint(f, id);
+    const own = waypoint ?? search?.waypoint ?? model.markerPoint(f, id);
+    // The next ring of the course Ada flies stands in for the course's start.
+    const ring = !waypoint && needle?.step === "ring" && needle.id === id ? needle.point : null;
+    const point = own && ring ? { ...own, ...ring } : own;
     if (!point) {
       place(null, vanished(id), id);
       return { state: "unresolved" };
     }
     // A loaded object is read while it is loaded and once more after it unloads.
     const loaded = model.projection()?.objects?.has(id) === true;
-    place(waypoint || loaded || moving(id) ? null : point, !loaded, id);
+    place(waypoint || ring || loaded || moving(id) ? null : point, !loaded, id);
     points.set(id, point);
     const actor = resolved.state === "present" ? resolved.object : undefined;
     const identified = store.get(id) === "identified";

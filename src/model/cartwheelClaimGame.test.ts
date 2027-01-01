@@ -626,6 +626,16 @@ it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %
   expect(model.state.dialogue?.context).toBe("visitors");
   expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: false, stage: 4 });
   expect(model.state.flight!.storyScene?.id).toBe("blocked");
+  const marked = () =>
+    model
+      .targetMarkers({ height: 360, width: 720, x: 0, y: 0 })
+      .map(({ id }) => id)
+      .filter((id) => id === "miner" || id === "visitors");
+  model.state.flight!.track = { id: "visitors", kind: "point" };
+  const unheard = model.state.dialogue;
+  model.state.dialogue = null;
+  expect(marked()).toContain("visitors");
+  model.state.dialogue = unheard;
 
   model.choose("continue");
   const resumed = model.state.flight!;
@@ -643,6 +653,10 @@ it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %
     lineDue: true,
   });
   expect(model.drainCompletionCues(resumed)).toEqual([{ kind: "quest" }]);
+  // The visitors and the miner have left: nothing marks the points where they waited.
+  expect(resumed.track).not.toEqual({ id: "visitors", kind: "point" });
+  expect(marked()).toEqual([]);
+  expect(resumed.objects.some(({ id }) => id === "visitors")).toBe(true);
   model.step(0.001, idle);
   expect(model.drainCompletionCues(resumed)).toEqual([]);
   const continued = relaunch(CONTENT, model.save());

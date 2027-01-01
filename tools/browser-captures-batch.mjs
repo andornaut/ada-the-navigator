@@ -8062,7 +8062,7 @@ export function batchCaptures(ctx) {
         const target = { id: "", x: field.x, y: field.y };
         model.state.tasks[2] = {
           id: "lost-ring",
-          item: "a ring",
+          item: "ring",
           kind: "job",
           reward: 50,
           rewardIsFinal: true,
@@ -8098,9 +8098,16 @@ export function batchCaptures(ctx) {
         `${file} labels the zone`,
       );
       if (zone === "mined-out" && place === "inside") {
-        await page.locator('[data-ui-navigation="pause"]').click();
-        await page.locator('[data-action="pause-map"]').click();
-        await page.locator('[data-dialog="map"]').waitFor();
+        await open(canonical(model, `${file}-map`), { live: true, viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        const shown = ctx.page();
+        await shown.clock.resume();
+        await shown.locator('[data-ui-navigation="pause"]').click();
+        await shown.locator('[data-action="pause-map"]').click();
+        await shown.locator('[data-dialog="map"]').waitFor();
+        await shown.waitForTimeout(400);
         await ctx.pageShot(`${file}-map.png`);
       }
     });

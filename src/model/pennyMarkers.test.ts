@@ -216,10 +216,22 @@ describe("production unified marker facade", () => {
         { ...second!.point, id, onScreen: true, trackedLabel: "Ring 2" },
       ]);
 
+      // Untracked, the next ring still stands in for the start, which comes back after the course.
+      const quest = model.trackedQuest!;
+      expect(model.stopTrackingQuest(quest)).toBe(true);
+      flight.player = { x: second!.point.x + 900, y: second!.point.y };
+      expect(markers()).toMatchObject([{ ...second!.point, id }]);
+      progress.questComplete = true;
+      flight.player = { x: flag!.x + 900, y: flag!.y };
+      expect(markers().find((marker) => marker.id === id)).toMatchObject({ ...flag!, id });
+      progress.questComplete = false;
+      flight.player = { ...second!.point };
+      expect(model.trackQuest(quest)).toBe(true);
+
       const target = wrapPoint(side, { x: flight.player.x + 6000, y: flight.player.y });
       model.state.tasks[4] = {
         id: "needle-hunt",
-        item: "a ring",
+        item: "ring",
         kind: "job",
         reward: 17,
         rewardIsFinal: true,
@@ -347,7 +359,7 @@ describe("production unified marker facade", () => {
     flight.objects = [];
     model.state.tasks[1] = {
       id: "search",
-      item: "a ring",
+      item: "ring",
       kind: "job",
       reward: 17,
       rewardIsFinal: true,
