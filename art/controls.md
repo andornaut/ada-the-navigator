@@ -781,12 +781,12 @@ The in-flight status pill holds the Stardust count and, while Ada carries
 them, her ore and her job or story item or towed craft, beside the pause
 button; the shield pill at the bottom centre holds the shield icon and bar.
 Geometry, states and timing are `STATUS_PILL` and `SHIELD_PILL` in
-[Layout](layout.md#status-pill). The normal panels and the bar's track use
-translucent ink. Low and depleted shields use the opaque low panel
+[Layout](layout.md#status-pill). The normal panels use
+translucent ink and the bar's track is opaque ink. Low and depleted shields use the opaque low panel
 `STATUS_COLOURS.lowPanel` `#552831`, refusal red mixed 30% over ink; the remaining
 fill, icon and rim stay refusal red `#e4574e`. At zero the fill is empty, with
-the red icon and rim visible. The low panel excludes the bar: the track keeps its
-dark gray, the same track and normal-panel ink layers over the field. Every mark and
+the red icon and rim visible. The low panel does not
+recolour the bar: its track stays ink. Every mark and
 the count draw fully opaque. The contrast tables describe the normal ink
 panel. The light-field outline applies to the shield pill wherever it sits.
 
@@ -794,23 +794,20 @@ panel. The light-field outline applies to the shield pill wherever it sits.
 | ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | Status panel     | `#181425` | Ink panel at alpha 0.65                                                                                                       |
 | Shield           | `#70ace8` | Fill and icon: Ada's ship blue, as her tab                                                                                    |
-| Shield delay     | `#4f7aa6` | Delay overlay palette, clipped to the remaining filled shield                                                                 |
 | Shield low       | `#e4574e` | Low and empty fill, icon and rim: the refusal red                                                                             |
 | Shield low peak  | `#f2aba6` | Low pulse peak, icon and rim: refusal red mixed 50% toward white                                                              |
 | Shield low panel | `#552831` | Low and empty outer panel, opaque: refusal red mixed 30% over ink                                                             |
-| Shield flash     | `#ffffff` | Hit flash clipped to remaining fill, and the regeneration leading edge                                                        |
+| Shield flash     | `#ffffff` | The regeneration leading edge                                                                                                 |
 | Delay strip      | `#ead4aa` | `STATUS_COLOURS.recharge`: the separate cream timer fill below the shield bar, inside a complete 1 px ink `#181425` rectangle |
 | Shield rim       | `#9a96ad` | 1 px bar rim in the normal states                                                                                             |
-| Shield track     | `#181425` | Ink at alpha 0.65 inside the rim, over the panel                                                                              |
+| Shield track     | `#181425` | Opaque ink inside the rim                                                                                                     |
 | Divider          | `#57536e` | 1x16 rule between segments                                                                                                    |
 | Count            | `#ead4aa` | Cream `TYPE.label`, the Stardust and ore counts                                                                               |
 | Stardust tick    | `#f4d98a` | `+N` label, Stardust body gold, with a 1 px ink outline                                                                       |
 | Ore tick         | `#e798cd` | `+N` label, ore's light purple, with a 1 px ink outline                                                                       |
 
-The normal panel is ink at 0.65 over the field. The track is its own ink layer at
-0.65 drawn over the pill panel, not a hole in it: 0.8775 combined over the
-field, so it composites to `#1a1627` over the base field and
-`#2f2a33` over Sunflower.
+The normal panel is ink at 0.65 over the field. The track is opaque ink, so the
+bar's contrast is the same on every field.
 
 | Mark or text     | Colour    |    Base | Sunflower | Cartwheel | Whirlpool | Andromeda | Needle | Phantom | `#ffffff` |
 | ---------------- | --------- | ------: | --------: | --------: | --------: | --------: | -----: | ------: | --------: |
@@ -824,19 +821,17 @@ field, so it composites to `#1a1627` over the base field and
 
 Marks on the panel, against the field under it.
 
-| Bar part        | Colour    |    Base | Sunflower | Cartwheel | Whirlpool | Andromeda |  Needle | Phantom | `#ffffff` |
-| --------------- | --------- | ------: | --------: | --------: | --------: | --------: | ------: | ------: | --------: |
-| Fill            | `#70ace8` |  7.37:1 |    5.84:1 |    6.18:1 |    5.79:1 |    6.29:1 |  5.97:1 |  7.06:1 |    5.28:1 |
-| Delay part      | `#4f7aa6` |  3.93:1 |    3.11:1 |    3.29:1 |    3.09:1 |    3.35:1 |  3.18:1 |  3.76:1 |    2.81:1 |
-| Low fill        | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.65:1 |    3.48:1 |
-| Flash, edge     | `#ffffff` | 17.68:1 |   14.00:1 |   14.81:1 |   13.89:1 |   15.09:1 | 14.32:1 | 16.92:1 |   12.66:1 |
-| Rim, inner edge | `#9a96ad` |  6.18:1 |    4.89:1 |    5.18:1 |    4.86:1 |    5.27:1 |  5.01:1 |  5.92:1 |    4.42:1 |
-| Low rim, inner  | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.65:1 |    3.48:1 |
+| Bar part          | Colour    |   Track |
+| ----------------- | --------- | ------: |
+| Fill              | `#70ace8` |  7.51:1 |
+| Low fill and rim  | `#e4574e` |  4.95:1 |
+| Low pulse peak    | `#f2aba6` |  9.57:1 |
+| Regeneration edge | `#ffffff` | 18.02:1 |
+| Rim               | `#9a96ad` |  6.30:1 |
 
-Bar palette colours against the track and field. Delay and hit-flash ranges
-are clipped to the remaining fill: the emptied portion always exposes the
-usual dark gray track, including while low health pulses. Blue marks only the filled
-shield; the low fill is red. The flash is 2.40:1 against the filled shield.
+Bar parts against the track. The emptied portion always shows the track, including
+while a low shield pulses. Blue marks only the filled shield; the low fill is red.
+The regeneration edge is 2.40:1 against the filled shield.
 
 - The count meets 4.5:1 over every galaxy field; over a white object under the
   pill it is 3.88:1, accepted as for the conversation line.
@@ -854,7 +849,7 @@ shield; the low fill is red. The flash is 2.40:1 against the filled shield.
   icon and rim are 3.33:1 and the pulse peak 6.43:1 there, on every field.
   The pulse must brighten, not dim: a mark darker than refusal red falls
   under 3:1 on the low panel, so the peak is the family's one light tint.
-  The pulse spans 41.3 in Lab dE76. The rim's inner edge holds 3:1 against the track (4.86:1
+  The pulse spans 41.3 in Lab dE76. The rim's inner edge holds 3:1 against the track (4.95:1
   or more).
 - The `+N` labels sit on the field, not the panel: Stardust gold is 10.56:1
   on `#292734` and 1.19:1 on Sunflower's `#D8C994`, ore purple 6.81:1 and
@@ -868,8 +863,7 @@ shield; the low fill is red. The flash is 2.40:1 against the filled shield.
   stays visible at zero progress, with no cream fill. Its colours do not change
   with low or empty shield states. The main fill is centred with equal inner track
   padding above, below and at the fill origin.
-- The low pulse changes colour, not brightness alone, at 1 Hz; the hit flash
-  is one 100 ms flash per hit, at most three per second. Nothing flickers.
+- The low pulse changes colour, not brightness alone, at 1 Hz. Nothing flickers.
 
 ### Cargo icons
 
