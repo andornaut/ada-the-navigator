@@ -8267,9 +8267,9 @@ export function batchCaptures(ctx) {
       unknown: () => {
         const model = flightModel(3);
         const { flight } = model.state;
-        // Astra leads only to a story Ada has not begun.
+        // Astra leads only to a story Ada has not begun, from beyond the charting circle (25,000).
         model.state.progress[3].introduced = false;
-        flight.player = { x: 24_000, y: 0 };
+        flight.player = { x: 26_000, y: 0 };
         withoutEnemies(flight);
         return model;
       },
