@@ -141,11 +141,13 @@ export function projectQuestEntries(
       ...new Set([...progress.known, ...progress.stations, ...progress.charted]),
     ].map((id) => {
       const landmark = landmarkById(layoutContext(progress.geography), galaxy, id);
-      const symbol = progress.stations.includes(id)
-        ? ("station" as const)
-        : (landmark?.kind ??
-          DESTINATIONS[id]?.mapKind ??
-          (galaxyRoute(galaxy).includes(id) ? ("destination" as const) : undefined));
+      // The mining hub counts among the stations and has its own symbol.
+      const symbol =
+        DESTINATIONS[id]?.mapKind ??
+        (progress.stations.includes(id)
+          ? ("station" as const)
+          : (landmark?.kind ??
+            (galaxyRoute(galaxy).includes(id) ? ("destination" as const) : undefined)));
       return {
         id,
         label: context.placeLabel(galaxy, id),
