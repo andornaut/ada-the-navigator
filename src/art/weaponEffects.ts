@@ -81,7 +81,7 @@ export function screenAngle(velocity: Vec): number {
  * The heading factor `f = |P(d)| / sqrt 2` for a world direction: 1 along heading 14 (screen
  * right), 0.5 at headings 2 and 10. Trail lengths given at heading 14 multiply by it.
  */
-export function headingFactor(direction: Vec): number {
+function headingFactor(direction: Vec): number {
   const length = Math.hypot(direction.x, direction.y);
   if (length === 0) {
     return 1;
@@ -757,10 +757,10 @@ const BEAM_KEYS = [
   { a: 0, ms: BEAM_MS, w: 1 },
 ] as const;
 /** A miss tapers every band to a point over its last this many px. */
-export const BEAM_MISS_FADE = 28;
+const BEAM_MISS_FADE = 28;
 
 /** The beam's width factor `w` and alpha `a` at `t` ms, linear between keys. */
-export function beamKeys(t: number): { a: number; w: number } {
+function beamKeys(t: number): { a: number; w: number } {
   const next = BEAM_KEYS.findIndex(({ ms }) => ms > t);
   if (next === -1) {
     return { a: 0, w: BEAM_KEYS[BEAM_KEYS.length - 1]!.w };

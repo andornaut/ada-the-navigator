@@ -114,7 +114,7 @@ export function loadProjectAllies(scene: ObjectsContext): void {
 }
 
 /** Friendly frames remain in their authored species and retain their published craft ids. */
-export function phantomAllyCraft(ally: Pick<PhantomAllySpec, "galaxy" | "id">): string | undefined {
+function phantomAllyCraft(ally: Pick<PhantomAllySpec, "galaxy" | "id">): string | undefined {
   if (ally.id === "reed" || ally.id === "project:4:channelLights") {
     return "glider";
   }

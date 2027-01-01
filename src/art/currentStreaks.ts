@@ -107,7 +107,7 @@ const frac = (value: number): number => value - Math.floor(value);
 const at = (pair: Linear, q: number): number => pair[0] + pair[1] * q;
 
 /** Lanes across a current of width `w`: max(min, round(w / spacing)). */
-export function laneCount(spec: StreakSpec, width: number): number {
+function laneCount(spec: StreakSpec, width: number): number {
   return Math.max(spec.lanes.min, Math.round(width / spec.lanes.spacing));
 }
 
@@ -131,7 +131,7 @@ export function laneSpeed(peak: number, width: number, offset: number): number {
 }
 
 /** The size step at flow fraction `f`: the last step whose flow is at or below it. */
-export function dartStep(spec: StreakSpec, f: number): number {
+function dartStep(spec: StreakSpec, f: number): number {
   let q = spec.steps[0]!.q;
   for (const step of spec.steps) {
     if (f >= step.flow) {

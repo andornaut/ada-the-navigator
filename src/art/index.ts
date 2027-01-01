@@ -56,7 +56,6 @@ export {
   type CartwheelAsset,
   craftArt,
   craftFrameSets,
-  galaxyAsset,
   HUB_PROJECT_ART,
   type HubArt,
   hubLayers,

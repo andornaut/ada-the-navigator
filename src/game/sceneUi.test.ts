@@ -21,7 +21,7 @@ import { coarsePointer } from "../input/index.ts";
 import { requiredReady } from "../loading/index.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation, takeFlightAudio } from "../model/flight/index.ts";
-import { GameModel } from "../model/game/gameModel.ts";
+import { GameModel, type StoryView } from "../model/game/gameModel.ts";
 import { projectMarkerDetails } from "../model/game/markerDetails.ts";
 import { shipHeading } from "../model/index.ts";
 import type { ItemGain } from "../model/itemGains.ts";
@@ -730,7 +730,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
 );
 
 it.each([false, true])(
-  "streams arrival art and waits only for the destination render (reduced motion %s)",
+  "streams arrival art and waits for the destination render or a story (reduced motion %s)",
   (reducedMotion) => {
     const model = flight();
     const source = { center: { x: 0, y: 0 }, heading: null };
@@ -800,6 +800,9 @@ it.each([false, true])(
     );
     expect(options.arrivalReady?.()).toBe(false);
     expect(options.arrivalReady?.()).toBe(false);
+    const story = vi.spyOn(model, "storyView", "get").mockReturnValue({} as StoryView);
+    expect(options.arrivalReady?.()).toBe(true);
+    story.mockRestore();
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
     expect(afterFlightDraw.mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(preloadTravelArt).mock.invocationCallOrder[0]!,

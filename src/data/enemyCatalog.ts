@@ -887,7 +887,7 @@ export interface PositionDifficulty {
  * One tuning value multiplying every enemy's HP and the encounter rate at every
  * position, so the whole curve tunes at once. Stardust has its own payout table.
  */
-export const DIFFICULTY_SCALE = 1;
+const DIFFICULTY_SCALE = 1;
 
 const position = (
   hp: [swarm: number, fighter: number, retaliator: number],

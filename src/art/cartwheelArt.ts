@@ -1,6 +1,6 @@
 import { isFiniteNumber, isFinitePair } from "@andornaut/game-kit/runtime/json";
 
-import type { GalaxyNumber, Vec } from "../data/types.ts";
+import type { Vec } from "../data/types.ts";
 import { ENEMY_HEADINGS, type EnemyArt, type EnemyFrame } from "./enemyArt.ts";
 import { readShipJets } from "./shipJets.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
@@ -23,22 +23,6 @@ export interface CartwheelAsset
 
 /** A story craft heading frame: `craft-{craft}-{k}`, heading `k` of 16. */
 const STORY_CRAFT_FRAME = /^craft-([a-z][a-z0-9]*)-(\d+)$/;
-
-/**
- * The galaxy whose manifest lists an asset, or null for the core manifest's boot set. Cartwheel's
- * and Whirlpool's entries load on that galaxy's first flight; Sunflower's load with the boot set.
- */
-export function galaxyAsset(
-  galaxies: ReadonlyMap<GalaxyNumber, { readonly assets: readonly { readonly id: string }[] }>,
-  asset: { readonly id: string },
-): GalaxyNumber | null {
-  for (const [galaxy, manifest] of galaxies) {
-    if (manifest.assets.some(({ id }) => id === asset.id)) {
-      return galaxy;
-    }
-  }
-  return null;
-}
 
 /** Both blink frames of a fixed-facing prop, or undefined to keep its placeholder. */
 function readBlink<T extends StationFrame>(
