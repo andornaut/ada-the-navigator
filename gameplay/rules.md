@@ -638,7 +638,7 @@ mandatory holodisk guard. Stay on Earth returns to Ada's room at boarding.
 | ------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
 | 3 seconds           | Visible shield-failure warning                                    | Emergency jump; hidden-tab time does not consume it |
 | 2 to 3 seconds      | Sleep scene after an emergency jump                               | A tap skips it after a moment                       |
-| about 50 pixels     | Grass strip height along the galaxy map's bottom                  | Galaxy map                                          |
+| about 35 pixels     | Grass strip height along the galaxy map's bottom                  | Galaxy map                                          |
 | at most 2.4 seconds | Ship flight along the route to the farthest newly unlocked galaxy | First boarding after an unlock                      |
 
 Galaxies are named after real galaxies' nicknames, in the route order above.
