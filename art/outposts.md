@@ -56,9 +56,9 @@ sheet in `/art/sunflower/`.
 - Frame A lights each lamp; frame B swaps every lamp tone for a dull dark tone.
   The lit and dim frames share one silhouette.
 - Reduced motion shows frame A only.
-- On Sunflower's light field each outpost and its overlays draw over the 2 px
+- Each outpost and its overlays draw over the 2 px
   ink destination keyline as one silhouette
-  ([Destinations](destinations.md)).
+  ([Destinations](destinations.md#light-field-keyline)).
 
 ## Discovery cache
 
@@ -82,7 +82,7 @@ Its rows are in the core manifest on `/art/pickups/pickups-sheet.svg`.
 - Reduced motion: `hidden` before approach, then `lit-a` without the blink.
 - Collision: `pickups.json` holds each row's strictly convex parts in frame px
   from the frame's top left; the three rows share one outline.
-- On a light field the cache draws over the 1 px ink keyline
+- In every galaxy the cache draws over the 1 px ink keyline
   ([Light fields](galaxies.md#light-fields)).
 
 ## Stranded craft
@@ -98,12 +98,12 @@ Their rows are in
 
 | Craft                  | Job subject   | Manifest ids                        | Frame | Display | Frames per heading       |
 | ---------------------- | ------------- | ----------------------------------- | ----: | ------: | ------------------------ |
-| `stranded-seed-pod`    | a seed pod    | `craft-stranded-seed-pod-{k}-{a,b}` |    80 |      35 | `a` lit, `b` dim, 700 ms |
+| `stranded-seed-pod`    | a seed pod    | `craft-stranded-seed-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |
 | `stranded-scrap-barge` | a scrap barge | `craft-stranded-scrap-barge-{k}`    |   112 |      49 | one                      |
 
 - Seed pod: a lifeboat capsule in cream with a window band, a stern port, a
   distress lamp that blinks while it waits and a petal cup at the stern.
 - Scrap barge: a short freighter with one scrap hold in rust brown `#9a7b5c`,
   a cab at the bow and an engine block at the stern.
-- Sunflower is a light field: both craft draw over the 1 px ink keyline
+- Both craft draw over the 1 px ink keyline
   (`strandedCraft` in `lightField.keylined`).

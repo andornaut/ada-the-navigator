@@ -67,7 +67,7 @@ nebula as two noise-edged cloud steps and a teal knot, a planetary nebula as an
 annulus round a core, a comet as two tapered tail steps and a head, and the
 cluster as 26 one-px stars.
 A galaxy's colour in a phenomenon is that galaxy's `marker` in `galaxies.json`,
-read at build time, never a copy; the table shows today's values:
+read at build time, never a copy. The table lists the current values:
 
 | Phenomenon                      | At         | Colours                                |
 | ------------------------------- | ---------- | -------------------------------------- |

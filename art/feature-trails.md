@@ -1,7 +1,7 @@
 # Feature trails
 
 The scenery that belongs to a story place and leads Ada to it
-([Gameplay's rule](../gameplay/rules.md)). `art/tools/feature-trails.ts` writes the
+([Gameplay's rule](../gameplay/rules.md#features-at-story-places)). `art/tools/feature-trails.ts` writes the
 seed drift, `art/tools/smoke-bank.ts` the smoke and `art/tools/spent-rocks.ts` the
 spent rocks, each a data file linked in its galaxy's manifest. Tech draws the first two
 as shapes at runtime; the rocks are sprites. A trail is field paint: it takes no keyline and lies
@@ -100,7 +100,7 @@ the rest trail behind it. Dead drill pods sit on some of the large and medium ro
 - `trail.rocks` repeat along the arm as the [seed drift](#seed-drift)'s marks do, `x`
   along it from its tip and `y` across it. The density `g` runs evenly from
   `density.tip` to `density.place`. Draw a rock whole when `g` at its place is `from` or
-  more, else not at all: a half-clear rock looks like a ghost.
+  more, else not at all.
 - Skip a rock before the tip or within `trail.clear` of the hub's position.
 - `patch.rocks` are the [lookalike](#lookalike), from its centre, always whole. Its
   clusters lead both ways, so it points nowhere. Turn the places to any angle, the
@@ -119,7 +119,7 @@ On Cartwheel's `#BC9D90` (WCAG) the clay runs `#cbb0a4` 1.23:1, `#b8998b` 1.05, 
 `hull-scrap-0` to `-11` in `public/art/sunflower/hull-scrap-sheet.svg`, from
 `art/tools/hull-scrap.ts`: twelve torn plates of round hull, ribbed inside, with one
 faded stripe outside. They lie around the salvagers' yard, with no trail and no
-lookalikes. Number and distance are [Gameplay's](../gameplay/rules.md).
+lookalikes. Number and distance are [Gameplay's](../gameplay/rules.md#features-at-story-places).
 
 - Deal the twelve in a random order and reuse one only once all are placed. Centre each
   on its pivot, upright, never turned or mirrored, so the light stays at the upper left.

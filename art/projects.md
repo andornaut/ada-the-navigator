@@ -2,7 +2,7 @@
 
 This guide covers the Community projects pane, contribution details and the
 world change each funded project shows at its site. Gameplay owns project
-order, prices, eligibility and strings ([Donations](../gameplay/economy.md)).
+order, prices, eligibility and strings ([Donations](../gameplay/economy.md#donations)).
 
 <a id="projects-tab"></a>
 
@@ -41,8 +41,8 @@ Row states:
   retains the progress text. Activating opens the details with Back alone.
 
 Show focus with the [focus ring](controls.md#focus-ring), and press and
-selection with face, text or icon colour cues. Keep the ordinary tile border
-in every state.
+selection with face, text or icon colour cues. An outline never marks a
+state. A funded tile takes the [active face](shop.md#job-board).
 
 <a id="friends-face"></a>
 
@@ -61,21 +61,7 @@ A small portrait of the project's speaker
 
 The face is decorative: the row's spoken label stays as it is.
 
-Selected effect lines from Gameplay:
-
-| Project          | Key                          | Text                        |
-| ---------------- | ---------------------------- | --------------------------- |
-| `greenhouseRing` | `projectEffectGreenhouse`    | Domes for more crops        |
-| `workshopCrane`  | `projectEffectCrane`         | A crane for heavy lifts     |
-| `salvageBeacons` | `projectEffectBeacons`       | Helps find lost things      |
-| `dockingBay`     | `projectEffectDockingBay`    | No miner waits alone        |
-| `hubRepairs`     | `projectEffectHubRepairs`    | Repairs the mining hub      |
-| `nurseryBeacon`  | `projectEffectNursery`       | A light for resting calves  |
-| `currentBuoys`   | `projectEffectCurrentBuoys`  | Marks the currents          |
-| `courierSchool`  | `projectEffectCourierSchool` | Trains careful couriers     |
-| `spareBeacon`    | `projectEffectSpareBeacon`   | A backup guide light        |
-| `channelLights`  | `projectEffectChannelLights` | Lights the practice channel |
-| `loomHall`       | `projectEffectLoomHall`      | A place to teach pilots     |
+The effect lines are Gameplay's ([Donations](../gameplay/economy.md#donations)).
 
 ## Donation confirm
 
@@ -118,7 +104,7 @@ reason shows, and Donate is disabled and does not answer a press.
 An eligible contribution pays as much of the remaining cost as Ada's
 Stardust covers. After a partial contribution, the detail closes and
 focus returns to the project row. Full funding undocks Ada and queues the
-keeper's thank-you line.
+speaker's thank-you line.
 
 ## World changes
 
@@ -146,9 +132,9 @@ A change is one of three kinds:
 - **Path** when the change lines a channel rather than a station: Channel
   lights. One small sprite at anchors measured along the channel's centre line.
 
-Both kinds use the base asset's schema (for an outpost,
+Every kind uses the base asset's schema (for an outpost,
 [Frames and manifest](outposts.md#frames-and-manifest)) with the fields that
-name the base they attach to, and `project`. Replacement frames carry the
+name the base it attaches to, and `project`. Replacement frames carry the
 dock; overlays carry none, or only `berths` they add. The base entries are
 unchanged.
 
@@ -163,8 +149,8 @@ unchanged.
 - `kind` `replace`: `frames` (A, B) replace `replaces` (A, B).
 - `kind` `overlay`: `frames` (A, B) and `anchors`. Each anchor places one copy
   of the sprite with its pivot at the base's pivot plus (`x`, `y`) frame px;
-  scale by the base's display size like the dock (`displayWidth / width`, 0.65625
-  at the [destination scale](destinations.md#scale)), then
+  scale by the base's display size like the dock (`displayWidth / width`, 0.91875
+  at Sunflower's outposts, [Output](station-redesign.md#output)), then
   convert screen to world as for the dock. `layer` `behind` draws before the
   base, `front` after it, all in the base's depth slot. `phase` 0 shows
   frame A while the base shows A; `phase` 1 shows the other frame.
@@ -183,34 +169,33 @@ unchanged.
 
 `greenhouseRing` at the growers: replacement frames.
 
-| Ids                                                | Frame px | Display           | Pivot         | Dock `(x, y)`   | Dock width |
-| -------------------------------------------------- | -------- | ----------------- | ------------- | --------------- | ---------- |
-| `outpost-growers-ring-a`, `outpost-growers-ring-b` | 180, 140 | 118.125 by 91.875 | `(0.5, 0.45)` | `(90, 106.841)` | 31.843     |
+| Ids                                                | Frame px | Display        | Pivot            | Dock `(x, y)`  | Dock width |
+| -------------------------------------------------- | -------- | -------------- | ---------------- | -------------- | ---------- |
+| `outpost-growers-ring-a`, `outpost-growers-ring-b` | 192, 144 | 176.4 by 132.3 | `(0.5, 0.45139)` | `(96, 83.471)` | 31.843     |
 
-- The growers' model unchanged (the same polygons, offset by (18, 15) frame px)
-  with the ring around the deck centre. The pivot and dock entrance are the same
-  world points as `outpost-growers-a`: the entrance is 43.841 frame px below the
-  pivot.
-- Ring, in model units from the pivot: a cream walkway (sides `#bfae94`) from r
-  61.5 to 69.5, z 0 to 3; a growers-glass tube `#c9ecb4` (sides `#8fbf78`) from
-  r 63 to 68, z 3 to 5.5; a leaf `#9ccc5a` seam on top. The walkway skips the
-  dock gap from 15 to 75 degrees, centred on the 45-degree dock axis.
-- Eight stepped domes, r 8 on 12-gon footings, at r 65.5 and 15, 75, 112.5,
-  157.5, 202.5, 247.5, 292.5 and 337.5 degrees: one between each pair of planter
-  tips. Each dome cap carries a bloom lamp, `#f6d76b` in A and `#8a7a3e` in B,
-  blinking with the planter tips.
+- The growers' model is unchanged, and the frame, pivot and dock are those of
+  `outpost-growers-a`.
+- A dark brown ring joins the leaf tips. Eight cream domes stand on it, one
+  between each pair of tips, lit in frame A and dark in B with the outpost's
+  other lamps.
+
+| Part, in model units at 0.8 scale | Radius from the axis          | Height `z` | Size       |
+| --------------------------------- | ----------------------------- | ---------- | ---------- |
+| Ring                              | 70 to 81                      | -1 to 5    |            |
+| Dome footing                      | 75.5, every 45 degrees from 0 | 5 to 7     | Radius 8.5 |
+| Dome                              | On its footing                | From 7     | Radius 7   |
 
 ### Workshop crane
 
-`workshopCrane` at the workshop: one front overlay at the workshop's pivot.
+`workshopCrane` at the workshop: one front overlay.
 
-| Ids                                                    | Frame px | Display        | Pivot           | Anchor `(x, y)` | Layer   | Phase |
-| ------------------------------------------------------ | -------- | -------------- | --------------- | --------------- | ------- | ----- |
-| `outpost-workshop-crane-a`, `outpost-workshop-crane-b` | 134, 80  | 87.938 by 52.5 | `(0.5, 0.7625)` | `(0, 0)`        | `front` | 0     |
+| Ids                                                    | Frame px | Display       | Pivot            | Anchor `(x, y)`    | Layer   | Phase |
+| ------------------------------------------------------ | -------- | ------------- | ---------------- | ------------------ | ------- | ----- |
+| `outpost-workshop-crane-a`, `outpost-workshop-crane-b` | 128, 64  | 117.6 by 58.8 | `(0.5, 0.64063)` | `(79.179, 45.714)` | `front` | 0     |
 
-- An additional articulated service arm extends from the forward side of the
-  orbital repair rig. Its slate links and ochre joints match the two base
-  manipulators. The tool tip pulses warm in frame A.
+- A thick tapered boom reaches from the workshop's disc to a lifting drum at
+  its lower right on screen. The pivot is the drum's axis, and the drum's cream
+  cap is lit in frame A.
 
 ### Salvage beacons
 
@@ -232,30 +217,6 @@ unchanged.
   beside the yard at its screen left and right, clear of the leaves. The
   station producer places them from the plan points.
 
-### Blink, keyline and reduced motion
-
-- Every change blinks on its outpost's clock: frame A while the outpost shows A,
-  except phase 1 anchors.
-- On Sunflower's light field Tech draws the 1 px ink keyline at runtime
-  ([Galaxies](galaxies.md)); the sprites carry none. An outpost and its overlays
-  keyline as one silhouette, beneath the behind layer.
-- Reduced motion holds the outpost on A, so phase 1 anchors hold B.
-
-## Reveal
-
-- Plays once per project, on the first frame its outpost is on screen after the
-  project is funded (at once if it is on screen when the card closes). Every
-  later sighting shows the after state.
-- The before state at full opacity, with the after state over it as one group
-  (its sprites and keyline) at alpha `1 - (1 - t)^3`, `t = elapsed / 600 ms`.
-  Fade the group, not each sprite: per-sprite alpha lets the after keyline's
-  fill darken the shared pixels mid-fade.
-- Both states share the outpost's pivot and blink phase, so only the change
-  appears. No flash, scale, shake or sound.
-- A path change plays on the first frame any of its anchors is on screen; its
-  sprites fade in as one group over the channel unchanged.
-- Reduced motion cuts to the after state on that first frame.
-
 ### Waiting lights, practice berth and route rack
 
 These projects add passable decoration at existing destinations. Frame pairs
@@ -273,3 +234,28 @@ and Route exchange belong to `public/art/projects.json`. The Route exchange
 catalog site is `pip` and the rack uses the saved settlement as its physical
 reference. The finale craft live in Phantom's manifest and use its shared
 story-craft jets sidecar.
+
+### Blink, keyline and reduced motion
+
+- Every change blinks on its outpost's clock: frame A while the outpost shows A,
+  except phase 1 anchors.
+- In every galaxy Tech draws the ink keyline at runtime
+  ([Light fields](galaxies.md#light-fields)), 2 px round outposts and stations
+  and 1 px round the other changes; the sprites carry none. An outpost and its overlays
+  keyline as one silhouette, beneath the behind layer.
+- Reduced motion holds the outpost on A, so phase 1 anchors hold B.
+
+## Reveal
+
+- Plays once per project, on the first frame its outpost is on screen after the
+  project is funded (at once if it is on screen when the card closes). Every
+  later sighting shows the after state.
+- The before state at full opacity, with the after state over it as one group
+  (its sprites and keyline) at alpha `1 - (1 - t)^3`, `t = elapsed / 600 ms`.
+  Fade the group, not each sprite: per-sprite alpha lets the after keyline's
+  fill darken the shared pixels mid-fade.
+- Both states share the outpost's pivot and blink phase, so only the change
+  appears. No flash, scale, shake or sound.
+- A path change plays on the first frame any of its anchors is on screen; its
+  sprites fade in as one group over the channel unchanged.
+- Reduced motion cuts to the after state on that first frame.

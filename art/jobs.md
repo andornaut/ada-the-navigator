@@ -27,11 +27,11 @@ through them. They draw above every rock
 ([draw order](asteroids.md#placement-and-draw-order)) and under the other play objects. Gameplay
 defines no change when a landmark is charted, so the art has one state.
 
-| Kind   | Manifest ids                                                             | Display, logical px | Pivot                              |
-| ------ | ------------------------------------------------------------------------ | ------------------- | ---------------------------------- |
-| Nebula | `landmark-nebula-outer`, `landmark-nebula-core`, `landmark-nebula-stars` | 475 x 225, layered  | (0.5, 0.5)                         |
-| Wreck  | `landmark-wreck`                                                         | 189 x 113.4         | (0.5, 0.5)                         |
-| Beacon | `landmark-beacon-a`, `landmark-beacon-b`                                 | 108 x 67.5          | (0.5, 0.5), the transmitter centre |
+| Kind   | Manifest ids                                                             | Display, logical px | Pivot      |
+| ------ | ------------------------------------------------------------------------ | ------------------- | ---------- |
+| Nebula | `landmark-nebula-outer`, `landmark-nebula-core`, `landmark-nebula-stars` | 475 x 225, layered  | (0.5, 0.5) |
+| Wreck  | `landmark-wreck`                                                         | 192.5 x 105         | (0.5, 0.5) |
+| Beacon | `landmark-beacon-a`, `landmark-beacon-b`                                 | 94.5 x 70           | (0.5, 0.5) |
 
 All are `facing: fixed`: no headings and no screen rotation, like the station.
 
@@ -61,8 +61,10 @@ Tints, one rule (`tintRule`), in sRGB channels rounded half up:
 
 | Galaxy id   | `nebulaOuter` | `nebulaCore` | Outer on field | Core on field | Stars on field      |
 | ----------- | ------------- | ------------ | -------------- | ------------- | ------------------- |
-| `base`      | `#555161`     | `#6d6578`    | 1.90:1         | 2.63:1        | Lavender 7.21:1     |
-| `sunflower` | `#baab77`     | `#9d9068`    | 1.38:1         | 1.91:1        | Ink keyline 10.89:1 |
+| `base`      | `#555161`     | `#6d6578`    | 1.91:1         | 2.64:1        | Lavender 7.22:1     |
+| `sunflower` | `#baab77`     | `#9d9068`    | 1.38:1         | 1.92:1        | Ink keyline 10.90:1 |
+| `needle`    | `#9e937e`     | `#867c6e`    | 1.60:1         | 2.16:1        | Ink keyline 9.49:1  |
+| `andromeda` | `#6f7693`     | `#5f647f`    | 1.57:1         | 2.04:1        | Ink keyline 6.33:1  |
 | `cartwheel` | `#957569`     | `#7f645d`    | 1.66:1         | 2.15:1        | Ink keyline 7.18:1  |
 | `whirlpool` | `#92aba1`     | `#7c908b`    | 1.48:1         | 2.04:1        | Ink keyline 10.86:1 |
 | `phantom`   | `#827388`     | `#907f97`    | 1.95:1         | 2.33:1        | Lavender 4.25:1     |
@@ -72,29 +74,36 @@ the landmark.
 
 ### Wreck
 
-An old hull with no one aboard, split in two with debris, unlit: top
-`#9d95ad`, side `#6b6482`, the break `#2a2433`, a rust band `#a77a68` and
-dark windows `#3f3a4d`. The top is 5.05:1 on Whirlpool, 5.11:1 on the base
-field, 5.16:1 on Cartwheel and 5.94:1 on Phantom. The stern half drifts
-apart and tilts, with its fin; three debris flakes float by.
+An unlit freighter with no one aboard, snapped on one diagonal break. The stern
+half lies open, its hold one dark void running to the break. The bow half has
+swung away and touches it at one corner.
+
+| Part           | Top       | Left wall | Right wall |
+| -------------- | --------- | --------- | ---------- |
+| Lower hull     | `#5c6b84` | `#44506a` | `#2f384c`  |
+| Upper hull     | `#e4e8ee` | `#b4bbc8` | `#868e9e`  |
+| Hold and ports | `#231f30` | `#1b1826` | `#14121c`  |
 
 ### Beacon
 
-A horizontal satellite with a white receiver in a faceted muted-copper bus. Two
-clipped-corner navy solar arrays sit at the ends of a long exposed lattice. Sky-blue gridlines
-separate the cells. Lavender signal arcs mark the receiver.
+A tripod buoy in tiers: three pontoon drums on thick arms round a stepped core
+with one domed lamp. The lamp is lit in frame A and dim in frame B. The frames
+alternate every 700 ms (`frameMs`), and reduced motion holds frame A
+(`reducedMotion`).
 
-The SVG uses a 48 x 30 view box and displays at 108 x 67.5 logical px, centred
-on the transmitter. One pair of signal arcs sits above and below the body,
-1.5 units wide with round caps. Frame A uses radius 7.5 and frame B uses
-radius 12. The frames alternate every 700 ms (`frameMs`), and reduced motion
-holds frame A (`reducedMotion`).
+| Part     | Top       | Left wall | Right wall |
+| -------- | --------- | --------- | ---------- |
+| Body     | `#efeaf4` | `#c4afcc` | `#9a86a6`  |
+| Trim     | `#4a4358` | `#352f41` | `#25202e`  |
+| Pontoons | `#c4afcc` | `#9a86a6` | `#7a6886`  |
 
-### Light field
+The lamp is one flat tone, `#65c9bf` lit and `#3f7f7a` dim.
 
-On a light field the wreck, the beacon and the nebula's stars take the
-[light-field](galaxies.md#light-fields) ink keyline (kinds `wreck`, `beacon`
-and `nebulaStars` in `lightField.keylined`): 10.89:1 on Sunflower. The
+### Keyline
+
+In every galaxy the wreck, the beacon and the nebula's stars take the
+[ink keyline](galaxies.md#light-fields) (kinds `wreck`, `beacon`
+and `nebulaStars` in `lightField.keylined`): 10.90:1 on Sunflower. The
 nebula's masses take none: they are field paint, and Ada flies through them.
 
 ## Search area
@@ -105,10 +114,10 @@ arc of it shows, and the rim tells inside from outside. From `searchArea`:
 
 - The projected circle in round 3 px `pointOfInterest` dots, 10 apart along the
   path (`spacing`), at alpha 0.8, so it differs from the dashed
-  [charting line](../gameplay/rules.md#charting-line): 5.11:1 on Whirlpool and 5.21:1 on
-  Cartwheel.
-- On a light field it draws over 5 px ink dots at alpha 0.8 on the same
-  spots (`lightInk`): 6.92:1 on Sunflower.
+  [charting line](../gameplay/rules.md#charting-line): 3.34:1 on Phantom.
+- It draws over 5 px ink dots at alpha 0.8 on the same
+  spots (`lightInk`), which carry it on the light fields: 6.93:1 on Sunflower,
+  4.63:1 on Andromeda, the lowest.
 - Ground layer, under play objects. Rim only: no fill inside.
 
 ## Lost item glint
@@ -126,21 +135,23 @@ units), then shows as the glint and is collected on contact.
   Stardust's. Reduced motion holds `rest`.
 - Collision: the rest frame's parts, in `public/art/pickups/pickups.json`, hold
   for every frame.
-- Light field: keylined, kind `huntGlint`.
+- Keylined in every galaxy, kind `huntGlint`.
 
 Ping, from `glint.ping`: a world-plane ring, a 2:1 ellipse centred on the
 glint, growing from 8 to 28 px across over 1200 ms, repeating while the glint
 shows. Its `pointOfInterest` stroke narrows from 2 to 1 px (`width` `[2, 1]`,
 linear in progress `p`) and fades in held steps (`fade.steps`): alpha 1 from
-`p` 0, 0.6 from 0.5 and 0.3 from 0.8. On a light field it draws over a 4 px
+`p` 0, 0.6 from 0.5 and 0.3 from 0.8. It draws over a 4 px
 ink ring (`lightInk`), a px of ink each side of the widest stroke, at the same
 alpha. Reduced motion draws no ping.
 
-| Mark            | Whirlpool             | Cartwheel            | Phantom                   | Sunflower             |
-| --------------- | --------------------- | -------------------- | ------------------------- | --------------------- |
-| Glint rays      | 7.13:1                | 7.28:1               | 8.38:1                    | Ink keyline 10.89:1   |
-| Glint core      | 14.47:1               | 14.77:1              | 17.00:1                   | Ink keyline 10.89:1   |
-| Ping at alpha 1 | Ink 4 px ring 10.86:1 | Ink 4 px ring 7.18:1 | 4.25:1 (2.60:1 on detail) | Ink 4 px ring 10.90:1 |
+| Mark              | Sunflower | Whirlpool | Needle | Andromeda | Cartwheel | Phantom |
+| ----------------- | --------- | --------- | ------ | --------- | --------- | ------- |
+| Ink keyline, ring | 10.90:1   | 10.86:1   | 9.49:1 | 6.33:1    | 7.18:1    | 2.09:1  |
+| Glint core, white | 1.65:1    | 1.66:1    | 1.90:1 | 2.85:1    | 2.51:1    | 8.63:1  |
+| Ping at alpha 1   | 1.23:1    | 1.22:1    | 1.07:1 | 1.40:1    | 1.24:1    | 4.25:1  |
+
+The ink carries both marks on the light fields, and the pale tones on Phantom.
 
 ## Assets
 
