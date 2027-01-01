@@ -5631,6 +5631,19 @@ try {
     "earth",
     "Earth's marker comes just before the destination action",
   );
+  const chartShip = await selector()
+    .locator(".ada-route-ship")
+    .evaluate((ship) => ({
+      image: [ship, ...ship.children].some((layer) =>
+        getComputedStyle(layer).backgroundImage.startsWith("url("),
+      ),
+      visibility: getComputedStyle(ship).visibility,
+    }));
+  assert.deepEqual(
+    chartShip,
+    { image: true, visibility: "visible" },
+    "The galaxy map draws Ada's ship",
+  );
   await capturePage(page, { path: `${output}/route-map.png` });
   const panelNumber = (number) => CONTENT.labels.galaxyNumber.replace("{number}", number);
   const selectedMarker = () =>

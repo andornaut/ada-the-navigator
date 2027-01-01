@@ -1356,9 +1356,11 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   window.addEventListener("resize", frame.fit);
   window.addEventListener(VIEW_SCALE_EVENT, frame.fit);
   return {
-    /** The warp ship now draws over Ada's, which hides until the map closes. */
+    /** The warp ship now draws over Ada's on an open map, which hides until the map closes. */
     coverShip(): void {
-      screen.dataset.shipCovered = "";
+      if (view) {
+        screen.dataset.shipCovered = "";
+      }
     },
     dispose(): void {
       disposed = true;

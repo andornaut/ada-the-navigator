@@ -868,6 +868,25 @@ it.each(["mouse", "hold"])(
   },
 );
 
+it("hides the chart's ship only for a jump from the open map", () => {
+  const fixture = dom();
+  const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
+  const chart = fixture.nodes.find((node) => node.className === "ada-route")!;
+  try {
+    // A jump from Ada's room or a flight, with the map closed.
+    map.coverShip();
+    map.show(mapView(null));
+    expect("shipCovered" in chart.dataset).toBe(false);
+    map.coverShip();
+    expect("shipCovered" in chart.dataset).toBe(true);
+    map.show(null);
+    map.show(mapView(null));
+    expect("shipCovered" in chart.dataset).toBe(false);
+  } finally {
+    map.dispose();
+  }
+});
+
 it("marks an open galaxy with a project to fund, on its label, marker and panel", () => {
   const fixture = dom();
   const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
