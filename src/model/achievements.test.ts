@@ -588,19 +588,21 @@ describe("Finders Keepers", () => {
   it("credits an old save's scanned wrecks once, never lowering a larger total", () => {
     const model = launched();
     const saved = model.saveDocument();
-    const wrecks = ofKind(model, true);
-    expect(wrecks.length).toBeGreaterThanOrEqual(25);
-    saved.progress[1].charted = [...wrecks.slice(0, 25), ofKind(model, false)[0]!].map(
-      ({ id }) => id,
-    );
+    let wrecks = 0;
+    for (const galaxy of [1, 2] as const) {
+      const sites = landmarkSites(layoutContext(saved.progress[galaxy].geography), galaxy);
+      saved.progress[galaxy].charted = sites.map(({ id }) => id);
+      wrecks += sites.filter(({ kind }) => kind === "wreck").length;
+    }
+    expect(wrecks).toBeGreaterThanOrEqual(25);
     saved.achievements.wrecksSalvaged = 3;
     const once = relaunch(CONTENT, saved);
-    expect(once.state.achievements.wrecksSalvaged).toBe(25);
+    expect(once.state.achievements.wrecksSalvaged).toBe(wrecks);
     expect(view(once, "Finders Keepers").unlocked).toBe(true);
-    expect(relaunch(CONTENT, once.save()).state.achievements.wrecksSalvaged).toBe(25);
+    expect(relaunch(CONTENT, once.save()).state.achievements.wrecksSalvaged).toBe(wrecks);
 
-    saved.achievements.wrecksSalvaged = 40;
-    expect(relaunch(CONTENT, saved).state.achievements.wrecksSalvaged).toBe(40);
+    saved.achievements.wrecksSalvaged = wrecks + 1;
+    expect(relaunch(CONTENT, saved).state.achievements.wrecksSalvaged).toBe(wrecks + 1);
   });
 });
 
