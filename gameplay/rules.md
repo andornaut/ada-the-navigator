@@ -1345,6 +1345,9 @@ field, crystals and tripled ore included.
 - The rocks keep clear of the waiting ships, their buoys and the way from the hub to them.
 - They return at the start of the next flight, not when Ada leaves and comes back.
 - A holding point has no ore field label, defence or platform.
+- Once the miner and the visitors leave their holding points for the hub at the final milestone, both points lose their map entry,
+  edge marker and place tag for good, and a track on either ends. Their rocks and buoys stay. A save already past that
+  milestone loses them when it loads. A galaxy reset brings them back with the story.
 
 ### Species and greeters
 
