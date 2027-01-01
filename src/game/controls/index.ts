@@ -800,6 +800,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   );
   const stopDesktopScope = subscribePressScope(() => desktop.reset(), settings.root);
   actions.assertBound(useButton);
+  // The room the item notice centres in.
+  const hudWidth = () => hudRect(HUD_AREA, layout.insets, canvasSize(sceneFit(scene))).width;
   const release = (pointerId: number) => state.release(pointerId);
   const stopPointers = listenPagePresses(
     (event) =>
@@ -904,11 +906,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     syncNavigationEntry();
     // Modal covers affect input eligibility, not the underlying scene paint.
     status.setShown(enabled && !pause.mapOpen());
-    notices.update(
-      now(),
-      flightShown,
-      hudRect(HUD_AREA, layout.insets, canvasSize(sceneFit(scene))).width,
-    );
+    notices.update(now(), flightShown, hudWidth());
     weapons.setShown(flightShown);
     weapons.updateFeedback(now(), flightShown);
     for (const target of settings.joystickTargets) {

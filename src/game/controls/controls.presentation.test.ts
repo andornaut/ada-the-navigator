@@ -63,10 +63,10 @@ function render(
     enabled,
     // The start screen's Exit disc exists only where Exit shows.
     exitButton: undefined,
+    hudWidth: () => 696,
     inCurrentView: () => !background,
     modalOpen: () => covered,
     navigation,
-    noticePlaces: () => ({ x: 0, y: 0 }),
     notices,
     now: () => now,
     pausable: !map,
@@ -111,7 +111,7 @@ describe("actual controls paint under modal covers", () => {
     expect(view.pauseButton.inert).toBe(covered);
     expect(view.navigation.setMode).toHaveBeenCalledWith("pause");
     expect(view.status.setShown).toHaveBeenCalledWith(true);
-    expect(view.notices.update).toHaveBeenCalledWith(0, true, { x: 0, y: 0 });
+    expect(view.notices.update).toHaveBeenCalledWith(0, true, 696);
     expect(view.weapons.setShown).toHaveBeenCalledWith(true);
     expect(view.target).toEqual({ hidden: false, inert: covered });
     expect(view.button).toMatchObject({ hidden: false, inert: covered });
