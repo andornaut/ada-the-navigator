@@ -11,11 +11,11 @@ and contrast for points of interest, obstacles and active elements.
 | `background`        | `#292734` | Dark dusty lavender space field, visibly colored rather than near black.      |
 | `environment`       | `#34333F` | Muted blue-gray environmental masses close to the background value.           |
 | `environmentDetail` | `#403F4D` | Quiet environmental edges and details, close to the other surrounding values. |
-| `pointOfInterest`   | `#C4AFCC` | Cool lavender pastel for existing points of interest.                         |
+| `pointOfInterest`   | `#C4AFCC` | Cool lavender pastel for points of interest.                                  |
 | `obstacle`          | `#D68B72` | Warm coral pastel with stronger saturation and contrast for obstacles.        |
-| `active`            | `#65C9BF` | Brighter saturated mint for existing active elements.                         |
-| `weapon`            | `#F0BD68` | Bright warm amber for existing weapon signals.                                |
-| `shipHardpoint`     | `#70ACE8` | Bright cool blue accents for existing ship hardpoints.                        |
+| `active`            | `#65C9BF` | Brighter saturated mint for active elements.                                  |
+| `weapon`            | `#F0BD68` | Bright warm amber for weapon signals.                                         |
+| `shipHardpoint`     | `#70ACE8` | Bright cool blue accents for ship hardpoints.                                 |
 | `threat`            | `#E4574E` | Refusal red: enemy edge markers, hostile station faces and the hit flash.     |
 | `ammo`              | `#8FD14F` | Leaf green for the [ammo pack](weapons.md#ammo-pack) pickup only.             |
 
@@ -23,45 +23,50 @@ In a galaxy, `background`, `environment` and `environmentDetail` come from that
 galaxy's [field hues](galaxies.md); the values above are the tint origin and the
 fallback until a galaxy is set. Galaxy 1, Sunflower, makes the play field
 Chibi's farm yellow `#D8C994`, a light field. Signal roles are the same in every
-galaxy and stay at 5:1 or better on each dark galaxy's background; a `threat`
-mark meets it through its white [dark-field outline](galaxies.md#dark-fields),
-8.63:1 or better. On a
-light field every play object and pickup draws over an ink keyline
+galaxy. In every galaxy each play object and pickup draws over an ink keyline
 ([Light fields](galaxies.md#light-fields)). Each signal is one
 [meaning colour](ui-theme.md#meaning-colours).
+
+On the dark fields the signals read by their fills. A `threat` mark also takes a white
+[dark-field outline](galaxies.md#dark-fields), 8.63:1 or better.
+
+| Role              | Base `#292734` | Phantom `#514955` |
+| ----------------- | -------------: | ----------------: |
+| `pointOfInterest` |         7.22:1 |            4.25:1 |
+| `obstacle`        |         5.44:1 |            3.20:1 |
+| `active`          |         7.43:1 |            4.38:1 |
+| `weapon`          |         8.50:1 |            5.01:1 |
+| `shipHardpoint`   |         6.11:1 |            3.60:1 |
+| `threat`          |         4.02:1 |            2.37:1 |
+| `ammo`            |         7.95:1 |            4.68:1 |
 
 `ammo` is the one green in space: 0.142 or more in Oklab from every other
 signal and pickup colour (Stardust's shade `#C8A24E` 0.142, `active` 0.144,
 `weapon` 0.146), so the ammo pack never reads as the amber upgrade pickup,
-Stardust or an active element. It is 7.86:1 or more on every dark galaxy's
-background (Whirlpool lowest).
+Stardust or an active element.
 
 Keep environmental detail sparse so its combined coverage does not compete with
 signals. Warm coral and amber balance cool lavender, mint and blue. Use signal
-colors in compact accents with existing shapes and labels; color supplements
-their existing meaning and introduces no mechanics. The interceptor's light
-hull `#E6A890` (7.23:1 on `background`) carries its silhouette on dark fields and
-the ink keyline on light ones; its tail blocks are a darker coral `#A8654F`
-(3.24:1).
+colors in compact accents with shapes and labels; color supplements
+their meaning and introduces no mechanics. The interceptor's light hull `#E6A890`
+is 7.23:1 on the base field and its tail blocks `#A8654F` are 3.24:1.
 
 ## Backdrop caps
 
 The field behind play is the layered [backdrop](backdrop.md), drawn only in
-field tones. One rule caps it: no backdrop area tone is brighter than the
-galaxy's brightest backdrop tone today (`backdropLit`, or Andromeda's haze core
-or Needle's band peak where brighter), or on a light field
-darker than its darkest (`backdropSide`). So no signal, the ship or the ink
+field tones. One rule caps it: no backdrop area tone is brighter than
+`backdropLit` on a dark field, or darker than `backdropSide` on a light field. So no signal, the ship or the ink
 keyline ever loses contrast against the backdrop. Within it, each layer has
 its own cap against the galaxy background (light field in brackets):
 
-| Layer               | Cap                                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------------- |
-| Sky gradient        | 1.08:1, darker only (1.05:1)                                                                         |
-| Plates              | Lighter 1.24:1, darker 1.16:1 (cream 1.10:1, darker 1.24:1)                                          |
-| Planets and nebulae | Bodies 1.30:1; lit sides, rings and nebula cores at or under `backdropLit` under the brightest plate |
-| Stars               | Far 1.8:1, near 3.0:1 at peak, points under 2 px (1.06 and 1.10:1)                                   |
-| Dust streaks        | 1.35:1, 1 px                                                                                         |
-| Backdrop rocks      | 1.8:1 ([backdrop rule](asteroids.md#backdrop))                                                       |
+| Layer               | Cap                                                                                                                                    |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Sky gradient        | 1.08:1, darker only (1.05:1)                                                                                                           |
+| Plates              | Lighter 1.24:1, darker 1.16:1 (cream 1.10:1, darker 1.24:1)                                                                            |
+| Planets and nebulae | Bodies 1.30:1; lit sides, rings and nebula cores at or under `backdropLit` under the brightest plate (1.05 to 1.12:1 on a light field) |
+| Stars               | Far 1.8:1, near 3.0:1 at peak, points under 2 px (1.06 and 1.10:1)                                                                     |
+| Dust streaks        | 1.35:1, 1 px                                                                                                                           |
+| Backdrop rocks      | 1.8:1 ([backdrop rule](asteroids.md#backdrop))                                                                                         |
 
 The art build fails when any cap is passed.
 
@@ -116,7 +121,7 @@ target badge: its target's [Map chip](map.md#symbols) plus a teardrop pointer.
 - Contrast: glyph ink is 12.43:1 on the `generic` face, 9.71:1 on `job`,
   7.01:1 on `project`, 9.14:1 on `story` and 4.95:1 on `threat`. On every
   field but Phantom the ink edge carries the badge and its pointer, 6.33:1 or
-  more (Andromeda lowest). On Phantom the ink edge is 2.08:1, and the face
+  more (Andromeda lowest). On Phantom the ink edge is 2.09:1, and the face
   carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project` and 4.37:1
   `story`. So the pointer is always filled with the face, never drawn as solid
   ink. On every dark field the `threat` badge's edge and pointer edge are the
@@ -135,20 +140,19 @@ target badge: its target's [Map chip](map.md#symbols) plus a teardrop pointer.
 #### Chip badges on edge markers
 
 A target badge carries the same small badges as its Map chip: the
-[repeat badge](map.md#symbols) while its place offers or holds an activity,
-and the lead badge where its chip carries one. Each is the chip's 12 disc,
+[repeat badge](map.md#symbols) while its place offers or holds an activity, or the
+heart in the same corner while a friend waits there with a story. Each is the chip's badge,
 drawn above the badge in the edge marker layer, unchanged in size and colour,
 and not a press target.
 
-- Slots: each badge keeps its Map chip corner, so the corner carries the
-  meaning: the lead badge upper right `(+9, -9)`, the repeat badge upper left
-  `(-9, -9)`, reaching 18.73. Neither moves for space or for the pointer.
+- Slot: the badge keeps its Map chip corner, upper left `(-9, -9)`, reaching 18.73.
+  It never moves for space or for the pointer.
 - Pointer: the part of the teardrop outside the 14 rim (edge and face) draws
   above the badges, so the pointer stays whole in every direction. A badge
   in the pointer's quadrant loses the sliver under the pointer, at most out
   to 18.72 from the centre; in the other quadrants it covers the pointer out
   to 15.21 at most and the pointer draws over that part. The
-  badge's arrow and "!" sit inside its own ink disc, so no glyph pixel's
+  badge's glyph sits inside its own ink disc, so no glyph pixel's
   12.78 clearance from the pointer changes.
 - Placement: a badge widens the marker's drawn extent to 15 from the centre
   on its two sides (9 plus the 6 radius), against the disc's 14. On an edge
@@ -156,11 +160,7 @@ and not a press target.
   in, so the badge keeps the 1 px gap ([Layout](layout.md#edge-markers)).
 - Contrast and forced colors are the Map chip's
   ([Contrast per field](map.md#contrast-per-field)): the ink disc carries the
-  badge on the light fields and the rim on Phantom (repeat 4.62:1, lead
-  4.64:1).
-- Proposal for Gameplay and Tech: the four-slot order and the quadrant skip
-  are Art's rule for markers; Gameplay has not set whether a lead badge shows
-  on an edge marker.
+  badge on the light fields and the rim on Phantom (repeat 4.62:1).
 
 ### Threat discs
 

@@ -3,14 +3,15 @@
 - `node art/tools/stations.ts` draws the station
   ([Station redesign](station-redesign.md)). `node art/tools/whirlpool.ts`
   writes `public/art/whirlpool/`: `currents.json` (the streak spec), the river
-  debris frames and `debris.json`, and the debris entries in
+  debris sheets and `debris.json`, and the debris entries in
   [Whirlpool's manifest](../public/art/whirlpool/manifest.json), which names
   the data files as `whirlpoolCurrents` and `whirlpoolDebris`. Each generator
   replaces its own entries in place.
 - `node art/tools/friendly.ts` draws the project world changes and writes
   `projects.json`, the `whirlpoolProjects` link
   ([Friendly object redesign](friendly-redesign.md#manifests)).
-- The build fails if the whale's lit hull (`hull[0]` in `whales.json`) falls
+- The build fails if the whale's lit hull (`palette.hull[0]` in
+  `friendly-whales.json`) falls
   below 3:1 over the streak colour.
 - The debris models are shared in [art/tools/debris.ts](tools/debris.ts).
 
@@ -20,65 +21,44 @@ Whirlpool's own station, the Eddy, in place of the shared
 [trading station](station.md) at every Whirlpool station. Ada enters it by
 Use, the Dock action. Its hull has no collar or dock mouth.
 
-- A suspended ribbon winds 1.3 turns around the core with open gaps
-  between the turns. Thirty segments climb from the outer tip to a
-  short brace at the core. Five colour bands mark the sweep. A pale outer
-  rail and dark channel trace the turns.
-- Fifteen current chevrons point inward along the ribbon, as the
-  [current streaks](#current-streaks) point downstream.
-- A blue plinth supports a faceted teal hull, a lilac observation deck and an
-  offset sea-glass crown. Amber and mint windows distinguish the two levels,
-  and a low blue beacon caps the crown.
-- A short brace on the outer turn carries a raised sensor pod with a mint
-  signal on the near-right edge.
+- Two ivory ramps wind 270 degrees out of a teal core drum's wall, each ending in a
+  float. Each ramp carries one coral lamp band along its outer edge, and a coral
+  dome caps the drum.
 - The [station](station.md) solid model, projection and culling give the
   Eddy a fixed orientation.
 
 ### Frames and manifest
 
-| Field         | Value                                                                                         |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| Ids           | `whirlpool-station-{k}`, `k` 0 to 3, files `/art/whirlpool/station-{k}.svg`                   |
-| Frame         | 304 by 208 frame px; display 199.5 by 136.5 at the [destination scale](destinations.md#scale) |
-| Pivot         | `(0.5, 0.4375)`, frame px `(152, 91)` at the station world origin                             |
-| `facing`      | `fixed`                                                                                       |
-| `frameMs`     | 350                                                                                           |
-| `destination` | `station`; `frameIndex` `k`                                                                   |
+| Field         | Value                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| Ids           | `whirlpool-station-{k}`, `k` 0 to 3, nested roots of `/art/whirlpool/ramp-station-sheet.svg` |
+| Frame         | 328 by 224 frame px; display 215.25 by 147 at the [destination scale](destinations.md#scale) |
+| Pivot         | `(0.5, 0.42411)`, frame px `(164, 95)` at the station world origin                           |
+| `facing`      | `fixed`                                                                                      |
+| `frameMs`     | 350                                                                                          |
+| `destination` | `station`; `frameIndex` `k`                                                                  |
 
-- Show frame `k` for 350 ms, 0 to 3 in order, and loop (1.4 s). The blue
-  beacon, window banks and sensor signal light on frames 0 and 1 and dim on
-  frames 2 and 3, the station family's 700 ms blink.
-- Chevron `k`, counting from zero at the outer tip, lights on frame
-  `k mod 4`. The lit positions advance inward one place per frame.
+- Show frame `k` for 350 ms, 0 to 3 in order, and loop (1.4 s). The lamps light on
+  frames 0 and 1 and dim on frames 2 and 3, the station family's 700 ms blink.
 - Reduced motion holds frame 0.
-- Every frame shares one frame size and pivot. At 1×, the painted silhouette
-  spans about 164 px across, reaches 55 px above the pivot and has a 93 px
-  screen radius. Its reach on the world plane is about 78 units. The Dock callout
-  follows the drawn top
+- Every frame shares one frame size and pivot. The silhouette draws 205 by 138 px.
+  The Dock callout follows the drawn top
   ([Destinations](destinations.md#collision-silhouette-dock-and-clearance)).
   The station is pass-through and carries no `collision`.
-- No project world change attaches to the station: the nursery beacon sits at
-  the whale family, 1200 or more from any station, and the current-map buoys
+- No project world change attaches to the station: the nursery beacon and the
+  quiet crossing sit at the whale family, 1200 or more from any station, and the current-map buoys
   along the whales' current, which keeps 800 clear of stations.
 
 ### Palette
 
-| Role                   | Top or lit                                            | Side or dim                                           |
-| ---------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| Ribbon, outer to inner | `#57c0ad`, `#5abdd5`, `#779cda`, `#a398cb`, `#6ec7ac` | `#317f84`, `#326b92`, `#465983`, `#655984`, `#438c85` |
-| Plinth                 | `#537caa`                                             | `#35476b`                                             |
-| Core hull              | `#46adad`                                             | `#2e707c`                                             |
-| Observation deck       | `#9e8eb9`                                             | `#54496e`                                             |
-| Crown                  | `#94d5c0`                                             | `#397b83`                                             |
-| Current chevrons       | `#f9fff4`                                             | `#82b9b6`                                             |
-| Amber windows          | `#ffe9b8`                                             | `#b29a73`                                             |
-| Mint windows           | `#c1ffdf`                                             | `#65948d`                                             |
-| Blue beacon            | `#70ace8`                                             | `#3f5878`                                             |
+| Role        | Colour    | On the field |
+| ----------- | --------- | -----------: |
+| Ivory ramps | `#f6f1e4` |       1.47:1 |
+| Teal drum   | `#2a6676` |       3.88:1 |
+| Coral lamps | `#ff6f4e` |       1.66:1 |
 
-The producer checks the 5:1 field contrast floor for the hull and lit accents.
-On Whirlpool's light field, `floorColour` uses the ink of the
-[2 px destination keyline](destinations.md#light-field-keyline), which has
-10.86:1 contrast on the field.
+The ink of the [2 px destination keyline](destinations.md#light-field-keyline) has
+10.86:1 contrast on the field and carries the silhouette.
 
 ## Current streaks
 
@@ -144,9 +124,9 @@ each one connected solid, tumble about a tilted axis, 8 frames each:
 
 The ids keep `plate` and `girder`. The arm segment is a 78 degree arc 10 wide
 and 9 deep at radius 26 with a round pod of radius 8 on its end, at scale
-0.86; the drum slice is a drum of radius 11 and depth 12 with a cap of radius
+0.84; the drum slice is a drum of radius 11 and depth 12 with a cap of radius
 6.5 and an arm root 10 wide, at scale 0.92, in display px. Their widest drawn
-extents are 47.7 and 39.1 px.
+extents are 47.6 and 39.1 px.
 
 - Manifest `{piece}-{k}`, `k` 0 to 7, `tumbleIndex` `k`. The piece leans 20
   degrees, then frame `k` shows it turned `45k` degrees about an axis tilted
@@ -238,30 +218,30 @@ that centre to the rock's pivot in world units.
 
 ## Project world changes
 
-Whirlpool's two [community projects](projects.md) change the world at the whale
+Whirlpool's three [community projects](projects.md) change the world at the whale
 family and along the whales' current: the current passing nearest the family
-destination. Both are passable decoration with no collision: they block neither
-Ada nor shots, and Ada draws in front of them. Neither appears on the Map. The
+destination. All are passable decoration with no collision: they block neither
+Ada nor shots, and Ada draws in front of them. None appears on the Map. The
 calves keep their idle loop and offsets in the beacon's light.
 
-Both are [friendly objects](friendly-redesign.md), drawn from the model layer
+All three are [friendly objects](friendly-redesign.md), drawn from the model layer
 in the galaxy's station family palette. The pivot is the float's centre on the
-world plane: place it at the world position and sort by its screen y. On
-Whirlpool's light field both draw over the 1 px ink keyline of the
+world plane: place it at the world position and sort by its screen y. They draw over the 1 px ink keyline of the
 [light-field rule](galaxies.md#light-fields) (`nurseryBeacon`, `currentBuoy`).
 `node art/tools/friendly.ts` fails unless their lit lamp and cream arm meet
-5:1 on the field: on a light field through that keyline, which both must
+5:1 on the field: on a light field through that keyline, which they must
 take, and on a dark field by their fills.
 
-| Change            | Ids                                                        | Frame px | Display      | Pivot           |
-| ----------------- | ---------------------------------------------------------- | -------- | ------------ | --------------- |
-| Nursery beacon    | `whirlpool-nursery-beacon-a`, `whirlpool-nursery-beacon-b` | 120, 168 | 52.5 by 73.5 | `(0.5, 0.506)`  |
-| Current-map buoys | `whirlpool-current-buoy-a`, `whirlpool-current-buoy-b`     | 96, 80   | 42 by 35     | `(0.5, 0.3625)` |
+| Change            | Ids                                                        | Frame px | Display      | Pivot            |
+| ----------------- | ---------------------------------------------------------- | -------- | ------------ | ---------------- |
+| Nursery beacon    | `whirlpool-nursery-beacon-a`, `whirlpool-nursery-beacon-b` | 120, 168 | 52.5 by 73.5 | `(0.5, 0.506)`   |
+| Current-map buoys | `whirlpool-current-buoy-a`, `whirlpool-current-buoy-b`     | 96, 80   | 42 by 35     | `(0.5, 0.3625)`  |
+| Quiet crossing    | `whirlpool-quiet-crossing-a`, `whirlpool-quiet-crossing-b` | 152, 64  | 66.5 by 28   | `(0.5, 0.53125)` |
 
 ### Nursery beacon
 
 `nurseryBeacon` at the family: a tall drum with one cream arm that climbs it in
-under one turn, a lamp on top and a keel below the float.
+under one turn, a lamp on top and a keel below.
 
 - Anchor: the family destination (the smaller adult's position) plus world
   `(-68, 60)` (`offset`), screen `(-128, -4)`: ahead of the family's heads,
@@ -276,9 +256,8 @@ under one turn, a lamp on top and a keel below the float.
 
 ### Current-map buoys
 
-`currentBuoys` along the whales' current: a cream spindle float with a song
-band at its waist and a lamp on a short mast. A lights the band and lamp in
-the whale glow; B dims both to the whale fin shadows.
+`currentBuoys` along the whales' current: a drum with one spiral arm, a lamp band and
+one lamp. A lights them in coral `#ff6f4e`; B dims them to `#b0624e`.
 
 - Placement: buoy `k` at arc `s = 64 + 128 k` (`start`, `spacing`) while
   `s <= length - 64`, on both edges at `d = +/-(w / 2 + 20)` (`edge`, `sides`):
@@ -289,39 +268,42 @@ the whale glow; B dims both to the whale fin shadows.
   pair runs downstream per 1.2 s, the whale swim loop, as the song ripple
   lights spot pairs head to tail.
 
+### Quiet crossing
+
+`quietCrossing` at the family: a low drum with two short arms opening to either side
+and one lamp.
+
+- Anchor: the family destination plus world `(100, -78)` (`offset`).
+- `frameMs` 1000: A lights the lamp; B dims it.
+
 ### Reveal and reduced motion
 
 - The reveal follows [projects.md](projects.md#reveal): the after state fades
   in once, as one group, on the first frame its site is on screen; for the
   buoys, every buoy then on screen.
-- Reduced motion shows frame A on the beacon, the pool and every buoy.
+- Reduced motion shows frame A on the beacon, the pool, the crossing and every
+  buoy.
 
 ## Stranded craft
 
-Two craft for Whirlpool's rescue tows, in the whale lilac, glow and buoy cream, drawn by `node art/tools/friendly.ts`. Each craft follows
-Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
-4 px padding round a centred pivot and no jets. Files are
-`/art/whirlpool/{craft}-{k}[-{a,b}].svg`;
+Two craft for Whirlpool's rescue tows, drawn by `node art/tools/friendly.ts` to
+Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema. Their data is
 [whirlpool/friendly-tow.json](../public/art/whirlpool/friendly-tow.json), linked from
-[Whirlpool's manifest](../public/art/whirlpool/manifest.json) as `tow`, gives each craft's
-`frame`, `display`, `blink` and `frameMs`, and `headings[k]` with the `tow`
-point and `collision` parts in frame px. The game does not use the `collision`
-parts.
+[Whirlpool's manifest](../public/art/whirlpool/manifest.json) as `tow`.
 
 | Craft                      | Job subject       | Manifest ids                             | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------------- | ----------------- | ---------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
 | `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |   128 |      56 | one                      |  `#e8a3b4` 1.23:1 | 10.86:1 |
-| `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#aaa5e6` 1.37:1 | 10.86:1 |
+| `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#f6f1e4` 1.47:1 | 10.86:1 |
 
 - Current skimmer: a flat rounded rose hull (`#e8a3b4`, `#c47e90`, `#9c5f70`)
   with a dark canopy, a plum stern drum and a steady cream lamp `#fff2c4`. A
   ribbed lilac fan sail (`#cbb8ee`, `#a794cc`, `#8472a8`) spreads low off each
   side like a fish's fin, rising outboard, with four plum ribs, and a lilac
   crescent tail sweeps back round the stern.
-- Shell pod: a low lilac rescue capsule in a serrated stabilizer collar.
-  Its glow lamp blinks over the dark canopy; reduced motion holds frame A.
-- Each tow point is the bow lug's face.
+- Shell pod: a cream capsule with a teal drum on its back carrying a coral lamp. The
+  lamp blinks; reduced motion holds frame A.
+- Each tow point is the top of the hull's forward-most points on the centre line.
 
 ## Data
 
@@ -340,6 +322,7 @@ and `projects`, keyed by project id. `nurseryBeacon`: `site` (`family`),
 `frames` (A, B), `frameMs`, `offset` and `pool` (`color`, `centre`, `radii`,
 `alpha` per ring for A and B). `currentBuoys`: `site` (`whalesCurrent`),
 `frames` (A, B), `spacing`, `start`, `edge`, `sides` and `chase` (`stepMs`,
-`steps`). Offsets and lengths are world units. Manifest entries carry `facing`
+`steps`). `quietCrossing`: `site` (`family`), `frames` (A, B), `frameMs` and
+`offset`. Offsets and lengths are world units. Manifest entries carry `facing`
 `fixed`, `pivot`, `project` and the display size as `displayWidth` and
-`displayHeight`; the beacon's also carry `frameMs`.
+`displayHeight`; the beacon's and the crossing's also carry `frameMs`.

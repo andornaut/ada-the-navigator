@@ -48,7 +48,7 @@ moves by. Play objects, effects and the HUD draw over all of them.
 ### Rare giant decorations
 
 Each galaxy's optional `decorations` recipe adds purely decorative compositions
-below the plates. Placement, parallax, jitter and weighted sizes are authored in
+below the planets and the plates. Placement, parallax, jitter and weighted sizes are authored in
 [backdrop-decorations.ts](tools/backdrop-decorations.ts), then published in each
 galaxy's `backdrop-lattice.json`; consumers do not duplicate these values. The shared
 size distribution weights approximately one, two and three screen-width
@@ -75,8 +75,9 @@ ship at minimum scale.
 
 The native SVG sources are 1024 by 768, tagged `kind: backdrop-decoration`
 in the galaxy manifest. The consumer caps the longest texture edge at 1024,
-uses linear filtering, shares textures across placements and retains
-`BatchHandlerQuadSingle`. The rotated full bounds remain the render envelope;
+uses linear filtering and shares textures across placements. A sprite with `bodies`
+draws as a mesh of its opaque geometry, without the clear part of its quad. The
+rotated full bounds remain the render envelope;
 visible encounter proofs use the opaque geometry. Decorations have no model
 objects, collision, loot, discovery, landmark or map role. Functional landmarks,
 route-map compositions and story-room art remain separate.
@@ -111,7 +112,7 @@ blue-violet gas planets with broad curved bands and two distant moons.
 
 [backdrop-decorations.ts](tools/backdrop-decorations.ts) is the native
 composition producer. `backdrop.ts` writes its assets and recipes only after
-the existing galaxy contrast checks pass. Each frame uses opaque colours
+the galaxy contrast checks pass. Each frame uses opaque colours
 from that galaxy's planet recipe at full strength (before
 [muting](#muting)), so overlapping forms do not compound alpha or add palette
 entries. A solid formation takes three of them, light to dark: lit, body
@@ -147,8 +148,8 @@ does, so they keep their isometric layout and move at their parallax.
 
 ## Generation
 
-Everything is seeded per galaxy and per cell, so a galaxy's sky is the same on
-every flight and costs no memory beyond what is on screen. `seed` in the
+Everything but the backdrop rocks, which take the flight's seed, is seeded per
+galaxy and per cell, so a galaxy's sky is the same on every flight and costs no memory beyond what is on screen. `seed` in the
 galaxy's file is fixed per galaxy in the tool (`SEEDS`), so a galaxy keeps its
 sky when its id changes.
 
@@ -198,7 +199,7 @@ sky when its id changes.
   further from the light, so they sit on the mass's upper-left side. Edges
   carry 4 by 4 supersampled coverage, islands under 40 texels are dropped
   (`nebula.minArea`) and the texture is clear at its edge. A core tone equal
-  to the field background draws no core, so Whirlpool's light field shows
+  to the field background draws no core, so Whirlpool shows
   its two veil steps only. A `cluster` is a Gaussian glow in `glow`
   (sigma 64 by 42 px, alpha 0.5) with 90 stars in `star` at up to `alpha`,
   normally spread 47.6 by 34 px (Box-Muller on salts `cluster-{k}-r` and
@@ -243,10 +244,10 @@ sky when its id changes.
 | --------- | -------------------------------------------- | ---------- | --------- | ------: |
 | Sunflower | `petal`: a diamond 236 by 71                 | `#DFCA99`  | `#D2C490` |  1.12:1 |
 | Cartwheel | `rim`: a ring 224 by 112, opening 165 by 83  | `#BCA190`  | `#B7988C` |  1.18:1 |
-| Whirlpool | `arm`: 250 degrees of a tapering spiral      | `#BDD0C4`  | `#B3C8BF` |  1.17:1 |
+| Whirlpool | `arm`: 250 degrees of a tapering spiral      | `#BDD0C4`  | `#B3C8BF` |  1.13:1 |
 | Andromeda | `disc`: an ellipse 224 by 112                | `#898EA9`  | `#8E94B0` |  1.51:1 |
 | Needle    | `lens`: 401 by 24 along the band, -6 degrees | `#C6BFA9`  | `#C0B6A1` |  1.11:1 |
-| Phantom   | `slab`: three arms 118 long and 47 wide      | `#544D5A`  | `#4E4652` |  1.32:1 |
+| Phantom   | `slab`: three arms 118 long and 47 wide      | `#544D5A`  | `#4E4652` |  1.25:1 |
 
 The producer runs the [area check](#contrast-caps) over the random cameras and
 one centred on each planet look and far look it draws, and each galaxy file
@@ -291,7 +292,7 @@ cameras and the opening size).
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `galaxy`      | The galaxy id                                                                                                                                                                                  |
 | `placeholder` | Always `false`; the game does not read it                                                                                                                                                      |
-| `light`       | Whether the field is light (Sunflower)                                                                                                                                                         |
+| `light`       | Whether the field is light: every galaxy but Phantom                                                                                                                                           |
 | `seed`        | The galaxy's seed                                                                                                                                                                              |
 | `background`  | The field background the tones derive from                                                                                                                                                     |
 | `sky`         | `from`, `to`, `weights`, `offset`, `flip`                                                                                                                                                      |
@@ -299,17 +300,17 @@ cameras and the opening size).
 | `planets`     | Each look's `look` (`crescent`, `gibbous`, `ringed`, `moon`), `hue` offset, `size` and `colors` (`night`, `body`, `lit`, `ring`)                                                               |
 | `far`         | Each far look: `nebula` with `assets` and `colors`, or `cluster` with `colors` and `alpha`                                                                                                     |
 | `fixed`       | The manifest links of fixed L2 layers drawn under the plates, fixed to the view: `backdropHaze` on Andromeda, `needleBand` on Needle, empty elsewhere                                          |
-| `stars`       | `color` and `alpha` per depth. The colour is Oklab L 0.83 at the galaxy's tint hue with twice its tint chroma; Sunflower cream `#FFF7DC`                                                       |
+| `stars`       | `color` and `alpha` per depth. The colour is the galaxy's [marker](galaxies.md#markers); Sunflower cream `#FFF7DC`                                                                             |
 | `streaks`     | `color` (`backdropLit`; on a light field `backdropSide`), `alpha`, `angle`                                                                                                                     |
-| `check`       | The build's measured result: cameras, today's extreme tone, the new extreme tone and each signal's contrast over both                                                                          |
+| `check`       | The build's measured result: cameras, the reference tone (`today`), the extreme sampled tone and each signal's contrast over both                                                              |
 
 ## Contrast caps
 
-Area-tone caps preserve the galaxy's existing reference: its brightest backdrop
-tone on a dark field, or darkest on a light field. The reference includes fixed
-haze or band peaks where applicable. Recognition checks use the ink keyline on
-each light field: all opened area samples must retain at least the ink's
-contrast against the unchanged reference, within the existing 0.005 tolerance.
+Area tones are capped by a reference: `backdropLit`, or a brighter fixed haze or
+band peak, on a dark field, and `backdropSide` on a light field. Only Phantom is
+dark, and it has no fixed layer. Recognition checks use the ink keyline on
+each light field: every opened area sample must retain at least the ink's
+contrast against the reference, within a 0.005 tolerance.
 Phantom's dark field takes the same ink with no recognition floor, so its
 `check` records no signal.
 
@@ -321,15 +322,15 @@ record their sampled minima, colours and locations. A bare facet can approach
 these diagnostics are not a 5:1 or no-degradation assertion for bare fills.
 Ratios are WCAG luminance contrast:
 
-| Layer            | Dark field                                                                                                   | Light field                                   |
-| ---------------- | ------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
-| L0 sky           | 1.08:1, darker only                                                                                          | 1.05:1, darker only                           |
-| L1 plates        | Lighter 1.10 and 1.24:1, darker 1.08 and 1.16:1                                                              | Cream 1.05 and 1.10:1, darker 1.10 and 1.24:1 |
-| L2 planets       | Body 1.30:1; lit side and ring lowered until, under the brightest plate, they stay at or under `backdropLit` | Day moon 1.05 to 1.12:1                       |
-| L2 nebula        | Core tone under the same rule as the lit side                                                                | None                                          |
-| L3 stars         | Far 1.8:1, near 3.0:1 at peak                                                                                | Far 1.06:1, near 1.10:1                       |
-| L4 streaks       | 1.35:1 at peak                                                                                               | 1.35:1                                        |
-| L4 rocks, specks | 1.8:1 ([backdrop rule](asteroids.md#backdrop))                                                               | 1.8:1                                         |
+| Layer            | Dark field                                                                                                   | Light field                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| L0 sky           | 1.08:1, darker only                                                                                          | 1.05:1, darker only                                                            |
+| L1 plates        | Lighter 1.10 and 1.24:1, darker 1.08 and 1.16:1                                                              | Lighter 1.05 and 1.10:1, darker 1.10 and 1.24:1                                |
+| L2 planets       | Body 1.30:1; lit side and ring lowered until, under the brightest plate, they stay at or under `backdropLit` | Body 1.05:1 and lit side 1.12:1, lighter; night 1.14:1 and ring 1.22:1, darker |
+| L2 nebula        | Core tone under the same rule as the lit side                                                                | Veil steps only, 1.12:1                                                        |
+| L3 stars         | Far 1.8:1, near 3.0:1 at peak                                                                                | Far 1.06:1, near 1.10:1                                                        |
+| L4 streaks       | 1.35:1 at peak                                                                                               | 1.35:1                                                                         |
+| L4 rocks, specks | 1.8:1 ([backdrop rule](asteroids.md#backdrop))                                                               | 1.8:1                                                                          |
 
 - The build checks each tone against its cap, then renders the area layers
   (L0, the fixed layers, L2 and L1) at six seeded cameras plus one centred on
@@ -357,9 +358,7 @@ Measured over the sampled cameras, from each galaxy's `check`:
 ## Reduced motion
 
 The twinkle holds at 0.85 and nothing else animates. Parallax follows the
-camera, which is Ada's own motion, so it stays. The
-[selector preview](galaxies.md#selector-preview) capture includes every layer
-at the capture camera.
+camera, which is Ada's own motion, so it stays.
 
 ## Performance and device pixels
 
@@ -370,8 +369,8 @@ at the capture camera.
   when it leaves, up to about 2.4 MB each at DPR 2. The nebula textures are
   192 by 80 texels, 60 KB each in memory.
 - L3 is about 185 discs per view. L4 holds about six streaks, about 21
-  specks, two to four rocks and three to four far rocks per view; its six rock
-  silhouettes include the 180 and 270 logical-px-wide decorative masses.
+  specks, two to four rocks and three to four far rocks per view. Its six rock
+  silhouettes are 173 to 291 logical px wide at full scale.
 - Draw vector layers at min(DPR, 2). Draw the nebula textures with linear
   filtering, never nearest: at parallax 0.05 to 0.15 a layer moves less than a
   pixel per frame, and nearest filtering would make it crawl. Do not snap stars
