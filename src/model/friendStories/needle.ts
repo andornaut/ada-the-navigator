@@ -195,7 +195,8 @@ const watch: FriendStepRules<NeedleWatchStep> = {
     reed.following = false;
     const friend = flight.friend!;
     const { point, tangent } = lastRing(course);
-    if (!onScreen(reed)) {
+    // The talk can open far enough from the ring for Reed's own flight to leave the view.
+    if (!onScreen(reed) && distance(adaOn(course, flight), reed) > REED.release) {
       flyReed(content, dt, { x: reed.x, y: reed.y }, tangent, reed);
       return false;
     }

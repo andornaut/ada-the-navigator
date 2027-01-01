@@ -148,6 +148,22 @@ describe("Reed's last ring", () => {
     expect(story(model).step).toBe(3);
   });
 
+  it.each([0, 45, 90, 135, 180, 225, 270, 315])(
+    "clears the last ring while Ada stays where she talked to Reed, at %i degrees",
+    (degrees) => {
+      const model = finished();
+      acceptReed(model);
+      leadToTalk(model);
+      const { x, y } = reed(model);
+      const turn = (degrees * Math.PI) / 180;
+      calmStep(model, { x: x + Math.cos(turn) * 140, y: y + Math.sin(turn) * 140 });
+      expect(model.contextAction).toBe("talk");
+      talkToReed(model);
+      waitFor(model, () => story(model).step > 2, 15);
+      expect(story(model).step).toBe(3);
+    },
+  );
+
   it("does not come due in a save without the Bobbin", () => {
     const model = finished();
     delete model.state.progress[4].requiredSites?.needleBobbin;
