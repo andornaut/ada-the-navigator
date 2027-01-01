@@ -255,7 +255,7 @@ import {
   keylineEdges,
   keylineSprite,
 } from "./sceneHud.ts";
-import { coverShip, endJump, jumpScene, setJumpView, spaceJumpScene } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene, spaceJumpScene } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import { createNeedleRenderer, needleRenderFrame } from "./sceneNeedle.ts";
 import { drawGuidedCalf, drawObject } from "./sceneObjects.ts";
@@ -508,10 +508,9 @@ export class GameScene extends Scene {
   savingUnavailable = false;
   boxOccupant: BoxOccupant | null = null;
   // Art's quantum jump: the overlay, whether a jump is playing (flight pauses), whether the
-  // presentation holds the source scene, whether the warp ship covers Ada's, the last drawn space
-  // scene's specks, and the warp ship's paint: its source and the scheme last loaded.
+  // presentation holds the source scene, whether the warp ship covers Ada's, and the warp ship's
+  // paint: its source and the scheme last loaded.
   quantum: ReturnType<typeof createJumpOverlay> | null = null;
-  warpZoom: number | null = null;
   readonly jumps = new JumpSignal();
   get jumping(): boolean {
     return this.jumps.active;
@@ -532,7 +531,6 @@ export class GameScene extends Scene {
   private needleFlight: FlightState | undefined;
   private needleRenderer: ReturnType<typeof createNeedleRenderer> | undefined;
   warpCover = false;
-  specks: Vec[] = [];
   warpPaint: (() => WarpPaint) | null = null;
   warpScheme = "";
   // Painted ship frames load only for the scheme in use.
@@ -1040,9 +1038,7 @@ export class GameScene extends Scene {
   ): void {
     const reducedMotion = motion === "reduced";
     quantum.play({
-      cinematic: !reducedMotion,
       destination: () => jumpScene(this),
-      earthArrival: !reducedMotion,
       emergency: reducedMotion,
       onCover: () => this.coverEmergencyShip(),
       onDone: () => {
@@ -1055,9 +1051,6 @@ export class GameScene extends Scene {
       onSwitch: () => {
         this.holdSource = false;
       },
-      ...(reducedMotion
-        ? {}
-        : { onView: (zoom, distortion) => setJumpView(this, zoom, distortion) }),
       reducedMotion,
       source,
     });
@@ -1256,14 +1249,6 @@ export class GameScene extends Scene {
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
     setRendering(this.game, this, !covered);
     this.drawHitFlash(!covered && (this.holdSource || state.mode === "space"));
-    if (this.holdSource && this.displayedFlight && this.warpZoom !== null) {
-      // The model has committed Home; render the expanded field from the retained flight.
-      const { galaxy, player } = this.displayedFlight;
-      const field = { camera: [player.x, player.y] as const, galaxy, zoom: this.warpZoom };
-      drawBackdropLayer(this, field);
-      drawBackdropLayers(this, field);
-      drawBackdrop(this, this.displayedFlight, field.zoom);
-    }
     if (!this.holdSource) {
       refreshScene(this, covered, "frame");
       if (!covered && !this.mapCoversFlight()) {
@@ -1586,7 +1571,7 @@ export class GameScene extends Scene {
         ? {
             camera: [flight.player.x, flight.player.y] as const,
             galaxy: flight.galaxy,
-            zoom: this.warpZoom,
+            zoom: null,
           }
         : presentationGalaxy === null
           ? null
@@ -1603,10 +1588,9 @@ export class GameScene extends Scene {
     // Dust specks, the debris layer's motion cue at its parallax and cell, in the galaxy's
     // backdropSide. Only specks the camera can show are drawn, its view grown past a hit shake's
     // reach, converted from CSS pixels to world units.
-    this.specks = [];
     const specks = this.backdropRules?.specks;
     if (specks) {
-      const field = speckField(
+      const drawn = speckField(
         specks,
         flight.player,
         cameraWorldView(
@@ -1614,10 +1598,9 @@ export class GameScene extends Scene {
           HIT_SHAKE.offset / (this.cameras.main.zoom * this.scale.zoom),
         ),
       );
-      this.specks = field.inScreen;
       const speckColor = hexColour(backdropTint(this.asteroidArt, flight.galaxy).backdropSide);
       this.ink.fillStyle(speckColor, specks.alpha);
-      for (const speck of field.drawn) {
+      for (const speck of drawn) {
         this.ink.fillCircle(speck.x, speck.y, SPECK_RADIUS);
       }
     }

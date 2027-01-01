@@ -132,7 +132,6 @@ import {
   materialClassicShipFrame,
   materialShipFrames,
   materialShipHeading,
-  materialWarpPoses,
   paintInUse,
   paintSwatch,
   preloadTravelArt,
@@ -140,7 +139,7 @@ import {
   readEnemyArt,
   readSceneryArt,
 } from "./sceneAssets.ts";
-import { bendWorld, coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
+import { bendWorld, coverShip, endJump, jumpScene } from "./sceneJump.ts";
 import { observeMusic } from "./sceneMusic.ts";
 import {
   aboardShips,
@@ -203,7 +202,7 @@ export function buildScene(scene: UiContext): void {
   );
   scene.cameras.main.setBackgroundColor(background);
   scene.spaceBackground = background;
-  fitPlayCamera(scene, scene.cameras.main, () => scene.warpZoom ?? aboardZoom(scene));
+  fitPlayCamera(scene, scene.cameras.main, () => aboardZoom(scene));
   // SVGs (as each is next drawn, rasterDrawn), and the touch chrome on RASTER_SCALE_EVENT,
   // rasterise again once a resize moves the camera's zoom far enough (art/svg/rasters.ts).
   const followZoom = (): void => {
@@ -887,20 +886,14 @@ export function buildScene(scene: UiContext): void {
       : undefined;
   };
   const jumpData = readQuantumJump(scene.cache.json.get("quantum-jump"));
-  const [field, glow, star, tunnel] = [
-    sheet("quantum-jump-field"),
-    sheet("quantum-jump-glow"),
-    sheet("quantum-jump-star"),
-    jumpData && sheet(jumpData.warp.tunnel),
-  ];
+  const field = sheet("quantum-jump-field");
+  const tunnel = jumpData && sheet(jumpData.warp.tunnel);
   scene.quantum =
-    jumpData && field && glow && star && tunnel
+    jumpData && field && tunnel
       ? createJumpOverlay(clock, scene.controls.overlay, {
           current: sheet("cinematic-warp-current"),
           field,
-          glow,
           jump: jumpData,
-          star,
           tunnel,
         })
       : null;
@@ -1001,13 +994,10 @@ export function buildScene(scene: UiContext): void {
     },
     () => undefined,
   );
-  // The warp ship: the paint's poses, and its idle frames for the sprite steps.
+  // The warp ship: the paint's idle frames.
   scene.warpPaint = () => {
     const scheme = scene.model.state.economy.paint;
-    const poses = materialWarpPoses(scene, scheme);
     return {
-      jets: travelMaterial,
-      ...(poses ? { poses } : {}),
       scheme,
       sprites: materialShipFrames(scene, paintInUse(scene)),
     };
@@ -1323,9 +1313,6 @@ export function jumpThrough(
   let destinationDrawn = false;
   jump.disposeArrival = () => {
     jump.blockInput = false;
-    if (liveWarp) {
-      setJumpView(scene, 1, 0);
-    }
     cancelDraw?.();
   };
   jump.blockInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
@@ -1344,13 +1331,8 @@ export function jumpThrough(
     newer;
   const cinematic = !scene.reducedMotion;
   scene.quantum.play({
-    cinematic,
-    ...(liveWarp || (cinematic && title === "departure")
-      ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
-      : {}),
     ...(prepare ? { arrivalReady } : {}),
     destination: () => jumpScene(scene, cinematic, continuing),
-    ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
     emergency: false,
     onArrival: () => {
       if (scene.load.isLoading()) {

@@ -212,8 +212,7 @@ export const GALAXY_MAP_STYLE = `
   height:0;
   pointer-events:none
 }
-#game-canvas > canvas[data-route-warp-distorted],
-.ada-controls .ada-route[data-warp-distorted] .ada-route-world{
+#game-canvas > canvas[data-route-warp-distorted]{
   /* Phaser centres the canvas from its measured bounds. Keep zoom in the camera. */
   filter:url(#${WARP_BEND_FILTER_ID}) saturate(calc(1 + 0.25 * var(--ada-warp-distortion,0)))
 }
@@ -238,8 +237,7 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   inset:0
 }
 .ada-controls .ada-route-backdrop{
-  inset:calc(50% - 50% / min(1,var(--ada-route-warp-zoom,1)));
-  transform:scale(var(--ada-route-warp-zoom,1));
+  inset:0;
   pointer-events:none
 }
 .ada-controls .ada-route-sky,
@@ -277,7 +275,6 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   position:absolute;
   top:${fromAreaTop(0)};
   left:${fromAreaLeft(0)};
-  scale:var(--ada-route-warp-zoom,1);
   width:${units(SCREEN.width)};
   height:${units(SCREEN.height)};
   pointer-events:none
@@ -1376,16 +1373,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       drawPanel();
       if (view && !unlock) {
         restShip(view.ship);
-      }
-    },
-    setWarpView(zoom: number, distortion: number): void {
-      screen.toggleAttribute("data-warp-distorted", distortion > 0);
-      if (zoom === 1 && distortion === 0) {
-        screen.style.removeProperty("--ada-route-warp-zoom");
-        screen.style.removeProperty("--ada-route-warp-distortion");
-      } else {
-        screen.style.setProperty("--ada-route-warp-zoom", String(zoom));
-        screen.style.setProperty("--ada-route-warp-distortion", String(distortion));
       }
     },
     show(next: GalaxyMapView | null): void {

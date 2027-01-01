@@ -8,20 +8,13 @@ import jetData from "../../public/art/ship-jets.json";
 import {
   AUTHORED_JET_LENGTH,
   canvasFit,
-  emergencyGlow,
   emergencyStartMs,
-  irisRadius,
   jetShapePolygons,
   jetsInFront,
-  jumpStepAt,
-  posePaths,
   readQuantumJump,
   reducedShipWeights,
   reducedWeights,
-  spriteHeading,
   switchMs,
-  tunnelScale,
-  warpPoseSize,
 } from "../art/index.ts";
 import { createJumpOverlay, type SheetArt, sheetFrame } from "../ui/jumpOverlay.ts";
 import { COLOURS } from "../ui/layout/index.ts";
@@ -151,33 +144,10 @@ describe("quantum jump data", () => {
     expect(readQuantumJump(legacy)).toBeDefined();
   });
 
-  it("starts emergency effects without a blank hold while preserving reduced fades and normal lead-in", () => {
-    expect(jumpStepAt(jump, emergencyStartMs(false, jump))?.frame.name).toBe("charge");
-    expect(jumpStepAt(jump, emergencyStartMs(false, jump))?.step.glow).toBeDefined();
-    expect(reducedWeights(jump, emergencyStartMs(true, jump))?.source).toBe(1);
-    expect(reducedWeights(jump, emergencyStartMs(true, jump) + 1)?.still).toBeGreaterThan(0);
-    expect(jumpStepAt(jump, 0)?.frame.name).toBe("space");
-  });
-
-  it("holds each step for its ms, the destination from 600 ms and nothing from 1000", () => {
-    expect(jumpStepAt(jump, 0)?.step).toEqual({ ms: 100 });
-    expect(jumpStepAt(jump, 99)?.frame.name).toBe("space");
-    expect(jumpStepAt(jump, 149)?.step.ship).toEqual({ pose: "sprite", scale: 1, turn: 0.333 });
-    expect(jumpStepAt(jump, 150)?.step.ship?.turn).toBe(0.667);
-    expect(jumpStepAt(jump, 250)?.step.tunnel).toBe("t0");
-    expect(jumpStepAt(jump, 519)?.frame.name).toBe("tight");
-    expect(jumpStepAt(jump, 520)).toMatchObject({ frame: { bright: true, name: "jump" } });
-    expect(jumpStepAt(jump, 520)?.step.star).toBe(true);
-    expect(jumpStepAt(jump, 600)?.frame.destination).toBe(true);
-    expect(jumpStepAt(jump, 899)?.step.iris).toEqual({ radius: 320 });
-    expect(jumpStepAt(jump, 999)?.step.iris).toEqual({ reach: 0.96 });
-    expect(jumpStepAt(jump, 1000)).toBeNull();
-  });
-
-  it("switches scenes only while the source is fully covered", () => {
-    expect(switchMs(jump, false)).toBe(520);
-    expect(jumpStepAt(jump, switchMs(jump, false))?.frame.bright).toBe(true);
-    expect(switchMs(jump, true)).toBe(400);
+  it("starts an emergency as the source begins to fade, and switches as the still is held", () => {
+    expect(reducedWeights(jump, emergencyStartMs(jump))?.source).toBe(1);
+    expect(reducedWeights(jump, emergencyStartMs(jump) + 1)?.still).toBeGreaterThan(0);
+    expect(switchMs(jump)).toBe(400);
     expect(reducedWeights(jump, 400)?.still).toBe(1);
   });
 
@@ -196,26 +166,15 @@ describe("quantum jump data", () => {
     expect(reducedShipWeights(jump, 750)).toEqual({ destination: 1, source: 0 });
   });
 
-  it("tints only the charge frame red for Astra's emergency jump", () => {
-    const charge = jumpStepAt(jump, 150)!;
-    const close = jumpStepAt(jump, 300)!;
-    expect(emergencyGlow(jump, charge.frame, charge.step)).toBe("emergency");
-    expect(emergencyGlow(jump, close.frame, close.step)).toBe("full");
-    expect(jump.emergency.charge.wash).toEqual({ alpha: 0.15, colour: "#e43b44" });
-    expect(jump.emergency.still).toBe("still-emergency");
-  });
-
-  it("sizes the iris by reach or radius and fits the field like a storybook background", () => {
+  it("fits the field like a storybook background", () => {
     const phone = { height: 360, width: 779 };
-    expect(irisRadius(phone, { radius: 66 })).toBe(66);
-    expect(irisRadius(phone, { reach: 0.645 })).toBeCloseTo((0.645 * Math.hypot(779, 360)) / 2);
     expect(canvasFit({ height: 540, width: 960 }, phone)).toEqual({ scale: 1, x: -90.5, y: -90 });
     const wide = canvasFit({ height: 540, width: 960 }, { height: 600, width: 1280 });
     expect(wide.scale).toBeCloseTo(1280 / 960);
     expect(wide.x).toBeCloseTo(0);
   });
 
-  it("reads the warp's nine poses with a path for each of the five paints", () => {
+  it("reads the warp's nine poses", () => {
     const { warp } = jump;
     expect(warp.heading).toBe(48);
     expect(warp.tunnel).toBe("quantum-jump-tunnel");
@@ -230,35 +189,10 @@ describe("quantum jump data", () => {
       "settle-10",
       "settle-5",
     ]);
-    expect(warpPoseSize(warp, 1)).toBe(112);
-    expect(posePaths(warp, "cobalt").size).toBe(9);
-    expect(posePaths(warp, "cobalt").get("bank-8")).toBe(
-      "/art/quantum-jump-ship/cobalt/bank-8.svg",
-    );
-    expect(posePaths(warp, "unknown").get("bank-8")).toBe(
-      "/art/quantum-jump-ship/classic/bank-8.svg",
-    );
     // Every pose names the same paints.
     const [first, second] = data.warp.poses;
     const uneven = { ...data.warp, poses: [first, { ...second, paths: { classic: "/x.svg" } }] };
     expect(readQuantumJump({ ...data, warp: uneven })).toBeUndefined();
-  });
-
-  it("turns the sprite the shortest way to the arrival heading, on whole frames", () => {
-    expect(spriteHeading(16, 48, undefined, 64)).toBe(48);
-    expect(spriteHeading(40, 48, 0.5, 64)).toBe(44);
-    expect(spriteHeading(40, 48, 1, 64)).toBe(48);
-    // From 8 the short way to 48 runs down through 0, over -24 frames.
-    expect(spriteHeading(8, 48, 0.333, 64)).toBe(0);
-    expect(spriteHeading(8, 48, 0.667, 64)).toBe(56);
-  });
-
-  it("scales the tunnel to cover the view from the jump centre", () => {
-    const canvas = { height: 540, width: 960 };
-    expect(tunnelScale(canvas, { x: 360, y: 180 }, { height: 360, width: 720 })).toBe(1);
-    expect(tunnelScale(canvas, { x: 100, y: 180 }, { height: 360, width: 1100 })).toBeCloseTo(
-      2000 / 960,
-    );
   });
 
   it("locates every named frame in Art's sheets", () => {
@@ -286,14 +220,9 @@ describe("quantum jump data", () => {
   });
 });
 
-it.each([
-  { reducedMotion: false, result: "ready after animation" },
-  { reducedMotion: true, result: "watchdog" },
-  { reducedMotion: false, result: "ready during animation" },
-  { reducedMotion: true, result: "disposed" },
-])(
-  "ends authored warp on time and respects arrival $result (reduced motion $reducedMotion)",
-  ({ reducedMotion, result }) => {
+it.each(["ready after animation", "watchdog", "ready during animation", "disposed"] as const)(
+  "ends the reduced-motion cross-fade on time and respects arrival %s",
+  (result) => {
     let render: FrameRequestCallback = () => {};
     const cancel = vi.fn();
     const remove = vi.fn();
@@ -344,17 +273,15 @@ it.each([
     try {
       const overlay = createJumpOverlay(() => 0, host, {
         field: sheet("quantum-jump-field"),
-        glow: sheet("quantum-jump-glow"),
         jump,
-        star: sheet("quantum-jump-star"),
         tunnel: sheet("quantum-jump-tunnel"),
       });
       const onSwitch = vi.fn();
       const onDone = vi.fn();
       const arrivalReady = vi.fn(() => false);
-      const source = { center: { x: 160, y: 80 }, heading: null, specks: [] };
-      const cover = switchMs(jump, reducedMotion);
-      const finish = reducedMotion ? jump.reducedMotion.durationMs : jump.durationMs;
+      const source = { center: { x: 160, y: 80 }, heading: null };
+      const cover = switchMs(jump);
+      const finish = jump.reducedMotion.durationMs;
       overlay.play({
         arrivalReady,
         destination: () => source,
@@ -362,16 +289,14 @@ it.each([
         onCover: vi.fn(),
         onDone,
         onSwitch,
-        reducedMotion,
+        reducedMotion: true,
         source,
       });
       render(cover);
       expect(onSwitch).not.toHaveBeenCalled();
       expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
-      expect(paints).toContainEqual({
-        alpha: 1,
-        url: sheet(reducedMotion ? "quantum-jump-field" : "quantum-jump-star").url,
-      });
+      const still = sheet("quantum-jump-field").url;
+      expect(paints).toContainEqual({ alpha: 1, url: still });
       render(cover + 16);
       expect(onSwitch).toHaveBeenCalledOnce();
       paints.length = 0;
@@ -382,13 +307,10 @@ it.each([
       expect(canvas.style.backgroundColor).toBe(
         result === "ready during animation" ? "" : COLOURS.baseField,
       );
-      const coverArt = sheet(reducedMotion ? "quantum-jump-field" : "quantum-jump-star").url;
-      if (result === "ready during animation") {
-        expect(paints.map(({ url }) => url)).not.toContain(coverArt);
-        expect(paints.map(({ url }) => url)).toContain(sheet("quantum-jump-tunnel").url);
-      } else {
-        expect(paints).toContainEqual({ alpha: 1, url: coverArt });
-      }
+      const revealing = reducedWeights(jump, 700)!.still;
+      expect(paints).toEqual([
+        { alpha: result === "ready during animation" ? revealing : 1, url: still },
+      ]);
       render(finish - 1);
       expect(overlay.active()).toBe(true);
       render(finish);
@@ -400,7 +322,7 @@ it.each([
         paints.length = 0;
         const late = cover + 2499;
         render(late);
-        expect(paints).toContainEqual({ alpha: 1, url: coverArt });
+        expect(paints).toContainEqual({ alpha: 1, url: still });
         if (result === "disposed") {
           overlay.dispose();
         } else {
@@ -411,7 +333,7 @@ it.each([
           render(reveal);
           expect(canvas.style.backgroundColor).toBe("");
           expect(overlay.active()).toBe(true);
-          const reopenAt = reducedMotion ? 550 : 600;
+          const reopenAt = 550;
           render(reveal + finish - reopenAt - 1);
           expect(overlay.active()).toBe(true);
           render(reveal + finish - reopenAt);
@@ -426,125 +348,3 @@ it.each([
     }
   },
 );
-
-describe("quantum jump iris", () => {
-  // Each stroke's colour, width and the arcs (radius, anticlockwise) since its path began, and
-  // the radius of each clipped-out iris opening, for one overlay frame at `ms`.
-  function drawnAt(ms: number) {
-    let render: FrameRequestCallback = () => {};
-    const strokes: { arcs: [number, boolean][]; colour: string; width: number }[] = [];
-    const clips: number[] = [];
-    let arcs: [number, boolean][] = [];
-    const context = {
-      arc: (_x: number, _y: number, radius: number, _a: number, _b: number, anti = false) => {
-        arcs.push([radius, anti]);
-      },
-      beginPath: () => {
-        arcs = [];
-      },
-      clearRect: vi.fn(),
-      clip: () => {
-        clips.push(...arcs.filter(([, anti]) => anti).map(([radius]) => radius));
-      },
-      drawImage: vi.fn(),
-      fillRect: vi.fn(),
-      lineTo: vi.fn(),
-      lineWidth: 1,
-      moveTo: vi.fn(),
-      rect: vi.fn(),
-      restore: vi.fn(),
-      save: vi.fn(),
-      setTransform: vi.fn(),
-      stroke: () => {
-        strokes.push({ arcs, colour: context.strokeStyle, width: context.lineWidth });
-      },
-      strokeStyle: "",
-    };
-    const canvas = { getContext: () => context, remove: vi.fn(), setAttribute: vi.fn(), style: {} };
-    const view = { devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }) };
-    const ownerDocument = {
-      createElement: (tag: string) =>
-        tag === "img" ? { decode: () => Promise.resolve(), src: "" } : canvas,
-      defaultView: view,
-      hidden: false,
-    };
-    const host = {
-      append: vi.fn(),
-      clientHeight: 160,
-      clientWidth: 320,
-      ownerDocument,
-    } as unknown as HTMLElement;
-    vi.stubGlobal("document", ownerDocument);
-    vi.stubGlobal("window", view);
-    vi.stubGlobal("cancelAnimationFrame", vi.fn());
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      render = callback;
-      return 1;
-    });
-    try {
-      const overlay = createJumpOverlay(() => 0, host, {
-        field: sheet("quantum-jump-field"),
-        glow: sheet("quantum-jump-glow"),
-        jump,
-        star: sheet("quantum-jump-star"),
-        tunnel: sheet("quantum-jump-tunnel"),
-      });
-      const source = { center: { x: 160, y: 80 }, heading: null, specks: [] };
-      overlay.play({
-        destination: () => source,
-        emergency: false,
-        onCover: vi.fn(),
-        onDone: vi.fn(),
-        onSwitch: vi.fn(),
-        reducedMotion: false,
-        source,
-      });
-      render(ms);
-      overlay.dispose();
-    } finally {
-      vi.unstubAllGlobals();
-    }
-    return { clips, strokes };
-  }
-  const steps = Array.from({ length: 200 }, (_, index) => index * 5).flatMap((ms) => {
-    const at = jumpStepAt(jump, ms);
-    return at ? [{ ms, step: at.step }] : [];
-  });
-
-  it("reads Art's accepted rim: 5 px #dcc3f2, then a 3 px #181425 ring centred at 6.5", () => {
-    expect(jump.iris).toEqual({
-      line: { at: 6.5, colour: "#181425", width: 3 },
-      rim: { colour: "#dcc3f2", from: 0, to: 5 },
-    });
-  });
-
-  it("strokes the rim from r to r + 5 and the ink ring from r + 5 to r + 8 on each iris step", () => {
-    const iris = steps.filter(({ step }) => step.iris && step.tunnel);
-    expect(iris.length).toBeGreaterThan(0);
-    for (const { ms } of iris) {
-      const { clips, strokes } = drawnAt(ms);
-      expect(clips, `${ms} ms`).toHaveLength(1);
-      const r = clips[0]!;
-      expect(
-        strokes.filter(({ arcs }) => arcs.length > 0),
-        `${ms} ms`,
-      ).toEqual([
-        { arcs: [[r + 2.5, false]], colour: "#dcc3f2", width: 5 },
-        { arcs: [[r + 6.5, false]], colour: "#181425", width: 3 },
-      ]);
-    }
-  });
-
-  it("strokes no rim or ring on a step without an iris", () => {
-    const open = steps.filter(({ step }) => !step.iris);
-    expect(open.length).toBeGreaterThan(0);
-    for (const { ms } of open) {
-      const { clips, strokes } = drawnAt(ms);
-      expect(clips, `${ms} ms`).toEqual([]);
-      expect(
-        strokes.filter(({ arcs }) => arcs.length > 0),
-        `${ms} ms`,
-      ).toEqual([]);
-    }
-  });
-});

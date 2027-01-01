@@ -265,21 +265,14 @@ export {
 } from "./projectArt.ts";
 export {
   canvasFit,
-  emergencyGlow,
   emergencyStartMs,
-  irisRadius,
   type JumpFrame,
   type JumpStep,
-  jumpStepAt,
-  posePaths,
   type QuantumJump,
   readQuantumJump,
   reducedShipWeights,
   reducedWeights,
-  spriteHeading,
   switchMs,
-  tunnelScale,
-  warpPoseSize,
 } from "./quantumJump.ts";
 export { QUEST_CONSTELLATION, questConstellation } from "./questConstellation.ts";
 export { RockFrames } from "./rockFrames.ts";

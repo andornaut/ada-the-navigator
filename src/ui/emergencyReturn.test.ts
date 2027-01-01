@@ -63,7 +63,6 @@ vi.mock("phaser", () => ({ Scale: { Events: {} }, Scenes: { Events: {} } }));
 const jumpSource = {
   center: { x: 360, y: 180 },
   heading: shipHeading({ x: 1, y: 0 }),
-  specks: [{ x: 11, y: 22 }],
 };
 function setup(bare = false) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -160,7 +159,6 @@ function setup(bare = false) {
     settingsOpen: false,
     storybook: { bursting: () => false, sleepSeconds: () => 1 },
     time: { now: 0 },
-    warpZoom: null as number | null,
   };
   const document = { hidden: false };
   const flushScene = vi.fn();
@@ -170,7 +168,6 @@ function setup(bare = false) {
   const renderConversation = vi.fn();
   const setRendering = vi.fn();
   const drawBackdrop = vi.fn();
-  const setJumpView = vi.fn();
   const context = createContext({
     FLIGHT_FRAME_STEPS,
     HIT_FLASH_FILL,
@@ -211,7 +208,6 @@ function setup(bare = false) {
     safeGameArea,
     sceneFit,
     screenToWorld: (v: unknown) => v,
-    setJumpView,
     setRendering,
     shipHeading,
     spaceJumpScene: snapshotSource,
@@ -252,7 +248,6 @@ function setup(bare = false) {
     refreshScene,
     renderConversation,
     scene,
-    setJumpView,
     setRendering,
     snapshotSource,
     startRockBreaks: context.startRockBreaks as Mock,
@@ -390,7 +385,7 @@ describe("emergency return presentation", () => {
     expect(startZips).toHaveBeenLastCalledWith(scene, scene.flightClock);
   });
 
-  it("snapshots specks only for the confirmed return, never during ordinary flight or its held presentation", () => {
+  it("snapshots the source only for the confirmed return, never during ordinary flight or its held presentation", () => {
     const { flight, frame, scene, snapshotSource } = setup();
     const incoming = flight.shots[0]!;
     flight.shots = [];
@@ -420,7 +415,7 @@ describe("emergency return presentation", () => {
   it.each([false, true])(
     "locks input through the visible warning and preserves the return once (reduced motion: %s)",
     (reducedMotion) => {
-      const { drawBackdrop, flight, frame, model, scene, setJumpView } = setup();
+      const { flight, frame, model, scene } = setup();
       scene.reducedMotion = reducedMotion;
       scene.screenShake = !reducedMotion;
       frame();
@@ -457,7 +452,6 @@ describe("emergency return presentation", () => {
       frame();
       expect(scene.quantum!.play).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
-          earthArrival: !reducedMotion,
           emergency: reducedMotion,
           reducedMotion,
           source: jumpSource,
@@ -469,16 +463,6 @@ describe("emergency return presentation", () => {
         play.onPhase!(phase);
       }
       expect(scene.feedbackSound.playWarp.mock.calls).toEqual([["swell"], ["jump"], ["cancel"]]);
-      if (reducedMotion) {
-        expect(play.onView).toBeUndefined();
-      } else {
-        play.onView!(0.5, 0);
-        expect(setJumpView).toHaveBeenCalledWith(scene, 0.5, 0);
-        scene.warpZoom = 0.5;
-        frame();
-        expect(drawBackdrop).toHaveBeenCalledExactlyOnceWith(scene, flight, 0.5);
-        scene.warpZoom = null;
-      }
       play.onSwitch();
       expect(scene.holdSource).toBe(false);
       play.onDone();
@@ -728,7 +712,6 @@ describe("compromised shield return sequence", () => {
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
     expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
     const play = scene.quantum!.play.mock.calls[0]![0];
-    expect(play.onOpeningFrame).toBeUndefined();
     expect(scene.overlay.clear.mock.invocationCallOrder.at(-1)!).toBeGreaterThan(
       compromisedShield.mock.invocationCallOrder.at(-1)!,
     );
@@ -763,7 +746,6 @@ describe("compromised shield return sequence", () => {
     expect(scene.quantum!.play).not.toHaveBeenCalled();
     frame();
     const play = scene.quantum!.play.mock.calls[0]![0];
-    expect(play.onOpeningFrame).toBeUndefined();
     expect(play.reducedMotion).toBe(true);
     expect(scene.emergencyReturn.pending).toBe(false);
     expect(scene.emergencyReturn.line).not.toBeNull();

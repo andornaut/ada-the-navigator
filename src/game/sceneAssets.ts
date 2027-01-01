@@ -119,8 +119,6 @@ import { loadPendingRockSheets, queueRockSheetFrame } from "./sceneAssets/rockSh
 import type { Asset } from "./sceneShared.ts";
 
 interface MaterialCache {
-  readonly poses: Map<string, ReadonlyMap<string, string>>;
-  readonly poseIds: readonly string[];
   readonly source: ShipMaterialSources;
   readonly sprites: Map<string, readonly string[]>;
 }
@@ -177,8 +175,6 @@ export function queueShipMaterialSources(
       return;
     }
     materialCaches.set(scene, {
-      poseIds: jump.warp.poses.map(({ id }) => id),
-      poses: new Map(),
       source: new ShipMaterialSources(geometry, palettes),
       sprites: new Map(),
     });
@@ -300,28 +296,6 @@ export function paintSwatch(scene: object, paint: string): string | undefined {
     materialShipSwatch(scene, paint) ??
     (paint === ECONOMY.defaultPaint ? materialClassicShipFrame(scene, 48) : undefined)
   );
-}
-
-/** Pose sources are assembled on paint selection, never during jump animation frames. */
-export function materialWarpPoses(
-  scene: object,
-  paint: string,
-): ReadonlyMap<string, string> | undefined {
-  const cache = materialCaches.get(scene);
-  if (!cache) {
-    return undefined;
-  }
-  let poses = cache.poses.get(paint);
-  if (!poses) {
-    poses = new Map(
-      cache.poseIds.flatMap((id) => {
-        const source = cache.source.pose(paint, id);
-        return source ? [[id, source.url] as const] : [];
-      }),
-    );
-    cache.poses.set(paint, poses);
-  }
-  return poses;
 }
 
 /** The scene state and methods this module's functions use. */

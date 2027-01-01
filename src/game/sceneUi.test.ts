@@ -41,7 +41,7 @@ import { mapScreenLabels } from "../ui/map/index.ts";
 import type { PauseState } from "../ui/pause/index.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { loadGalaxyArt, preloadTravelArt, readSceneryArt } from "./sceneAssets.ts";
-import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
+import { coverShip, endJump, jumpScene } from "./sceneJump.ts";
 import {
   exitOffered,
   flushScene,
@@ -146,7 +146,6 @@ vi.mock("./sceneJump.ts", async (original) => {
     coverShip: vi.fn(actual.coverShip),
     endJump: vi.fn(actual.endJump),
     jumpScene: vi.fn(actual.jumpScene),
-    setJumpView: vi.fn(actual.setJumpView),
   };
 });
 vi.mock("./sceneRefresh.ts", async (original) => {
@@ -173,7 +172,6 @@ const replaced = [
   renderConversation,
   requestUpdateCheck,
   requiredReady,
-  setJumpView,
 ].map((call) => vi.mocked(call));
 afterEach(() => {
   replaced.forEach((call) => call.mockReset());
@@ -641,11 +639,10 @@ it("uses the Start heading for both sides of a warp on the Galaxy Map", () => {
     galaxies: { isOpen: () => model.galaxyMapOpen, shipHeading: chartHeading },
     model,
     scale: { gameSize: { height: 360, width: 720 }, zoom: 1 },
-    specks: [],
   } as unknown as Parameters<typeof jumpScene>[0];
 
   const departure = jumpScene(scene);
-  expect(departure).toEqual({ center: { x: 360, y: 180 }, heading: 32, specks: [] });
+  expect(departure).toEqual({ center: { x: 360, y: 180 }, heading: 32 });
   expect(model.openGalaxyMap()).toBe(true);
   const mapArrival = jumpScene(scene);
   const mapDeparture = jumpScene(scene);
@@ -659,7 +656,7 @@ it("uses the Start heading for both sides of a warp on the Galaxy Map", () => {
 it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
   "ends the cover when the confirmed switch has no drawing flight (%s)",
   (blocked) => {
-    const source = { center: { x: 0, y: 0 }, heading: null, specks: [] };
+    const source = { center: { x: 0, y: 0 }, heading: null };
     const play = vi.fn<(options: JumpPlay) => void>();
     const state = { flight: {}, mode: "space" };
     const model = { galaxyMapOpen: true, state, storyView: null as unknown };
@@ -691,7 +688,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     });
     vi.mocked(jumpScene).mockReturnValue(source);
     vi.mocked(refreshScene).mockImplementation(() => {});
-    vi.mocked(setJumpView).mockImplementation(() => {});
     const run = (commit: () => boolean, before: () => void) =>
       jumpThrough(
         ui(scene),
@@ -738,12 +734,11 @@ it.each([false, true])(
   "streams arrival art and waits only for the destination render (reduced motion %s)",
   (reducedMotion) => {
     const model = flight();
-    const source = { center: { x: 0, y: 0 }, heading: null, specks: [] };
+    const source = { center: { x: 0, y: 0 }, heading: null };
     const firstFlight = model.state.flight!;
     const destination = { ...firstFlight, player: { x: 10, y: 20 } };
     const play = vi.fn<(options: JumpPlay) => void>();
     const cancelDraw = vi.fn();
-    vi.mocked(setJumpView).mockImplementation(() => {});
     const afterFlightDraw = vi
       .fn<(flight: typeof destination, ready: () => void) => () => void>()
       .mockReturnValue(cancelDraw);
@@ -798,12 +793,6 @@ it.each([false, true])(
     phases.forEach((phase) => options.onPhase!(phase));
     expect(scene.feedbackSound.playWarp.mock.calls.flat()).toEqual(phases);
     expect(options.reducedMotion).toBe(reducedMotion);
-    if (reducedMotion) {
-      expect(options.onView).toBeUndefined();
-    } else {
-      options.onView?.(0.5, 1);
-      expect(setJumpView).toHaveBeenCalledWith(scene, 0.5, 1);
-    }
     options.onSwitch();
     expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
       scene,
@@ -827,11 +816,6 @@ it.each([false, true])(
 
     options.onDone();
     expect(blocked()).toBe(false);
-    if (reducedMotion) {
-      expect(setJumpView).not.toHaveBeenCalled();
-    } else {
-      expect(setJumpView).toHaveBeenLastCalledWith(scene, 1, 0);
-    }
     blockInput(input);
     expect(input.preventDefault).toHaveBeenCalledOnce();
     expect(input.stopImmediatePropagation).toHaveBeenCalledOnce();
@@ -899,7 +883,6 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
         gameSize: { height: 360, width: 720 },
         zoom: 1,
       },
-      specks: [],
     } as unknown as Parameters<typeof jumpScene>[0];
     expect(jumpScene(view).heading).toBeNull();
     expect(jumpScene(view, true).heading).toBe(START_SHIP_HEADING);
@@ -1861,7 +1844,7 @@ it.each([false, true])(
     vi.mocked(endJump).mockImplementation(() => {
       f.scene.jumping = false;
     });
-    vi.mocked(jumpScene).mockReturnValue({ center: { x: 0, y: 0 }, heading: null, specks: [] });
+    vi.mocked(jumpScene).mockReturnValue({ center: { x: 0, y: 0 }, heading: null });
     const start = () => startFromTitle(ui(f.scene), f.jumpThen);
     const leave = () => backToTitle(ui(f.scene), f.jumpThen);
     const blocked = () => transitionBlocksInput(ui(f.scene), f.jump);
@@ -1873,11 +1856,9 @@ it.each([false, true])(
     expect(play).toHaveBeenCalledOnce();
     const departure = play.mock.calls[0]![0];
     expect(departure).toMatchObject({
-      cinematic: !reducedMotion,
       reducedMotion,
       title: "departure",
     });
-    expect(Boolean(departure.onView)).toBe(!reducedMotion);
     expect(blocked()).toBe(true);
     expect(f.scene.model.screen).toBe("start");
     expect(f.stored()).toEqual(before);
@@ -1894,7 +1875,7 @@ it.each([false, true])(
     leave();
     expect(play).toHaveBeenCalledTimes(2);
     const arrival = play.mock.calls[1]![0];
-    expect(arrival).toMatchObject({ cinematic: !reducedMotion, reducedMotion, title: "arrival" });
+    expect(arrival).toMatchObject({ reducedMotion, title: "arrival" });
     expect(blocked()).toBe(true);
     expect(f.scene.model.screen).toBe("story");
     arrival.onSwitch();

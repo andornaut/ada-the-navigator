@@ -5,7 +5,7 @@ import {
   isHexColour,
   isNonEmptyString,
 } from "@andornaut/game-kit/runtime/json";
-import { clamp01, modulo } from "@andornaut/game-kit/runtime/numbers";
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
@@ -353,56 +353,18 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
   };
 }
 
-/** Emergency motion starts at the first authored effect, preserving every visible fade or step. */
-export function emergencyStartMs(reducedMotion: boolean, jump: QuantumJump): number {
-  return reducedMotion
-    ? (jump.reducedMotion.steps.find((step) => !("show" in step && step.show === "source"))
-        ?.fromMs ?? 0)
-    : (jump.frames.find((frame) => frame.name !== "space")?.startMs ?? 0);
-}
-
-/** The phase and step showing at `ms`, or null once the jump is over. Steps hold. */
-export function jumpStepAt(
-  jump: QuantumJump,
-  ms: number,
-): { readonly frame: JumpFrame; readonly step: JumpStep } | null {
-  if (ms >= jump.durationMs || !jump.frames.length) {
-    return null;
-  }
-  const frame = jump.frames.findLast((entry) => entry.startMs <= ms) ?? jump.frames[0]!;
-  let start = frame.startMs;
-  for (const step of frame.steps) {
-    start += step.ms;
-    if (ms < start) {
-      return { frame, step };
-    }
-  }
-  return { frame, step: frame.steps.at(-1)! };
-}
-
-/** The emergency jump tints only the charge phase: its glow, and a red wash. */
-export function emergencyGlow(
-  jump: QuantumJump,
-  frame: JumpFrame,
-  step: JumpStep,
-): string | undefined {
-  return frame.name === "charge" ? jump.emergency.charge.glow : step.glow;
-}
-
-/**
- * When the game may switch to the destination: the first moment the source is fully covered,
- * the bright `jump` phase or, under reduced motion, the held still.
- */
-export function switchMs(jump: QuantumJump, reducedMotion: boolean): number {
-  if (reducedMotion) {
-    const held = jump.reducedMotion.steps.find((step) => "show" in step && step.show === "still");
-    return held?.fromMs ?? jump.reducedMotion.durationMs / 2;
-  }
+/** An emergency cross-fade starts as the source begins to fade. */
+export function emergencyStartMs(jump: QuantumJump): number {
   return (
-    jump.frames.find((frame) => frame.bright)?.startMs ??
-    jump.frames.find((frame) => frame.destination)?.startMs ??
-    jump.durationMs / 2
+    jump.reducedMotion.steps.find((step) => !("show" in step && step.show === "source"))?.fromMs ??
+    0
   );
+}
+
+/** When the game may switch to the destination: as the still is first held. */
+export function switchMs(jump: QuantumJump): number {
+  const held = jump.reducedMotion.steps.find((step) => "show" in step && step.show === "still");
+  return held?.fromMs ?? jump.reducedMotion.durationMs / 2;
 }
 
 /** Reduced motion: each scene's opacity at `ms`; null once the cross-fade is over. */
@@ -439,60 +401,6 @@ export function reducedShipWeights(
   const t =
     ms <= holdToMs ? 0 : Math.min(1, (ms - holdToMs) / Math.max(1e-9, crossFadeToMs - holdToMs));
   return { destination: t, source: 1 - t };
-}
-
-/** Iris radius in logical px for a view of `view` logical px. */
-export function irisRadius(view: { width: number; height: number }, iris: JumpIris): number {
-  return iris.radius ?? ((iris.reach ?? 1) * Math.hypot(view.width, view.height)) / 2;
-}
-
-/**
- * The sprite pose's heading: the source heading turned `turn` of the shortest way round to the
- * arrival heading, on a whole frame of `headings`; without `turn`, the arrival heading.
- */
-export function spriteHeading(
-  source: number,
-  arrival: number,
-  turn: number | undefined,
-  headings: number,
-): number {
-  if (turn === undefined) {
-    return arrival;
-  }
-  const half = headings / 2;
-  const delta = ((((arrival - source) % headings) + headings + half) % headings) - half;
-  return modulo(headings, Math.round(source + delta * turn));
-}
-
-/** A pose's drawn size in logical px at a step's scale: the in-game size (112) at scale 1. */
-export function warpPoseSize(warp: Warp, scale: number): number {
-  return scale * warp.frame * warp.displayScale;
-}
-
-/** The selected paint's pose SVGs by pose id, Classic's where the paint has none. */
-export function posePaths(warp: Warp, scheme: string): ReadonlyMap<string, string> {
-  return new Map(
-    warp.poses.flatMap((pose) => {
-      const path = pose.paths[scheme] ?? pose.paths.classic;
-      return path ? [[pose.id, path] as const] : [];
-    }),
-  );
-}
-
-/**
- * The tunnel canvas's scale, so it covers a view of `view` from a jump centre `center`: at least
- * 1, and twice the farther edge's reach on each axis over the canvas.
- */
-export function tunnelScale(
-  canvas: { height: number; width: number },
-  center: Vec,
-  view: { height: number; width: number },
-): number {
-  return Math.max(
-    1,
-    (2 * Math.max(center.x, view.width - center.x)) / canvas.width,
-    (2 * Math.max(center.y, view.height - center.y)) / canvas.height,
-  );
 }
 
 /**

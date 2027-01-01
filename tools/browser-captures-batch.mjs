@@ -80,8 +80,6 @@ const [
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
   { completeCartwheelHubIntroductionFixture, visitCartwheelHubFixture },
   { worldNearestSettlerStation },
-  { jumpStepAt, readQuantumJump },
-  { default: quantumJumpData },
   { hit },
   { worldRecordObjectRemoval },
   { ROUTE_OPPORTUNITY_SECONDS },
@@ -123,8 +121,6 @@ const [
   import(new URL("../src/data/phantom.ts", import.meta.url)),
   import(new URL("../src/testing/cartwheel.fixture.ts", import.meta.url)),
   import(new URL("../src/model/andromeda/places/index.ts", import.meta.url)),
-  import(new URL("../src/art/quantumJump.ts", import.meta.url)),
-  import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
   import(new URL("../src/model/geography.ts", import.meta.url)),
   import(new URL("../src/model/explorationPacing.ts", import.meta.url)),
@@ -4370,8 +4366,7 @@ export function batchCaptures(ctx) {
 
   // The polish set's disabled frames (art/controls.md "Disabled states"), each beside its enabled
   // view: the Menu disc on the start screen, the Settings close X, the Pause disc in flight and the
-  // Ship card's empty Carrying and Towing rows under its enabled Stardust, ore and holodisk rows;
-  // then the warp iris's accepted rim (art/quantum-jump.md "Rendering") at each iris step.
+  // Ship card's empty Carrying and Towing rows under its enabled Stardust, ore and holodisk rows.
   async function polish0388() {
     const disable = (page, selector, disabled) =>
       page.evaluate(
@@ -4412,28 +4407,6 @@ export function batchCaptures(ctx) {
     await page.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
     await page.waitForTimeout(300);
     await ctx.pageShot("ada-0388-polish-ship.png");
-    // The warp iris's rim and ink ring: the quantum jump to Whirlpool at the midpoint of each
-    // step that opens the iris over the tunnel.
-    const jump = readQuantumJump(quantumJumpData);
-    const spans = new Map();
-    for (let ms = 0; ms < jump.durationMs; ms += 5) {
-      const { step } = jumpStepAt(jump, ms);
-      if (step.iris && step.tunnel) {
-        spans.set(step, { from: spans.get(step)?.from ?? ms, to: ms });
-      }
-    }
-    const moments = [...spans.values()].map(({ from, to }) => Math.round((from + to) / 10) * 5);
-    assert.ok(moments.length > 0, "The quantum jump opens an iris");
-    const map = await galaxyMap("ada-0388-polish-iris");
-    await selectWhirlpool(map);
-    await pauseClock(map);
-    await map.locator('[data-action="galaxy-jump"]').click();
-    // Each moment with the clock time since the one before it.
-    const advances = moments.map((ms, index) => [ms, ms - (moments[index - 1] ?? 0)]);
-    await inTurn(advances, async ([ms, advance]) => {
-      await map.clock.runFor(advance);
-      await ctx.pageShot(`ada-0388-polish-iris-${ms}.png`);
-    });
   }
 
   // The holodisk item icons as served: icon-holodisk-24 and the 16 and 20 px vectors at their

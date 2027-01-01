@@ -37,7 +37,7 @@ describe("dust specks", () => {
     (player) => {
       for (const view of [VIEW, { height: 405, width: 760, x: -20, y: -22 }]) {
         const all = grid(player);
-        const { drawn, inScreen } = speckField(RULE, player, view);
+        const drawn = speckField(RULE, player, view);
         expect(
           all
             .filter((point) => meets(point, view))
@@ -47,9 +47,6 @@ describe("dust specks", () => {
           true,
         );
         expect(drawn.length).toBeLessThan(all.length / 4);
-        expect(inScreen).toEqual(
-          all.filter(({ x, y }) => x >= 0 && y >= 0 && x <= SCREEN.width && y <= SCREEN.height),
-        );
       }
     },
   );

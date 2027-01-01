@@ -5,29 +5,16 @@ import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/
 
 import {
   canvasFit,
-  emergencyGlow,
   emergencyStartMs,
-  irisRadius,
-  jetsInFront,
-  type JumpFrame,
-  type JumpStep,
-  jumpStepAt,
-  posePaths,
   type QuantumJump,
   reducedShipWeights,
   reducedWeights,
-  type ShipJets,
-  spriteHeading,
   switchMs,
-  tunnelScale,
-  warpPoseSize,
 } from "../art/index.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import type { Vec } from "../data/types.ts";
 import { WARP_COLOURS } from "../data/uiColours.ts";
-import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
-import { SHIP_HEADINGS } from "../model/index.ts";
 import {
   cinematicFrame,
   IGNITION_RADIUS,
@@ -38,25 +25,12 @@ import {
 } from "./cinematicWarp.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
-import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
 import { createWarpCurrent } from "./warpCurrent.ts";
-import {
-  drawWarpPortal,
-  IGNITION_TURN_MS,
-  titleApertureRadius,
-  WARP_APEX_MS,
-  WARP_COVER_MS,
-  WARP_DURATION_MS,
-  WARP_REOPEN_MS,
-  type WarpFrame,
-  warpFrameAt,
-  type WarpIris,
-  warpOpeningOpacity,
-} from "./warpSequence.ts";
+import { drawWarpPortal } from "./warpPortal.ts";
 
-// Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
-// the transparent canvas: the source until the switch, then the destination the game switched to.
-// Each step holds for its ms; the warp ship draws over the scene from the first step with a ship.
+// Draws the warp over the play area (art/quantum-jump.md): in normal motion the cinematic warp, and
+// under reduced motion a cross-fade through Art's still. The real scene shows through the
+// transparent canvas: the source until the switch, then the destination the game switched to.
 
 /** A sprite sheet from the root art manifest: frames in rows of `width / frameWidth`. */
 export interface SheetArt {
@@ -71,9 +45,7 @@ interface JumpArt {
   readonly current?: SheetArt | undefined;
   /** The reduced-motion stills. */
   readonly field: SheetArt;
-  readonly glow: SheetArt;
   readonly jump: QuantumJump;
-  readonly star: SheetArt;
   readonly tunnel: SheetArt;
 }
 /** A scene as the effect needs it, in view logical px. */
@@ -83,27 +55,21 @@ export interface JumpScene {
   readonly center: Vec;
   /** Ada's ship heading in the scene; null for a scene without her ship, which draws no warp ship. */
   readonly heading: number | null;
-  /** Background specks that streak toward the centre. */
-  readonly specks: readonly Vec[];
 }
 export interface JumpPlay {
-  readonly cinematic?: boolean;
   /** Lets the covered destination finish its first actual draw. */
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
-  /** Enter Earth through its authored tunnel with no live-flight pullback. */
-  readonly earthArrival?: boolean;
+  /** Under reduced motion, show the emergency still and start without the lead-in. */
   readonly emergency: boolean;
   /** Called once, as the warp ship first draws, so the scene hides its own ship until done. */
   readonly onCover: () => void;
   /**
-   * Called once the destination is ready, while the cinematic warp still covers all of it. The
-   * other jumps do not call it.
+   * Called once the destination is ready, while the cinematic warp still covers all of it.
+   * Reduced motion does not call it.
    */
   readonly onArrival?: () => void;
   readonly onDone: () => void;
-  /** Synchronize a transient source cue with the shared wide-view phase. */
-  readonly onOpeningFrame?: (elapsedMs: number, opacity: number, zoom: number) => void;
   /** Called once, when the source is fully covered, to switch the game to the destination. */
   readonly onSwitch: () => void;
   /**
@@ -111,21 +77,31 @@ export interface JumpPlay {
    * "cancel" if the jump stops before its end.
    */
   readonly onPhase?: (phase: "cancel" | "jump" | "swell") => void;
-  /** Compose the cinematic warp's view scale and distortion. */
-  readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
   /** Close or open on the live title without replacing its ship. */
   readonly title?: "departure" | "arrival";
 }
-/** The paint in use: its scheme for the warp poses and its in-game idle frame URL per heading. */
+/** The paint in use: its in-game idle frame URL per heading. */
 export interface WarpPaint {
-  /** Read at draw time so engine and field changes do not depend on a paint reload. */
-  readonly jets?: () => ShipJets | undefined;
-  readonly poses?: ReadonlyMap<string, string>;
   readonly scheme: string;
   readonly sprites: readonly string[];
 }
+
+/** A play in progress. */
+type Running = JumpPlay & {
+  cinematicDestination?: JumpScene;
+  burstShown?: true;
+  arrivalPaused?: true;
+  arrivalStartedAt?: number;
+  coverStartedAt?: number;
+  covered: boolean;
+  departureFlashShown?: true;
+  readonly ribbons?: ReturnType<typeof createWarpCurrent>;
+  readonly start: number;
+  switched: boolean;
+  sounded?: true;
+};
 
 /** The pixel rectangle of a named frame within its sheet. */
 export function sheetFrame(
@@ -210,7 +186,7 @@ export function createJumpOverlay(
   readonly active: () => boolean;
   readonly dispose: () => void;
   readonly play: (play: JumpPlay) => void;
-  /** Loads the paint's poses and sprite frames; a pose still loading draws the sprite instead. */
+  /** Loads the paint's sprite frames. */
   readonly setPaint: (paint: WarpPaint) => void;
 } {
   const positionLayer = <T extends HTMLElement>(
@@ -234,114 +210,22 @@ export function createJumpOverlay(
     positionLayer(document.createElement("canvas"), className, pointerEvents);
   // The upper iris layer also takes input so nothing acts mid-jump.
   const canvas = layer("ada-jump", "auto");
-  let bentLayers:
-    { readonly field: HTMLCanvasElement; readonly ship: HTMLCanvasElement } | undefined;
-
-  let tunnelLayer: { readonly art: HTMLCanvasElement; readonly cover: HTMLDivElement } | undefined;
-
-  const tunnelContext = (
-    view: { readonly height: number; readonly width: number },
-    centre: Vec,
-    radius: number,
-    unit: number,
-    pixels: number,
-  ): CanvasRenderingContext2D | null => {
-    if (!tunnelLayer) {
-      const cover = positionLayer(document.createElement("div"), "ada-jump-tunnel", "none");
-      Object.assign(cover.style, { backgroundColor: COLOURS.baseField, overflow: "hidden" });
-      const art = layer("ada-jump-tunnel-art", "none");
-      art.style.filter = `url(#${WARP_BEND_FILTER_ID})`;
-      cover.append(art);
-      canvas.before(cover);
-      tunnelLayer = { art, cover };
-    }
-    const { art, cover } = tunnelLayer;
-    const texture = warpContext(art, view, pixels);
-    if (!texture) {
-      cover.hidden = true;
-      return null;
-    }
-    // Compositing order matters: bend the art, then clip it and its opaque backing to the iris.
-    if (radius > 0) {
-      const x = centre.x * unit;
-      const y = centre.y * unit;
-      const r = radius * unit;
-      const bounds = `M0 0H${view.width * unit}V${view.height * unit}H0Z`;
-      const hole = `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-      cover.style.clipPath = `path(evenodd, "${bounds}${hole}")`;
-    } else {
-      cover.style.clipPath = "";
-    }
-    cover.hidden = false;
-    canvas.style.backgroundColor = "";
-    return texture;
-  };
-
-  const hideBentLayers = (): void => {
-    if (bentLayers) {
-      bentLayers.field.hidden = true;
-      bentLayers.ship.hidden = true;
-    }
-  };
-
-  const bentContexts = (
-    view: { readonly height: number; readonly width: number },
-    pixels: number,
-  ) => {
-    if (!bentLayers) {
-      const field = layer("ada-jump-field", "none");
-      const ship = layer("ada-jump-ship", "none");
-      ship.style.filter = `url(#${WARP_BEND_FILTER_ID})`;
-      // All three planes share CSS bounds, so the ship samples the same positions as the world.
-      const nextLayer = tunnelLayer?.cover ?? canvas;
-      nextLayer.before(field, ship);
-      bentLayers = { field, ship };
-    }
-    const field = warpContext(bentLayers.field, view, pixels);
-    const ship = warpContext(bentLayers.ship, view, pixels);
-    if (!field || !ship) {
-      hideBentLayers();
-      return undefined;
-    }
-    bentLayers.field.hidden = false;
-    bentLayers.ship.hidden = false;
-    return { field, ship };
-  };
   // Each sheet and paint image, one element per URL, decoded off the frame.
   const decoded = createDecodedImageCache(document);
   const load = (url: string) => decoded.image(url);
-  const jump = art.jump;
-  const { warp } = jump;
+  const { jump } = art;
   const currentFrames = art.current ? Object.keys(art.current.frames).length : 0;
   const current = art.current ? load(art.current.url) : undefined;
   const images = {
     field: load(art.field.url),
-    glow: load(art.glow.url),
-    star: load(art.star.url),
     tunnel: load(art.tunnel.url),
   };
-  // The paint's poses by id and its sprite frames by heading, loaded when the paint is set; and
-  // the rasterized ship and its white silhouette per image and device px size.
+  // The paint's sprite frames by heading, loaded when the paint is set, and the rasterized ship per
+  // image and device px size.
   let paint: WarpPaint | null = null;
-  let poses = new Map<string, HTMLImageElement>();
   let sprites: readonly (HTMLImageElement | null)[] = [];
   let rasters = new Map<string, HTMLCanvasElement>();
-  let running:
-    | (JumpPlay & {
-        cinematicDestination?: JumpScene;
-        burstShown?: true;
-        arrivalPaused?: true;
-        arrivalStartedAt?: number;
-        coverStartedAt?: number;
-        covered: boolean;
-        departureFlashShown?: true;
-        readonly ribbons?: ReturnType<typeof createWarpCurrent>;
-        ignitionCovered?: true;
-        readonly start: number;
-        switched: boolean;
-        sounded?: true;
-      })
-    | null = null;
+  let running: Running | null = null;
   let sequence = 0;
   let request = 0;
   let titleLayer: HTMLDivElement | undefined;
@@ -377,16 +261,10 @@ export function createJumpOverlay(
   const stop = (cancelled = true, held = false) => {
     const play = running;
     running = null;
-    bentLayers?.field.remove();
-    bentLayers?.ship.remove();
-    bentLayers = undefined;
-    tunnelLayer?.cover.remove();
-    tunnelLayer = undefined;
     restoreTitle?.();
     if (!held) {
       canvas.remove();
     }
-    play?.onView?.(1, 0);
     if (cancelled) {
       play?.onPhase?.("cancel");
     }
@@ -403,23 +281,15 @@ export function createJumpOverlay(
     play.onDone();
   };
 
-  const raster = (image: HTMLImageElement, pixels: number, white: boolean): HTMLCanvasElement => {
+  const raster = (image: HTMLImageElement, pixels: number): HTMLCanvasElement => {
     const size = Math.max(1, Math.round(pixels));
-    const key = `${image.src}|${size}|${white ? 1 : 0}`;
+    const key = `${image.src}|${size}`;
     let drawn = rasters.get(key);
     if (!drawn) {
       drawn = document.createElement("canvas");
       drawn.width = size;
       drawn.height = size;
-      const paint2d = drawn.getContext("2d");
-      if (paint2d) {
-        paint2d.drawImage(image, 0, 0, size, size);
-        if (white) {
-          paint2d.globalCompositeOperation = "source-in";
-          paint2d.fillStyle = COLOURS.white;
-          paint2d.fillRect(0, 0, size, size);
-        }
-      }
+      drawn.getContext("2d")?.drawImage(image, 0, 0, size, size);
       rasters.set(key, drawn);
     }
     return drawn;
@@ -461,7 +331,7 @@ export function createJumpOverlay(
     y: centre.y - (sheet.frameHeight * scale) / 2,
   });
 
-  // The ship at the centre: a pose's SVG, or the sprite frame at a heading, then its whitening.
+  // The ship's sprite frame at a heading, centred, at its in-game size unless `square` gives one.
   const drawShip = (
     context: CanvasRenderingContext2D,
     options: {
@@ -469,316 +339,41 @@ export function createJumpOverlay(
       readonly centre: Vec;
       readonly heading: number;
       readonly pixels: number;
-      readonly pose: string | null;
       readonly push?: number;
-      readonly scale: number;
       readonly square?: number | undefined;
-      readonly white: number;
     },
   ): boolean => {
-    const pose = options.pose === null ? undefined : poses.get(options.pose);
-    let image: HTMLImageElement | null = null;
-    let size = 0;
-    if (pose && ready(pose)) {
-      image = pose;
-      size = warpPoseSize(warp, options.scale);
-    } else {
-      const frame = sprites[options.heading];
-      if (frame && ready(frame)) {
-        image = frame;
-        // The sprite frame at the poses' display scale: its in-game size at scale 1.
-        size = frame.naturalWidth * warp.displayScale * options.scale;
-      }
-    }
-    if (!image) {
+    const image = sprites[options.heading];
+    if (!image || !ready(image)) {
       return false;
     }
-    size = options.square ?? size;
+    let size = options.square ?? image.naturalWidth * jump.warp.displayScale;
     const { push } = options;
     if (push !== undefined) {
       size += (START_SCREEN.ship.size - size) * push;
     }
     // A continuously changing draw size reuses one backing raster per heading and view scale.
     const rasterPixels = (push === undefined ? size : START_SCREEN.ship.size) * options.pixels;
-    const x = options.centre.x - size / 2;
-    const y = options.centre.y - size / 2;
     context.imageSmoothingEnabled = true;
-    const geometry =
-      image === pose ? warp.poses.find(({ id }) => id === options.pose)?.jets : undefined;
-    const material = image === pose ? paint?.jets?.() : undefined;
-    // The pose's projected mouths take the selected material's layers and the shared plume profile.
-    const jets =
-      geometry && material
-        ? {
-            ...geometry,
-            layers: material.layers,
-            ...(material.profile ? { profile: material.profile } : {}),
-          }
-        : undefined;
-    const front = jetsInFront(jets, 0);
-    // The plumes keep their order about the hull.
-    const drawJets = () => {
-      if (jets) {
-        drawShipJets(
-          context,
-          jets,
-          { displayHeight: size, displayWidth: size, pivot: { x: 0.5, y: 0.5 } },
-          0,
-          options.centre,
-          options.alpha,
-          options.white,
-        );
-      }
-    };
-    if (!front) {
-      drawJets();
-    }
-    const drawHull = () => {
-      context.globalAlpha = options.alpha;
-      context.drawImage(raster(image, rasterPixels, false), x, y, size, size);
-      if (options.white > 0) {
-        context.globalAlpha = options.alpha * options.white;
-        context.drawImage(raster(image, rasterPixels, true), x, y, size, size);
-      }
-    };
-    drawHull();
-    if (front && jets) {
-      drawJets();
-      drawShipTail(
-        context,
-        jets,
-        { displayHeight: size, displayWidth: size, pivot: { x: 0.5, y: 0.5 } },
-        0,
-        options.centre,
-        drawHull,
-      );
-    }
+    context.globalAlpha = options.alpha;
+    context.drawImage(
+      raster(image, rasterPixels),
+      options.centre.x - size / 2,
+      options.centre.y - size / 2,
+      size,
+      size,
+    );
     context.globalAlpha = 1;
     return true;
   };
 
-  const drawTunnel = (
-    context: CanvasRenderingContext2D,
-    view: { height: number; width: number },
-    centre: Vec,
-    step: Pick<JumpStep, "iris" | "tunnel">,
-    opaqueFallback = false,
-    motion?: { readonly pixels: number; readonly unit: number },
-  ): void => {
-    const scale = tunnelScale(
-      { height: art.tunnel.frameHeight, width: art.tunnel.frameWidth },
-      centre,
-      view,
-    );
-    const radius = step.iris ? irisRadius(view, step.iris) : 0;
-    const texture = motion && tunnelContext(view, centre, radius, motion.unit, motion.pixels);
-    const surface = texture || context;
-    surface.save();
-    if (step.iris && !texture) {
-      // The tunnel outside the iris; the scene shows through inside it.
-      context.beginPath();
-      context.rect(0, 0, view.width, view.height);
-      context.arc(centre.x, centre.y, radius, 0, Math.PI * 2, true);
-      context.clip("evenodd");
-    }
-    if (
-      opaqueFallback &&
-      (!step.tunnel || !sheetFrame(art.tunnel, step.tunnel) || !ready(images.tunnel))
-    ) {
-      surface.fillStyle = COLOURS.baseField;
-      surface.fillRect(0, 0, view.width, view.height);
-    } else if (step.tunnel) {
-      drawSheet(
-        surface,
-        art.tunnel,
-        images.tunnel,
-        step.tunnel,
-        centred(art.tunnel, centre, scale),
-      );
-    }
-    surface.restore();
-    if (step.iris) {
-      const { line, rim } = jump.iris;
-      context.strokeStyle = rim.colour;
-      context.lineWidth = rim.to - rim.from;
-      context.beginPath();
-      context.arc(centre.x, centre.y, radius + (rim.from + rim.to) / 2, 0, Math.PI * 2);
-      context.stroke();
-      context.strokeStyle = line.colour;
-      context.lineWidth = line.width;
-      context.beginPath();
-      context.arc(centre.x, centre.y, radius + line.at, 0, Math.PI * 2);
-      context.stroke();
-    }
-  };
+  const reducedSwitchAt = switchMs(jump);
+  // The reveal starts where the held still ends.
+  const reducedReopenAt =
+    jump.reducedMotion.steps.find((step) => "show" in step && step.show === "still")?.toMs ??
+    reducedSwitchAt;
 
-  const closing = jump.frames.find(({ name }) => name === "close");
-  const covered = jump.frames.find(({ name }) => name === "tight");
-  const opening = jump.frames.find(({ name }) => name === "open");
-  const clearing = jump.frames.find(({ name }) => name === "clear");
-  const lastIris = clearing ?? opening;
-  const reducedHold = jump.reducedMotion.steps.find(
-    (step) => "show" in step && step.show === "still",
-  );
-  const tunnelOpeningMs =
-    opening && lastIris ? lastIris.startMs + lastIris.ms - opening.startMs : 0;
-  const irisStep = ({ phase, progress }: WarpIris): Pick<JumpStep, "iris" | "tunnel"> => {
-    const frame = phase === "close" ? closing : phase === "covered" ? covered : opening;
-    if (!frame) {
-      return {};
-    }
-    const last = phase === "open" ? (lastIris ?? frame) : frame;
-    const end = last.startMs + last.ms;
-    const time = frame.startMs + progress * (end - frame.startMs);
-    return jumpStepAt(jump, time)?.step ?? {};
-  };
-
-  const drawStep = (
-    context: CanvasRenderingContext2D,
-    play: JumpPlay,
-    scene: JumpScene,
-    frame: JumpFrame,
-    step: JumpStep,
-    view: { height: number; width: number },
-    pixels: number,
-  ): boolean => {
-    const centre = scene.center;
-    if (step.streak) {
-      context.strokeStyle = jump.streak.colour;
-      context.lineWidth = jump.streak.width;
-      context.beginPath();
-      for (const speck of scene.specks) {
-        const dx = centre.x - speck.x;
-        const dy = centre.y - speck.y;
-        const gap = Math.hypot(dx, dy);
-        if (gap < 1) {
-          continue;
-        }
-        const reach = Math.min(gap, jump.streak.length * step.streak);
-        context.moveTo(speck.x, speck.y);
-        context.lineTo(speck.x + (dx / gap) * reach, speck.y + (dy / gap) * reach);
-      }
-      context.stroke();
-    }
-    if (step.tunnel) {
-      drawTunnel(context, view, centre, step);
-    }
-    const glow = play.emergency ? emergencyGlow(jump, frame, step) : step.glow;
-    if (glow) {
-      drawSheet(context, art.glow, images.glow, glow, centred(art.glow, centre, 1));
-    }
-    let drewShip = false;
-    if (step.ship && scene.heading !== null) {
-      const source = play.source.heading ?? warp.heading;
-      drewShip = drawShip(context, {
-        alpha: 1,
-        centre,
-        heading: spriteHeading(source, warp.heading, step.ship.turn, SHIP_HEADINGS),
-        pixels,
-        pose: step.ship.pose === "sprite" ? null : step.ship.pose,
-        scale: step.ship.scale,
-        white: step.ship.white ?? 0,
-      });
-    }
-    if (step.star) {
-      drawSheet(context, art.star, images.star, "jump", centred(art.star, centre, 1));
-    }
-    if (play.emergency && frame.name === "charge") {
-      context.globalAlpha = jump.emergency.charge.wash.alpha;
-      context.fillStyle = jump.emergency.charge.wash.colour;
-      context.fillRect(0, 0, view.width, view.height);
-      context.globalAlpha = 1;
-    }
-    return drewShip;
-  };
-
-  const drawSequence = (
-    context: CanvasRenderingContext2D,
-    {
-      elapsedMs,
-      frame,
-      ms,
-      pixels,
-      play,
-      scene,
-      unit,
-      view,
-    }: {
-      readonly elapsedMs: number;
-      readonly frame: WarpFrame;
-      readonly ms: number;
-      readonly pixels: number;
-      readonly play: JumpPlay;
-      readonly scene: JumpScene;
-      readonly unit: number;
-      readonly view: { readonly height: number; readonly width: number };
-    },
-  ): boolean => {
-    const centre = scene.center;
-    const motion =
-      play.onView && frame.distortion > 0 && frame.zoom > 1 ? { pixels, unit } : undefined;
-    if (frame.iris?.phase === "covered") {
-      hideBentLayers();
-      drawTunnel(context, view, centre, irisStep(frame.iris), true, motion);
-      return false;
-    }
-    if (play.earthArrival && frame.heading === "arrival") {
-      hideBentLayers();
-      const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / tunnelOpeningMs });
-      drawTunnel(context, view, centre, iris, true, motion);
-      return false;
-    }
-    const heading =
-      frame.heading === "arrival"
-        ? scene.heading
-        : frame.heading === "warp" && play.source.heading !== null
-          ? START_SHIP_HEADING
-          : play.source.heading;
-    const sprite = heading === null ? null : sprites[heading];
-    const layers =
-      frame.distortion > 0 && play.onView && frame.shipAlpha > 0 && sprite && ready(sprite)
-        ? bentContexts(view, pixels)
-        : undefined;
-    if (!layers) {
-      hideBentLayers();
-    }
-    if (frame.distortion > 0) {
-      drawWarpPortal(
-        layers?.field ?? context,
-        view,
-        centre,
-        elapsedMs,
-        frame.distortion,
-        frame.heading === "arrival",
-      );
-    }
-    const drewShip =
-      heading !== null &&
-      frame.shipAlpha > 0 &&
-      drawShip(layers?.ship ?? context, {
-        alpha: frame.shipAlpha,
-        centre,
-        heading,
-        pixels,
-        pose: null,
-        push: frame.push,
-        scale: frame.zoom,
-        white: 0,
-      });
-    if (frame.iris) {
-      drawTunnel(
-        context,
-        view,
-        centre,
-        irisStep(frame.iris),
-        true,
-        layers || !drewShip ? motion : undefined,
-      );
-    }
-    return drewShip;
-  };
-
-  const soundJump = (play: NonNullable<typeof running>): void => {
+  const soundJump = (play: Running): void => {
     if (!play.sounded) {
       play.sounded = true;
       play.onPhase?.("jump");
@@ -790,183 +385,161 @@ export function createJumpOverlay(
       return;
     }
     const play = running;
-    const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
-    if (play.cinematic && !play.reducedMotion) {
-      if (!play.switched && play.coverStartedAt !== undefined) {
-        restoreTitle?.();
-        play.switched = true;
-        play.onSwitch();
-        if (running !== play) {
-          return;
-        }
-      }
-      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
-      // The cover holds until the earliest jump, and for a destination that is not ready, for at
-      // most MAX_ARRIVAL_HOLD_MS.
-      const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
-      if (
-        play.switched &&
-        play.arrivalStartedAt === undefined &&
-        ms >= JUMP_MIN_MS - TELEPORT_SOURCE_PEAK_MS &&
-        (coveredFor >= MAX_ARRIVAL_HOLD_MS || play.arrivalReady?.() !== false)
-      ) {
-        const arriving = play.destination();
-        // The first flash peaks at the earliest jump. Without one, the reveal waits for it.
-        if (sourceHeading !== null || arriving.heading !== null || ms >= JUMP_MIN_MS) {
-          play.arrivalStartedAt = ms;
-          play.cinematicDestination = arriving;
-          play.onArrival?.();
-        }
-      }
-      const source = play.source.center;
-      const destination = play.cinematicDestination;
-      const end = destination?.center ?? source;
-      const target = destination?.heading ?? null;
-      const hulls = {
-        destination: target !== null,
-        source: sourceHeading !== null,
-      };
-      if (
-        hulls.source &&
-        !play.departureFlashShown &&
-        play.arrivalStartedAt !== undefined &&
-        ms - play.arrivalStartedAt >= TELEPORT_SOURCE_PEAK_MS
-      ) {
-        play.arrivalStartedAt = ms - TELEPORT_SOURCE_PEAK_MS;
-        play.departureFlashShown = true;
-      }
-      let frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
-      if (frame.arrival && !play.burstShown && play.arrivalStartedAt !== undefined) {
-        // Present the destination peak even if the next RAF landed past the pulse.
-        play.arrivalStartedAt = ms - frame.destinationPeak;
-        frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
-        play.burstShown = true;
-      }
-      // The first flash at its peak or, without one, the reveal.
-      const peaked = hulls.source ? play.departureFlashShown : play.burstShown;
-      if (hulls.source || hulls.destination ? peaked : play.arrivalStartedAt !== undefined) {
-        soundJump(play);
-      }
-      if (frame.reveal === 1) {
-        finish(play);
+    if (play.reducedMotion) {
+      renderReduced(play, now);
+    } else {
+      renderCinematic(play, now);
+    }
+  };
+
+  const renderCinematic = (play: Running, now: number): void => {
+    const ms = now - play.start;
+    if (!play.switched && play.coverStartedAt !== undefined) {
+      restoreTitle?.();
+      play.switched = true;
+      play.onSwitch();
+      if (running !== play) {
         return;
       }
-      const unit = readViewUnit(host);
-      const pixels = renderScale(Infinity, window.devicePixelRatio) * unit;
-      const view = { height: host.clientHeight / unit, width: host.clientWidth / unit };
-      const ctx = warpContext(canvas, view, pixels);
-      if (!ctx) {
-        return;
+    }
+    const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
+    // The cover holds until the earliest jump, and for a destination that is not ready, for at
+    // most MAX_ARRIVAL_HOLD_MS.
+    const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
+    if (
+      play.switched &&
+      play.arrivalStartedAt === undefined &&
+      ms >= JUMP_MIN_MS - TELEPORT_SOURCE_PEAK_MS &&
+      (coveredFor >= MAX_ARRIVAL_HOLD_MS || play.arrivalReady?.() !== false)
+    ) {
+      const arriving = play.destination();
+      // The first flash peaks at the earliest jump. Without one, the reveal waits for it.
+      if (sourceHeading !== null || arriving.heading !== null || ms >= JUMP_MIN_MS) {
+        play.arrivalStartedAt = ms;
+        play.cinematicDestination = arriving;
+        play.onArrival?.();
       }
-      const centre = frame.arrival ? end : source;
-      play.onOpeningFrame?.(ms, warpOpeningOpacity(ms), 1);
-      ctx.save();
-      if (frame.enter < 1 || frame.reveal > 0) {
-        traceWarpDisc(ctx, view, frame.reveal > 0 ? end : source, frame.enter * (1 - frame.reveal));
-      }
-      ctx.fillStyle = COLOURS.baseField;
-      ctx.fillRect(0, 0, view.width, view.height);
-      if (play.ribbons && typeof ctx.quadraticCurveTo === "function") {
-        play.ribbons(ctx, view.width, view.height, ms / 1000);
-      } else {
-        const sec = ms / 1000;
-        const phase = 47 * sec + 2.4 * Math.sin(4.9 * sec);
-        if (art.current && current && currentFrames > 0 && ready(current)) {
-          const at = { height: view.height, width: view.width, x: 0, y: 0 };
-          const index = Math.floor(phase);
-          drawSheet(ctx, art.current, current, `t${index % currentFrames}`, at);
-          drawSheet(
-            ctx,
-            art.current,
-            current,
-            `t${(index + 1) % currentFrames}`,
-            at,
-            phase - index,
-          );
-        } else {
-          const scale =
-            Math.hypot(view.width, view.height) /
-            Math.min(art.tunnel.frameHeight, art.tunnel.frameWidth);
-          ctx.save();
-          ctx.translate(view.width / 2, view.height / 2);
-          ctx.rotate(phase / 24);
-          drawSheet(
-            ctx,
-            art.tunnel,
-            images.tunnel,
-            "t3",
-            centred(art.tunnel, { x: 0, y: 0 }, scale),
-          );
-          ctx.restore();
-        }
-        if (!current || !ready(current)) {
-          drawWarpPortal(ctx, view, { x: view.width / 2, y: view.height / 2 }, ms * 3, 1, false);
-        }
-      }
-      ctx.restore();
-      const titleArriving =
-        play.title === "arrival" && frame.arrival && destination?.heading != null;
-      if (!titleLayer && ((play.title === "departure" && !play.switched) || titleArriving)) {
-        takeTitleHull();
-      }
-      if (titleLayer) {
-        const anchor = titleArriving ? end : source;
-        const fullSize = titleArriving ? frame.reveal : 1 - frame.enter;
-        const from = 42 / START_SCREEN.ship.size;
-        titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
-        titleLayer.style.transform = `scale(${lerp(from, 1, fullSize)})`;
-      }
-      const heading = frame.arrival ? target : sourceHeading;
-      if (!titleLayer && frame.hullVisible && heading !== null) {
-        const drew = drawShip(ctx, {
-          alpha: 1,
-          centre,
-          heading,
-          pixels,
-          pose: null,
-          push: play.title === "departure" ? 1 - frame.enter : 0,
-          scale: 1,
-          square: frame.arrival ? destination?.size : play.source.size,
-          white: 0,
-        });
-        if (drew && !play.covered) {
-          play.covered = true;
-          play.onCover();
-        }
-      }
-      if (play.title !== "departure") {
-        drawCinematicFlash(ctx, source, IGNITION_RADIUS, frame.glow);
-      }
-      drawCinematicFlash(
-        ctx,
-        source,
-        TELEPORT_FLASH_RADIUS * frame.sourcePulse,
-        frame.sourcePulse,
-        true,
-      );
-      drawCinematicFlash(ctx, end, TELEPORT_FLASH_RADIUS * frame.pulse, frame.pulse, true);
-      if (frame.enter === 1 && play.coverStartedAt === undefined) {
-        play.coverStartedAt = now;
-      }
-      request = requestAnimationFrame(render);
+    }
+    const source = play.source.center;
+    const destination = play.cinematicDestination;
+    const end = destination?.center ?? source;
+    const target = destination?.heading ?? null;
+    const hulls = {
+      destination: target !== null,
+      source: sourceHeading !== null,
+    };
+    if (
+      hulls.source &&
+      !play.departureFlashShown &&
+      play.arrivalStartedAt !== undefined &&
+      ms - play.arrivalStartedAt >= TELEPORT_SOURCE_PEAK_MS
+    ) {
+      play.arrivalStartedAt = ms - TELEPORT_SOURCE_PEAK_MS;
+      play.departureFlashShown = true;
+    }
+    let frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
+    if (frame.arrival && !play.burstShown && play.arrivalStartedAt !== undefined) {
+      // Present the destination peak even if the next RAF landed past the pulse.
+      play.arrivalStartedAt = ms - frame.destinationPeak;
+      frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
+      play.burstShown = true;
+    }
+    // The first flash at its peak or, without one, the reveal.
+    const peaked = hulls.source ? play.departureFlashShown : play.burstShown;
+    if (hulls.source || hulls.destination ? peaked : play.arrivalStartedAt !== undefined) {
+      soundJump(play);
+    }
+    if (frame.reveal === 1) {
+      finish(play);
       return;
     }
-    const title = !play.emergency && play.title !== undefined;
-    const titleIris = title && !play.reducedMotion;
-    const sequence =
-      !play.emergency &&
-      !play.reducedMotion &&
-      (titleIris || play.earthArrival || play.onView !== undefined);
-    const switchAt = titleIris
-      ? (closing?.ms ?? 0)
-      : sequence
-        ? WARP_APEX_MS
-        : switchMs(jump, play.reducedMotion);
-    const reopenAt = sequence
-      ? switchAt + WARP_COVER_MS
-      : ((play.reducedMotion ? reducedHold?.toMs : opening?.startMs) ?? switchAt);
-    if (!play.switched && ms >= switchAt) {
-      if ((sequence || title || play.arrivalReady) && play.coverStartedAt === undefined) {
+    const unit = readViewUnit(host);
+    const pixels = renderScale(Infinity, window.devicePixelRatio) * unit;
+    const view = { height: host.clientHeight / unit, width: host.clientWidth / unit };
+    const ctx = warpContext(canvas, view, pixels);
+    if (!ctx) {
+      return;
+    }
+    const centre = frame.arrival ? end : source;
+    ctx.save();
+    if (frame.enter < 1 || frame.reveal > 0) {
+      traceWarpDisc(ctx, view, frame.reveal > 0 ? end : source, frame.enter * (1 - frame.reveal));
+    }
+    ctx.fillStyle = COLOURS.baseField;
+    ctx.fillRect(0, 0, view.width, view.height);
+    if (play.ribbons && typeof ctx.quadraticCurveTo === "function") {
+      play.ribbons(ctx, view.width, view.height, ms / 1000);
+    } else {
+      const sec = ms / 1000;
+      const phase = 47 * sec + 2.4 * Math.sin(4.9 * sec);
+      if (art.current && current && currentFrames > 0 && ready(current)) {
+        const at = { height: view.height, width: view.width, x: 0, y: 0 };
+        const index = Math.floor(phase);
+        drawSheet(ctx, art.current, current, `t${index % currentFrames}`, at);
+        drawSheet(ctx, art.current, current, `t${(index + 1) % currentFrames}`, at, phase - index);
+      } else {
+        const scale =
+          Math.hypot(view.width, view.height) /
+          Math.min(art.tunnel.frameHeight, art.tunnel.frameWidth);
+        ctx.save();
+        ctx.translate(view.width / 2, view.height / 2);
+        ctx.rotate(phase / 24);
+        drawSheet(ctx, art.tunnel, images.tunnel, "t3", centred(art.tunnel, { x: 0, y: 0 }, scale));
+        ctx.restore();
+      }
+      if (!current || !ready(current)) {
+        drawWarpPortal(ctx, view, ms * 3);
+      }
+    }
+    ctx.restore();
+    const titleArriving = play.title === "arrival" && frame.arrival && destination?.heading != null;
+    if (!titleLayer && ((play.title === "departure" && !play.switched) || titleArriving)) {
+      takeTitleHull();
+    }
+    if (titleLayer) {
+      const anchor = titleArriving ? end : source;
+      const fullSize = titleArriving ? frame.reveal : 1 - frame.enter;
+      const from = 42 / START_SCREEN.ship.size;
+      titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
+      titleLayer.style.transform = `scale(${lerp(from, 1, fullSize)})`;
+    }
+    const heading = frame.arrival ? target : sourceHeading;
+    if (!titleLayer && frame.hullVisible && heading !== null) {
+      const drew = drawShip(ctx, {
+        alpha: 1,
+        centre,
+        heading,
+        pixels,
+        push: play.title === "departure" ? 1 - frame.enter : 0,
+        square: frame.arrival ? destination?.size : play.source.size,
+      });
+      if (drew && !play.covered) {
+        play.covered = true;
+        play.onCover();
+      }
+    }
+    if (play.title !== "departure") {
+      drawCinematicFlash(ctx, source, IGNITION_RADIUS, frame.glow);
+    }
+    drawCinematicFlash(
+      ctx,
+      source,
+      TELEPORT_FLASH_RADIUS * frame.sourcePulse,
+      frame.sourcePulse,
+      true,
+    );
+    drawCinematicFlash(ctx, end, TELEPORT_FLASH_RADIUS * frame.pulse, frame.pulse, true);
+    if (frame.enter === 1 && play.coverStartedAt === undefined) {
+      play.coverStartedAt = now;
+    }
+    request = requestAnimationFrame(render);
+  };
+
+  // A cross-fade through the still in-between, the ship held over it.
+  const renderReduced = (play: Running, now: number): void => {
+    const ms = now - play.start + (play.emergency ? emergencyStartMs(jump) : 0);
+    if (!play.switched && ms >= reducedSwitchAt) {
+      if ((play.title || play.arrivalReady) && play.coverStartedAt === undefined) {
         // Present the cover before running the synchronous destination transaction.
         play.coverStartedAt = now;
       } else {
@@ -982,154 +555,70 @@ export function createJumpOverlay(
       play.coverStartedAt !== undefined &&
       (!play.switched || (coveredFor < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
     let visualMs = ms;
-    if (play.coverStartedAt !== undefined) {
-      if (sequence) {
-        if (coveredFor < WARP_COVER_MS || holding) {
-          visualMs = switchAt + Math.min(coveredFor, WARP_COVER_MS - 1);
-        } else {
-          play.arrivalStartedAt = now;
-          delete play.coverStartedAt;
-        }
-      } else if (holding) {
-        if (!play.switched) {
-          visualMs = switchAt;
-        } else if (ms >= reopenAt) {
-          // A delayed render extends the authored opaque still, leaving the reveal intact.
-          visualMs = Math.max(switchAt, reopenAt - 1);
-          play.arrivalPaused = true;
-        }
-      } else {
-        if (play.arrivalPaused) {
-          play.arrivalStartedAt = now;
-        }
-        delete play.coverStartedAt;
+    if (holding) {
+      if (!play.switched) {
+        visualMs = reducedSwitchAt;
+      } else if (ms >= reducedReopenAt) {
+        // A delayed render extends the opaque still, leaving the reveal intact.
+        visualMs = Math.max(reducedSwitchAt, reducedReopenAt - 1);
+        play.arrivalPaused = true;
       }
+    } else if (play.coverStartedAt !== undefined) {
+      if (play.arrivalPaused) {
+        play.arrivalStartedAt = now;
+      }
+      delete play.coverStartedAt;
     }
     if (play.arrivalStartedAt !== undefined) {
-      visualMs = reopenAt + now - play.arrivalStartedAt;
+      visualMs = reducedReopenAt + now - play.arrivalStartedAt;
     }
-    if (visualMs >= (play.reducedMotion ? switchAt : reopenAt)) {
+    if (visualMs >= reducedSwitchAt) {
       soundJump(play);
     }
-    const done = sequence
-      ? visualMs >= (titleIris || play.earthArrival ? reopenAt + tunnelOpeningMs : WARP_DURATION_MS)
-      : play.reducedMotion
-        ? reducedWeights(jump, visualMs) === null
-        : !jumpStepAt(jump, visualMs);
-    // The opaque base covers authored assets that are still decoding.
+    const weights = reducedWeights(jump, visualMs);
+    // The opaque base covers a still that is still decoding.
     canvas.style.backgroundColor = holding ? COLOURS.baseField : "";
-    if (done) {
+    if (!weights) {
       finish(play);
       return;
     }
-    const s = readViewUnit(host);
-    const ratio = renderScale(Infinity, window.devicePixelRatio);
-    const view = { height: host.clientHeight / s, width: host.clientWidth / s };
-    const context = warpContext(canvas, view, ratio * s);
+    const unit = readViewUnit(host);
+    const pixels = renderScale(Infinity, window.devicePixelRatio) * unit;
+    const view = { height: host.clientHeight / unit, width: host.clientWidth / unit };
+    const context = warpContext(canvas, view, pixels);
     if (!context) {
       return;
     }
-    const scene = play.switched ? play.destination() : play.source;
-    if (tunnelLayer) {
-      tunnelLayer.cover.hidden = true;
-    }
-    let drewShip = false;
-    if (titleIris) {
-      const iris: WarpIris =
-        visualMs < switchAt
-          ? { phase: "close", progress: visualMs / switchAt }
-          : visualMs < reopenAt
-            ? { phase: "covered", progress: (visualMs - switchAt) / WARP_COVER_MS }
-            : { phase: "open", progress: (visualMs - reopenAt) / tunnelOpeningMs };
-      play.onView?.(1, 0);
-      const centre = iris.phase === "open" ? scene.center : play.source.center;
-      const step = irisStep(iris);
-      if (iris.phase === "covered") {
-        drawTunnel(context, view, centre, step, true);
-      } else {
-        drawTunnel(
-          context,
-          view,
-          centre,
-          { ...step, iris: { radius: titleApertureRadius(view, centre, iris) } },
-          true,
-        );
-      }
-    } else if (sequence) {
-      const frame = warpFrameAt(visualMs, ms);
-      play.onView?.(
-        play.earthArrival && frame.heading === "arrival" ? 1 : frame.zoom,
-        frame.distortion,
-      );
-      if (!play.switched) {
-        play.onOpeningFrame?.(visualMs, warpOpeningOpacity(visualMs), frame.zoom);
-      }
-      const needsIgnitionCover =
-        !play.ignitionCovered &&
-        visualMs >= IGNITION_TURN_MS &&
-        visualMs < WARP_APEX_MS &&
-        frame.iris?.phase !== "covered";
-      if (needsIgnitionCover || frame.iris?.phase === "covered") {
-        play.ignitionCovered = true;
-      }
-      drewShip = drawSequence(context, {
-        elapsedMs: ms,
-        // If the closed iris was skipped, present it for one RAF before revealing the turn.
-        frame: needsIgnitionCover ? warpFrameAt(IGNITION_TURN_MS) : frame,
-        ms: visualMs,
-        pixels: ratio * s,
-        play,
-        scene,
-        unit: s,
-        view,
-      });
-    } else if (play.reducedMotion) {
-      // A cross-fade through the still in-between, the ship held over it: no iris, streaks, glow,
-      // whitening or star.
-      const weights = reducedWeights(jump, visualMs)!;
-      const fit = canvasFit({ height: art.field.frameHeight, width: art.field.frameWidth }, view);
-      const still = play.emergency ? jump.emergency.still : jump.reducedMotion.still;
-      drawSheet(
-        context,
-        art.field,
-        images.field,
-        still,
-        {
-          height: art.field.frameHeight * fit.scale,
-          width: art.field.frameWidth * fit.scale,
-          x: fit.x,
-          y: fit.y,
-        },
-        weights.still,
-      );
-      if (!title) {
-        const ship = reducedShipWeights(jump, visualMs);
-        const arrival = play.destination().heading;
-        for (const [heading, alpha] of [
-          [play.source.heading, ship.source],
-          [play.switched ? arrival : null, ship.destination],
-        ] as const) {
-          if (heading !== null && alpha > 0) {
-            const drawn = drawShip(context, {
-              alpha,
-              centre: scene.center,
-              heading,
-              pixels: ratio * s,
-              pose: null,
-              scale: 1,
-              white: 0,
-            });
-            drewShip ||= drawn;
+    const fit = canvasFit({ height: art.field.frameHeight, width: art.field.frameWidth }, view);
+    drawSheet(
+      context,
+      art.field,
+      images.field,
+      play.emergency ? jump.emergency.still : jump.reducedMotion.still,
+      {
+        height: art.field.frameHeight * fit.scale,
+        width: art.field.frameWidth * fit.scale,
+        x: fit.x,
+        y: fit.y,
+      },
+      weights.still,
+    );
+    if (play.emergency || play.title === undefined) {
+      const ship = reducedShipWeights(jump, visualMs);
+      const destination = play.destination();
+      const { center: centre } = play.switched ? destination : play.source;
+      for (const [heading, alpha] of [
+        [play.source.heading, ship.source],
+        [play.switched ? destination.heading : null, ship.destination],
+      ] as const) {
+        if (heading !== null && alpha > 0) {
+          const drew = drawShip(context, { alpha, centre, heading, pixels });
+          if (drew && !play.covered) {
+            play.covered = true;
+            play.onCover();
           }
         }
       }
-    } else {
-      const { frame, step } = jumpStepAt(jump, visualMs)!;
-      drewShip = drawStep(context, play, scene, frame, step, view, ratio * s);
-    }
-    if (drewShip && !play.covered) {
-      play.covered = true;
-      play.onCover();
     }
     request = requestAnimationFrame(render);
   };
@@ -1147,7 +636,6 @@ export function createJumpOverlay(
       }
       // A hidden page draws no frames, so the jump completes at once.
       if (document.hidden) {
-        play.onView?.(1, 0);
         play.onSwitch();
         play.onDone();
         return;
@@ -1156,7 +644,7 @@ export function createJumpOverlay(
       running = {
         ...play,
         covered: false,
-        ...(play.cinematic && !play.reducedMotion
+        ...(!play.reducedMotion
           ? { ribbons: createWarpCurrent(streamSeed(Math.floor(start), `warp:${++sequence}`)) }
           : {}),
         start,
@@ -1171,16 +659,11 @@ export function createJumpOverlay(
       if (
         paint &&
         paint.scheme === next.scheme &&
-        paint.sprites.join("\n") === next.sprites.join("\n") &&
-        paint.poses === next.poses
+        paint.sprites.join("\n") === next.sprites.join("\n")
       ) {
-        paint = next;
         return;
       }
       paint = next;
-      poses = new Map(
-        [...(next.poses ?? posePaths(warp, next.scheme))].map(([id, url]) => [id, load(url)]),
-      );
       sprites = next.sprites.map((url) => (url ? load(url) : null));
       rasters = new Map();
     },

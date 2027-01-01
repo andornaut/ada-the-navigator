@@ -21,7 +21,6 @@ function storyScene(background: Background, measured: typeof SHIP | null = SHIP)
       gameSize: { height: 360, width: 720 },
       zoom: 1,
     },
-    specks: [],
     storybook: { aboardShipCentre },
   } as unknown as Parameters<typeof jumpScene>[0];
   return { aboardShipCentre, scene };

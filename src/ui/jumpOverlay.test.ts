@@ -1,64 +1,13 @@
 import { expect, it, vi } from "vitest";
 
 import authored from "../../public/art/quantum-jump.json";
-import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
 import { COVER_MS, JUMP_MIN_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
-import { COLOURS, START_SCREEN } from "./layout/index.ts";
-import {
-  WARP_APEX_MS,
-  WARP_COVER_MS,
-  WARP_DURATION_MS,
-  WARP_REOPEN_MS,
-  WARP_RETURN_MS,
-  warpFrameAt,
-} from "./warpSequence.ts";
-
-it("keeps the camera beats and masks the turn and transaction with the iris", () => {
-  expect(warpFrameAt(380)).toMatchObject({ iris: null, zoom: 0.5 });
-  expect(warpFrameAt(1050)).toMatchObject({ iris: { phase: "close" }, zoom: 1 });
-  expect(warpFrameAt(1199)).toMatchObject({
-    heading: "source",
-    iris: { phase: "covered" },
-    shipAlpha: 0,
-  });
-  expect(warpFrameAt(1200)).toMatchObject({
-    heading: "warp",
-    iris: { phase: "covered" },
-    shipAlpha: 0,
-  });
-  expect(warpFrameAt(1235).iris?.phase).toBe("open");
-  expect(warpFrameAt(1350)).toMatchObject({ distortion: 0, iris: null, zoom: 1 });
-  expect(warpFrameAt(1740).distortion).toBe(0.5);
-  expect(warpFrameAt(2149)).toMatchObject({ distortion: 1, iris: null });
-  expect(warpFrameAt(2150).iris).toEqual({ phase: "close", progress: 0 });
-  const closeUp = [2130, 2149, 2150, 2170, 2199, WARP_APEX_MS].map((ms) => warpFrameAt(ms).zoom);
-  for (const [index, zoom] of closeUp.slice(1).entries()) {
-    expect(zoom).toBeGreaterThan(closeUp[index]!);
-  }
-  expect(warpFrameAt(WARP_APEX_MS)).toMatchObject({
-    iris: { phase: "covered" },
-    shipAlpha: 0,
-    zoom: 2,
-  });
-  expect(warpFrameAt(WARP_REOPEN_MS)).toMatchObject({
-    heading: "arrival",
-    iris: { phase: "open" },
-    push: 1,
-    zoom: 2,
-  });
-  expect(warpFrameAt(WARP_RETURN_MS)).toMatchObject({ iris: null, push: 1, zoom: 2 });
-  expect(warpFrameAt(WARP_RETURN_MS + 350)).toMatchObject({
-    distortion: 0.5,
-    push: 0.5,
-    zoom: 1.5,
-  });
-  expect(warpFrameAt(WARP_DURATION_MS)).toMatchObject({ distortion: 0, push: 0, zoom: 1 });
-});
+import { COLOURS } from "./layout/index.ts";
 
 it.each([true, false])(
-  "uses the authored iris and covers the switch even when tunnel art is unavailable (%s)",
+  "covers the switch, draws the hull at each flash and falls back without canvas curves (%s)",
   (tunnelReady) => {
     const context = {
       arc: vi.fn(),
@@ -82,9 +31,6 @@ it.each([true, false])(
       stroke: vi.fn(),
       translate: vi.fn(),
     };
-    const fieldContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
-    const shipContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
-    const tunnelContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
     const canvas = {
       append: vi.fn(),
       before: vi.fn(),
@@ -101,15 +47,7 @@ it.each([true, false])(
         ...canvas,
         append: vi.fn(),
         before: vi.fn(),
-        getContext() {
-          if (this.className === "ada-jump-ship") {
-            return shipContext;
-          }
-          if (this.className === "ada-jump-tunnel-art") {
-            return tunnelContext;
-          }
-          return this.className === "ada-jump-field" ? fieldContext : context;
-        },
+        getContext: () => context,
         remove: vi.fn(),
         style: { ...canvas.style, filter: "", pointerEvents: "" },
       }))
@@ -161,20 +99,16 @@ it.each([true, false])(
       const overlay = createJumpOverlay(() => 0, host as unknown as HTMLElement, {
         current: { ...sheet, frames: { t0: 0 }, url: "current" },
         field: { ...sheet, frames: { still: 0 }, url: "field" },
-        glow: sheet,
         jump,
-        star: sheet,
         tunnel,
       });
       overlay.setPaint({
-        poses: new Map(),
         scheme: "classic",
         sprites: Array.from({ length: 64 }, (_, heading) => `ship-${heading}`),
       });
-      const source = { center: { x: 360, y: 180 }, heading: 1, specks: [] };
+      const source = { center: { x: 360, y: 180 }, heading: 1 };
       const arrivalReady = vi.fn(() => false);
       const onSwitch = vi.fn();
-      const onView = vi.fn<(zoom: number, distortion: number) => void>();
       const onDone = vi.fn();
       const play = {
         destination: () => ({ ...source, heading: 2 }),
@@ -182,245 +116,16 @@ it.each([true, false])(
         onCover: vi.fn(),
         onDone,
         onSwitch,
-        onView,
         reducedMotion: false,
         source,
       };
-      const verifyFullCover = (frame: number, surface = context) => {
-        expect(context.clip).not.toHaveBeenCalled();
-        if (tunnelReady) {
-          expect(surface.drawImage).toHaveBeenCalledOnce();
-          expect(surface.drawImage.mock.lastCall?.[0]).toMatchObject({ src: "tunnel" });
-          expect(surface.drawImage.mock.lastCall?.[2]).toBe(frame * tunnel.frameHeight);
-        } else {
-          expect(surface.drawImage).not.toHaveBeenCalled();
-          expect(surface.fillStyle).toBe(COLOURS.baseField);
-          expect(surface.fillRect).toHaveBeenCalledWith(0, 0, 720, 360);
-        }
-      };
       const resetPaint = () => {
-        fieldContext.fillRect.mockClear();
-        shipContext.drawImage.mockClear();
         context.drawImage.mockClear();
         context.fillRect.mockClear();
         context.clip.mockClear();
-        tunnelContext.drawImage.mockClear();
-        tunnelContext.fillRect.mockClear();
       };
 
-      overlay.play({ ...play, arrivalReady });
-      render(1100);
-      expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
-      expect(context.stroke).toHaveBeenCalledTimes(2);
-      resetPaint();
-      // Skip the entire ignition plateau. Paint one closed iris before the changed heading.
-      render(1400);
-      verifyFullCover(4);
-      expect(onSwitch).not.toHaveBeenCalled();
-      resetPaint();
-      render(2149);
-      expect(canvas.before).toHaveBeenCalledOnce();
-      const [tintLayer, hullLayer] = canvas.before.mock.calls[0]! as [typeof canvas, typeof canvas];
-      expect(tintLayer).toMatchObject({
-        className: "ada-jump-field",
-        hidden: false,
-        style: { filter: "", pointerEvents: "none" },
-        width: 720,
-      });
-      expect(hullLayer).toMatchObject({
-        className: "ada-jump-ship",
-        hidden: false,
-        style: { filter: "url(#route-warp-bend)", pointerEvents: "none" },
-        width: 720,
-      });
-      expect(canvas.style).toMatchObject({ filter: "", pointerEvents: "auto" });
-      expect(fieldContext.fillRect).toHaveBeenCalledExactlyOnceWith(0, 0, 720, 360);
-      expect(shipContext.drawImage).toHaveBeenCalledOnce();
-      expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain(
-        `ship-${title.ship.frame}`,
-      );
-      const beforeIris = shipContext.drawImage.mock.lastCall?.at(-1) as number;
-      expect(beforeIris).toBeLessThan(START_SCREEN.ship.size);
-      resetPaint();
-      render(2170);
-      const closingHull = shipContext.drawImage.mock.lastCall;
-      expect(closingHull?.at(-1)).toBeGreaterThan(beforeIris);
-      expect(closingHull?.at(-1)).toBeLessThan(START_SCREEN.ship.size);
-      const [cover] = canvas.before.mock.calls[1]! as [typeof canvas];
-      expect(cover).toMatchObject({
-        className: "ada-jump-tunnel",
-        hidden: false,
-        style: { backgroundColor: COLOURS.baseField, pointerEvents: "none" },
-      });
-      const [texture] = cover.append.mock.calls[0]! as [typeof canvas];
-      expect(texture).toMatchObject({
-        className: "ada-jump-tunnel-art",
-        style: { filter: "url(#route-warp-bend)", pointerEvents: "none" },
-        width: 720,
-      });
-      expect(cover.style.clipPath).toMatch(/^path\(evenodd, "M0 0H720V360H0Z/);
-      expect(context.clip).not.toHaveBeenCalled();
-      resetPaint();
-      render(WARP_APEX_MS);
-      expect(cover.style.clipPath).toBe("");
-      expect(hullLayer.hidden).toBe(true);
-      expect(tintLayer.hidden).toBe(true);
-      expect(shipContext.drawImage).not.toHaveBeenCalled();
-      verifyFullCover(3, tunnelContext);
-      expect(onSwitch).not.toHaveBeenCalled();
-      render(WARP_APEX_MS + 16);
-      expect(onSwitch).toHaveBeenCalledOnce();
-      resetPaint();
-      render(WARP_REOPEN_MS);
-      verifyFullCover(4, tunnelContext);
-      expect(canvas.width).toBe(720);
-      expect(canvas.style.backgroundColor).toBe("");
-      expect(cover.hidden).toBe(false);
-      expect(cover.style.clipPath).toBe("");
-      const firstHeldBend = onView.mock.lastCall![1];
-      resetPaint();
-      render(WARP_DURATION_MS + 1000);
-      verifyFullCover(4, tunnelContext);
-      expect(cover.hidden).toBe(false);
-      expect(cover.style.clipPath).toBe("");
-      const secondHeldBend = onView.mock.lastCall![1];
-      expect(Math.abs(secondHeldBend - firstHeldBend)).toBeGreaterThan(0.05);
-      expect(onDone).not.toHaveBeenCalled();
-
-      arrivalReady.mockReturnValue(true);
-      const firstArrival = WARP_DURATION_MS + 1016;
-      const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
-      resetPaint();
-      render(firstArrival);
-      expect(hullLayer.hidden).toBe(false);
-      expect(canvas.before).toHaveBeenCalledTimes(2);
-      expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain("ship-2");
-      expect(context.clip).not.toHaveBeenCalled();
-      expect(cover.style.clipPath).toBe(
-        'path(evenodd, "M0 0H720V360H0ZM314 180a46 46 0 1 0 92 0a46 46 0 1 0 -92 0Z")',
-      );
-      expect(context.arc.mock.calls.at(-2)?.[2]).toBeGreaterThan(46);
-      expect(onView.mock.lastCall![0]).toBe(2);
-      expect(onView.mock.lastCall![1]).toBeCloseTo(secondHeldBend, 1);
-      expect(canvas.style.backgroundColor).toBe("");
-      render(firstArrival + openTime);
-      expect(cover.hidden).toBe(true);
-      expect(onView).toHaveBeenLastCalledWith(2, 1);
-      render(firstArrival + openTime + 350);
-      expect(onView).toHaveBeenLastCalledWith(1.5, 0.5);
-      render(firstArrival + openTime + 699);
-      expect(shipContext.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
-      render(firstArrival + openTime + 700);
-      expect(hullLayer.remove).toHaveBeenCalledOnce();
-      expect(tintLayer.remove).toHaveBeenCalledOnce();
-      expect(cover.remove).toHaveBeenCalledOnce();
-      expect(onDone).toHaveBeenCalledOnce();
-      expect(onView).toHaveBeenLastCalledWith(1, 0);
-
-      // A coalesced frame still draws the closed iris before the switch.
-      onSwitch.mockClear();
-      onDone.mockClear();
-      overlay.play(play);
-      resetPaint();
-      const skipped = WARP_DURATION_MS + 100;
-      render(skipped);
-      verifyFullCover(3, tunnelContext);
-      const [skippedCover] = canvas.before.mock.lastCall! as [typeof canvas];
-      expect(onSwitch).not.toHaveBeenCalled();
-      render(skipped + 16);
-      expect(onSwitch).toHaveBeenCalledOnce();
-      render(skipped + WARP_COVER_MS);
-      expect(canvas.style.backgroundColor).toBe("");
-      expect(skippedCover.before).toHaveBeenCalledOnce();
-      expect(onView.mock.lastCall![0]).toBe(2);
-      expect(onView.mock.lastCall![1]).toBeGreaterThan(0.7);
-      render(skipped + WARP_COVER_MS + openTime + 700);
-      expect(onDone).toHaveBeenCalledOnce();
-
-      // An Earth arrival has only the original 400 ms tunnel opening and clear.
-      onDone.mockClear();
-      onSwitch.mockClear();
-      const onOpeningFrame = vi.fn();
-      overlay.play({ ...play, earthArrival: true, onOpeningFrame });
-      render(0);
-      render(360);
-      render(790);
-      render(1050);
-      expect(onOpeningFrame.mock.calls).toEqual([
-        [0, 1, 1],
-        [360, 1, 0.5],
-        [790, 0.5, 0.75],
-        [1050, 0, 1],
-      ]);
-      render(WARP_APEX_MS);
-      render(WARP_APEX_MS + 16);
-      expect(onSwitch).toHaveBeenCalledOnce();
-      resetPaint();
-      render(WARP_REOPEN_MS);
-      expect(context.arc.mock.calls.at(-2)?.[2]).toBeGreaterThan(46);
-      expect(tunnelContext.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
-      expect(tunnelContext.fillRect).toHaveBeenCalledTimes(tunnelReady ? 0 : 1);
-      expect(context.drawImage).not.toHaveBeenCalled();
-      expect(onView.mock.lastCall![0]).toBe(1);
-      expect(onView.mock.lastCall![1]).toBeGreaterThan(0.7);
-      render(WARP_REOPEN_MS + 399);
-      expect(onDone).not.toHaveBeenCalled();
-      render(WARP_REOPEN_MS + 400);
-      expect(onDone).toHaveBeenCalledOnce();
       const titleScene = { ...source, center: { x: 378, y: 84 }, heading: null };
-      for (const title of ["departure", "arrival"] as const) {
-        const [from, to] = title === "departure" ? [titleScene, source] : [source, titleScene];
-        onDone.mockClear();
-        onSwitch.mockClear();
-        onView.mockClear();
-        play.onCover.mockClear();
-        arrivalReady.mockReturnValue(false);
-        overlay.play({ ...play, arrivalReady, destination: () => to, source: from, title });
-
-        const corner = (centre: typeof source.center) =>
-          Math.hypot(Math.max(centre.x, 720 - centre.x), Math.max(centre.y, 360 - centre.y));
-        render(0);
-        expect(context.arc.mock.calls.at(-3)?.[2]).toBeGreaterThan(corner(from.center));
-        resetPaint();
-        render(75);
-        expect(context.arc.mock.calls.at(-3)?.slice(0, 2)).toEqual([from.center.x, from.center.y]);
-        expect(context.arc.mock.calls.at(-3)?.[2]).toBeCloseTo((corner(from.center) + 1) / 2);
-        expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
-
-        resetPaint();
-        // A late RAF still paints the covered source before the transaction.
-        render(200);
-        verifyFullCover(3);
-        expect(onSwitch).not.toHaveBeenCalled();
-        render(216);
-        expect(onSwitch).toHaveBeenCalledOnce();
-        resetPaint();
-        render(300);
-        verifyFullCover(4);
-        expect(canvas.width).toBe(720);
-        expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
-
-        resetPaint();
-        arrivalReady.mockReturnValue(true);
-        render(480);
-        expect(context.arc.mock.calls.at(-3)?.slice(0, 3)).toEqual([to.center.x, to.center.y, 0]);
-        expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
-        expect(canvas.style.backgroundColor).toBe("");
-        render(680);
-        expect(context.arc.mock.calls.at(-3)?.[2]).toBeCloseTo((corner(to.center) + 1) / 2);
-        render(879);
-        expect(context.arc.mock.calls.at(-3)?.[2]).toBeGreaterThan(corner(to.center));
-        expect(onDone).not.toHaveBeenCalled();
-        render(880);
-        expect(onDone).toHaveBeenCalledOnce();
-        expect(play.onCover).not.toHaveBeenCalled();
-        expect(
-          onView.mock.calls.every(([zoom, distortion]) => zoom === 1 && distortion === 0),
-        ).toBe(true);
-      }
-
-      onSwitch.mockClear();
-      onDone.mockClear();
       overlay.play({
         ...play,
         destination: () => source,
@@ -444,14 +149,14 @@ it.each([true, false])(
       expect(play.onCover).not.toHaveBeenCalled();
       render(900);
       expect(onDone).toHaveBeenCalledOnce();
+
       // The hidden transaction admits the real draw. Keep the displayed heading until the pulse.
       onDone.mockClear();
       onSwitch.mockClear();
-      onView.mockClear();
       arrivalReady.mockReturnValue(false);
       const destination = vi.fn(play.destination);
       expect(context.fill).not.toHaveBeenCalled();
-      overlay.play({ ...play, arrivalReady, cinematic: true, destination });
+      overlay.play({ ...play, arrivalReady, destination });
       render(0);
       render(833);
       expect(onSwitch).not.toHaveBeenCalled();
@@ -475,7 +180,6 @@ it.each([true, false])(
         expect(context.drawImage.mock.calls.some(([image]) => image.src === "current")).toBe(true);
       }
       expectHullAtFlightCentre();
-      expect(onView.mock.calls.every(([zoom]) => zoom === 1)).toBe(true);
       expect(destination).not.toHaveBeenCalled();
       arrivalReady.mockReturnValue(true);
       render(2000);
@@ -487,7 +191,6 @@ it.each([true, false])(
       resetPaint();
       render(2800);
       expectHullAtFlightCentre();
-      expect(onView).not.toHaveBeenCalled();
       canvas.remove.mockClear();
       render(2460 + COVER_MS);
       expect(onDone).toHaveBeenCalledOnce();
@@ -505,7 +208,6 @@ it.each([true, false])(
       const revealAt = burstAt + 130;
       overlay.play({
         ...play,
-        cinematic: true,
         destination: () => ({ ...titleScene, heading: 52 }),
         source: { ...source, heading: null },
         title: "arrival",
@@ -535,7 +237,6 @@ it.each([true, false])(
         onDone.mockClear();
         overlay.play({
           ...play,
-          cinematic: true,
           destination: () => target,
           source: titleScene,
           title: "departure",
@@ -577,8 +278,7 @@ it.each([true, false])(
       onSwitch.mockClear();
       overlay.play({
         ...play,
-        cinematic: true,
-        destination: () => ({ center: { x: 120, y: 80 }, heading: 52, size: 42, specks: [] }),
+        destination: () => ({ center: { x: 120, y: 80 }, heading: 52, size: 42 }),
       });
       render(COVER_MS);
       render(readyAt);
@@ -651,9 +351,7 @@ it.each([true, false])(
         onDone.mockClear();
         overlay.play({
           ...play,
-          cinematic: true,
           destination: () => ({ ...source, heading: null }),
-          earthArrival: true,
           source: { ...source, center },
         });
         render(COVER_MS);
@@ -693,7 +391,7 @@ it.each([true, false])(
       // A same-pivot local transfer still brings the hull back at the second flash.
       const onPhase = vi.fn<(phase: string) => void>();
       const phases = () => onPhase.mock.calls.flat();
-      overlay.play({ ...play, cinematic: true, onPhase });
+      overlay.play({ ...play, onPhase });
       expect(phases()).toEqual(["swell"]);
       render(COVER_MS);
       render(readyAt);
@@ -724,7 +422,7 @@ it.each([true, false])(
       // Without a departure flash the jump meets the arrival flash, or else the reveal.
       const shipless = { ...source, heading: null };
       onPhase.mockClear();
-      overlay.play({ ...play, cinematic: true, onPhase, source: shipless });
+      overlay.play({ ...play, onPhase, source: shipless });
       render(COVER_MS);
       render(readyAt);
       render(readyAt + 129);
@@ -734,7 +432,6 @@ it.each([true, false])(
       onPhase.mockClear();
       overlay.play({
         ...play,
-        cinematic: true,
         destination: () => shipless,
         onPhase,
         source: shipless,
@@ -772,7 +469,7 @@ it.each([true, false])(
         onPhase.mockClear();
         onDone.mockClear();
         let ms = 0;
-        overlay.play({ ...play, arrivalReady: () => ms >= loadedAt, cinematic: true, onPhase });
+        overlay.play({ ...play, arrivalReady: () => ms >= loadedAt, onPhase });
         for (; !phases().includes("jump"); ms += 16) {
           expect(ms).toBeLessThan(5000);
           render(ms);
@@ -795,13 +492,13 @@ it.each([true, false])(
       onPhase.mockClear();
       onDone.mockClear();
       onSwitch.mockClear();
-      overlay.play({ ...play, cinematic: true, onPhase });
+      overlay.play({ ...play, onPhase });
       render(COVER_MS);
       render(COVER_MS + 16);
       render(readyAt - 1);
       expect(onSwitch).toHaveBeenCalledOnce();
       expect(phases()).toEqual(["swell"]);
-      overlay.play({ ...play, cinematic: true, onPhase });
+      overlay.play({ ...play, onPhase });
       expect(phases()).toEqual(["swell", "cancel", "swell"]);
       expect(onDone).not.toHaveBeenCalled();
       render(COVER_MS);
@@ -814,7 +511,7 @@ it.each([true, false])(
 
       onPhase.mockClear();
       vi.stubGlobal("document", { ...document, hidden: true });
-      overlay.play({ ...play, cinematic: true, onPhase });
+      overlay.play({ ...play, onPhase });
       expect(phases()).toEqual([]);
       vi.stubGlobal("document", { ...document, hidden: false });
 
@@ -824,7 +521,7 @@ it.each([true, false])(
       arrivalReady.mockClear();
       arrivalReady.mockReturnValue(false);
       const unready = vi.fn(play.destination);
-      overlay.play({ ...play, arrivalReady, cinematic: true, destination: unready, onPhase });
+      overlay.play({ ...play, arrivalReady, destination: unready, onPhase });
       render(0);
       render(COVER_MS);
       render(readyAt);

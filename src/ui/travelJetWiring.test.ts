@@ -3,15 +3,12 @@ import type {
   RootViewOptions,
 } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import data from "../../public/art/quantum-jump.json";
 import mainData from "../../public/art/ship-jets.json";
 import {
   type JetGeometry,
-  type QuantumJump,
   readEngineJets,
-  readQuantumJump,
   staticShipJets,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
@@ -20,8 +17,7 @@ import { noFrameInset } from "../testing/frameInsets.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
 import { adaActions } from "./actions/index.ts";
 import { createGalaxyMap, type GalaxyMapView } from "./galaxy/index.ts";
-import { createJumpOverlay, type SheetArt } from "./jumpOverlay.ts";
-import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
+import { drawShipJets } from "./shipJetCanvas.ts";
 
 const events = vi.hoisted(() => [] as string[]);
 vi.mock("./shipJetCanvas.ts", () => ({
@@ -54,13 +50,6 @@ const destinationLabels = {
   stayIn: CONTENT.labels.galaxyStayIn,
 };
 const display = { height: 64, width: 64 };
-const sheet: SheetArt = {
-  ...display,
-  frameHeight: 64,
-  frameWidth: 64,
-  frames: {},
-  url: "sheet.svg",
-};
 
 function dom(orphan = false) {
   let request = 0;
@@ -353,16 +342,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function effect(pose = "bank-16"): QuantumJump {
-  const jump = readQuantumJump(data)!;
-  return {
-    ...jump,
-    frames: [
-      { ms: 1000, name: "charge", startMs: 0, steps: [{ ms: 1000, ship: { pose, scale: 1 } }] },
-    ],
-  };
-}
-
 // The geometry with its occluders removed, so its plumes draw behind the hull.
 function behindGeometry(geometry: JetGeometry): JetGeometry {
   return {
@@ -377,118 +356,6 @@ function behindGeometry(geometry: JetGeometry): JetGeometry {
 function lastLayers() {
   return vi.mocked(drawShipJets).mock.calls.at(-1)![1].layers;
 }
-
-function play(reducedMotion = false) {
-  const scene = { center: { x: 480, y: 270 }, heading: 0, specks: [] };
-  return {
-    destination: () => scene,
-    emergency: false,
-    onCover: vi.fn(),
-    onDone: vi.fn(),
-    onSwitch: vi.fn(),
-    reducedMotion,
-    source: scene,
-  };
-}
-
-describe("warp material wiring", () => {
-  it("draws full-pose jets before the hull and reads engine changes without paint reload", () => {
-    const fixture = dom();
-    const jump = effect();
-    const behind = {
-      ...jump,
-      warp: {
-        ...jump.warp,
-        poses: jump.warp.poses.map((pose) => ({
-          ...pose,
-          ...(pose.jets ? { jets: behindGeometry(pose.jets) } : {}),
-        })),
-      },
-    };
-    const overlay = createJumpOverlay(() => performance.now(), fixture.host, {
-      field: sheet,
-      glow: sheet,
-      jump: behind,
-      star: sheet,
-      tunnel: sheet,
-    });
-    let level = 1;
-    const sprites = Array.from({ length: 64 }, () => "idle.svg");
-    overlay.setPaint({
-      jets: () => staticShipJets(main, level),
-      scheme: "classic",
-      sprites,
-    });
-    const running = play();
-    overlay.play(running);
-    fixture.tick(10);
-    const [plume] = vi.mocked(drawShipJets).mock.calls;
-    expect(plume![1].layers).toEqual(main.engineLevels[0]);
-    expect(plume![1].frame).toBe(256);
-    expect(plume![1].profile).toBe(main.profile);
-    expect(events.indexOf("jets")).toBeLessThan(events.indexOf("image"));
-    level = 3;
-    fixture.tick(20);
-    expect(lastLayers()).toEqual(main.engineLevels[2]);
-    overlay.setPaint({
-      jets: () => staticShipJets(main, 2),
-      scheme: "classic",
-      sprites,
-    });
-    fixture.tick(50);
-    expect(lastLayers()).toEqual(main.engineLevels[1]);
-    expect(running.onCover).toHaveBeenCalledTimes(1);
-    overlay.dispose();
-    expect(fixture.callbacks.size).toBe(0);
-  });
-
-  it("draws the hull, Art's occluded warp plumes, then the hull in the occluders", () => {
-    const fixture = dom();
-    const jump = effect();
-    const overlay = createJumpOverlay(() => performance.now(), fixture.host, {
-      field: sheet,
-      glow: sheet,
-      jump,
-      star: sheet,
-      tunnel: sheet,
-    });
-    overlay.setPaint({
-      jets: () => staticShipJets(main, 1),
-      scheme: "classic",
-      sprites: Array.from({ length: 64 }, () => "idle.svg"),
-    });
-    overlay.play(play());
-    fixture.tick(10);
-    expect(drawShipJets).toHaveBeenCalled();
-    expect(events.lastIndexOf("jets")).toBeGreaterThan(events.lastIndexOf("image"));
-    expect(drawShipTail).toHaveBeenCalled();
-    expect(events.lastIndexOf("tail")).toBeGreaterThan(events.lastIndexOf("jets"));
-    overlay.dispose();
-  });
-
-  it.each([false, true])(
-    "keeps coast and reduced-motion draws jet-free (reduced %s)",
-    (reduced) => {
-      const fixture = dom();
-      const overlay = createJumpOverlay(() => performance.now(), fixture.host, {
-        field: sheet,
-        glow: sheet,
-        jump: effect("bank-8"),
-        star: sheet,
-        tunnel: sheet,
-      });
-      overlay.setPaint({
-        jets: () => staticShipJets(main, 3),
-        scheme: "classic",
-        sprites: Array.from({ length: 64 }, () => "idle.svg"),
-      });
-      overlay.play(play(reduced));
-      fixture.tick(10);
-      expect(drawShipJets).not.toHaveBeenCalled();
-      overlay.dispose();
-    },
-  );
-});
 
 function mapView(flight: GalaxyMapView["flight"]): GalaxyMapView {
   return {
