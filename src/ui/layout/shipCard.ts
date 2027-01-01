@@ -91,7 +91,9 @@ ${UI_SCOPE} .ada-ship-row .ui-form-row-state{
   line-height:${units(SHIP_CARD.row)};
   white-space:normal;
   overflow-wrap:normal;
-  /* The smaller value stands on its label's baseline. */
+  /* The smaller value stands on its label's baseline. The Kit's inset fits a word under a switch,
+     which these rows do not have. */
+  margin-block-start:0;
   position:relative;
   top:${units(rowBaseline(TYPE.body) - rowBaseline(TYPE.label))}
 }

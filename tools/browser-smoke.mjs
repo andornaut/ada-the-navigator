@@ -2910,6 +2910,25 @@ try {
       );
     }
     if (close === "Escape") {
+      const baselineGaps = await shipCard.evaluate((card) => {
+        const baseline = (element) => {
+          const probe = document.createElement("span");
+          probe.style.display = "inline-block";
+          element.prepend(probe);
+          const { bottom } = probe.getBoundingClientRect();
+          probe.remove();
+          return bottom;
+        };
+        return [...card.querySelectorAll(".ada-ship-row")].flatMap((row) => {
+          const value = row.querySelector(".ui-form-row-state:not([hidden])");
+          return value ? [baseline(value) - baseline(row.querySelector(".ui-form-row-label"))] : [];
+        });
+      });
+      assert.ok(baselineGaps.length >= 5, "The Ship card shows its Cargo values");
+      assert.ok(
+        baselineGaps.every((gap) => Math.abs(gap) < 1),
+        `Ship card values stand on their labels' baseline: ${baselineGaps}`,
+      );
       await capturePage(page, { path: `${output}/pause-ship.png` });
       await page.keyboard.press("Escape");
     } else {
