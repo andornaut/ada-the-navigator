@@ -945,10 +945,10 @@ Full all-edge rendered acceptance remains unverified here.
 
 A zone is a place Ada works inside, so its marker stays when she reaches it, whether or not she tracks it:
 
-| Zone                                     | Label on its marker                                     | Marker goes when                          |
-| ---------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
-| [Ore field](rules.md#ore-field-labels)   | Ore field, or Mined out in grey once every rock is gone | Ada leaves its marker range               |
-| Search area of a job or a friend's story | The same label as on the map                            | The item is found, or the task is dropped |
+| Zone                                     | Label on its marker                                                 | Marker goes when                          |
+| ---------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------- |
+| [Ore field](rules.md#ore-field-labels)   | Ore field, or Ore field (mined out) in grey once every rock is gone | Ada leaves its marker range               |
+| Search area of a job or a friend's story | The same label as on the map                                        | The item is found, or the task is dropped |
 
 - **On screen:** the marker and its label sit above the zone's centre. **Off screen:** the ordinary edge marker points to
   the centre, also while Ada is inside the zone.
