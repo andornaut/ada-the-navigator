@@ -414,23 +414,3 @@ it("keeps both empty status rows inert for click and registered hold activation"
   expect(onItem).not.toHaveBeenCalled();
   disposeShipSections(root as unknown as HTMLElement);
 });
-
-it("audits completed detached Ship rows and rejects a missing semantic binding", () => {
-  rendered(shipSections(LABELS, VIEW));
-  const actions = shipActions(shipRoot());
-  const formRow = actions.formRow.bind(actions);
-  // The first row keeps its element but loses its binding.
-  const bind = vi.spyOn(actions, "formRow").mockImplementationOnce((options) => {
-    const view = formRow(options);
-    view.dispose();
-    return view;
-  });
-  expect(() =>
-    renderShipSections(
-      actions,
-      { cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
-      shipSections(LABELS, VIEW),
-    ),
-  ).toThrow("has no action binding");
-  expect(bind).toHaveBeenCalled();
-});

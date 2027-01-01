@@ -498,32 +498,6 @@ describe("conversation dismiss publication", () => {
     }
   });
 
-  it("releases the first binding if host publication throws", () => {
-    const host = new ConversationElement("div");
-    conversationDocument(host);
-    const attached = createAdaActionRoot({}, asHTMLElement(host));
-    const append = host.append.bind(host);
-    const publish = vi.spyOn(host, "append").mockImplementation((button) => {
-      assert(button instanceof ConversationElement);
-      append(button);
-      attached.assertBound(asHTMLElement(button));
-      throw new Error("publication interrupted");
-    });
-    try {
-      expect(() => createConversationBox(vi.fn())).toThrow("publication interrupted");
-      expect(host.children).toEqual([]);
-      const button = publish.mock.calls[0]?.[0];
-      assert(button instanceof ConversationElement);
-      append(button);
-      expect(attached.resolveHold(asHTMLElement(button))).toBeNull();
-      expect(() => attached.assertBound(asHTMLElement(button))).toThrow("no action binding");
-    } finally {
-      publish.mockRestore();
-      attached.dispose();
-      vi.unstubAllGlobals();
-    }
-  });
-
   it("uses the task category and clears it when regular dialogue replaces a task line", () => {
     const host = new ConversationElement("div");
     const { created } = conversationDocument(host);

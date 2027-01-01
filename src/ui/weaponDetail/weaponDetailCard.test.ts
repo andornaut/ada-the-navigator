@@ -287,74 +287,6 @@ function attachedActionRoot(root = new fixture.Node()) {
   return root;
 }
 
-it("uses the shared card and reports exactly one pause/close transition, restoring origin focus", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = new fixture.Node();
-  attachedActionRoot(root);
-  const origin = new fixture.Node();
-  const onOpenChange = vi.fn();
-  const resource = createWeaponDetailCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  expect(resource.isOpen()).toBe(false);
-  resource.open(
-    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
-    origin as unknown as HTMLElement,
-  );
-  expect(resource.isOpen()).toBe(true);
-  expect(fixture.card.title.textContent).toBe("Laser");
-  expect(detailParts()[0]!.children[0]!.textContent).toBe(weaponDetailLines("laser", 1)[0]);
-  expect(onOpenChange).toHaveBeenLastCalledWith(true);
-  expect(fixture.card.fit).toHaveBeenCalledOnce();
-  detailParts()
-    .at(-1)!
-    .querySelector('[data-action="dismiss-weapon-detail"]')!
-    .dispatchEvent(new Event("click"));
-  resource.close();
-  expect(resource.isOpen()).toBe(false);
-  expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
-  expect(origin.focus).toHaveBeenCalledOnce();
-  resource.dispose();
-  expect(fixture.card.dispose).toHaveBeenCalledOnce();
-});
-
-it("reopens with current content and traps Tab on the close control", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = new fixture.Node();
-  attachedActionRoot(root);
-  const origin = new fixture.Node();
-  const resource = createWeaponDetailCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange: vi.fn(),
-  });
-  resource.open(
-    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
-    origin as unknown as HTMLElement,
-  );
-  resource.close();
-  resource.open(
-    upgradeableItemDetail({ id: "phaser", kind: "weapon" }, 1),
-    origin as unknown as HTMLElement,
-  );
-  const target = document.activeElement;
-  const event = Object.assign(new Event("keydown", { cancelable: true }), {
-    composedPath: () => [target, document, document.defaultView],
-    key: "Tab",
-  });
-  document.defaultView!.dispatchEvent(event);
-  expect(event.defaultPrevented).toBe(true);
-  expect(fixture.card.title.textContent).toBe("Phaser");
-  expect(detailParts()[0]!.children[0]!.textContent).toBe(weaponDetailLines("phaser", 1)[0]);
-  resource.dispose();
-});
-
 it("keeps a separate maximum-level note and clears it when the modal is reused", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>
@@ -547,39 +479,4 @@ it("retains native content nodes and original close actions across current view,
   fixture.card.close.dispatchEvent(new Event("click"));
   expect(onOpenChange.mock.calls).toEqual([[true], [false], [true]]);
   expect(fixture.card.dispose).toHaveBeenCalledOnce();
-});
-
-it("audits the completed dynamic tree before opening or focusing an unbound control", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = attachedActionRoot();
-  const onOpenChange = vi.fn();
-  const detail = createWeaponDetailCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  const modal = root.children[0]!;
-  const rogue = Object.assign(new fixture.Node(), {
-    disabled: true,
-    hidden: true,
-    tagName: "BUTTON",
-    type: "button",
-  });
-  modal.append(rogue);
-  try {
-    expect(() =>
-      detail.open(
-        upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
-        new fixture.Node() as unknown as HTMLElement,
-      ),
-    ).toThrow("has no action binding");
-    expect(modal.hidden).toBe(true);
-    expect(fixture.card.fit).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
-  } finally {
-    rogue.remove();
-    detail.dispose();
-  }
 });

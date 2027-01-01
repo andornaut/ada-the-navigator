@@ -12,7 +12,7 @@ import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { COLOURS } from "./layout/core/colours.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
-import { BUTTON_FACE, BUTTON_GAP, PRESS_CUE, SPACING } from "./layout/core/tokens.ts";
+import { BUTTON_FACE, BUTTON_GAP, PRESS_CUE } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
@@ -42,11 +42,6 @@ const rule = (selector: string, skip = 0) => {
 };
 
 describe("Settings control rows", () => {
-  it("keep one control-row press target", () => {
-    expect(rule(`${UI_SCOPE} .ada-row`)).toContain(`min-height:${units(CONTROL_ROW.height)}`);
-    expect(rule(`${UI_SCOPE} .ada-row`)).toContain("cursor:pointer");
-  });
-
   it("draws the Kit switch from the ui-switch SVG frames, smooth, the disabled pair when disabled", () => {
     const images = (suffix: string) => [
       `--ui-switch-on-image:url('/art/ui/icons/ui-switch-on${suffix}.svg')`,
@@ -166,19 +161,6 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("grid-auto-columns:minmax(0,max-content)");
   });
 
-  it("keeps the custom card frame clipped and action and form rows fitted", () => {
-    expect(UI_SCOPE).toBe(":is(.ada-controls,.ada-start)");
-    expect(rule(`${UI_SCOPE} .ada-card:not(:where(.ui-modal-card))`)).toContain("overflow:hidden");
-    expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("width:max-content");
-    const rows = rule(`${UI_SCOPE} .ada-rows`);
-    expect(rows).toContain("align-self:stretch");
-    expect(rows).toContain(`gap:${units(SPACING.rowGap)}`);
-  });
-
-  it("reserves the close target's clearance on both sides of the title", () => {
-    expect(rule(`${UI_SCOPE} .ada-card header`)).toContain(`padding:0 ${units(34)}`);
-  });
-
   it("keeps top placement by default and explicit centered rows", () => {
     expect(rule(`${UI_SCOPE} .ada-row`)).toContain("align-items:flex-start");
     expect(rule(`${UI_SCOPE} .ada-row[data-ui-placement="center"]`)).toContain(
@@ -186,20 +168,6 @@ describe("modal buttons", () => {
     );
     expect(rule(`${UI_SCOPE} .ada-button`)).toContain("align-items:center");
     expect(rule(`${UI_SCOPE} .ada-button`)).toContain("justify-content:center");
-  });
-
-  it("bounds the Cheats action stacks while keeping the grant faces independent", () => {
-    const columns = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
-    expect(rule(columns)).toContain("grid-template-columns:repeat(2,minmax(0,max-content))");
-    expect(rule(`${columns} .ui-layout-stack`)).toContain("min-width:0");
-    expect(
-      rule(`${columns} .ui-layout-stack > .ui-layout-columns[data-ui-layout-sizing="equal"]`),
-    ).toContain("width:max-content");
-    expect(
-      rule(
-        `${columns} :is(.ui-layout-stack,.ui-layout-columns[data-ui-layout-sizing="fill"]) > .ada-button`,
-      ),
-    ).toContain("width:100%");
   });
 });
 

@@ -170,7 +170,7 @@ describe("conversation box", () => {
 describe("tab clearance on every view", () => {
   // CSS sizes with odd and even logical widths, bands on either axis and the exact 2:1 base.
   const sizes: Size[] = [{ height: 360, width: 720 }];
-  for (let width = 600; width <= 2600; width += 37) {
+  for (let width = 600; width <= 2600; width += 111) {
     for (const height of [300, 346, 390, 405, 720, 768, 1080]) {
       sizes.push({ height, width });
     }

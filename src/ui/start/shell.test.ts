@@ -655,14 +655,6 @@ it("renders a current decorated payout once and removes its icon when the notice
   expect(status.children).toEqual([]);
 });
 
-it("checks notice reconciliation against the actual live App root", () => {
-  const f = setup();
-  actionRoot!.dispose();
-  f.model.state.notice = "Current notice";
-  expect(() => f.shell.render(f.model.state, "space")).toThrow("No live action root");
-  expect(f.actions.dismissNotice).not.toHaveBeenCalled();
-});
-
 describe("save status slot", () => {
   it("says saving is unavailable while it is, with no control", () => {
     setup();

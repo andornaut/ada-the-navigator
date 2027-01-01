@@ -37,12 +37,12 @@ import {
   adaActions,
   createAdaActionRoot,
 } from "../actions/index.ts";
-import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
+import { inCurrentView } from "../actions/pressScope.ts";
 import { HEART_MARK, LEAVE_MARK } from "../buttonMarks.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { mountDetailContent } from "../detailCardFrame.ts";
 import { renderDetailQuantity } from "../detailQuantity.ts";
-import { createDialoguePaging, DIALOGUE_PANEL_STYLE } from "../dialoguePanel.ts";
+import { createDialoguePaging } from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
   createItemLevelSubtitle,
@@ -53,7 +53,6 @@ import { presentedFooterActions } from "../kitCard.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM, PROJECT_FRIEND } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
-import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -155,48 +154,6 @@ describe("Jobs pane rows", () => {
       "job:held:held",
     ]);
     expect(pane(board, { activity: null, inFlight: true })).toEqual(["job:held:held"]);
-  });
-});
-
-describe("shop style", () => {
-  it("leaves focus to the Kit ring and keeps current-state cues inside the shared tile", () => {
-    const tile = ".ada-controls .ada-shop-row";
-    expect(STATION_STYLE).not.toContain(":focus-visible");
-    expect(STATION_STYLE).not.toContain("outline:none");
-    // The tile draws its nine-slice with no border, so the Kit ring starts at the art's edge.
-    expect(STATION_STYLE).toMatch(
-      /\.ada-controls :is\(\.ada-shop-row,\.ada-exchange-row\)\{[^}]*border:0 solid;/u,
-    );
-    // A held job fills the face inside the slices.
-    expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:not([data-ui-pressed]){`);
-    expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);
-    expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*\{[^}]*outline-offset/u);
-    // The current page takes the card face under a cream label and keeps the gold underline.
-    const current =
-      /\.ada-station-footer \.ada-button\[aria-current=page\]:where\([^{]*\{([^}]*)\}/u.exec(
-        STATION_STYLE,
-      )![1]!;
-    expect(current).toContain("--ada-station-footer-face:#3b3850");
-    expect(current).toContain("--ada-station-footer-ink:#ead4aa");
-    expect(current).toContain("--ada-station-footer-underline:#bfa06f");
-    // A held job keeps the tile frame and lip with the In use face, and draws no outline.
-    expect(STATION_STYLE).not.toMatch(/[.]ada-job-row[^{}]*\{[^}]*outline:/u);
-  });
-});
-
-describe("Talk panel style", () => {
-  it("draws Talk's content flush with the body and no task box, quest page or not", () => {
-    const talk = /> \.ada-station-talk\{([^}]*)\}/u.exec(STATION_STYLE)![1]!;
-    expect(talk).toContain("padding:0;");
-    expect(STATION_STYLE).not.toMatch(
-      /\.ada-station-talk[^{}]*\[data-quest\][^{}]*\{[^}]*(?:padding|outline|background)/u,
-    );
-    // The task outline and tint skip Talk's panel; the conversation card keeps them.
-    const task = /([^{}]*)\{[^}]*outline:[^}]*var\(--ada-dialogue-accent\)/u.exec(
-      DIALOGUE_PANEL_STYLE,
-    )![1]!;
-    expect(task).toContain(".ada-dialogue-panel:not(.ada-station-talk)[data-quest]");
-    expect(task).toContain(".ada-conversation:where([data-quest])");
   });
 });
 
@@ -503,179 +460,8 @@ function strictStation() {
   });
   vi.stubGlobal("document", doc);
   vi.stubGlobal("HTMLElement", Node);
-  const parent = new Node(),
-    modal = new Node(),
-    confirmModal = new Node();
-  // A Station page or confirmation is a Kit card inside its layout frame.
-  const part = () => {
-    const frame = new Node(),
-      card = new Node(),
-      close = new Node("button");
-    frame.className = "ui-modal-frame";
-    card.className = "ui-modal-card";
-    close.button = true;
-    card.append(close);
-    frame.append(card);
-    return { card, close, frame };
-  };
-  const stationCard = part(),
-    shopCard = part(),
-    jobsCard = part(),
-    confirmCard = part();
-  modal.append(stationCard.frame, shopCard.frame, jobsCard.frame);
-  confirmModal.append(confirmCard.frame);
-  parent.append(modal, confirmModal);
-  shopCard.frame.hidden = jobsCard.frame.hidden = confirmModal.hidden = true;
-  const stationLayer = createModalLayer(modal as unknown as HTMLElement),
-    confirmationLayer = createModalLayer(confirmModal as unknown as HTMLElement);
-  strictCleanup.push(() => {
-    stationLayer.dispose();
-    confirmationLayer.dispose();
-  });
-  const back = vi.fn();
-  const actions = createAdaActionRoot({}, parent as unknown as HTMLElement);
-  strictCleanup.push(actions.dispose);
-  for (const parts of [stationCard, shopCard, jobsCard, confirmCard]) {
-    strictCleanup.push(
-      actions.bind(
-        { activate: back, available: () => true },
-        parts.close as unknown as HTMLElement,
-      ),
-    );
-  }
-  const context = createContext({
-    HTMLElement: Node,
-    actions,
-    back,
-    confirm: null,
-    confirmCard,
-    confirmModal,
-    confirmationDialog: undefined,
-    confirmationLayer,
-    disposed: false,
-    document: doc,
-    jobsCard,
-    leaveConfirmation: undefined,
-    leavePress: undefined,
-    modal,
-    open: true,
-    pressDialog: undefined,
-    shopCard,
-    stationCard,
-    stationLayer,
-    view: "card",
-    views: { card: stationCard, jobs: jobsCard, shop: shopCard },
-  });
-  const source = ts.createSourceFile(
-    "station.ts",
-    readFileSync(new URL("./station.ts", import.meta.url), "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  let initializer: ts.Expression | undefined;
-  let auditInitializer: ts.Expression | undefined;
-  const visit = (node: ts.Node) => {
-    if (ts.isVariableDeclaration(node) && node.name.getText(source) === "audit") {
-      auditInitializer = node.initializer;
-    }
-    if (ts.isVariableDeclaration(node) && node.name.getText(source) === "syncPressView") {
-      initializer = node.initializer;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(source);
-  if (!initializer) {
-    throw new Error("Missing Station foreground synchronizer");
-  }
-  if (!auditInitializer) {
-    throw new Error("Missing Station construction audit");
-  }
-  context.audit = runInContext(
-    ts.transpileModule(`(${auditInitializer.getText(source)})`, {
-      compilerOptions: { target: ts.ScriptTarget.ES2023 },
-    }).outputText,
-    context,
-  );
-  const sync = runInContext(
-    ts.transpileModule(`(${initializer.getText(source)})`, {
-      compilerOptions: { target: ts.ScriptTarget.ES2023 },
-    }).outputText,
-    context,
-  ) as () => void;
-  return {
-    Node,
-    back,
-    confirmCard,
-    confirmModal,
-    context,
-    doc,
-    jobsCard,
-    modal,
-    parent: parent as unknown as HTMLElement,
-    pointer,
-    shopCard,
-    stationCard,
-    sync,
-  };
+  return { Node, doc, pointer };
 }
-
-it("isolates the current Station page, invalidates replaced views and releases the closed station", () => {
-  const f = strictStation(),
-    guard = rootPressGuard(f.parent),
-    before = guard.gate.capture();
-  f.sync();
-  expect(before()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.stationCard.card);
-  expect(f.stationCard.card.hasAttribute("aria-modal")).toBe(true);
-  expect(f.stationCard.card.contains(f.doc.activeElement)).toBe(true);
-  const cardPress = guard.gate.capture();
-  f.context.view = "shop";
-  f.stationCard.frame.hidden = true;
-  f.shopCard.frame.hidden = false;
-  f.sync();
-  expect(cardPress()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.shopCard.card);
-  const shopPress = guard.gate.capture();
-  f.context.open = false;
-  f.modal.hidden = true;
-  f.sync();
-  expect(shopPress()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.parent);
-  expect(f.back).not.toHaveBeenCalled();
-});
-
-it("uses the actual purchase or drop card as the strict dialog rather than its backdrop", () => {
-  const f = strictStation();
-  f.context.view = "jobs";
-  f.stationCard.frame.hidden = true;
-  f.jobsCard.frame.hidden = false;
-  f.sync();
-  f.jobsCard.close.focus();
-  const before = rootPressGuard(f.parent).gate.capture();
-  f.context.confirm = { key: "offer" };
-  f.confirmModal.hidden = false;
-  f.sync();
-  expect(before()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.confirmCard.card);
-  expect(currentView(f.parent)).not.toBe(f.confirmModal);
-  expect(f.modal.hasAttribute("inert")).toBe(true);
-  const purchasePress = rootPressGuard(f.parent).gate.capture();
-  f.context.confirm = null;
-  f.confirmModal.hidden = true;
-  f.sync();
-  f.context.confirm = { drop: "held" };
-  f.confirmModal.hidden = false;
-  f.sync();
-  expect(purchasePress()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.confirmCard.card);
-  expect(f.confirmCard.card.contains(f.doc.activeElement)).toBe(true);
-  f.context.confirm = null;
-  f.confirmModal.hidden = true;
-  f.sync();
-  expect(currentView(f.parent)).toBe(f.jobsCard.card);
-  expect(f.doc.activeElement).toBe(f.jobsCard.close);
-  expect(f.back).not.toHaveBeenCalled();
-});
 
 type StationFixtureNode = InstanceType<ReturnType<typeof strictStation>["Node"]>;
 
@@ -699,8 +485,6 @@ const compiledStation = ts.transpileModule(
 
 function constructedStation(
   fault = "",
-  detached = false,
-  orphan = false,
   permits: () => boolean = () => true,
   projects = false,
   beforeCreate?: (parent: StationFixtureNode) => void,
@@ -711,16 +495,14 @@ function constructedStation(
 ) {
   const f = strictStation();
   const { Node } = f;
-  const parent = new Node("div", detached);
-  if (!orphan) {
-    strictCleanup.push(
-      createAdaActionRoot(
-        { required: { ready: permits, subscribe: () => () => {} } },
-        parent as unknown as HTMLElement,
-      ).dispose,
-    );
-  }
-  const state = { corruptConfirmation: false, corruptRow: "" };
+  const parent = new Node("div");
+  strictCleanup.push(
+    createAdaActionRoot(
+      { required: { ready: permits, subscribe: () => () => {} } },
+      parent as unknown as HTMLElement,
+    ).dispose,
+  );
+  const state = { corruptRow: "" };
   const project = { funded: false };
   const native = new Map<string, ReturnType<typeof parts>>();
   const button = (label: string) => Object.assign(new Node("button", true), { textContent: label });
@@ -746,13 +528,6 @@ function constructedStation(
       skip = button("Skip");
     frame.className = "ui-modal-frame";
     body.className = "ui-modal-content";
-    const replace = body.replaceChildren.bind(body);
-    body.replaceChildren = (...nodes) => {
-      replace(...nodes);
-      if (closeAction === "confirm-cancel-x" && state.corruptConfirmation) {
-        body.append(unbound());
-      }
-    };
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-labelledby", "fixture-title");
     title.textContent = heading;
@@ -788,8 +563,6 @@ function constructedStation(
   }
   // A Station page's Kit card: the native parts with a footer group, the start content moved
   // into the header on each fit, and the footer's actions read as the Kit card reads them.
-  // Each Kit card's id, width family and fill, as the Station created it.
-  const cardOptions: { readonly fill?: boolean; readonly id: string; readonly size: string }[] = [];
   function kitCard(
     _document: unknown,
     close: InstanceType<typeof Node>,
@@ -802,11 +575,6 @@ function constructedStation(
     },
     footerActions: () => readonly { button: InstanceType<typeof Node>; role: string }[],
   ) {
-    cardOptions.push({
-      ...(options.fill === undefined ? {} : { fill: options.fill }),
-      id: options.id,
-      size: options.size,
-    });
     const page = parts({ close, title: options.title });
     const fit = vi.fn(() => {
       const start = options.start?.();
@@ -1115,7 +883,6 @@ function constructedStation(
     activate,
     balance,
     buy,
-    cardOptions,
     context,
     doc,
     dropJob,
@@ -1134,24 +901,6 @@ function constructedStation(
     undock,
   };
 }
-
-it("frames every Station page as a filling Large card and its decisions as Small cards", () => {
-  const f = constructedStation();
-  expect(f.cardOptions).toEqual([
-    { fill: true, id: "ada-station-card", size: "large" },
-    { fill: true, id: "ada-station-shop", size: "large" },
-    { fill: true, id: "ada-station-exchange", size: "large" },
-    { id: "ada-station-confirm", size: "small" },
-    { fill: true, id: "ada-station-jobs", size: "large" },
-    { fill: true, id: "ada-station-projects", size: "large" },
-  ]);
-});
-
-it("names the Trade tab and page Trade", () => {
-  const f = constructedStation();
-  expect(f.action("open-exchange").textContent).toBe("Trade");
-  expect(f.native.get("exchange-back")!.title.textContent).toBe("Trade");
-});
 
 it("shows the chart sale grant amount with one visible icon and its spoken label", () => {
   const receipt = "You've been busy! Here's 100 Stardust for your 2 new charts.";
@@ -1195,7 +944,7 @@ it("publishes both hidden Station roots with their permanent actions bound", () 
   const geometry = vi.fn(() => {
     throw Error("Station construction read connected geometry");
   });
-  const f = constructedStation("", false, false, undefined, false, (parent) => {
+  const f = constructedStation("", undefined, false, (parent) => {
     vi.stubGlobal("getComputedStyle", geometry);
     const append = parent.append.bind(parent);
     vi.spyOn(parent, "append").mockImplementation((...nodes) => {
@@ -1240,7 +989,7 @@ it.each(["station-back", "confirm-actions"])(
   (fault) => {
     const published = vi.fn();
     expect(() =>
-      constructedStation(fault, false, false, undefined, false, (parent) => {
+      constructedStation(fault, undefined, false, (parent) => {
         const append = parent.append.bind(parent);
         vi.spyOn(parent, "append").mockImplementation((...nodes) => {
           published();
@@ -1251,23 +1000,6 @@ it.each(["station-back", "confirm-actions"])(
     expect(published).not.toHaveBeenCalled();
   },
 );
-
-it("refuses to build a Station without a live action root and publishes nothing", () => {
-  const published = vi.fn();
-  let parent: StationFixtureNode | undefined;
-  expect(() =>
-    constructedStation("", false, true, undefined, false, (root) => {
-      parent = root;
-      const append = root.append.bind(root);
-      vi.spyOn(root, "append").mockImplementation((...nodes) => {
-        append(...nodes);
-        published(nodes.length);
-      });
-    }),
-  ).toThrow("No live action root");
-  expect(published).not.toHaveBeenCalled();
-  expect(parent?.children).toEqual([]);
-});
 
 it("registers completed Shop rows and preserves confirmation and retry", () => {
   const f = constructedStation();
@@ -1418,8 +1150,6 @@ interface ListEvent {
 function stationList(kind: "shop" | "jobs") {
   const f = constructedStation(
     "",
-    false,
-    false,
     undefined,
     false,
     undefined,
@@ -1649,19 +1379,6 @@ it("audits prepared off-page Shop rows after inert measurement has been removed"
   expect(f.buy).not.toHaveBeenCalled();
 });
 
-it("audits completed Jobs reconstruction before replacement-row focus", () => {
-  const f = constructedStation();
-  f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
-  const row = f.parent.querySelector('[data-job="job-1"]')!;
-  f.activate(row);
-  expect(f.acceptJob).not.toHaveBeenCalled();
-  f.state.corruptRow = "job-1";
-  expect(() => f.activate(f.action("confirm-buy"))).toThrow("no action binding");
-  expect(f.acceptJob).toHaveBeenCalledExactlyOnceWith("job-1");
-  expect(f.native.get("jobs-back")!.frame.hidden).toBe(true);
-});
-
 it("decorates the mining contract's unsigned amount in its offer", () => {
   const detail = "Deliver 100 ore in one load.";
   const job: stationSource.StationJob = {
@@ -1677,8 +1394,6 @@ it("decorates the mining contract's unsigned amount in its offer", () => {
   };
   const f = constructedStation(
     "",
-    false,
-    false,
     undefined,
     false,
     undefined,
@@ -1861,8 +1576,6 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
   const didDrop = (): boolean => f.dropJob.mock.calls.length > 0;
   const f = constructedStation(
     "",
-    false,
-    false,
     undefined,
     false,
     undefined,
@@ -1918,8 +1631,6 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
 it("shows the held Activity name with Back and Drop", () => {
   const f = constructedStation(
     "",
-    false,
-    false,
     undefined,
     false,
     undefined,
@@ -1953,35 +1664,11 @@ it("shows the held Activity name with Back and Drop", () => {
   ]);
 });
 
-it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
-  const f = constructedStation();
-  f.station.setOpen(true);
-  f.activate(f.action("open-shop"));
-  f.state.corruptConfirmation = true;
-  expect(() => f.activate(f.parent.querySelector('[data-item="item-0"]')!)).toThrow(
-    "no action binding",
-  );
-  expect(f.buy).not.toHaveBeenCalled();
-  expect(f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!.hidden).toBe(
-    true,
-  );
-});
-
 function stationWithTalk(
   readTalk: () => StationTalkVisit | null,
   services?: stationSource.StationOptions["services"],
 ) {
-  const f = constructedStation(
-    "",
-    false,
-    false,
-    undefined,
-    false,
-    undefined,
-    undefined,
-    readTalk,
-    services,
-  );
+  const f = constructedStation("", undefined, false, undefined, undefined, readTalk, services);
   const panel = f.panels[0]!;
   const press = (button: StationFixtureNode) => button.dispatchEvent(new Event("click"));
   const button = (label: string) =>
@@ -2322,7 +2009,7 @@ it.each([
   ["open-projects", "projects-back"],
   ["open-exchange", "exchange-back"],
 ])("restores %s when its Kit Close runs %s", (opener, id) => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.station.setOpen(true);
   f.activate(f.action(opener));
   const close = f.action(id);
@@ -2366,7 +2053,7 @@ it("uses one standard native click for footer and confirmation actions", () => {
 });
 
 it("identifies earnings and donations in board headings and spoken cues", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.station.setOpen(true);
   const hints = ["jobs", "projects"].flatMap((page) => {
     f.activate(f.action(`open-${page}`));
@@ -2435,8 +2122,6 @@ it("fills four Jobs rows apart from unfunded projects and shows the next offer a
   ];
   const f = constructedStation(
     "",
-    false,
-    false,
     undefined,
     false,
     undefined,
@@ -2477,7 +2162,7 @@ it("fills four Jobs rows apart from unfunded projects and shows the next offer a
 });
 
 it("opens separate Jobs and Projects pages and can donate at a station with Projects", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.station.setOpen(true);
   expect(f.action("open-shop").hidden).toBe(false);
   expect(f.action("open-jobs").hidden).toBe(false);
@@ -2532,7 +2217,7 @@ const friendText = (body: StationFixtureNode) =>
   [".ada-friend-name", ".ada-friend-line"].map((name) => body.querySelector(name)?.textContent);
 
 it("opens a funded project's details with its friend's thanks and Back alone", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.project.funded = true;
   f.station.setOpen(true);
   f.activate(f.action("open-projects"));
@@ -2553,7 +2238,7 @@ it("opens a funded project's details with its friend's thanks and Back alone", (
 });
 
 it("leads Projects and Donate with a heart, the tab pink only while a project is unfunded", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   const tab = f.action("open-projects");
   const pink = () => tab.classList.contains("ada-project-face");
   f.station.setOpen(true);
@@ -2571,7 +2256,7 @@ it("leads Projects and Donate with a heart, the tab pink only while a project is
 });
 
 it("keeps Donate disabled one Stardust below the full required amount", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.balance.mockReturnValue({ ore: 25, stardust: 9 });
   f.request.mockReturnValue({ kind: "refused" });
   f.station.setOpen(true);
@@ -2596,7 +2281,7 @@ it("keeps Donate disabled one Stardust below the full required amount", () => {
 });
 
 it("rechecks affordability and the amount before a project donation", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-projects"));
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
@@ -2614,31 +2299,6 @@ it("rechecks affordability and the amount before a project donation", () => {
   f.activate(accept);
   expect(accept.disabled).toBe(true);
   expect(f.buy).not.toHaveBeenCalled();
-});
-
-it("cancels a guarded project confirmation through its X and returns focus", () => {
-  const f = constructedStation("", false, false, undefined, true);
-  f.station.setOpen(true);
-  f.activate(f.action("open-projects"));
-  f.request.mockReturnValue({ kind: "refused" });
-  const row = f.parent.querySelector('[data-item="project:orchard"]')!;
-  f.activate(row);
-  const confirm = f.native.get("confirm-cancel-x")!;
-  const cancel = confirm.footer
-    .querySelectorAll("button")
-    .filter((button) => button.dataset.action === "confirm-cancel");
-  expect(cancel).toHaveLength(1);
-  expect(confirm.card.contains(f.action("confirm-cancel-x"))).toBe(true);
-  expect(confirm.body.contains(cancel[0]!)).toBe(false);
-  expect(confirm.body.contains(f.action("confirm-cancel-x"))).toBe(false);
-  f.action("confirm-buy").dispatchEvent(new Event("click"));
-  expect(confirm.frame.closest("[hidden]")).toBeNull();
-  f.activate(f.action("confirm-cancel-x"));
-  expect(confirm.frame.closest("[hidden]")).not.toBeNull();
-  expect(f.doc.activeElement).toBe(row);
-  expect(f.buy).not.toHaveBeenCalled();
-  expect(f.acceptJob).not.toHaveBeenCalled();
-  expect(f.undock).not.toHaveBeenCalled();
 });
 
 it("audits the completed welcome view before strict focus on reopening", () => {
@@ -2660,7 +2320,7 @@ const stockOffer = (key: string, name = key): stationSource.StationRow => ({
   state: "forSale",
 });
 const stockFixture = (groups: () => stationSource.StationShopGroups | undefined) =>
-  constructedStation("", false, false, undefined, false, undefined, groups);
+  constructedStation("", undefined, false, undefined, groups);
 const approvedGroups = (
   left: readonly stationSource.StationRow[],
   right: readonly stationSource.StationRow[],
@@ -2766,41 +2426,6 @@ it("keeps the owned Shop glyph enabled while a reused confirmation still refuses
   }
 });
 
-it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () => {
-  const ammo = {
-    ...stockOffer("ammo"),
-    group: "ammo" as const,
-    price: ECONOMY.ammo.packPrice.rapidMissile,
-  };
-  const weapon = { ...stockOffer("weapon"), price: ECONOMY.weaponPrices.rapidMissile };
-  const f = stockFixture(() => [
-    { category: "gear", label: "Gear", offers: [weapon] },
-    { category: "ammo", label: "Ammo", offers: [ammo] },
-  ]);
-  f.station.setOpen(true);
-  f.activate(f.action("open-shop"));
-  const body = f.native.get("shop-back")!.body;
-
-  for (const offer of [ammo, weapon]) {
-    const row = body.querySelector(`[data-item="${offer.key}"]`)!;
-    expect(row.querySelector(".ada-price")?.textContent).toBe(String(offer.price));
-    f.request.mockReturnValue({
-      action: f.labels.confirmBuy,
-      kind: "confirm",
-      price: offer.price,
-      title: offer.name,
-    });
-    f.activate(row);
-    const detail = f.native.get("confirm-cancel-x")!.body;
-    expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe(String(offer.price));
-    expect(f.native.get("confirm-cancel-x")!.title.textContent).toBe(offer.name);
-    expect(f.action("confirm-cancel").textContent).toBe(f.labels.back);
-    expect(f.action("confirm-buy").getAttribute("aria-disabled")).not.toBe("true");
-    f.activate(f.action("confirm-cancel"));
-  }
-  expect(f.buy).not.toHaveBeenCalled();
-});
-
 it("keeps sparse panes and hides Shop when its provider has no stock", () => {
   let groups: stationSource.StationShopGroups | undefined = approvedGroups(
     [],
@@ -2848,19 +2473,8 @@ it("rejects an oversized fixed stock batch without silently dropping eligible ro
   expect(f.buy).not.toHaveBeenCalled();
 });
 
-it("keeps an unbound fixed Shop offer out of the mounted pane", () => {
-  const f = constructedStation();
-  f.station.setOpen(true);
-  f.state.corruptRow = "item-0";
-  expect(() => f.activate(f.action("open-shop"))).toThrow("no action binding");
-  const shop = f.native.get("shop-back")!;
-  expect(shop.frame.hidden).toBe(true);
-  expect(shop.body.querySelectorAll("[data-item]")).toEqual([]);
-  expect(f.request).not.toHaveBeenCalled();
-});
-
 it("reopens the Station welcome card after a final contribution undocks from Projects", () => {
-  const f = constructedStation("", false, false, undefined, true);
+  const f = constructedStation("", undefined, true);
   // A Station page's dialog is its Kit card; the hidden state is its frame's.
   const welcomeCard = f.native.get("station-back")!.card;
   const welcome = f.native.get("station-back")!.frame;

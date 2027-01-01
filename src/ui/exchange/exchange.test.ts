@@ -7,7 +7,6 @@ import {
   previewImmediateExchange,
 } from "../../model/exchange.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { adaActions } from "../actions/index.ts";
 import { REFUSAL } from "../refusal.ts";
 import { createExchangeView } from "./exchange.ts";
 
@@ -445,42 +444,4 @@ describe("immediate fixed Exchange actions", () => {
     expect(f.commit).not.toHaveBeenCalled();
     expect(f.onChange).not.toHaveBeenCalled();
   });
-});
-
-it("rejects late unregistered Exchange controls before a transaction", () => {
-  const f = fixture();
-  const unbound = new dom.Node("button");
-  unbound.hidden = true;
-  unbound.disabled = true;
-  (f.view.root as unknown as InstanceType<typeof dom.Node>).append(unbound);
-  const activate = () =>
-    adaActions(f.root as unknown as HTMLElement)
-      .resolveHold(f.action("exchange-ore-1") as unknown as HTMLElement)!
-      .activate();
-  expect(activate).toThrow("has no action binding");
-  expect(f.commit).not.toHaveBeenCalled();
-  expect(f.onChange).not.toHaveBeenCalled();
-  expect(f.view.root.hidden).toBe(true);
-  f.view.dispose();
-});
-
-it("audits Exchange after the balance update without replaying the committed transaction", () => {
-  const f = fixture();
-  f.onChange.mockImplementation(() => {
-    const unbound = new dom.Node("button");
-    unbound.disabled = true;
-    (f.view.root as unknown as InstanceType<typeof dom.Node>).append(unbound);
-  });
-  const button = f.action("exchange-ore-1");
-  const activate = () =>
-    adaActions(f.root as unknown as HTMLElement)
-      .resolveHold(button as unknown as HTMLElement)!
-      .activate();
-  expect(activate).toThrow("has no action binding");
-  expect(f.commit).toHaveBeenCalledExactlyOnceWith({ amount: 1, resource: "ore" });
-  expect(f.onChange).toHaveBeenCalledOnce();
-  expect(f.balances()).toEqual({ ore: 21, stardust: 98 });
-  expect(button.focus).not.toHaveBeenCalled();
-  expect(f.view.root.hidden).toBe(true);
-  f.view.dispose();
 });

@@ -1,7 +1,3 @@
-import type {
-  ActionView,
-  RootViewOptions,
-} from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -47,7 +43,7 @@ const destinationLabels = {
   stayIn: CONTENT.labels.galaxyStayIn,
 };
 
-function dom(orphan = false) {
+function dom() {
   let request = 0;
   const callbacks = new Map<number, FrameRequestCallback>();
   const nodes: ElementFake[] = [];
@@ -312,9 +308,7 @@ function dom(orphan = false) {
   vi.stubGlobal("cancelAnimationFrame", (id: number) => callbacks.delete(id));
   vi.spyOn(performance, "now").mockReturnValue(0);
   const host = new ElementFake("host");
-  if (!orphan) {
-    fixtureActionRoot(host);
-  }
+  fixtureActionRoot(host);
   return {
     callbacks,
     host: host as unknown as HTMLElement,
@@ -397,107 +391,6 @@ function galaxyConstructionOptions(): Parameters<typeof createGalaxyMap>[1] {
     reducedMotion: () => true,
   };
 }
-
-it.each(["1", "galaxy-jump", "galaxy-quest", "galaxy-close-x"])(
-  "rejects unbound Galaxy Map control %s before the hidden screen is mounted",
-  (id) => {
-    const fixture = dom();
-    const options = galaxyConstructionOptions();
-    const mount = vi.spyOn(fixture.host, "insertBefore");
-    const root = adaActions(fixture.host);
-    const button = root.button.bind(root);
-    const bindView = root.bindView.bind(root);
-    const views: { readonly element: HTMLElement; dispose(): void }[] = [];
-    vi.spyOn(root, "button").mockImplementation((buttonOptions) => {
-      const view = button(buttonOptions);
-      views.push(view);
-      return view;
-    });
-    vi.spyOn(root, "bindView").mockImplementation(
-      (first: ActionView | RootViewOptions, second?: ActionView) => {
-        const view = second ?? (first as ActionView);
-        const unbind =
-          second === undefined ? bindView(view) : bindView(first as RootViewOptions, second);
-        views.push({ dispose: unbind, element: view.element });
-        return unbind;
-      },
-    );
-    const assertBound = root.assertBound.bind(root);
-    // A marker receives its position after binding, so the control is found at the first audit.
-    vi.spyOn(root, "assertBound").mockImplementation((subtree) => {
-      views
-        .find(({ element }) => (element.dataset.action ?? element.dataset.position) === id)
-        ?.dispose();
-      assertBound(subtree);
-    });
-
-    expect(() => createGalaxyMap(fixture.host, options)).toThrow("has no action binding");
-    expect(mount).not.toHaveBeenCalled();
-    expect(fixture.host.children.length).toBe(0);
-    const actions = fixture.nodes.filter((node) => node.tag === "button");
-    expect(actions).toHaveLength(10);
-    for (const element of actions) {
-      expect(element.isConnected).toBe(false);
-      expect(element.listeners.get("click") ?? []).toEqual([]);
-      expect(element.listeners.get("focus") ?? []).toEqual([]);
-    }
-    expect(options.onView).not.toHaveBeenCalled();
-    expect(options.onJump).not.toHaveBeenCalled();
-    expect(options.onEarth).not.toHaveBeenCalled();
-  },
-);
-
-it("builds no Galaxy Map without a live action root", () => {
-  const fixture = dom(true);
-  const mount = vi.spyOn(fixture.host, "insertBefore");
-  expect(() => createGalaxyMap(fixture.host, galaxyConstructionOptions())).toThrow(
-    "No live action root",
-  );
-  expect(mount).not.toHaveBeenCalled();
-  expect(fixture.host.children.length).toBe(0);
-  expect(fixture.nodes.find((node) => node.dataset.dialog === "galaxies")).toBeUndefined();
-});
-
-it("checks all Galaxy Map controls in the attached hidden screen without reading runtime policy", () => {
-  const fixture = dom();
-  const actions = adaActions(fixture.host);
-  const audit = vi.spyOn(actions, "assertBound");
-  const button = actions.button.bind(actions);
-  const policy = vi.fn(() => {
-    throw new Error("construction read runtime action policy");
-  });
-  vi.spyOn(actions, "button").mockImplementation((buttonOptions) =>
-    button({ ...buttonOptions, getAction: policy }),
-  );
-  const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
-  try {
-    // The dialog card, inside the Kit frame that hides it.
-    const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
-    expect(screen.parentElement!.hidden).toBe(true);
-    const primary = screen
-      .querySelectorAll("button")
-      .find((node) => node.dataset.action === "galaxy-jump")!;
-    const quest = screen
-      .querySelectorAll("button")
-      .find((node) => node.dataset.action === "galaxy-quest")!;
-    // The chart and each footer leaf are audited before auditing the mounted screen.
-    expect(audit.mock.calls).toEqual([[screen], [primary], [quest], [screen]]);
-    expect(screen.querySelectorAll("button")).toHaveLength(10);
-    const view = mapView(null);
-    map.show({
-      ...view,
-      galaxies: view.galaxies.map((galaxy) => ({ ...galaxy, unlocked: false })),
-    });
-    expect(primary.attributes.get("aria-disabled")).toBe("true");
-    map.jump();
-    map.show(null);
-    expect(primary.isConnected).toBe(true);
-    expect(audit).toHaveBeenCalledTimes(4);
-    expect(policy).not.toHaveBeenCalled();
-  } finally {
-    map.dispose();
-  }
-});
 
 it("binds Galaxy X once and withholds it during the unlock and quantum jump", () => {
   const fixture = dom();

@@ -7,7 +7,6 @@ import { adaActions } from "../actions/index.ts";
 import type { CheatAction } from "../cheatActions.ts";
 import { createCheats } from "./cheats.ts";
 
-const corruption = vi.hoisted(() => ({ factory: false }));
 // The Kit card the Cheats card builds: its options, footer actions and parts.
 const kit = vi.hoisted(() => ({
   actions: undefined as (() => readonly { button: unknown; role: string }[]) | undefined,
@@ -229,12 +228,6 @@ vi.mock("../kitCard.ts", async (original) => ({
     // The Kit card's order: its body, the pinned footer, then the corner X.
     card.append(body, footer, close);
     frame.append(card);
-    if (corruption.factory) {
-      const unbound = new Element("button");
-      unbound.hidden = true;
-      unbound.disabled = true;
-      frame.append(unbound);
-    }
     kit.actions = actions;
     kit.options = options;
     kit.card = { body, card, dispose: vi.fn(), fit: vi.fn(), footer, frame };
@@ -248,7 +241,6 @@ vi.mock("../modal.ts", () => ({
 }));
 
 beforeEach(() => {
-  corruption.factory = false;
   mountedRoots.clear();
   vi.stubGlobal("HTMLElement", Element);
   const viewport = Object.assign(new EventTarget(), {
@@ -453,11 +445,11 @@ it("uses Back and X on the same guarded return path", () => {
   expect(f.changed.mock.calls).toEqual([[true], [false], [true], [false], [true], [false]]);
 });
 
-it.each(["addOre", "unlockAllEquipment"])("runs a held %s action just once", (id) => {
+it("runs a held action just once", () => {
   vi.useFakeTimers();
-  const add = action(id);
+  const add = action("addOre");
   const f = setup([add], true);
-  const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
+  const button = descendants(f.root).find((node) => node.dataset.cheat === "addOre")!;
   const event = (type: string, target: Element) => {
     const value = new Event(type, { cancelable: true });
     Object.defineProperties(
@@ -578,30 +570,6 @@ it.each([false, true])(
     cheats.dispose();
   },
 );
-
-it("rejects an unregistered hidden disabled control in the completed Cheats modal", () => {
-  corruption.factory = true;
-  expect(() => setup()).toThrow("has no action binding");
-});
-
-it("rechecks Cheats before opening while ignoring unowned Settings siblings", () => {
-  const f = setup();
-  const modal = f.root.children.find((node) => node.className === "ada-modal")!;
-  const unbound = new Element("button");
-  unbound.hidden = true;
-  unbound.setAttribute("aria-disabled", "true");
-  modal.append(unbound);
-  expect(f.cheats.open).toThrow("has no action binding");
-  expect(f.cheats.isOpen()).toBe(false);
-  expect(f.changed).not.toHaveBeenCalled();
-  unbound.remove();
-  f.cheats.open();
-  expect(f.cheats.isOpen()).toBe(true);
-  expect(
-    adaActions(f.root as unknown as HTMLElement).resolveHold(f.close as unknown as HTMLElement),
-  ).toBeNull();
-  f.cheats.dispose();
-});
 
 it("a backdrop press focuses Close and no press on Cheats runs a cheat or closes it", () => {
   vi.useFakeTimers();

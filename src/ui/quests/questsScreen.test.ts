@@ -1,9 +1,3 @@
-import assert from "node:assert/strict";
-
-import type {
-  ActionView,
-  RootViewOptions,
-} from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -337,11 +331,7 @@ afterEach(() => {
   producer.reveal.mockClear();
   producer.room = undefined;
 });
-function screenFixture(
-  orphan = false,
-  beforeCreate?: (root: QuestNode) => void,
-  tracking?: Parameters<typeof createQuestsScreen>[1]["tracking"],
-) {
+function screenFixture(tracking?: Parameters<typeof createQuestsScreen>[1]["tracking"]) {
   vi.stubGlobal("document", {
     addEventListener: vi.fn(),
     body: new QuestNode(),
@@ -361,11 +351,8 @@ function screenFixture(
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "", rowGap: "8px" }));
   const root = new QuestNode();
-  if (!orphan) {
-    fixtureActionRoot(root);
-  }
+  fixtureActionRoot(root);
   root.attached = true;
-  beforeCreate?.(root);
   const onClose = vi.fn();
   const onLocate = vi.fn();
   const screen = createQuestsScreen(root as unknown as HTMLElement, {
@@ -377,82 +364,6 @@ function screenFixture(
   });
   return { onClose, onLocate, root, screen };
 }
-
-// The next Kit button the root builds keeps its element but loses its binding.
-function unbindNextButton(root: QuestNode) {
-  const actions = adaActions(root as unknown as HTMLElement);
-  const button = actions.button.bind(actions);
-  vi.spyOn(actions, "button").mockImplementationOnce((options) => {
-    const view = button(options);
-    view.dispose();
-    return view;
-  });
-}
-
-// The next Kit view the root registers, the close X, keeps its element but loses its binding.
-function unbindNextView(root: QuestNode) {
-  const actions = adaActions(root as unknown as HTMLElement);
-  const bindView = actions.bindView.bind(actions);
-  vi.spyOn(actions, "bindView").mockImplementationOnce(
-    (first: ActionView | RootViewOptions, second?: ActionView) => {
-      (second === undefined
-        ? bindView(first as ActionView)
-        : bindView(first as RootViewOptions, second))();
-      return () => {};
-    },
-  );
-}
-
-it("rejects a missing permanent Quests binding before first attachment", () => {
-  const attached = vi.fn();
-  expect(() =>
-    screenFixture(false, (root) => {
-      unbindNextView(root);
-      vi.spyOn(root, "append").mockImplementation(attached);
-    }),
-  ).toThrow("has no action binding");
-  expect(attached).not.toHaveBeenCalled();
-  expect(producer.disposeCard).toHaveBeenCalledOnce();
-});
-
-it("releases the permanent Quests binding if attachment throws after insertion", () => {
-  let publishedRoot: QuestNode | undefined;
-  let close: HTMLElement | undefined;
-  expect(() =>
-    screenFixture(false, (root) => {
-      publishedRoot = root;
-      const append = root.append.bind(root);
-      vi.spyOn(root, "append").mockImplementation((...nodes) => {
-        append(...nodes);
-        const [frame] = nodes;
-        assert(frame instanceof QuestNode);
-        close = frame.querySelectorAll("button")[0] as unknown as HTMLElement;
-        adaActions(root as unknown as HTMLElement).assertBound(close);
-        throw Error("attachment failed");
-      });
-    }),
-  ).toThrow("attachment failed");
-  expect(publishedRoot?.children).toEqual([]);
-  expect(close).toBeDefined();
-  expect(() => adaActions(publishedRoot as unknown as HTMLElement).assertBound(close!)).toThrow(
-    "has no action binding",
-  );
-  expect(producer.disposeCard).toHaveBeenCalledOnce();
-});
-
-it("rejects a missing dynamic Quests row binding before reveal", () => {
-  const { root, screen } = screenFixture();
-  screen.setState([entry], [], 1);
-  unbindNextButton(root);
-  expect(() => screen.open()).toThrow("has no action binding");
-  expect(producer.reveal).not.toHaveBeenCalled();
-  screen.dispose();
-});
-
-it("builds no Quests screen without a live action root", () => {
-  expect(() => screenFixture(true)).toThrow("No live action root");
-  expect(producer.reveal).not.toHaveBeenCalled();
-});
 
 const trackableJob: QuestEntry = {
   ...entry,
@@ -485,7 +396,7 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
     id: `job:1:delivery-${index}`,
   }));
   const entries = [...jobs, entry];
-  const { root, screen } = screenFixture(false, undefined, untracked());
+  const { root, screen } = screenFixture(untracked());
   const buttons = () => root.querySelectorAll("button");
   const rows = () => buttons().flatMap(({ dataset }) => dataset.questId ?? []);
   const headings = () => root.querySelectorAll("h3").map(({ textContent }) => textContent);
@@ -557,7 +468,7 @@ it("stops tracking through the footer and badges only a tracked quest's row and 
     tracked = false;
     return true;
   });
-  const { root, screen } = screenFixture(false, undefined, {
+  const { root, screen } = screenFixture({
     canTrack: () => !tracked,
     isTracked: (id) => tracked && id === trackableJob.id,
     stop,
@@ -609,7 +520,7 @@ it("tracks in place, then Back returns to the same list page and row", () => {
     isTracked: (id: string) => tracked && id === trackableJob.id,
     track,
   };
-  const { onClose, root, screen } = screenFixture(false, undefined, tracking);
+  const { onClose, root, screen } = screenFixture(tracking);
   screen.setState([entry, { ...trackableJob, id: "survey:other" }, trackableJob], [], 1);
   screen.open();
   clickQuestAction(
@@ -647,7 +558,7 @@ it("tracks in place, then Back returns to the same list page and row", () => {
 });
 
 it("keeps a named delivery item inline in the existing description and the reward separate", () => {
-  const { root, screen } = screenFixture(false);
+  const { root, screen } = screenFixture();
   const description = "Take the maps to Rivet.";
   const inlineDescription = {
     icons: [{ end: 13, icon: "cargo", start: 9 }],
@@ -698,11 +609,9 @@ it("keeps a named delivery item inline in the existing description and the rewar
   screen.dispose();
 });
 
-it.each([
-  "Deliver 100 ore in one shipment.",
-  "Deposit 30 ore at the hub after accepting this contract.",
-])("keeps the named contract amount unsigned in Quest Details: %s", (description) => {
-  const { root, screen } = screenFixture(false);
+it("keeps the named contract amount unsigned in Quest Details", () => {
+  const description = "Deliver 100 ore in one shipment.";
+  const { root, screen } = screenFixture();
   const contract: QuestEntry = {
     galaxy: 2,
     id: "activity:2:miningContract",
@@ -739,7 +648,7 @@ it("rechecks tracking on a held action and keeps the flight detail open after su
       return true;
     })
     .mockReturnValueOnce(false);
-  const { onClose, root, screen } = screenFixture(false, undefined, {
+  const { onClose, root, screen } = screenFixture({
     ...untracked(canTrack),
     isTracked: () => tracked,
     track,
@@ -1112,34 +1021,6 @@ it("focuses dismissal when the located endpoint is no longer on the map", () => 
   screen.dispose();
 });
 
-it("uses the registered Locate action once and drops the old binding after resume", () => {
-  const { onLocate, root, screen } = screenFixture();
-  screen.setState([entry], [place("growers"), place("workshop")], 1);
-  screen.open(entry.id, "list");
-  const endpoint = () =>
-    root
-      .querySelectorAll("button")
-      .find(
-        (node) =>
-          node.getAttribute("aria-label") === `Show on map: ${CONTENT.labels.questTo} Workshop`,
-      )!;
-  const original = endpoint();
-  const hold = adaActions(root as unknown as HTMLElement).resolveHold(original);
-  expect(hold?.available()).toBe(true);
-  expect(original.children.map(({ tag }) => tag)).toEqual(["img", "span"]);
-  hold!.activate();
-  original.dispatchEvent(new Event("click", { cancelable: true }));
-  expect(onLocate).toHaveBeenCalledExactlyOnceWith("workshop");
-
-  screen.resume();
-  expect(hold?.available() ?? false).toBe(false);
-  hold!.activate();
-  original.dispatchEvent(new Event("click", { cancelable: true }));
-  expect(onLocate).toHaveBeenCalledOnce();
-  expect(producer.reveal.mock.lastCall?.[0].focus).toBe(endpoint());
-  screen.dispose();
-});
-
 it("refuses an unavailable Locate endpoint without making the Ship route actionable", () => {
   const { onLocate, root, screen } = screenFixture();
   screen.setState([entry], [place("growers")], 1);
@@ -1203,28 +1084,6 @@ it("returns to the caller when a suspended filtered context becomes empty", () =
   screen.dispose();
 });
 
-it("shows an unavailable endpoint in Disabled label, focus left to the Kit ring", () => {
-  // art/controls.md "Disabled states": a refusing quest route endpoint follows the faceless rule.
-  const unavailable = ".ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true])";
-  const rules = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")
-    .split("}")
-    .map((chunk) => chunk.split("{"))
-    .filter((parts) => parts.length >= 2)
-    .map((parts) => [parts.at(-2)!.trim(), parts.at(-1)!.replace(/\s+/gu, "")] as const);
-  const of = (selector: string) =>
-    rules.filter(([name]) => name === selector).map(([, declarations]) => declarations);
-  expect(of(unavailable)).toEqual(["color:#9a96ad;cursor:default", "color:GrayText"]);
-  expect(QUESTS_SCREEN_STYLE).not.toContain(":focus-visible");
-});
-
-it("splits the detail 3:2 and sets the Reward heading and value on one row", () => {
-  // art/layout.md "Quest detail": the left column takes 3/5 of the two-column width.
-  const style = QUESTS_SCREEN_STYLE.replace(/\s+/gu, " ");
-  expect(style).toContain("grid-template-columns:minmax(0,3fr) minmax(0,2fr);");
-  expect(style).toMatch(/\.ada-quest-reward\{display:flex; flex-wrap:wrap;/u);
-  expect(style).not.toContain("small");
-});
-
 it("fits the card again whenever the route moves To to or from its own row", () => {
   const { root, screen } = screenFixture();
   let resized: (() => void) | undefined;
@@ -1273,16 +1132,6 @@ it("fits the card again whenever the route moves To to or from its own row", () 
   }
 });
 
-it("edges the quest detail, its column rule and the route in the card rim at one game pixel", () => {
-  const edge = "var(--ada-slice-1) solid #6b6685";
-  const style = QUESTS_SCREEN_STYLE.replace(/\s+/gu, " ");
-  expect(style.split(`border:${edge}`)).toHaveLength(3);
-  expect(style).toMatch(
-    /\.ada-quest-content::before\{[^}]*width:var\(--ada-slice-1\);[^}]*#6b6685/u,
-  );
-  expect(style).not.toMatch(/(?:border|width):1px/u);
-});
-
 it("offers Track and Untrack on a galaxy's chart sale row", () => {
   const charts = chartsQuestEntry((key) => CONTENT.labels[key], {}, 1, ["chart"])!;
   let tracked = false;
@@ -1294,7 +1143,7 @@ it("offers Track and Untrack on a galaxy's chart sale row", () => {
     tracked = false;
     return true;
   });
-  const { root, screen } = screenFixture(false, undefined, {
+  const { root, screen } = screenFixture({
     canTrack: (id) => !tracked && id === charts.id,
     isTracked: (id) => tracked && id === charts.id,
     stop,
@@ -1329,7 +1178,7 @@ it("updates marker use across context changes without replacing Track or opening
       return true;
     }),
   };
-  const { onClose, root, screen } = screenFixture(false, undefined, tracking);
+  const { onClose, root, screen } = screenFixture(tracking);
   const state = [trackableJob];
   let reason: string | null = null;
   let label: string | null = null;

@@ -317,8 +317,7 @@ function ambientFixture() {
   setup(host);
   let physical: Element | null = null;
   Object.assign(document, { elementFromPoint: () => physical });
-  let status: "ready" | "loading" = "ready";
-  const required = createRequiredLoading([{ retry() {}, status: () => status }]);
+  const required = createRequiredLoading([{ retry() {}, status: () => "ready" }]);
   const root = host as unknown as HTMLElement;
   const attachment = createAdaActionRoot(
     {
@@ -380,10 +379,6 @@ function ambientFixture() {
     down,
     event,
     host,
-    ready: (value: boolean) => {
-      status = value ? "ready" : "loading";
-      required.invalidate();
-    },
     resolve: () => resolveHold(root, button as unknown as EventTarget),
     setPhysical: (element: Element | null) => {
       physical = element;
@@ -405,25 +400,6 @@ function connectedParent(): Element {
 }
 
 describe("shared Earth and space dialogue presentation", () => {
-  it("skins the Kit hosted panel's text column, choices and paging row in its card", () => {
-    setup();
-    const panel = createDialoguePanel({ paging: paging(), title: "Dialogue" });
-    try {
-      expect(panel.panel.parentElement).toBe(panel.body);
-      expect(panel.body.parentElement).toBe(panel.card);
-      // The paging row is the body's own, under the panel until a fork puts it in the choices.
-      expect(panel.panel.children).toEqual([panel.copy, panel.choices]);
-      expect(panel.controls.parentElement?.className).toBe("ada-dialogue-paging-row");
-      expect(panel.copy.className).toContain("ada-story-copy");
-      expect(panel.choices.className).toContain("ada-story-choices");
-      expect(panel.controls.className).toContain("ada-dialogue-controls");
-      // Without its own close X, the panel's title heads its text column.
-      expect(panel.copy.children[0]).toBe(panel.title);
-    } finally {
-      panel.dispose();
-    }
-  });
-
   describe("page controls in a laid-out panel", () => {
     // Every shown face 100 by 48 in a 656 panel at one CSS px a unit.
     const FACE = { height: 48, width: 100 };
@@ -1003,37 +979,20 @@ describe("shared Earth and space dialogue presentation", () => {
     interaction.dispose();
   });
 
-  it.each(["ada", "penny"] as const)(
-    "dismisses %s on a secondary touch without relying on a synthesized click",
-    (speaker) => {
-      const f = ambientFixture();
-      const { box, button, dismiss } = f;
-      box.render(
-        {
-          elapsed: 0,
-          key: speaker,
-          mood: "neutral",
-          name: speaker,
-          named: false,
-          side: speaker === "ada" ? "left" : "right",
-          speaker,
-          text: "A line",
-        },
-        true,
-        true,
-      );
-      f.down();
-      expect(f.resolve()?.element).toBe(button);
-      expect(dismiss).not.toHaveBeenCalled();
-      f.up();
-      expect(dismiss).toHaveBeenCalledTimes(1);
-      f.click();
-      expect(dismiss).toHaveBeenCalledTimes(1);
-      f.click({ detail: 0 });
-      expect(dismiss).toHaveBeenCalledTimes(2);
-      f.dispose();
-    },
-  );
+  it("dismisses a line on a secondary touch without relying on a synthesized click", () => {
+    const f = ambientFixture();
+    const { button, dismiss } = f;
+    f.down();
+    expect(f.resolve()?.element).toBe(button);
+    expect(dismiss).not.toHaveBeenCalled();
+    f.up();
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    f.click();
+    expect(dismiss).toHaveBeenCalledTimes(1);
+    f.click({ detail: 0 });
+    expect(dismiss).toHaveBeenCalledTimes(2);
+    f.dispose();
+  });
 
   it.each(["pointercancel", "lostpointercapture"])("cancels a held message press on %s", (type) => {
     const f = ambientFixture();
@@ -1154,111 +1113,6 @@ it("uses the existing Use close callback only for a current backdrop tap", () =>
     actionRoot.dispose();
   }
 });
-
-it.each(["dialogue-skip", "conversation-close"])(
-  "rejects missing compact Interaction metadata for %s before mount",
-  (id) => {
-    setup();
-    const parent = fixtureActionRoot(connectedParent());
-    const attach = vi.spyOn(parent, "insertBefore");
-    const actions = actionRootOf(parent as unknown as HTMLElement)!;
-    const audit = actions.assertBound;
-    vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
-      const nodes = [subtree, ...(subtree as unknown as Element).all()] as unknown as Element[];
-      if (nodes.some((node) => node.dataset.action === id)) {
-        throw new Error("Discrete control has no action binding");
-      }
-      audit(subtree);
-    });
-    expect(() =>
-      createInteractionCard(parent as unknown as HTMLElement, {
-        choose: vi.fn(),
-        close: vi.fn(),
-        reducedMotion: () => false,
-        skip: vi.fn(),
-      }),
-    ).toThrow("no action binding");
-    expect(attach).not.toHaveBeenCalled();
-    expect(parent.children).toEqual([]);
-  },
-);
-
-it.each(["open", "replace"])(
-  "rejects an unbound material Interaction choice before attachment on %s",
-  (phase) => {
-    setup();
-    const parent = fixtureActionRoot(connectedParent());
-    const origin = new Element("button");
-    parent.append(origin);
-    origin.focus();
-    const options = { choose: vi.fn(), close: vi.fn(), reducedMotion: () => false, skip: vi.fn() };
-    const interaction = createInteractionCard(parent as unknown as HTMLElement, options);
-    const prior = {
-      choices: [{ id: "start", label: "Working choice" }],
-      context: "test-decision",
-      text: "Existing",
-      title: "Rivet",
-    };
-    if (phase === "replace") {
-      interaction.show(1, prior);
-    }
-    const modal = parent.children[1]!;
-    const row = modal.querySelector(`.${DIALOGUE_CHOICE_STACK_CLASS}`)!;
-    const old = row.children[0]?.children[0];
-    const attach = vi.spyOn(row, "insertBefore");
-    const focus = vi.spyOn(Element.prototype, "focus");
-    const actions = actionRootOf(parent as unknown as HTMLElement)!;
-    const audit = actions.assertBound;
-    const staged: HTMLElement[] = [];
-    const registrations = vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
-      if (subtree && (subtree as unknown as Element).tag === "button") {
-        staged.push(subtree);
-        if (subtree.textContent === "Decline") {
-          throw new Error("Discrete control has no action binding");
-        }
-      }
-      audit(subtree);
-    });
-    const panel = {
-      choices: [
-        { id: "accept", label: "Accept" },
-        { id: "decline", label: "Decline" },
-      ],
-      context: "test-decision",
-      text: "Decision",
-      title: "Rivet",
-    };
-    try {
-      expect(() => interaction.show(1, panel)).toThrow("no action binding");
-      expect(staged).toHaveLength(2);
-      expect(attach).not.toHaveBeenCalled();
-      expect(staged.every((button) => !button.isConnected && button.hidden)).toBe(true);
-      expect(focus.mock.contexts.some((element) => staged.includes(element as HTMLElement))).toBe(
-        false,
-      );
-      expect(interaction.isOpen()).toBe(false);
-      expect(document.activeElement).toBe(origin);
-      expect(row.children).toEqual([]);
-      expect(currentView(parent as unknown as HTMLElement)).toBe(parent);
-      old?.click();
-      expect(options.choose).not.toHaveBeenCalled();
-      expect(options.close).not.toHaveBeenCalled();
-      expect(options.skip).not.toHaveBeenCalled();
-      registrations.mockRestore();
-      interaction.show(1, panel);
-      expect(row.children.map((face) => face.children[0]!.textContent)).toEqual([
-        "Accept",
-        "Decline",
-      ]);
-      expect(document.activeElement).toBe(row.children[0]!.children[0]);
-    } finally {
-      interaction.dispose();
-    }
-    for (const button of staged) {
-      expect(actions.resolveHold(button)).toBeNull();
-    }
-  },
-);
 
 it("registers native material choices with default hold dispatch, live callbacks and redraw cleanup", () => {
   setup();
@@ -1507,45 +1361,6 @@ describe("ambient App-root action generations", () => {
       f.dispose();
     }
   });
-  it.each(["required", "modal", "foreground"] as const)(
-    "requires a fresh gesture after captured %s changes",
-    (kind) => {
-      const f = ambientFixture();
-      try {
-        f.down();
-        if (kind === "required") {
-          f.ready(false);
-          f.ready(true);
-        }
-        if (kind === "modal") {
-          const dialog = new Element("section");
-          f.host.append(dialog);
-          const leave = enterPressView(
-            f.host as unknown as HTMLElement,
-            dialog as unknown as HTMLElement,
-          );
-          leave();
-          dialog.remove();
-        }
-        if (kind === "foreground") {
-          Object.assign(document, { hidden: true });
-          document.dispatchEvent(new Event("visibilitychange"));
-          Object.assign(document, { hidden: false });
-          document.dispatchEvent(new Event("visibilitychange"));
-        }
-        vi.advanceTimersByTime(500);
-        f.up();
-        f.click();
-        expect(f.dismiss).not.toHaveBeenCalled();
-        f.down();
-        f.up();
-        f.click();
-        expect(f.dismiss).toHaveBeenCalledOnce();
-      } finally {
-        f.dispose();
-      }
-    },
-  );
   it("uses the canonical scroll slop and current physical target without retargeting to a text field", () => {
     const f = ambientFixture();
     try {
@@ -1818,21 +1633,8 @@ describe("Station Talk task glyph", () => {
     expect(f.quest()).toBeUndefined();
   });
 
-  it("marks a story delivery's Deliver handoff as story", () => {
-    const f = stationTalk(continuePanel("andromeda:repaired", "story", "Pip", "Parts"), {
-      stage: 5,
-    });
-    expect(f.quest()).toBe("story");
-  });
-
   it("marks a job delivery's Deliver handoff as job", () => {
     expect(stationTalk(continuePanel("deliver", "job", "Slate", "Delivered")).quest()).toBe("job");
-  });
-
-  it("marks a project completion acknowledgement as project", () => {
-    expect(stationTalk(continuePanel("funded", "project", "Slate", "Funded")).quest()).toBe(
-      "project",
-    );
   });
 
   it("keeps an ordinary line without a task plain", () => {

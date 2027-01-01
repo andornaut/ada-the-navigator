@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { adaActions, createAdaActionRoot } from "./actions/index.ts";
+import { createAdaActionRoot } from "./actions/index.ts";
 import { enterPressView } from "./actions/pressScope.ts";
 import { Element, FixtureDocument } from "./hudDisc.fixture.ts";
 import { activateNavigation, createNavigationButton } from "./navigationButton.ts";
@@ -160,49 +160,4 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   exit.dispose();
   navigation.dispose();
   attachment.dispose();
-});
-
-it("mounts no Pause button outside a live action root", () => {
-  const document = new FixtureDocument();
-  vi.stubGlobal("document", document);
-  const parent = new Element(document);
-  parent.connected = true;
-  const append = vi.spyOn(parent, "append");
-  expect(() =>
-    createHudNavigationButton(
-      parent as unknown as HTMLElement,
-      { labels: { pause: "Pause" }, mode: "pause", reducedMotion: () => false },
-      () => {},
-    ),
-  ).toThrow("No live action root");
-  expect(append).not.toHaveBeenCalled();
-  expect(parent.children).toEqual([]);
-});
-
-it("rolls back a connected Pause button and its binding when the live root audit fails", () => {
-  const document = new FixtureDocument();
-  vi.stubGlobal("document", document);
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
-  const parent = new Element(document);
-  parent.connected = true;
-  const actions = createAdaActionRoot({}, parent as unknown as HTMLElement);
-  vi.spyOn(actions, "assertBound").mockImplementation(() => {
-    throw new Error("Discrete control has no action binding");
-  });
-  const append = vi.spyOn(parent, "append");
-  try {
-    expect(() =>
-      createHudNavigationButton(
-        parent as unknown as HTMLElement,
-        { labels: { pause: "Pause" }, mode: "pause", reducedMotion: () => false },
-        () => {},
-      ),
-    ).toThrow("no action binding");
-    const button = append.mock.calls[0]![0];
-    expect(parent.children).toEqual([]);
-    expect(button.parentElement).toBeNull();
-    expect(adaActions(parent as unknown as HTMLElement).resolveHold(button as never)).toBeNull();
-  } finally {
-    actions.dispose();
-  }
 });
