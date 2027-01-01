@@ -1346,11 +1346,11 @@ accepted activity keeps the amount it was offered at.
 | Galaxy    | Activity          | Offered by          | Goal                                                              |      Reward |
 | --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ----------: |
 | Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | As delivery |
-| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         225 |
-| Needle    | Thread the needle | Elder Loom          | Clear the 6 rings of the long course.                             |         220 |
-| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         270 |
+| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         110 |
+| Needle    | Thread the needle | Elder Loom          | Clear the 6 rings of the long course.                             |         140 |
+| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         165 |
 | Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |         200 |
-| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         250 |
+| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         225 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
