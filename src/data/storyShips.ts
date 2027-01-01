@@ -168,6 +168,8 @@ export const CARTWHEEL_STORY_SHIPS: {
   >;
   readonly hold: Readonly<Record<Exclude<StoryShipId, "blocker">, Vec>>;
   readonly scenes: Readonly<Record<StorySceneId, StoryScene>>;
+  /** The story stage from which the waiting ships are at the hub. */
+  readonly dockedStage: number;
   readonly galaxy: GalaxyNumber;
   /** How far behind the docked miner the pilot of the friends' story waits. */
   readonly queued: number;
@@ -180,6 +182,7 @@ export const CARTWHEEL_STORY_SHIPS: {
     bay: { miner: DOCKS.left, "visitor-1": DOCKS.right, "visitor-2": DOCKS.bay },
     hub: { miner: DOCKS.left, "visitor-1": DOCKS.right, "visitor-2": VISITOR_2_MOORED },
   },
+  dockedStage: 5,
   galaxy: 2,
   hold: { miner: MINER, "visitor-1": VISITOR_1, "visitor-2": VISITOR_2 },
   queued: 48,

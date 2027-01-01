@@ -183,6 +183,7 @@ import {
   oreFieldPlace,
   oreFieldPlacesNear,
 } from "../cartwheel/fields/index.ts";
+import { holdingPointLeft } from "../cartwheel/holding/index.ts";
 import { cartwheelMiningChoices } from "../cartwheel/mining/index.ts";
 import {
   HUB_ORE_TALK,
@@ -1090,6 +1091,7 @@ export class GameModel {
       current: () => this.current,
       destinationLabel: (id) => this.destinationLabel(id),
       friendTarget: (flight) => this.friendTarget(flight),
+      jobObjective: () => this.jobObjective,
       label: (key) => this.label(key),
       manualTrack: (flight, revealed) => this.manualTrack(flight, revealed),
       markerPoint: (flight, id) => this.markerPoint(flight, id),
@@ -2090,7 +2092,7 @@ export class GameModel {
   private markerPoint(f: FlightState, id: string): PennyPoint | null {
     const progress = this.state.progress[f.galaxy];
     const resolved = this.targetObject(f, id);
-    if (resolved.state === "removed") {
+    if (resolved.state === "removed" || holdingPointLeft(f.galaxy, id, progress)) {
       return null;
     }
     const object = resolved.state === "present" ? resolved.object : undefined;
@@ -5931,6 +5933,7 @@ export class GameModel {
   private beginCartwheelFinalApproach(flight: FlightState): void {
     this.current.stage = 5;
     flight.storyScene = startCartwheelApproach(flight.time);
+    this.clearRemovedTracking(flight);
     this.complete();
   }
   /**
@@ -7249,6 +7252,7 @@ export class GameModel {
     if (
       other &&
       (this.targetObject(f, other.id).state === "removed" ||
+        holdingPointLeft(f.galaxy, other.id, this.state.progress[f.galaxy]) ||
         (held?.type === "search" && other.id === `job:${held.id}`) ||
         (other.waypoint &&
           !this.markerPoint(f, other.id) &&

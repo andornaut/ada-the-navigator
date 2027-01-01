@@ -2,10 +2,21 @@ import { randomPick } from "@andornaut/game-kit/runtime/random";
 
 import { HOLDING_LAYOUTS } from "../../../data/oreFieldLayouts.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
-import type { Vec } from "../../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import { hashUnit } from "../../../lib/index.ts";
 import type { OreField } from "../../oreFields.ts";
+import type { GalaxyProgress } from "../../types.ts";
 import type { CartwheelRequiredSite } from "../sites/index.ts";
+
+/** Whether `id` is a holding point whose ships have left it for the hub, which no marker names. */
+export const holdingPointLeft = (
+  galaxy: GalaxyNumber,
+  id: string,
+  { stage }: Pick<GalaxyProgress, "stage">,
+): boolean =>
+  galaxy === CARTWHEEL_STORY_SHIPS.galaxy &&
+  stage >= CARTWHEEL_STORY_SHIPS.dockedStage &&
+  Object.hasOwn(CARTWHEEL_STORY_SHIPS.destinations, id);
 
 /**
  * The ore rocks round a holding point (gameplay/rules.md "Ore at the holding points"), in the shape

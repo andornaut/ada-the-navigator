@@ -13,6 +13,7 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT, lampLaneShip, lostShipDue } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { oreFieldLabel, oreFieldMinedOut, oreFieldPlace } from "../cartwheel/fields/index.ts";
+import { holdingPointLeft } from "../cartwheel/holding/index.ts";
 import { exploredCurrents } from "../currents.ts";
 import { knownPlacesRadius } from "../explored.ts";
 import { exploredStations } from "../exploredStations.ts";
@@ -174,6 +175,7 @@ function mapAreaPlaces(
       object.kind !== "destination" ||
       object.hp <= 0 ||
       (object.id === "holodisk" && !progress.known.includes(object.id)) ||
+      holdingPointLeft(f.galaxy, object.id, progress) ||
       places.has(object.id)
     ) {
       continue;

@@ -50,7 +50,7 @@ export interface StorySceneState {
   talkPage?: CartwheelDockingTalkPage;
 }
 
-const STAGE_DOCKED = 5;
+const STAGE_DOCKED = CARTWHEEL_STORY_SHIPS.dockedStage;
 
 function unit(v: Vec): Vec {
   const size = Math.hypot(v.x, v.y);

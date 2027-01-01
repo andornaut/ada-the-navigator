@@ -232,7 +232,7 @@ describe("production unified marker facade", () => {
       // The search replaces the story as the one track: its search area alone is highlighted.
       expect(markers().some(({ trackedLabel }) => trackedLabel === "Ring 2")).toBe(false);
       const searchMarker = current().find((marker) => marker.id === "job:needle-hunt:search");
-      expect(searchMarker).toMatchObject({ taskCategory: "job", trackedLabel: "Search area" });
+      expect(searchMarker).toMatchObject({ taskCategory: "job", trackedLabel: "Find a lost ring" });
       expect(model.markerDetails(searchMarker!)).toMatchObject({
         details: { quests: [{ id: "job:4:needle-hunt" }], targetId: "job:needle-hunt:search" },
         kind: "quest",
@@ -365,7 +365,7 @@ describe("production unified marker facade", () => {
         onScreen: false,
         symbol: "job",
         taskCategory: "job",
-        trackedLabel: "Search area",
+        trackedLabel: "Find a lost ring",
         x: 8200,
       },
     ]);
@@ -378,7 +378,7 @@ describe("production unified marker facade", () => {
     );
     expect(model.trackQuest("job:1:search")).toBe(true);
     expect(model.targetMarkers(GAME_AREA, { readOnly: true })).toMatchObject([
-      { id: "job:search:search", trackedLabel: "Search area" },
+      { id: "job:search:search", trackedLabel: "Find a lost ring" },
     ]);
     expect(store.get("job:search:search")).toBeUndefined();
     expect(progress).toEqual(before);
@@ -391,7 +391,7 @@ describe("production unified marker facade", () => {
     expect(model.stopTrackingQuest("job:1:search")).toBe(true);
     const [marker, ...others] = model.targetMarkers(GAME_AREA);
     expect(others).toEqual([]);
-    expect(marker).toMatchObject({ onScreen: true, zoneLabel: "Search area" });
+    expect(marker).toMatchObject({ onScreen: true, zoneLabel: "Find a lost ring" });
     expect(marker).not.toHaveProperty("trackedLabel");
     expect(store.get("job:search:search")).toBeUndefined();
     expect(progress).toEqual(before);

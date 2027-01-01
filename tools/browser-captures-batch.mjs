@@ -8089,7 +8089,7 @@ export function batchCaptures(ctx) {
       const label = {
         field: "Ore field",
         "mined-out": "Ore field (mined out)",
-        search: "Search area",
+        search: "Find a lost ring",
       };
       const page = ctx.page();
       assert.equal(
@@ -9437,7 +9437,7 @@ export function batchCaptures(ctx) {
       const close = quests.locator('[data-action="quest-close"]:visible');
 
       await label.waitFor();
-      assert.match(await label.textContent(), /Search area/u);
+      assert.match(await label.textContent(), /Find a lost /u);
       await marker.click({ timeout: 5000 });
       await stop.waitFor();
       const fromChip = await detail.textContent();

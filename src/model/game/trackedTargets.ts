@@ -55,6 +55,7 @@ export interface TrackedTargetContext {
   readonly destinationLabel: (id: string) => string;
   /** Where the accepted friend's story sends Ada. */
   readonly friendTarget: (flight: FlightState) => FriendTarget | undefined;
+  readonly jobObjective: () => string | null;
   readonly label: (key: LabelKey) => string;
   readonly manualTrack: (
     flight: FlightState,
@@ -152,15 +153,23 @@ function trackedPlace(
   return undefined;
 }
 
-const jobSearchArea = ({ id, target, type }: HeldJob): TrackedTrackTarget =>
-  trackedWaypoint(`job:${id}:search`, target, "job", "Search area", type);
+/** The held search's area, named by the job's title as on the Map. */
+const jobSearchArea = (
+  model: TrackedTargetContext,
+  { id, target, type }: HeldJob,
+): TrackedTrackTarget =>
+  trackedWaypoint(`job:${id}:search`, target, "job", model.jobObjective() ?? "", type);
 
 /** The job's and the friend's story's search areas, tracked or not. */
 export function searchAreas(model: TrackedTargetContext, f: FlightState): ProjectedTrackedTarget[] {
   const areas: ProjectedTrackedTarget[] = [];
   const task = model.state().tasks[f.galaxy];
   if (task?.kind === "job" && task.type === "search") {
-    areas.push({ ...jobSearchArea(task), category: "job", questId: taskQuestId(f.galaxy, task) });
+    areas.push({
+      ...jobSearchArea(model, task),
+      category: "job",
+      questId: taskQuestId(f.galaxy, task),
+    });
   }
   const friend = model.friendTarget(f);
   if (friend?.area !== undefined && friend.label !== undefined) {
@@ -203,7 +212,7 @@ function taskTrackTarget(
     );
   }
   if (task.kind === "job" && task.type === "search") {
-    return jobSearchArea(task);
+    return jobSearchArea(model, task);
   }
   if (task.kind === "job" && (huntsShip(task.type) || (task.type === "rescue" && !f.tow)) && job) {
     return trackedWaypoint(job.id, job, "job", jobItem(f.galaxy, task), task.type);
