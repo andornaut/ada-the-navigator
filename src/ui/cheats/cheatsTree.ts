@@ -1,6 +1,6 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-import { BUTTON_GAP, STACK_BUTTON_GAP } from "../layout/index.ts";
+import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP } from "../layout/index.ts";
 
 /** One actionable row supplied by the game. */
 export type CheatRowData = { readonly id: string; readonly label: string };
@@ -60,7 +60,8 @@ export function cheatsTree(
                 ? [
                     {
                       children: buttons,
-                      gap: BUTTON_GAP,
+                      // BUTTON_GAP would push the second grant past the column's edge.
+                      gap: SPACING.columnGap,
                       key: "grants",
                       kind: "columns",
                       padding: 0,
