@@ -12,7 +12,7 @@ export const FEATS = ["notAScratch", "threeForOne", "quickWork"] as const;
 export type Feat = (typeof FEATS)[number];
 
 /** Defeats and seconds of play within one flight for Quick Work. */
-export const QUICK_WORK = { defeats: 8, seconds: 10 } as const;
+export const QUICK_WORK = { defeats: 10, seconds: 10 } as const;
 /** Enemies one Heavy Missile destroys for Three for One. */
 export const MISSILE_DEFEATS = 3;
 
@@ -258,8 +258,8 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     name: "Three for One",
   },
   {
-    astra: "Eight down in ten seconds. Penny, did you even see that?",
-    condition: "Defeat 8 enemies in 10 seconds.",
+    astra: "Ten down in ten seconds. Penny, did you even see that?",
+    condition: "Defeat 10 enemies in 10 seconds.",
     counted: false,
     goal: { feat: "quickWork", kind: "feat" },
     id: "quickWork",
