@@ -8,7 +8,7 @@ import { shieldRasterGeometry } from "./layout/shieldGeometry.ts";
 import {
   createStatusPill,
   pillCount,
-  ShieldBar,
+  shieldBarView,
   shieldMarkColour,
   ShieldOreSpendCounter,
   STATUS_COLOURS,
@@ -27,57 +27,19 @@ const full = {
 
 describe("status pill shield bar", () => {
   it("is normal at 25% or more, low above 0 and below 25%, and empty at 0", () => {
-    expect(new ShieldBar().update({ ...full, shield: 25 }, 0, false).tone).toBe("normal");
-    expect(new ShieldBar().update({ ...full, shield: 24.9 }, 0, false).tone).toBe("low");
-    expect(new ShieldBar().update({ ...full, shield: 0 }, 0, false).tone).toBe("empty");
+    expect(shieldBarView({ ...full, shield: 25 }, 0, false).tone).toBe("normal");
+    expect(shieldBarView({ ...full, shield: 24.9 }, 0, false).tone).toBe("low");
+    expect(shieldBarView({ ...full, shield: 0 }, 0, false).tone).toBe("empty");
   });
 
-  it("flashes a hit's lost part for 100 ms, then keeps it as the delay part", () => {
-    const bar = new ShieldBar();
-    bar.update(full, 0, false);
-    const hit = bar.update({ ...full, shield: 80 }, 1000, false);
-    expect(hit.flash).toEqual({ from: 92.8, to: 116 });
-    expect(hit.delay).toEqual({ from: 92.8, to: 116 });
-    expect(
-      bar.update({ ...full, shield: 80 }, 1000 + STATUS_TIMING.flashMs, false).flash,
-    ).toBeNull();
-  });
-
-  it("flashes at most once per 334 ms and keeps the delay mark at the value before the first hit", () => {
-    const bar = new ShieldBar();
-    bar.update(full, 0, false);
-    bar.update({ ...full, shield: 80 }, 1000, false);
-    const soon = bar.update({ ...full, shield: 60 }, 1200, false);
-    expect(soon.flash).toBeNull();
-    expect(soon.delay?.from).toBeCloseTo(69.6, 9);
-    expect(soon.delay?.to).toBe(116);
-    const later = bar.update({ ...full, shield: 50 }, 1000 + STATUS_TIMING.flashEveryMs, false);
-    expect(later.flash?.from).toBe(58);
-    expect(later.flash?.to).toBeCloseTo(69.6, 9);
-    expect(later.delay?.to).toBe(116);
-  });
-
-  it("joins a hit to the delay part at once under reduced motion", () => {
-    const bar = new ShieldBar();
-    bar.update(full, 0, true);
-    const hit = bar.update({ ...full, shield: 80 }, 1000, true);
-    expect(hit.flash).toBeNull();
-    expect(hit.delay).toEqual({ from: 92.8, to: 116 });
-  });
-
-  it("clears the delay part when regeneration starts and draws the leading edge until capacity", () => {
-    const bar = new ShieldBar();
-    bar.update(full, 0, false);
-    bar.update({ ...full, shield: 80 }, 1000, false);
-    const regen = bar.update({ ...full, recharging: true, shield: 81 }, 4000, false);
-    expect(regen.delay).toBeNull();
-    expect(regen.edge).toBe(true);
-    expect(bar.update(full, 6000, false).edge).toBe(false);
+  it("draws the leading edge while regenerating, until capacity", () => {
+    expect(shieldBarView({ ...full, recharging: true, shield: 81 }, 4000, false).edge).toBe(true);
+    expect(shieldBarView(full, 6000, false).edge).toBe(false);
   });
 
   it("fills the recharge-delay strip while the delay runs, hidden when full or regenerating", () => {
     const fraction = (change: Partial<typeof full>) =>
-      new ShieldBar().update({ ...full, ...change }, 0, false).recharge;
+      shieldBarView({ ...full, ...change }, 0, false).recharge;
     // Damage empties it; it fills until the delay ends. Ore does not extend the delay.
     expect(fraction({ shield: 60, sinceDamage: 0 })).toBe(0);
     expect(fraction({ shield: 60, sinceDamage: 12 })).toBeCloseTo(0.4, 9);
@@ -86,51 +48,50 @@ describe("status pill shield bar", () => {
     // Hidden while the shield is full or regenerating, with or without reduced motion.
     expect(fraction({})).toBeNull();
     expect(fraction({ recharging: true, shield: 60, sinceDamage: 31 })).toBeNull();
-    expect(
-      new ShieldBar().update({ ...full, shield: 60, sinceDamage: 12 }, 0, true).recharge,
-    ).toBeCloseTo(0.4, 9);
+    expect(shieldBarView({ ...full, shield: 60, sinceDamage: 12 }, 0, true).recharge).toBeCloseTo(
+      0.4,
+      9,
+    );
     expect(STATUS_COLOURS.recharge).toBe("#ead4aa");
   });
 
   it("resets the same recharge timer on damage without changing reduced-motion progress", () => {
-    const bar = new ShieldBar();
-    expect(bar.update({ ...full, shield: 60, sinceDamage: 15 }, 0, true).recharge).toBe(0.5);
-    expect(bar.update({ ...full, shield: 50, sinceDamage: 0 }, 16, true).recharge).toBe(0);
-    expect(bar.update({ ...full, shield: 50, sinceDamage: 30 }, 30_016, true).recharge).toBeNull();
+    expect(shieldBarView({ ...full, shield: 60, sinceDamage: 15 }, 0, true).recharge).toBe(0.5);
+    expect(shieldBarView({ ...full, shield: 50, sinceDamage: 0 }, 16, true).recharge).toBe(0);
     expect(
-      bar.update({ ...full, recharging: true, shield: 51, sinceDamage: 31 }, 31_016, true).recharge,
+      shieldBarView({ ...full, shield: 50, sinceDamage: 30 }, 30_016, true).recharge,
+    ).toBeNull();
+    expect(
+      shieldBarView({ ...full, recharging: true, shield: 51, sinceDamage: 31 }, 31_016, true)
+        .recharge,
     ).toBeNull();
   });
 
   it("hides a zero-delay timer instead of displaying an ore-blocked full strip", () => {
     expect(
-      new ShieldBar().update({ ...full, rechargeDelay: 0, shield: 60, sinceDamage: 0 }, 0, false)
-        .recharge,
+      shieldBarView({ ...full, rechargeDelay: 0, shield: 60, sinceDamage: 0 }, 0, false).recharge,
     ).toBeNull();
   });
 
   it("pulses icon and rim while low, holding the low colour under reduced motion", () => {
     const low = { ...full, shield: 10 };
-    expect(new ShieldBar().update(low, 0, false).pulse).toBe(0);
-    expect(new ShieldBar().update(low, STATUS_TIMING.pulseMs / 2, false).pulse).toBeCloseTo(1, 12);
-    expect(new ShieldBar().update(low, STATUS_TIMING.pulseMs / 2, true).pulse).toBe(0);
+    expect(shieldBarView(low, 0, false).pulse).toBe(0);
+    expect(shieldBarView(low, STATUS_TIMING.pulseMs / 2, false).pulse).toBeCloseTo(1, 12);
+    expect(shieldBarView(low, STATUS_TIMING.pulseMs / 2, true).pulse).toBe(0);
     expect(shieldMarkColour("low", 0)).toBe(STATUS_COLOURS.low);
     expect(shieldMarkColour("low", 1)).toBe(STATUS_COLOURS.lowPeak);
     expect(shieldMarkColour("normal", 1)).toBe(STATUS_COLOURS.shield);
   });
 
   it("draws an empty track with the icon and rim low and no pulse, then refills at once", () => {
-    const bar = new ShieldBar();
-    bar.update({ ...full, shield: 10 }, 0, false);
-    const empty = bar.update({ ...full, shield: 0 }, 500, false);
-    expect(empty).toMatchObject({ delay: null, edge: false, fill: 0, flash: null, pulse: 0 });
+    shieldBarView({ ...full, shield: 10 }, 0, false);
+    const empty = shieldBarView({ ...full, shield: 0 }, 500, false);
+    expect(empty).toMatchObject({ edge: false, fill: 0, pulse: 0 });
     expect(shieldMarkColour(empty.tone, empty.pulse)).toBe(STATUS_COLOURS.low);
-    const refill = bar.update(full, 600, false);
+    const refill = shieldBarView(full, 600, false);
     expect(refill).toMatchObject({
-      delay: null,
       edge: false,
       fill: 116,
-      flash: null,
       tone: "normal",
     });
   });

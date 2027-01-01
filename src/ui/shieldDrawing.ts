@@ -15,8 +15,6 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
     "shared-background",
     "main-border",
     "fill",
-    "delay",
-    "flash",
     "edge",
     "timer-border",
     "timer-fill",
@@ -35,17 +33,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
     node: svg,
     update(g: ReturnType<typeof shieldRasterGeometry>, fraction: number, bar: ShieldBarView) {
       // Everything below follows the geometry and these facts alone.
-      const facts = [
-        fraction,
-        bar.tone,
-        bar.fill,
-        bar.delay?.from,
-        bar.delay?.to,
-        bar.flash?.from,
-        bar.flash?.to,
-        bar.edge,
-        bar.recharge,
-      ].join();
+      const facts = [fraction, bar.tone, bar.fill, bar.edge, bar.recharge].join();
       if (g === drawnGeometry && facts === drawn) {
         return;
       }
@@ -105,22 +93,13 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
       );
       for (const [node, x, width] of [
         [nodes[3]!, g.fill.x, g.capacityWidth],
-        [nodes[8]!, g.timer.x, g.timer.width],
+        [nodes[6]!, g.timer.x, g.timer.width],
       ] as const) {
         writeAttribute("data-capacity-start", String(x), node);
         writeAttribute("data-capacity-end", String(x + width), node);
       }
-      const overlay = (index: number, range: ShieldBarView["delay"], colour: string) => {
-        const from = Math.round(
-          (Math.min(bar.fill, range?.from ?? 0) * fillWidth) / (bar.fill || 1),
-        );
-        const to = Math.round((Math.min(bar.fill, range?.to ?? 0) * fillWidth) / (bar.fill || 1));
-        rect(index, g.fill.x + from, g.fill.y, to - from, g.fill.height, colour);
-      };
-      overlay(4, bar.delay, colours.shieldDelay);
-      overlay(5, bar.flash, colours.flash);
       rect(
-        6,
+        4,
         g.fill.x + Math.max(0, fillWidth - g.inset),
         g.fill.y,
         bar.edge ? Math.min(fillWidth, g.inset) : 0,
@@ -133,9 +112,9 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
         x: g.timer.x - g.edge,
         y: g.timer.y - g.edge,
       };
-      outline(7, timerBox, g.edge, colours.rechargeEdge, bar.recharge === null);
+      outline(5, timerBox, g.edge, colours.rechargeEdge, bar.recharge === null);
       rect(
-        8,
+        6,
         g.timer.x,
         g.timer.y,
         Math.round(g.timer.width * (bar.recharge ?? 0)),

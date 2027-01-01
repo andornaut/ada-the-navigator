@@ -43,7 +43,7 @@ const MEANINGS: Readonly<
     tokens: [UNLISTED_COLOURS.achievementAccent],
     variants: [UNLISTED_COLOURS.achievementPanel, UNLISTED_COLOURS.achievementText],
   },
-  Ada: { tokens: [COLOURS.adaBlue, space.shipHardpoint], variants: [COLOURS.shieldDelay] },
+  Ada: { tokens: [COLOURS.adaBlue, space.shipHardpoint] },
   Ammo: { tokens: [space.ammo] },
   "Archie's fleet": { tokens: [COLOURS.archieTab, space.obstacle] },
   Astra: { tokens: [COLOURS.astraTab, SPACE_PALETTE.inBetween.shimmer] },

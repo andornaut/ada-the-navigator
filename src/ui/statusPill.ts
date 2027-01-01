@@ -66,7 +66,6 @@ export const STATUS_COLOURS = {
   rechargeEdge: COLOURS.ink,
   rim: COLOURS.disabledLabel,
   shield: COLOURS.adaBlue,
-  shieldDelay: COLOURS.shieldDelay,
   tick: COLOURS.stardustTick,
   // Its own ink layer at the panel alpha over the panel, not a hole in it.
   track: translucentInk(PANEL_ALPHA),
@@ -82,9 +81,6 @@ export const STATUS_TIMING = {
   // The Stardust count's bump, at most once per bumpMs.
   bumpMs: 200,
   bumpScale: 1.12,
-  // One hit flash, at most one start per flashEveryMs.
-  flashEveryMs: 334,
-  flashMs: 100,
   // The low pulse's cycle.
   pulseMs: 1000,
 } as const;
@@ -104,13 +100,11 @@ interface ShieldInput {
 
 type ShieldTone = "empty" | "low" | "normal";
 
-// The bar as drawn: each part's start and end in the level's fill area, the tone and the pulse
+// The bar as drawn: the fill in the level's fill area, the tone and the pulse
 // (0 at the low colour, 1 at the peak).
 export interface ShieldBarView {
-  readonly delay: { readonly from: number; readonly to: number } | null;
   readonly edge: boolean;
   readonly fill: number;
-  readonly flash: { readonly from: number; readonly to: number } | null;
   readonly pulse: number;
   // The recharge-delay strip's fill from 0 to 1 while the delay runs; null while the shield is
   // full or the delay has elapsed, when it is hidden.
@@ -118,65 +112,30 @@ export interface ShieldBarView {
   readonly tone: ShieldTone;
 }
 
-// Follows the shield from frame to frame: a drop flashes its lost part once (at most once per
-// flashEveryMs) and keeps the delay part from the fill end to the shield value just before the
-// first hit since the delay part was last clear; regeneration clears the delay part at once; a
-// rise without regeneration (the depletion refill) draws full at once with no flash.
-export class ShieldBar {
-  private delayMark: number | null = null;
-  private flash: { from: number; to: number; until: number } | null = null;
-  private lastFlash = -Infinity;
-  private previous: number | undefined;
-
-  update(input: ShieldInput, nowMs: number, reducedMotion: boolean): ShieldBarView {
-    const capacity = input.capacity > 0 && Number.isFinite(input.capacity) ? input.capacity : 1;
-    const shield = Number.isFinite(input.shield) ? clampFromMinimum(0, capacity, input.shield) : 0;
-    const previous = this.previous;
-    if (previous !== undefined && shield < previous) {
-      this.delayMark ??= previous;
-      if (!reducedMotion && nowMs - this.lastFlash >= STATUS_TIMING.flashEveryMs) {
-        this.flash = { from: shield, to: previous, until: nowMs + STATUS_TIMING.flashMs };
-        this.lastFlash = nowMs;
-      }
-    } else if (previous !== undefined && shield > previous && !input.recharging) {
-      this.delayMark = null;
-      this.flash = null;
-    }
-    if (input.recharging || shield <= 0) {
-      this.delayMark = null;
-      this.flash = null;
-    }
-    if (this.flash && nowMs >= this.flash.until) {
-      this.flash = null;
-    }
-    this.previous = shield;
-    const area = shieldFillWidth(input.level);
-    const at = (value: number) => (area * value) / capacity;
-    const tone: ShieldTone =
-      shield <= 0 ? "empty" : shield < SHIELD_PILL.low * capacity ? "low" : "normal";
-    const delay =
-      this.delayMark !== null && this.delayMark > shield
-        ? { from: at(shield), to: at(this.delayMark) }
-        : null;
-    const flash = this.flash ? { from: at(this.flash.from), to: at(this.flash.to) } : null;
-    const coolingDown = input.rechargeDelay > 0 && input.sinceDamage < input.rechargeDelay;
-    const recharge =
+/** The bar for this frame's shield. */
+export function shieldBarView(
+  input: ShieldInput,
+  nowMs: number,
+  reducedMotion: boolean,
+): ShieldBarView {
+  const capacity = input.capacity > 0 && Number.isFinite(input.capacity) ? input.capacity : 1;
+  const shield = Number.isFinite(input.shield) ? clampFromMinimum(0, capacity, input.shield) : 0;
+  const tone: ShieldTone =
+    shield <= 0 ? "empty" : shield < SHIELD_PILL.low * capacity ? "low" : "normal";
+  const coolingDown = input.rechargeDelay > 0 && input.sinceDamage < input.rechargeDelay;
+  return {
+    edge: input.recharging && shield > 0 && shield < capacity,
+    fill: (shieldFillWidth(input.level) * shield) / capacity,
+    pulse:
+      tone === "low" && !reducedMotion
+        ? (1 - Math.cos((2 * Math.PI * nowMs) / STATUS_TIMING.pulseMs)) / 2
+        : 0,
+    recharge:
       shield >= capacity || input.recharging || !coolingDown
         ? null
-        : clamp01(input.sinceDamage / input.rechargeDelay);
-    return {
-      delay,
-      edge: input.recharging && shield > 0 && shield < capacity,
-      fill: at(shield),
-      flash,
-      pulse:
-        tone === "low" && !reducedMotion
-          ? (1 - Math.cos((2 * Math.PI * nowMs) / STATUS_TIMING.pulseMs)) / 2
-          : 0,
-      recharge,
-      tone,
-    };
-  }
+        : clamp01(input.sinceDamage / input.rechargeDelay),
+    tone,
+  };
 }
 
 // The icon and rim colour for a tone and pulse.
@@ -435,10 +394,6 @@ ${SHIELD_PILL.bars
 .ada-controls .ada-shield[data-tone=low] .ada-status-fill{
   background:${STATUS_COLOURS.low}
 }
-.ada-controls .ada-status-delay{
-  background:${STATUS_COLOURS.shieldDelay}
-}
-.ada-controls .ada-status-flash,
 .ada-controls .ada-status-edge{
   background:${STATUS_COLOURS.flash}
 }
@@ -797,13 +752,13 @@ export function createStatusPill(
   meter.setAttribute("role", "meter");
   meter.setAttribute("aria-label", options.shieldLabel);
   meter.setAttribute("aria-valuemin", "0");
-  const [fill, delay, flash, edge] = ["fill", "delay", "flash", "edge"].map((part) => {
+  const [fill, edge] = ["fill", "edge"].map((part) => {
     const node = document.createElement("span");
     node.className = `ada-status-${part}`;
     node.setAttribute("aria-hidden", "true");
     meter.append(node);
     return node;
-  }) as [HTMLSpanElement, HTMLSpanElement, HTMLSpanElement, HTMLSpanElement];
+  }) as [HTMLSpanElement, HTMLSpanElement];
   const rechargeTrack = document.createElement("span");
   rechargeTrack.className = "ada-status-recharge-track";
   rechargeTrack.setAttribute("aria-hidden", "true");
@@ -932,7 +887,6 @@ export function createStatusPill(
     throw error;
   }
 
-  const shieldBar = new ShieldBar();
   const shieldOre = new ShieldOreSpendCounter();
 
   let raster: ReturnType<typeof shieldRasterGeometry> | undefined;
@@ -959,10 +913,6 @@ export function createStatusPill(
     node.style.width = units(Math.max(0, to - from));
   };
 
-  // Transient overlays never colour the unfilled track.
-  const paintInsideFill = (fillWidth: number, range: ShieldBarView["delay"], node: HTMLElement) =>
-    place(node, Math.min(fillWidth, range?.from ?? 0), Math.min(fillWidth, range?.to ?? 0));
-
   return {
     dispose: () => {
       disposeInputs();
@@ -985,7 +935,7 @@ export function createStatusPill(
       writeHidden(!shown, shieldRoot);
     },
     setStatus(view: StatusView, nowMs: number): void {
-      const bar = shieldBar.update(view, nowMs, options.reducedMotion());
+      const bar = shieldBarView(view, nowMs, options.reducedMotion());
       const level = String(clamp(1, SHIELD_PILL.bars.length, Math.round(view.level)));
       if (shieldRoot.dataset.level !== level) {
         shieldRoot.dataset.level = level;
@@ -1011,8 +961,6 @@ export function createStatusPill(
         bar.tone === "normal" ? STATUS_COLOURS.rim : mark,
       );
       place(fill, 0, bar.fill);
-      paintInsideFill(bar.fill, bar.delay, delay);
-      paintInsideFill(bar.fill, bar.flash, flash);
       place(edge, Math.max(0, bar.fill - SHIELD_PILL.edge), bar.edge ? bar.fill : 0);
       writeHidden(bar.recharge === null, rechargeTrack);
       const density = renderScale(Infinity, globalThis.devicePixelRatio);

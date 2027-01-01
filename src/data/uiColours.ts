@@ -105,7 +105,6 @@ export const COLOURS = {
   secondaryFace: "#9690b4",
   secondaryLip: "#5f5980",
   /** The shield's delay overlay. */
-  shieldDelay: "#4f7aa6",
   /** The low shield's opaque outer panel: refusal red mixed 30% over ink. */
   shieldLowPanel: "#552831",
   /** The low shield pulse's peak: refusal red mixed 50% toward white. */
