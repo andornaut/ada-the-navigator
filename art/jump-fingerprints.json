@@ -1,56 +1,45 @@
 {
-  "contract": "2691c8d2d3472c70b1492b845b553e93468439b7310b517a1eb91a260f79e8fe",
+  "contract": "2c408f3b8d3972c9cb7229fdc798288125838f90871a9cef98ba3ffed5b8334e",
   "derivedInputs": {
-    "jump": "5a49d748ecae5c75fa482a6627871d5beb9056a6b4a5134d507c714b8e4c3287"
+    "jump": "5ae92d8412b7be3488b440de64e4e94e9bf0eab5bedc59e39e417703fd49c70c"
   },
   "inputs": {
     ".nvmrc": "cdef43c23882f130a0e4bd4f1d1d82cde2469a95e8a3cd713d9486ba4babc508",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build-paths.json": "67467badb93a64f64e97fff73fa506014d5d6d2e86ecd7a8c9927e5bddb91989",
+    "art/build-paths.json": "547a65cefd9e5c14413f50bcbefdd975879fe4ccc01869326eb50dbfa414c154",
     "art/build.ts": "84a93cdc61bd03950b7506b6c507482c52e806d520df5bb79ed04cc124594d9a",
-    "art/jump-check.ts": "5c8c66445f451d0137eb15cfa89dadfef274ae913c1f2baf15eca26b5e978236",
+    "art/jump-check.ts": "79e4fdc72862eed4aeab7d6f208f443332ade1acaf053776edfa2526c2d11318",
     "art/tools/cinematic-warp-current.ts": "d067c3805dde49b2f63afe3b6d727b6bc3f8eb5fc0ebb9f84dd165cb5819c8fd",
     "art/tools/manifest.ts": "99761c6f4e200ec3fb824b9992a191777c75b06c8443695b26342a7bd02475ec",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
     "art/tools/palette.ts": "63e9acc68a3702b6b189d2fb299bb108ae988e2d408ea5212bd077be601e4bbd",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
-    "art/tools/quantum-jump.ts": "2a30fe69b59da12df674e9cbe3790c082c75fd72a849b57b9a1950ea6ad3edb5",
-    "art/tools/shimmer.ts": "70a02218a51dbefd7782369fcfcd45e0b7b4a03f56f3c810fa4ae0509f1149ea",
-    "art/tools/ship-jet-layers.ts": "2b55796b923f5f1f2617f14ac19a988f873f00b4d02f4189a26c2226c8552094",
-    "art/tools/ship-jet-svg.ts": "f5acbb619a6d03f9baff6749870265501fc6741239499348f4ccd8c79348e1f9",
-    "art/tools/ship-material-geometry.ts": "f2689c6bf2235827577b4f0602c4dcb12d3f86e89fd4d5b47a20d1849b47d820",
-    "art/tools/ship-materials.ts": "0d5672229661e3ceeffd097e81f3d8c0cf22aa68b98a9d9a64801c4b470e0dec",
+    "art/tools/quantum-jump.ts": "4b5ca4644fd83a47a52cf60362e0ac63a020efeb26e155c22c49e409a8a32587",
     "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
     "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
-    "art/tools/ship-plume.ts": "d77c6e2334a49d20cfd37b0a43795047d51eaecae164ecae2b590bf9cda5a5ba",
-    "art/tools/ship-poses.ts": "0b0a886abeddf7905b2d4a5ae4d463103cdf1b3cfe4913abbeddb2cec4fcd4cf",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "package-lock.json": "b3c4448ac2c49db343218496a315c9ea148a9c7a5588695319a8b1b34dcead93",
     "package.json": "85329b97c004dc4e310280f7976a86dd196c86765d5fdb20c535f78b490c5302",
     "public/art/andromeda/manifest.json": "592e44594b134edca3c6141e3b5a5b4f49417f2cb72463b6e6031862388cc5c2",
     "public/art/cartwheel/manifest.json": "6e188d77334c18a92b1d9aa37e2bc9114fec8d0a8ffea922d83351eef9278b0d",
-    "public/art/manifest.json": "36d304ee3595d895525efc87a39073efdc22fab20008d825a6b58b011381c0ac",
+    "public/art/manifest.json": "da84937db1b97e68a62cd8199cecb0db06013fb9f270f6f9ec94111dca266f11",
     "public/art/needle/manifest.json": "faddec902cafd84b108b943e336afbb43541e627e40536f9dd681061a803197d",
     "public/art/phantom/manifest.json": "2df72a5c6ef9b1cf5a0ec518fe8b35ecbba2c9efd3726704a5dccc5f10a1d48e",
-    "public/art/ship-materials.json": "f667450ce821f5c50c59e37c4222b559a131b2b422a7ab38277518e7243a93eb",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/sunflower/manifest.json": "70ed1704d3a692c8bd1442ae9694fb6b0d287d0961ca582bb35116cf93aee624",
     "public/art/whirlpool/manifest.json": "368842a37572a9c89a0559899eddf2e2b90f84dc6d7d3294da7fee52f5a824e7",
-    "src/art/jetGeometry.ts": "efa66a5842b7a973b0d97a45188facd855c4a4e3dae78a4803c59b86dabb1ffe",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
     "public/art/cinematic-warp-current.webp": "4e43f7fcf08f1db0b6a2d92d62eebeb8bbf1236610e52bfd8bfd75fe0337e0aa",
-    "public/art/quantum-jump-field.webp": "4f803c31adc17dc15435b7c3d9664236e55c44348329b62de84e902a3fc6cee2",
-    "public/art/quantum-jump-glow.png": "c9cb51f7792b9660d796d8682b3078ac973170d335e61554c33780870e94dfcf",
-    "public/art/quantum-jump-star.png": "8e644b031d91dafa88e9151d9a41c50289745b015d7d18008b8fd9a6fb5f08ec",
-    "public/art/quantum-jump-tunnel.webp": "03e8141c3267952e4ce0550920571083394cdc15d5c4337a6662463996ad3b39",
-    "public/art/quantum-jump.json": "45b36c6e3fa98a33c88646dbc334b1447d32a71ff5f8cf9096b0da6f2a38256e"
+    "public/art/quantum-jump-field.webp": "37b4c3238b157f57577bc152596ce6f74395bad4c5cd6814ad9adc6b4287860c",
+    "public/art/quantum-jump-tunnel.webp": "beadbd6ca81af4d70a7212e4f141b3de65b34c0b6f23d9ed49d9d360d42e1955",
+    "public/art/quantum-jump.json": "92a08d0157bbbce10b038c557c96163fc93ec816549049d2abfcd725a3ed86be"
   },
   "schema": 1,
   "sets": {
-    "jump": "6b253c641b85a52e79068a87dd7d652376108a9b91b6ffa03e4b79bcf1fac294"
+    "jump": "a41464a03f84e35d0fc74a1e21cc49a179f64fb899861c8cb2ec315a50f53a6c"
   }
 }
