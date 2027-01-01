@@ -1035,7 +1035,7 @@ map calls it Station.
 Going with Pip to the settlers ends at the nearest settlers' station. Getting the beacon parts with Pip ends at the
 nearest settlement, where Pip collects them and Ada carries them to the dark
 beacon. Astra's interaction card confirms that the parts are aboard. The
-settlements are Andromeda's outposts: the local map calls them Outpost, Ada uses one
+settlements are Andromeda's outposts: the local map calls each one a Story place, Ada uses one
 like Sunflower's outposts rather than docking, and the courier run, deliveries
 and tows can end at one. Their sentence names are "the settlers' station" and
 "the settlement". The guide beacons are story objects, separate from the
@@ -2213,8 +2213,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   is the only protection window in play.
 - Shield depletion makes Astra quantum jump Ada home to recharge overnight. Only the
   flight and all its undeposited ore are lost, and the jump-home page says so;
-  weapons, levels, Stardust, purchases and story progress persist, and the next
-  flight generates a new layout. See [Economy](economy.md) and
+  weapons, levels, Stardust, purchases and story progress persist, and the
+  galaxy keeps its layout. See [Economy](economy.md) and
   [What each event keeps](#what-each-event-keeps).
 - The shield is a bar at the bottom centre of the game area, between the sticks, with a shield
   icon, in a pill whose visible gaps are equal as drawn, at the gap sizes in the table:
@@ -3421,7 +3421,8 @@ separately from each encounter's combat actors and casualties. Resolve current
 status from the canonical loaded actor, then authoritative retained actor state.
 Unloaded does not mean destroyed.
 Report unresolved when the current body cannot be resolved; never infer defeat or reuse a prior encounter outcome.
-Hostile sites offer map details and status. Travel here, Dock and Shop are
+Hostile sites offer map details, without their status. A removed station cannot be selected or
+tracked on the map. Travel here, Dock and Shop are
 unavailable at these sites.
 
 Defenders and combat retention follow

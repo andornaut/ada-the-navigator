@@ -871,7 +871,6 @@ The shield shop row reuses the existing `shield` label.
 | `shopWeapons`                | Weapons                                                                   |
 | `owned`                      | Owned                                                                     |
 | `level`                      | Level {level} of {max}                                                    |
-| `confirmLeft`                | {amount} left after                                                       |
 | `confirmBuy`                 | Buy                                                                       |
 | `confirmCancel`              | Cancel                                                                    |
 | `projects`                   | Projects                                                                  |
@@ -898,11 +897,6 @@ The shield shop row reuses the existing `shield` label.
 | `paintGraphite`              | Crimson paint                                                             |
 | `paintIris`                  | Iris paint                                                                |
 | `paintAmber`                 | Amber paint                                                               |
-| `aboutHeavyMissile`          | One slow missile with a big blast.                                        |
-| `aboutRapidMissile`          | Quick missiles with a small blast.                                        |
-| `aboutMultiLaser`            | A fan of laser bolts that grows with each level.                          |
-| `aboutScattershot`           | A wide spread, strongest up close.                                        |
-| `aboutPhaser`                | An instant beam that pierces targets in its path.                         |
 | `jumpHome`                   | Astra jumped you back to Earth to recharge. Your story progress is saved. |
 | `engineTuning`               | Engine                                                                    |
 | `tractorBeam`                | Tractor beam                                                              |
