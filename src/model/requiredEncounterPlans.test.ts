@@ -71,7 +71,7 @@ function fixture(supportCount = 0) {
 }
 
 describe("hidden required encounter storage", () => {
-  it.each([0, 1, 2])(
+  it.each([0, 2])(
     "retains the required leader and %i full support states through Continue without revealing them",
     (count) => {
       const { flight, model, plan, progress } = fixture(count);

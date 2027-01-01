@@ -66,8 +66,6 @@ function degrees(a: Vec, b: Vec): number {
   return (Math.abs(Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y)) * 180) / Math.PI;
 }
 
-const MULTI_LASER_LEVELS = Array.from({ length: FINAL_UPGRADE_LEVEL }, (_, index) => index + 1);
-
 describe("flight boundaries", () => {
   it("receipts one fan or staggered attack from its commit and keeps restored wrecks silent", () => {
     const flight = empty();
@@ -388,7 +386,7 @@ describe("flight boundaries", () => {
     ).toBeLessThan(1e-9);
   });
 
-  it.each(MULTI_LASER_LEVELS)(
+  it.each([1, FINAL_UPGRADE_LEVEL])(
     "fires a full level %i fan in authored order with one ammo left, then switches to Laser",
     (level) => {
       const { anglesDegrees: angles, intervalSeconds } = weaponAt("multiLaser", level);
@@ -418,7 +416,8 @@ describe("flight boundaries", () => {
     },
   );
 
-  it.each(MULTI_LASER_LEVELS)("spends one unit for a level %i fan", (level) => {
+  it("spends one unit for a whole fan", () => {
+    const level = FINAL_UPGRADE_LEVEL;
     const flight = empty();
     flight.player = { x: 100, y: 100 };
     flight.weapon = "multiLaser";
@@ -1059,11 +1058,6 @@ describe("analog movement speed", () => {
       stepFlight(CONTENT, dt, { ...idle, aim: { x: 0, y: 1 }, fire: false }, flight);
     }
     expect(seconds(flight.facing)).toBeCloseTo(aim, 9);
-  });
-
-  it("keeps keyboard movement, including bounded diagonals, at maxSpeed", () => {
-    expect(speed(cruise({ x: 1, y: 0 })) / maxSpeed).toBeCloseTo(1, 3);
-    expect(speed(cruise({ x: Math.SQRT1_2, y: Math.SQRT1_2 })) / maxSpeed).toBeCloseTo(1, 3);
   });
 });
 

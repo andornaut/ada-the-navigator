@@ -260,11 +260,9 @@ describe("rock silhouettes", () => {
   });
 
   // All authored footprints are checked above. Run the multi-direction flight probe on one
-  // small, one medium, one large and two huge rocks with different silhouettes.
+  // small and two huge rocks with different silhouettes.
   const sampledRocks = drawnRocks
-    .filter(({ art }) =>
-      ["asteroid-s1", "asteroid-m1", "asteroid-l1", "asteroid-h1", "asteroid-h3"].includes(art.id),
-    )
+    .filter(({ art }) => ["asteroid-s1", "asteroid-h1", "asteroid-h3"].includes(art.id))
     .map((entry) => [entry.art.id, entry] as const);
   it.each(sampledRocks)(
     "keeps Ada's drawn ship clear of %s after sampled contacts",

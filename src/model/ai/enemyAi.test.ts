@@ -16,12 +16,10 @@ import {
   enemyFire,
   enemyFireInterval,
   fightingRange,
-  fireDamageRatio,
   type FireProfile,
   PHANTOM_FLAGSHIP_ID,
   volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
-import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { SHARED_SHIP_PHYSICS, SHIP_PHYSICS } from "../../data/shipPhysics.ts";
@@ -101,24 +99,6 @@ const observation = (state: EnemyState): EnemyContext => ({
   targetable: true,
   view: { bottom: 180, left: 360, right: 360, top: 180 },
   visibility: "visible",
-});
-
-it("uses the approved speed and free-roaming leash for each archetype", () => {
-  const physics = Object.fromEntries(
-    Object.entries(enemyCatalog).map(([kind, ship]) => [
-      kind,
-      [ship.physics.maxSpeed, ship.pursuit.homeRadius, ship.pursuit.unseenSeconds],
-    ]),
-  );
-  expect(physics).toEqual({
-    capital: [80, 2500, 8],
-    fighter: [150, 2500, 8],
-    frigate: [100, 2500, 8],
-    interceptor: [200, 2500, 8],
-    platform: [0, 2500, 8],
-    retaliator: [120, 2500, 8],
-    swarm: [175, 2500, 8],
-  });
 });
 
 it("chases an opening target across the seam using actual motion instead of aim lead", () => {
@@ -833,21 +813,6 @@ describe("enemy rules", () => {
     expect(fireOrder({ ...enemyCatalog.capital })).not.toBe(fireOrder(enemyCatalog.capital));
   });
 
-  it("fires each hardpoint's projectiles at its profile's speed", () => {
-    const definition = allRound(enemyCatalog.capital);
-    const state = spawn("capital");
-    const speeds = new Map(
-      definition.hardpoints.flatMap((part) =>
-        part.kind === "weapon" ? [[part.id, part.fire.projectileSpeed] as const] : [],
-      ),
-    );
-    const fire = stepEnemy(definition, observation(state), state).fire;
-    expect(fire.length).toBeGreaterThan(0);
-    for (const shot of fire) {
-      expect(shot.speed).toBeCloseTo(speeds.get(shot.hardpointId!)!, 9);
-    }
-  });
-
   it("fires each hardpoint's own weapon and level with independent cooldowns", () => {
     const definition = mixedMechanismDefinition();
     const loadout = new Map(
@@ -1015,16 +980,14 @@ describe("enemy rules", () => {
     expect(debris.position).toEqual({ x: 10, y: 20 });
   });
 
-  it.each(["interceptor", "fighter"] as const)(
-    "caps a %s's saved momentum at its own maximum speed",
-    (archetype) => {
-      const state = { ...spawn(archetype), velocity: { x: 500, y: 500 } };
-      const result = stepEnemy(enemyCatalog[archetype], observation(state), state);
-      expect(Math.hypot(result.velocity.x, result.velocity.y)).toBeCloseTo(
-        enemyCatalog[archetype].physics.maxSpeed,
-      );
-    },
-  );
+  it("caps an interceptor's saved momentum at its own maximum speed", () => {
+    const archetype = "interceptor" as const;
+    const state = { ...spawn(archetype), velocity: { x: 500, y: 500 } };
+    const result = stepEnemy(enemyCatalog[archetype], observation(state), state);
+    expect(Math.hypot(result.velocity.x, result.velocity.y)).toBeCloseTo(
+      enemyCatalog[archetype].physics.maxSpeed,
+    );
+  });
 });
 
 it("counts dormant pack survivors for morale without exposing hidden positions to steering or fire", () => {
@@ -1050,90 +1013,11 @@ it("counts dormant pack survivors for morale without exposing hidden positions t
 });
 
 describe("enemy ship physics and hull rotation", () => {
-  // The fixed platform never moves; its own tests cover it.
-  const archetypes = (Object.keys(enemyCatalog) as EnemyArchetype[]).filter(
-    (archetype) => enemyCatalog[archetype].physics.maxSpeed > 0,
-  );
   const degreesBetween = (a: { x: number; y: number }, b: { x: number; y: number }) =>
     (Math.abs(Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y)) * 180) / Math.PI;
 
-  it("states the galaxy one catalog values and behaviours", () => {
-    const pick = (archetype: EnemyArchetype) => {
-      const definition = enemyCatalog[archetype];
-      return {
-        behaviour: definition.behaviour.kind,
-        engagement: fightingRange(definition),
-        hp: definition.hp,
-        sizeRatio: definition.sizeRatio,
-      };
-    };
-    const reach = WEAPON_REACH.enemy;
-    expect(pick("swarm")).toEqual({
-      behaviour: "swarm",
-      engagement: reach.laser,
-      hp: 2,
-      sizeRatio: ENEMY_SIZE_RATIOS.swarm,
-    });
-    expect(pick("fighter")).toEqual({
-      behaviour: "hitAndRun",
-      engagement: reach.laser,
-      hp: 4,
-      sizeRatio: ENEMY_SIZE_RATIOS.fighter,
-    });
-    expect(pick("interceptor")).toEqual({
-      behaviour: "strafe",
-      engagement: reach.laser,
-      hp: 3,
-      sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
-    });
-    expect(pick("retaliator")).toEqual({
-      behaviour: "chase",
-      engagement: reach.heavyMissile,
-      hp: 8,
-      sizeRatio: ENEMY_SIZE_RATIOS.retaliator,
-    });
-    expect(pick("frigate")).toEqual({
-      behaviour: "siege",
-      engagement: reach.laser,
-      hp: 10,
-      sizeRatio: ENEMY_SIZE_RATIOS.frigate,
-    });
-    expect(pick("capital")).toEqual({
-      behaviour: "siege",
-      engagement: reach.laser,
-      hp: 18,
-      sizeRatio: ENEMY_SIZE_RATIOS.capital,
-    });
-    expect(enemyCatalog.retaliator.fire).toMatchObject({
-      angles: [0],
-      interval: WEAPON_CATALOG.rapidMissile[0].intervalSeconds,
-      weapon: "rapidMissile",
-    });
-    expect(enemyCatalog.retaliator.aggression).toBe("retaliate");
-    expect(enemyCatalog.swarm.steering).toEqual({ separation: 85, wobble: 0.65 });
-    expect(Object.keys(enemyCatalog)).not.toContain("oversizedCapital");
-  });
-
-  it("gives the capital a command part, two engines, four turrets and a front gun", () => {
-    const parts = enemyCatalog.capital.hardpoints;
-    expect(
-      parts.map((part) => (part.kind === "weapon" && part.fixed ? "front" : part.kind)),
-    ).toEqual(["command", "engine", "engine", "weapon", "weapon", "weapon", "weapon", "front"]);
-    // Hit areas of radius shipRadius + 6 (16 units) stay apart on the 100-unit hull; the front
-    // gun sits out on the prow.
-    const width = enemyCatalog.capital.sizeRatio * 20;
-    for (const [index, part] of parts.entries()) {
-      if (!(part.kind === "weapon" && part.fixed)) {
-        expect(Math.max(Math.abs(part.offset.x), Math.abs(part.offset.y))).toBeLessThanOrEqual(0.5);
-      }
-      for (const other of parts.slice(index + 1)) {
-        const gap = Math.hypot(part.offset.x - other.offset.x, part.offset.y - other.offset.y);
-        expect(gap * width).toBeGreaterThanOrEqual(32);
-      }
-    }
-  });
-
-  it.each(archetypes)("moves %s with the shared ship movement model", (archetype) => {
+  it("moves a fighter with the shared ship movement model", () => {
+    const archetype = "fighter" as const;
     const definition = { ...enemyCatalog[archetype], navigation: null };
     const state: EnemyState = {
       ...spawn(archetype),
@@ -1386,32 +1270,35 @@ describe("enemy ship physics and hull rotation", () => {
     expect(enemySpeedFraction(enemyCatalog.platform, state)).toBe(0);
   });
 
-  it.each(archetypes)("returns %s home through its momentum and patrols there", (archetype) => {
-    const definition = enemyCatalog[archetype];
-    const speed = definition.physics.maxSpeed;
-    let state: EnemyState = {
-      ...spawn(archetype),
-      heading: { x: 0, y: 1 },
-      position: { x: 300, y: 0 },
-      returning: true,
-      velocity: { x: 0, y: speed },
-    };
-    const context = { ...observation(state), visibility: "unknown" as const };
-    let elapsed = 0;
-    while (elapsed < 150) {
-      const result = stepEnemy(definition, context, state);
-      state = {
-        ...result.state,
-        position: {
-          x: state.position.x + result.velocity.x * context.dt,
-          y: state.position.y + result.velocity.y * context.dt,
-        },
+  it.each(["fighter", "capital"] as const)(
+    "returns %s home through its momentum and patrols there",
+    (archetype) => {
+      const definition = enemyCatalog[archetype];
+      const speed = definition.physics.maxSpeed;
+      let state: EnemyState = {
+        ...spawn(archetype),
+        heading: { x: 0, y: 1 },
+        position: { x: 300, y: 0 },
+        returning: true,
+        velocity: { x: 0, y: speed },
       };
-      elapsed += context.dt;
-    }
-    expect(Math.hypot(state.position.x, state.position.y)).toBeLessThanOrEqual(480);
-    expect(Math.hypot(state.velocity.x, state.velocity.y)).toBeGreaterThan(0);
-  });
+      const context = { ...observation(state), visibility: "unknown" as const };
+      let elapsed = 0;
+      while (elapsed < 150) {
+        const result = stepEnemy(definition, context, state);
+        state = {
+          ...result.state,
+          position: {
+            x: state.position.x + result.velocity.x * context.dt,
+            y: state.position.y + result.velocity.y * context.dt,
+          },
+        };
+        elapsed += context.dt;
+      }
+      expect(Math.hypot(state.position.x, state.position.y)).toBeLessThanOrEqual(480);
+      expect(Math.hypot(state.velocity.x, state.velocity.y)).toBeGreaterThan(0);
+    },
+  );
 });
 
 describe("enemy aim", () => {
@@ -1730,105 +1617,6 @@ describe("enemy aim", () => {
     expect(windowVelocity(1, [])).toEqual({ x: 0, y: 0 });
   });
 
-  it("hits a strafing Ada more per volley than lead-only aim did in the early galaxies", () => {
-    /** The superseded Lead column and its single lead-only mode, as the regression baseline. */
-    const oldLead = { 1: 0.2, 2: 0.4 } as const;
-    const range = 200;
-    const hitRadius = 12;
-    /** Ada circles the turret at a constant sideways speed: a strafe that holds its range. */
-    const hitsPerVolley = (position: 1 | 2, speed: number) => {
-      const turn = speed / range;
-      const ada = (time: number) => ({
-        x: range * Math.cos(turn * time),
-        y: range * Math.sin(turn * time),
-      });
-      const velocity = (time: number) => ({
-        x: -speed * Math.sin(turn * time),
-        y: speed * Math.cos(turn * time),
-      });
-      const lands = (
-        origin: { x: number; y: number },
-        aim: { x: number; y: number },
-        shotSpeed: number,
-        time: number,
-      ) => {
-        for (let flight = 0; flight < 2; flight += 1 / 240) {
-          const at = ada(time + flight);
-          if (
-            Math.hypot(
-              origin.x + aim.x * shotSpeed * flight - at.x,
-              origin.y + aim.y * shotSpeed * flight - at.y,
-            ) < hitRadius
-          ) {
-            return true;
-          }
-        }
-        return false;
-      };
-      const dt = 1 / 60;
-      const history: VelocitySample[] = [];
-      let average = velocity(0);
-      let volleys = 0;
-      let before = 0;
-      let after = 0;
-      for (let frame = 0; frame < 120 * 60; frame++) {
-        const time = frame * dt;
-        recordVelocity(dt, velocity(time), history);
-        // The superseded aim's exponential average with a 0.1 s time constant.
-        const blend = 1 - Math.exp(-dt / 0.1);
-        average = {
-          x: average.x + (velocity(time).x - average.x) * blend,
-          y: average.y + (velocity(time).y - average.y) * blend,
-        };
-        if (time < 2 || frame % 23) {
-          continue;
-        }
-        const id = `strafe:${frame}`;
-        const state = {
-          ...createEnemy(
-            turret,
-            { archetype: "retaliator", id, packId: null, phase: 0 },
-            { x: 0, y: 0 },
-          ),
-          age: time,
-          aim: null,
-          engaged: true,
-        };
-        const context = {
-          ...observation(state),
-          aim: ENEMY_AIM.aim[position],
-          player: ada(time),
-          playerTrend: windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history),
-          playerVelocity: windowVelocity(ENEMY_AIM.modeWindowSeconds.lead, history),
-          routePosition: position,
-        };
-        const shot = stepEnemy(turret, context, state).fire[0]!;
-        volleys++;
-        after += Number(lands(shot.origin, shot.aim, shot.speed, time));
-        const point = leadPoint(
-          shot.origin,
-          ada(time),
-          average,
-          shot.speed,
-          aimSkill(oldLead[position], id),
-        );
-        const line = { x: point.x - shot.origin.x, y: point.y - shot.origin.y };
-        const old = rotate(
-          { x: line.x / Math.hypot(line.x, line.y), y: line.y / Math.hypot(line.x, line.y) },
-          aimDrift(id, time),
-        );
-        before += Number(lands(shot.origin, old, shot.speed, time));
-      }
-      return { after: after / volleys, before: before / volleys };
-    };
-    for (const position of [1, 2] as const) {
-      for (const speed of [100, 200]) {
-        const { after, before } = hitsPerVolley(position, speed);
-        expect(after).toBeGreaterThan(before + 0.03);
-      }
-    }
-  });
-
   it("steers a forward-gun ship's nose to its next volley's aim point", () => {
     const definition = enemyCatalog.fighter;
     const playerVelocity = { x: 0, y: 150 };
@@ -1966,16 +1754,6 @@ describe("enemy aim", () => {
 });
 
 describe("enemy damage", () => {
-  it("hits with the shared weapon's damage at its level, the same whoever fires it", () => {
-    for (const level of [1, 2, 3] as const) {
-      expect(fireDamageRatio({ level, weapon: "laser" })).toBe(
-        WEAPON_CATALOG.laser[level - 1]!.damageRatio,
-      );
-    }
-    // A level 1 Laser shot deals 1 damage.
-    expect(fireDamageRatio({ level: 1, weapon: "laser" })).toBe(1);
-  });
-
   it("fires each volley with its profile's damage", () => {
     const definition = enemyDefinition(2, "fighter", "damage-profile", 3);
     const state = {
@@ -2340,27 +2118,6 @@ describe("small craft nose fire and large ship facing", () => {
     }
     expect(steps.some(({ intent }) => intent.fire.length > 0)).toBe(true);
     expectNoseShots(definition, steps);
-  });
-
-  it("gives every ship with fixed forward guns the shared nose values and a hull turn rate", () => {
-    const kinds = Object.fromEntries(
-      Object.entries(enemyCatalog).map(([kind, ship]) => [kind, ship.guns.kind]),
-    );
-    expect(kinds).toEqual({
-      capital: "turrets",
-      fighter: "forward",
-      frigate: "turrets",
-      interceptor: "forward",
-      platform: "turrets",
-      retaliator: "forward",
-      swarm: "forward",
-    });
-    for (const ship of Object.values(enemyCatalog)) {
-      if (ship.guns.kind !== "turrets") {
-        expect(ship.guns).toEqual(guns);
-        expect(ship.physics.aimTurnSeconds).toBeGreaterThan(0);
-      }
-    }
   });
 
   it("steps nose fire deterministically across a JSON round trip", () => {

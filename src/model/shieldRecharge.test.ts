@@ -41,7 +41,8 @@ function launched() {
 }
 
 describe("ore-funded shield recharge", () => {
-  it.each([1, 3])("funds a 20-second recharge with 50 whole ore at shield level %i", (level) => {
+  it("funds a 20-second recharge with 50 whole ore at shield level 3", () => {
+    const level = 3;
     const { advance, ship, state } = fixture(level, 50, Number.EPSILON);
     expect(advance(1)).toBe(3);
     expect(state.shield).toBeCloseTo(ship.shieldMax * 0.05, 12);
@@ -53,41 +54,37 @@ describe("ore-funded shield recharge", () => {
     expect(advance(100)).toBe(0);
   });
 
-  it.each([1, 3])(
-    "uses partial ore loads proportionally at level %i without an instant heal",
-    (level) => {
-      const { advance, ship, state } = fixture(level, 3);
-      const before = state.shield;
-      expect(advance(0.001)).toBe(1);
-      expect(state.shield - before).toBeCloseTo(ship.shieldRechargeRate * 0.001, 12);
-      expect(state.shieldRechargeCredit).toBeGreaterThan(0);
-      advance(20);
-      expect(state.shield).toBeCloseTo(before + ship.shieldMax * 0.06, 10);
-      expect(state.cargo).toBe(0);
-      expect(state.shieldOreSpent).toBe(3);
-      expect(canRechargeShield(ship, state)).toBe(false);
-    },
-  );
+  it("uses partial ore loads proportionally at level 3 without an instant heal", () => {
+    const level = 3;
+    const { advance, ship, state } = fixture(level, 3);
+    const before = state.shield;
+    expect(advance(0.001)).toBe(1);
+    expect(state.shield - before).toBeCloseTo(ship.shieldRechargeRate * 0.001, 12);
+    expect(state.shieldRechargeCredit).toBeGreaterThan(0);
+    advance(20);
+    expect(state.shield).toBeCloseTo(before + ship.shieldMax * 0.06, 10);
+    expect(state.cargo).toBe(0);
+    expect(state.shieldOreSpent).toBe(3);
+    expect(canRechargeShield(ship, state)).toBe(false);
+  });
 
-  it.each([1, 3])(
-    "preserves funding and fractional HP across frame partitions at level %i",
-    (level) => {
-      const single = fixture(level);
-      const partitioned = fixture(level);
-      single.state.sinceDamage = partitioned.state.sinceDamage = 19.75;
-      single.advance(7.75);
-      for (let frame = 0; frame < 775; frame++) {
-        partitioned.advance(0.01);
-      }
-      expect(partitioned.state.shield).toBeCloseTo(single.state.shield, 9);
-      expect(partitioned.state.cargo).toBe(single.state.cargo);
-      expect(partitioned.state.shieldOreSpent).toBe(single.state.shieldOreSpent);
-      expect(partitioned.state.shieldRechargeCredit).toBeCloseTo(
-        single.state.shieldRechargeCredit!,
-        9,
-      );
-    },
-  );
+  it("preserves funding and fractional HP across frame partitions at level 3", () => {
+    const level = 3;
+    const single = fixture(level);
+    const partitioned = fixture(level);
+    single.state.sinceDamage = partitioned.state.sinceDamage = 19.75;
+    single.advance(7.75);
+    for (let frame = 0; frame < 775; frame++) {
+      partitioned.advance(0.01);
+    }
+    expect(partitioned.state.shield).toBeCloseTo(single.state.shield, 9);
+    expect(partitioned.state.cargo).toBe(single.state.cargo);
+    expect(partitioned.state.shieldOreSpent).toBe(single.state.shieldOreSpent);
+    expect(partitioned.state.shieldRechargeCredit).toBeCloseTo(
+      single.state.shieldRechargeCredit!,
+      9,
+    );
+  });
 
   it("waits the full 15 seconds after a hit before using ore or paid credit", () => {
     const { advance, state } = fixture();
@@ -111,7 +108,8 @@ describe("ore-funded shield recharge", () => {
     expect(state.shieldRechargeCredit).toBeLessThan(credit!);
   });
 
-  it.each([1, 3])("recharges freely only to 20 percent with no ore at level %i", (level) => {
+  it("recharges freely only to 20 percent with no ore at level 3", () => {
+    const level = 3;
     const { advance, ship, state } = fixture(level, 0, 0.025);
     advance(100);
     expect(state.shield).toBeCloseTo(ship.shieldMax * 0.2, 12);

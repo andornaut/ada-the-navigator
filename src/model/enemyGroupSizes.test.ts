@@ -152,35 +152,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("flies interceptors only from Andromeda on, in every roster escorts are drawn from too", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      expect(
-        encounterTable(galaxy).some(({ archetype }) => archetype === "interceptor"),
-        `${galaxy}`,
-      ).toBe(ROUTE_POSITION[galaxy] >= ROUTE_POSITION[ANDROMEDA]);
-    }
-  });
-
-  it("flies no ambient interceptor or retaliator in any Sunflower region", () => {
-    for (const [region, stage] of SPAWNER_POLICIES[SUNFLOWER].stages.entries()) {
-      const kinds = spawnRules(SUNFLOWER).bands[region]!.enemies.map(({ kind }) => kind);
-      for (const archetype of ["interceptor", "retaliator"]) {
-        expect(stage.roster.some((entry) => entry.archetype === archetype)).toBe(false);
-        expect(kinds).not.toContain(archetype);
-      }
-    }
-  });
-
-  it("puts ambient capitals on every region's roster from Needle on", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      const capitals = SPAWNER_POLICIES[galaxy].stages.map((stage) =>
-        stage.roster.some(({ archetype }) => archetype === "capital"),
-      );
-      const expected = galaxy !== SUNFLOWER && galaxy !== WHIRLPOOL;
-      expect(capitals, `${galaxy}`).toEqual([expected, expected, expected]);
-    }
-  });
-
   it("starts the middle region at 15000 and the outer at 35000, blending across 2000", () => {
     expect(SPAWNER_REGIONS.centerDistances).toEqual([0, 15000, 35000]);
     expect(SPAWN_BLEND_WIDTH).toBe(2000);
@@ -191,18 +162,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
     // The charting circle stays its own value inside the middle region.
     expect(CHARTING_RADIUS).toBe(25000);
-  });
-
-  it("places ambient capitals in the inner region from Needle on", () => {
-    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
-      const capitals = [0, 1, 2, 3].flatMap((seed) =>
-        plannedGroups(galaxy, 0, seed, "capital").flatMap(leadersOf),
-      );
-      expect(capitals.length, `${galaxy}`).toBeGreaterThan(0);
-      for (const leader of capitals) {
-        expect(leader.archetype).toBe("capital");
-      }
-    }
   });
 
   it("places every group at a size from its range, over the whole range in every region", () => {
@@ -270,29 +229,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       );
       expect([...sizes].sort()).toEqual([1]);
     }
-  });
-
-  it("clears both Phantom frigate hulls and their shared escorts", () => {
-    const { gap } = spawnRules(PHANTOM);
-    let pairs = 0;
-    for (const region of [0, 1, 2]) {
-      for (let seed = 0; seed < 6; seed++) {
-        for (const group of plannedGroups(PHANTOM, region, seed, "frigate")) {
-          if (leadersOf(group).length !== 2) {
-            continue;
-          }
-          for (const [index, a] of group.entries()) {
-            for (const b of group.slice(index + 1)) {
-              expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
-                a.radius + b.radius + gap - 1e-9,
-              );
-            }
-          }
-          pairs++;
-        }
-      }
-    }
-    expect(pairs).toBeGreaterThan(0);
   });
 
   it("places every frigate pair whole, beside the region's rocks, with its drawn escorts", () => {

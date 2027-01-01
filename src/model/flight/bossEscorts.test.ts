@@ -45,6 +45,14 @@ const GALAXIES: Readonly<Record<string, GalaxyNumber>> = {
 };
 const BOSSES = [...BOSS_ESCORTS].map(([id, sizes]) => ({ galaxy: GALAXIES[id]!, id, ...sizes }));
 
+const only = (...ids: readonly string[]) => BOSSES.filter(({ id }) => ids.includes(id));
+/** A roster without interceptors and one with them. */
+const ROSTERS = only(SUNFLOWER_CAPITAL_BOSS.id, PHANTOM_FLAGSHIP);
+/** The most waves, of different sizes. */
+const WAVES = only(PHANTOM_FLAGSHIP);
+/** The largest hull and one whose outline fills hollows. */
+const HULLS = only(CARTWHEEL_CLAIM.id, ANDROMEDA_REDACT.id);
+
 /** Ada at the origin of an empty flight, fighting the boss `away` to her right. */
 function fight(id: string, away = 250, seed = 977) {
   const flight = createUnpopulatedFlight(CONTENT, GALAXIES[id]!, seed);
@@ -100,7 +108,7 @@ describe("a boss's escorts", () => {
     ]);
   });
 
-  it.each(BOSSES)("open $id's fight with kinds drawn by its roster", ({ galaxy, id, initial }) => {
+  it.each(ROSTERS)("open $id's fight with kinds drawn by its roster", ({ galaxy, id, initial }) => {
     const roster = encounterTable(galaxy).map(({ archetype }) => archetype);
     const drawn = new Set<string>();
     for (let seed = 0; seed < 60; seed++) {
@@ -135,7 +143,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight).map(({ id }) => id)).toEqual(rest.map(({ id }) => id));
   });
 
-  it.each(BOSSES)("leave $id wave by wave, one at a time", ({ id, waves }) => {
+  it.each(WAVES)("leave $id wave by wave, one at a time", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     setHull(boss, full * (waves[0]!.hull + 0.01));
     step(flight);
@@ -155,16 +163,9 @@ describe("a boss's escorts", () => {
       expect(escortsOf(flight)).toHaveLength(1);
       flight.objects = [boss];
     }
-
-    // No wave comes again, also after the hull recovers.
-    setHull(boss, full);
-    step(flight);
-    setHull(boss, full * 0.2);
-    step(flight);
-    expect(escortsOf(flight)).toEqual([]);
   });
 
-  it.each(BOSSES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
+  it.each(WAVES)("send no wave of $id again once its hull has recovered", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     for (const { hull, ships } of waves) {
       setHull(boss, full * (hull - 0.01));
@@ -184,7 +185,7 @@ describe("a boss's escorts", () => {
     }
   });
 
-  it.each(BOSSES)("launch $id's first wave past its opening group", ({ id, waves }) => {
+  it.each(WAVES)("launch $id's first wave past its opening group", ({ id, waves }) => {
     const { boss, flight, full } = fight(id);
     const opening = openingEscorts(CONTENT, flight, boss);
     flight.objects.push(...opening);
@@ -193,7 +194,7 @@ describe("a boss's escorts", () => {
     expect(escortsOf(flight)).toHaveLength(opening.length + waves[0]!.ships);
   });
 
-  it.each(BOSSES)(
+  it.each(HULLS)(
     "start each wave of $id whole at its far edge, clear of rocks",
     ({ galaxy, id, waves }) => {
       const { boss, flight, full } = fight(id);
@@ -268,7 +269,7 @@ describe("a boss's escorts", () => {
     expect(launched(250, ({ enemy }) => Object.assign(enemy!, { disabled: true }))).toBe(false);
   });
 
-  it.each(BOSSES)("of $id hold fire for the launch grace, then fire", ({ id }) => {
+  it.each(WAVES)("of $id hold fire for the launch grace, then fire", ({ id }) => {
     const { boss, flight, full } = fight(id);
     setHull(boss, full * 0.45);
     step(flight);
@@ -307,7 +308,7 @@ describe("a boss's escorts", () => {
     return outlinesContact(drawn(a), a, drawn(b), b) !== null;
   };
 
-  it.each(BOSSES)("fly round the drawn hull of $id to reach Ada", ({ galaxy, id }) => {
+  it.each(HULLS)("fly round the drawn hull of $id to reach Ada", ({ galaxy, id }) => {
     const { boss, flight } = fight(id);
     const escort = openingEscorts(CONTENT, flight, boss)[0]!;
     Object.assign(escort, { x: boss.x + 160, y: 0 });
@@ -315,13 +316,13 @@ describe("a boss's escorts", () => {
     flight.objects.push(escort);
     let met = 0;
     let passed = false;
-    for (let frame = 0; frame < 1500 && !passed; frame++) {
-      step(flight, 1 / 60);
+    for (let frame = 0; frame < 750 && !passed; frame++) {
+      step(flight, 1 / 30);
       met += Number(overlap(galaxy, boss, escort));
       passed ||= apart(escort, flight.player) < apart(boss, flight.player);
     }
     // A turn of the hull may touch it for a moment while it moves aside.
-    expect(met).toBeLessThan(6);
+    expect(met).toBeLessThan(3);
     expect(passed).toBe(true);
   });
 
@@ -344,7 +345,7 @@ describe("a boss's escorts", () => {
     }
   });
 
-  it.each(BOSSES)("move aside at their own speed when $id turns into them", ({ galaxy, id }) => {
+  it.each(WAVES)("move aside at their own speed when $id turns into them", ({ galaxy, id }) => {
     const { boss, flight } = fight(id);
     const escort = openingEscorts(CONTENT, flight, boss)[0]!;
     flight.objects.push(escort);

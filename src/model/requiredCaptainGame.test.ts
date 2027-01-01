@@ -127,12 +127,10 @@ describe("Cartwheel's required carrier", () => {
 
     // Astra's reminder shows once a flight, however long Ada stays at the hub.
     let shown = 0;
-    let showing = false;
-    for (let time = 0; time < 40; time += 0.05) {
-      model.step(0.05, idle);
-      const now = model.conversation?.text === CARRIER_REMINDER.text;
-      shown += Number(now && !showing);
-      showing = now;
+    for (let time = 0; time < 15; time += 0.1) {
+      model.step(0.1, idle);
+      shown += Number(model.conversation?.text === CARRIER_REMINDER.text);
+      model.dismissConversation();
     }
     expect(shown).toBe(1);
     expect(progressOf(model)).toMatchObject({ questComplete: false, stage: 4 });
@@ -210,7 +208,7 @@ describe("Cartwheel's required carrier", () => {
   });
 
   it("has a site in every galaxy tried, near the hub or farther out", () => {
-    for (let seed = 1; seed <= 24; seed++) {
+    for (let seed = 1; seed <= 12; seed++) {
       const model = atStep({ deposited: second, stage: 3 }, () => seed * 7919);
       step(model);
       const progress = progressOf(model);

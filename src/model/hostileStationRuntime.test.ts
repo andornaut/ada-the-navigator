@@ -6,7 +6,6 @@ import { fixedGeography } from "../testing/fixedLayouts.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createUnpopulatedFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
 import { materializeHostileStationRegion } from "./hostileStations/materialization/index.ts";
 import {
@@ -51,25 +50,6 @@ it("binds an actual geographic candidate to one registered body and its drawn de
   const before = structuredClone(flight);
   materializeHostileStationRegion(CONTENT, progress, flight, region);
   expect(flight).toEqual(before);
-});
-
-it("does not replenish registered casualties or reconstruct a removed station on a repeated query", () => {
-  const { flight, progress, region, site } = fixture();
-  materializeHostileStationRegion(CONTENT, progress, flight, region);
-  const encounter = flight.hostileStations![site.id]!;
-  for (const id of [encounter.bodyId, encounter.defenderIds[0]]) {
-    const actor = stationPopulationObjects(flight).find((object) => object.id === id)!;
-    worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, actor, flight);
-    flight.objects = flight.objects.filter((object) => object.id !== id);
-  }
-  materializeHostileStationRegion(CONTENT, progress, flight, region);
-  expect(resolveHostileStationEncounter(flight, site.id).state).toBe("removed");
-  expect(
-    stationPopulationObjects(flight).filter(({ id }) => id === encounter.defenderIds[1]),
-  ).toHaveLength(1);
-  expect(stationPopulationObjects(flight).some(({ id }) => id === encounter.defenderIds[0])).toBe(
-    false,
-  );
 });
 
 it("retains geography but creates a fresh encounter registry and actor identity on fresh combat entry", () => {

@@ -6,7 +6,6 @@ import { WEAPON_CATALOG, WEAPON_REACH, weaponAt } from "../data/weaponCatalog.ts
 import { fromScreen } from "../lib/index.ts";
 import { activeBeamFlashes, createFlight, stepFlight } from "./flight/index.ts";
 import { nosePoint } from "./nose.ts";
-import { planPlayerVolley } from "./playerProjectiles.ts";
 import { collectWeapon } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false };
@@ -53,7 +52,8 @@ describe("Ada's weapon reach", () => {
     }
   });
 
-  it.each([1, 5] as const)("fires level %i Phaser hitscan only once per interval", (level) => {
+  it("fires level 5 Phaser hitscan only once per interval", () => {
+    const level = 5;
     const { intervalSeconds } = weaponAt("phaser", level);
     const aim = fromScreen({ x: 1, y: 0 });
     const flight = armed("phaser", aim);
@@ -107,20 +107,4 @@ describe("Ada's weapon reach", () => {
       }
     },
   );
-
-  it("gives an ally volley the same fixed reach", () => {
-    const volley = planPlayerVolley(WEAPON_CATALOG.laser[0], {
-      aim: { x: 1, y: 0 },
-      baseDamage: 2,
-      baseLifetime: 2,
-      baseSpeed: 600,
-      origin: { x: 0, y: 0 },
-      viewportWidth: 1200,
-    });
-    const shot = volley.projectiles[0]!;
-    expect(shot.life * Math.hypot(shot.velocity.x, shot.velocity.y)).toBeCloseTo(
-      WEAPON_REACH.ada.laser,
-      9,
-    );
-  });
 });

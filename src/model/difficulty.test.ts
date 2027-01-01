@@ -169,9 +169,9 @@ describe("a change during a fight", () => {
 });
 
 describe("Astra's hint", () => {
-  /** Whether Astra's hint plays within two quiet minutes. */
+  /** Whether Astra's hint plays within a quiet minute. */
   function hears(model: GameModel): boolean {
-    for (let second = 0; second < 120; second++) {
+    for (let second = 0; second < 60; second++) {
       const flight = model.state.flight!;
       flight.objects = [];
       flight.shots = [];

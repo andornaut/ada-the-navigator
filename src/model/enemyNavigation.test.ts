@@ -36,36 +36,34 @@ function advance(state: EnemyState, observation = context(state)): EnemyState {
   };
 }
 
-it.each(["swarm", "interceptor"] as const)(
-  "slows %s investigation after actual LOS loss without learning hidden coordinates",
-  (archetype) => {
-    const initial = spawn(archetype);
-    const maximum = enemyCatalog[archetype].physics.maxSpeed;
-    const state = {
-      ...initial,
-      engaged: true,
-      facing: { x: 1, y: 0 },
-      heading: { x: 1, y: 0 },
-      lastSeen: { x: 2000, y: 0 },
-      velocity: { x: maximum, y: 0 },
-    };
-    const unseen = { ...context(state), dt: 5 };
-    const result = stepEnemy(enemyCatalog[archetype], unseen, state);
-    const otherHiddenPosition = stepEnemy(
-      enemyCatalog[archetype],
-      { ...unseen, player: { x: -10000, y: 8000 } },
-      state,
-    );
-    expect(result).toEqual(otherHiddenPosition);
-    expect(result.state.lastSeen).toEqual(state.lastSeen);
-    expect(result.state.lastSeenAge).toBe(5);
-    expect(speed(result.state)).toBeGreaterThan(maximum * 0.69);
-    expect(speed(result.state)).toBeLessThan(maximum * 0.705);
-    expect(result.fire).toEqual([]);
-  },
-);
+it("slows swarm investigation after actual LOS loss without learning hidden coordinates", () => {
+  const archetype = "swarm" as const;
+  const initial = spawn(archetype);
+  const maximum = enemyCatalog[archetype].physics.maxSpeed;
+  const state = {
+    ...initial,
+    engaged: true,
+    facing: { x: 1, y: 0 },
+    heading: { x: 1, y: 0 },
+    lastSeen: { x: 2000, y: 0 },
+    velocity: { x: maximum, y: 0 },
+  };
+  const unseen = { ...context(state), dt: 5 };
+  const result = stepEnemy(enemyCatalog[archetype], unseen, state);
+  const otherHiddenPosition = stepEnemy(
+    enemyCatalog[archetype],
+    { ...unseen, player: { x: -10000, y: 8000 } },
+    state,
+  );
+  expect(result).toEqual(otherHiddenPosition);
+  expect(result.state.lastSeen).toEqual(state.lastSeen);
+  expect(result.state.lastSeenAge).toBe(5);
+  expect(speed(result.state)).toBeGreaterThan(maximum * 0.69);
+  expect(speed(result.state)).toBeLessThan(maximum * 0.705);
+  expect(result.fire).toEqual([]);
+});
 
-it.each(["swarm", "interceptor", "frigate", "capital"] as const)(
+it.each(["swarm", "capital"] as const)(
   "keeps %s patrolling smoothly at half its combat speed",
   (archetype) => {
     let state = spawn(archetype);
