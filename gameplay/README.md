@@ -14,6 +14,7 @@ Summaries of the decisions behind these rules:
 [world generation](../docs/summaries/world-generation.md),
 [enemy encounters](../docs/summaries/enemy-encounters.md),
 [flight and combat](../docs/summaries/flight-and-combat.md),
+[enemy behaviour](../docs/summaries/enemy-behaviour.md),
 [maps and discovery](../docs/summaries/maps-and-discovery.md),
 [stations and economy](../docs/summaries/stations-and-economy.md) and
 [story and conversations](../docs/summaries/story-and-conversations.md).

@@ -8,8 +8,9 @@ Each link says when to read it.
 
 - [Art production](art-production.md): You change a drawing, an art generator, a manifest, a font, a paint or a file in public/art
 - [Checks and delivery](checks-and-delivery.md): You change a check, CI, a container start, a Kit pin or what a delivery deploys
+- [Enemy behaviour](enemy-behaviour.md): You change how enemy ships move, chase, steer, aim or see Ada
 - [Enemy encounters](enemy-encounters.md): You change enemy groups, guards, escorts, bosses, platforms or hostile stations
-- [Flight and combat](flight-and-combat.md): You change Ada's handling, controls, weapons, shield, collisions or enemy behaviour
+- [Flight and combat](flight-and-combat.md): You change Ada's handling, controls, weapons, shield or collisions
 - [Interface](interface.md): You change a card, button, HUD element, menu, Back behaviour or loading display
 - [Maps and discovery](maps-and-discovery.md): You change the local map, the galaxy map, markers, landmarks, Scan or Penny's sensing
 - [Saves and sessions](saves-and-sessions.md): You change saved state, the save version, startup, Continue, Restart or crash handling
