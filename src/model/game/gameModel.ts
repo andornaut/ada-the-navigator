@@ -632,7 +632,12 @@ import {
   type TaskGuidance,
   taskGuidance,
 } from "./taskGuidance.ts";
-import { storyTrackTarget, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
+import {
+  activityWaypoint,
+  storyTrackTarget,
+  trackedMarkers,
+  type TrackedTargetContext,
+} from "./trackedTargets.ts";
 import {
   floatingHolodisk,
   holodiskTouched,
@@ -8425,6 +8430,15 @@ export class GameModel {
     const task = taskQuestId(flight.galaxy, held);
     if (held.kind === "job" && held.type === "search") {
       guidance.push(taskGuidance(task, "search", `job:${held.id}`));
+      return guidance;
+    }
+    // The marker leads to a point in space, so no line names the giver's place instead. Courier
+    // run's scout does return to its giver.
+    if (
+      held.kind === "activity" &&
+      held.courier?.scout !== "return" &&
+      activityWaypoint(this.trackedTargets, flight, held)
+    ) {
       return guidance;
     }
     const next = jobTarget(this.jobNavigation, flight);

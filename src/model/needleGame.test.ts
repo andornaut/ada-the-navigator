@@ -555,6 +555,16 @@ describe("mounted Needle interactions", () => {
     expect(model.conversation?.text).not.toBe(NEEDLE_LEARNING.tooFast);
   });
 
+  it("names no place for the first ring, also after a reload", () => {
+    const model = relaunch(CONTENT, startRace().save());
+    const heard = new Set<string>();
+    for (let time = 0; time < 12; time += 0.05) {
+      model.step(0.05, idle);
+      heard.add(model.conversation?.text ?? "");
+    }
+    expect([...heard].filter((line) => line.startsWith("Next stop"))).toEqual([]);
+  });
+
   it.each(["clean", "speed"] as const)(
     "handles %s crossings in the 10-ring race through Use and Continue",
     (run) => {

@@ -26,7 +26,7 @@ import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { taskQuestId } from "../questDetails.ts";
 import { captainWaypoint } from "../requiredCaptains.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
-import type { FlightState, GalaxyProgress, GameState, HeldJob } from "../types.ts";
+import type { FlightState, GalaxyProgress, GameState, HeldActivity, HeldJob } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
@@ -179,6 +179,26 @@ export function searchAreas(model: TrackedTargetContext, f: FlightState): Projec
   return areas;
 }
 
+/** The point in space, not a place, that an activity sends Ada to: Courier run's scout or the next ring. */
+export function activityWaypoint(
+  model: Pick<TrackedTargetContext, "label">,
+  f: FlightState,
+  activity: HeldActivity,
+): TrackedTrackTarget | undefined {
+  if (activity.id === "courierRun") {
+    const scout = courierScoutTarget(flightWorldContext(f), activity);
+    return scout ? trackedWaypoint(scout.id, scout, "job", model.label(scout.label)) : undefined;
+  }
+  if (activity.id === "threadNeedle") {
+    const ring = activity.lit ?? 0;
+    const gate = needleCourses(f)?.activity.gates[ring];
+    return (
+      gate && trackedWaypoint(NEEDLE_ACTIVITY_TARGET, gate.point, "destination", `Ring ${ring + 1}`)
+    );
+  }
+  return undefined;
+}
+
 /** Where a tracked task sends Ada: a chart sale's station, an activity's step or the job's. */
 function taskTrackTarget(
   model: TrackedTargetContext,
@@ -199,17 +219,11 @@ function taskTrackTarget(
   if (!task || taskQuestId(f.galaxy, task) !== quest) {
     return undefined;
   }
-  if (task.kind === "activity" && task.id === "courierRun") {
-    const scout = courierScoutTarget(flightWorldContext(f), task);
-    if (scout) {
-      return trackedWaypoint(scout.id, scout, "job", model.label(scout.label));
+  if (task.kind === "activity") {
+    const waypoint = activityWaypoint(model, f, task);
+    if (waypoint || task.id === "threadNeedle") {
+      return waypoint;
     }
-  } else if (task.kind === "activity" && task.id === "threadNeedle") {
-    const ring = task.lit ?? 0;
-    const gate = needleCourses(f)?.activity.gates[ring];
-    return (
-      gate && trackedWaypoint(NEEDLE_ACTIVITY_TARGET, gate.point, "destination", `Ring ${ring + 1}`)
-    );
   }
   if (task.kind === "job" && task.type === "search") {
     return jobSearchArea(model, task);
