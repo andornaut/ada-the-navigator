@@ -386,6 +386,27 @@ describe("production unified marker facade", () => {
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       { id: "job:search:search", onScreen: true, x: 8200 },
     ]);
+
+    // Untracked, the marker stays within its range, and its card tracks it again.
+    expect(model.stopTrackingQuest("job:1:search")).toBe(true);
+    const [marker, ...others] = model.targetMarkers(GAME_AREA);
+    expect(others).toEqual([]);
+    expect(marker).toMatchObject({ onScreen: true, zoneLabel: "Search area" });
+    expect(marker).not.toHaveProperty("trackedLabel");
+    expect(store.get("job:search:search")).toBeUndefined();
+    expect(progress).toEqual(before);
+    const shown = model.markerDetails(marker!);
+    if (shown?.kind !== "quest") {
+      throw new Error("A search area's marker should offer Quest Details");
+    }
+    const card = model.markerQuestActions(marker!, shown.details);
+    expect(card.toggle()).toBe(true);
+    expect(model.trackedQuest).toBe("job:1:search");
+    expect(card.details()).not.toBeNull();
+    expect(card.toggle()).toBe(true);
+    expect(card.tracking()?.tracked).toBe(false);
+    expect(model.dropJob()).toBe(true);
+    expect(model.targetMarkers(GAME_AREA)).toEqual([]);
   });
   it.each([false, true])(
     "binds the actual destination cue to only its stable direct guard (already identified=%s)",

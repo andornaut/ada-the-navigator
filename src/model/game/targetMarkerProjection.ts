@@ -36,7 +36,12 @@ import { bossMarkerKind, storyBoss } from "./capitalBossPlacement.ts";
 import { explorationSites } from "./explorationOffers.ts";
 import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.ts";
 import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
-import { questTrackOwners, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
+import {
+  questTrackOwners,
+  searchAreas,
+  trackedMarkers,
+  type TrackedTargetContext,
+} from "./trackedTargets.ts";
 
 /**
  * How far from Ada an actor's off-screen marker shows (gameplay/rules.md "Radar"): any distance
@@ -199,6 +204,9 @@ export function projectTargetMarkers(
     needle,
     revealed,
   );
+  const searches = searchAreas(model.trackedTargets, f).filter(
+    ({ id }) => !tracked.some((target) => target.id === id),
+  );
   const lead = model.scanLeads.get(f);
   const leadTarget = lead && model.targetObject(f, lead.targetId);
   const activeLead =
@@ -211,6 +219,7 @@ export function projectTargetMarkers(
     ...encounterIds,
     ...revealedIds,
     ...tracked.map(({ id }) => id),
+    ...searches.map(({ id }) => id),
     ...(activeLead ? [activeLead.targetId] : []),
   ]) {
     examined?.add(id);
@@ -252,6 +261,9 @@ export function projectTargetMarkers(
       .filter(({ id }) => model.markerPoint(f, id))
       .map(({ id }) => ({ disclosed: true, id, source: "quest" as const })),
   ];
+  for (const { id } of searches) {
+    contributions.push({ id, source: "quest" });
+  }
   for (const id of contacts) {
     contributions.push({ id, source: "radar" });
   }
@@ -321,6 +333,7 @@ export function projectTargetMarkers(
     }
     const trackedTarget = tracked.find((target) => target.id === id);
     const waypoint = trackedTarget?.waypoint;
+    const search = searches.find((area) => area.id === id);
     // A tracked bounty's or rematch's marker follows its ship, so the ship takes no second one.
     if (id === bountyId) {
       place(null, vanished(id), id);
@@ -336,7 +349,7 @@ export function projectTargetMarkers(
       place(null, vanished(id), id);
       return { state: "unresolved" };
     }
-    const point = waypoint ?? model.markerPoint(f, id);
+    const point = waypoint ?? search?.waypoint ?? model.markerPoint(f, id);
     if (!point) {
       place(null, vanished(id), id);
       return { state: "unresolved" };
@@ -348,7 +361,7 @@ export function projectTargetMarkers(
     const actor = resolved.state === "present" ? resolved.object : undefined;
     const identified = store.get(id) === "identified";
     return {
-      identified: (!waypoint && point.known) || identified,
+      identified: (!waypoint && !search && point.known) || identified,
       point,
       // A disabled ship, such as a wreck site's frigate or the surrendered flagship, fights no more.
       ...(actor
@@ -365,7 +378,12 @@ export function projectTargetMarkers(
         ? waypoint.symbol === "job" || waypoint.jobType || id === NEEDLE_ACTIVITY_TARGET
           ? "job"
           : "story"
-        : (categories.get(id) ?? "generic"),
+        : (search?.category ?? categories.get(id) ?? "generic"),
+      ...(search
+        ? { zone: { label: search.label, revealed: true as const } }
+        : point.zone
+          ? { zone: { label: point.zone } }
+          : {}),
     };
   };
   // Details use the same visibility rules without recording discoveries or retiring markers.
@@ -387,9 +405,6 @@ export function projectTargetMarkers(
     .flatMap((marker) => {
       const point = points.get(marker.id);
       if (!point) {
-        return [];
-      }
-      if (point.minedOut && !marker.onScreen) {
         return [];
       }
       if (!marker.identified && marker.trackedLabel !== undefined) {
@@ -420,7 +435,7 @@ export function projectTargetMarkers(
     questTracks: questTrackOwners(tracked),
     storyTargets: tasks.storyTargets,
     waypoints: new Map(
-      tracked.flatMap(({ questId, waypoint }) =>
+      [...tracked, ...searches].flatMap(({ questId, waypoint }) =>
         questId && waypoint ? [[waypoint.id, questId] as const] : [],
       ),
     ),

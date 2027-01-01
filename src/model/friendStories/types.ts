@@ -19,7 +19,7 @@ export interface FriendTarget extends Vec {
   /** Set for the story's own point, which no known place names. */
   readonly label?: string;
   readonly symbol?: MapSymbol;
-  /** The radius of the search area centred here, whose marker hides while Ada is inside. */
+  /** The radius of the search area centred here. */
   readonly area?: number;
 }
 

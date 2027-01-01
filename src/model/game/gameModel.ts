@@ -2115,6 +2115,7 @@ export class GameModel {
     if (!point || (object && object.hp <= 0)) {
       return null;
     }
+    const minedOut = field !== undefined && oreFieldMinedOut(this.content, f, field);
     return {
       category:
         station ||
@@ -2129,7 +2130,7 @@ export class GameModel {
         firstIndex(progress.known, id) !== undefined ||
         firstIndex(progress.stations, id) !== undefined ||
         this.scannedSite(id),
-      ...(field && oreFieldMinedOut(this.content, f, field) ? { minedOut: true as const } : {}),
+      ...(minedOut ? { minedOut } : {}),
       symbol:
         object?.kind === "enemy"
           ? storyBoss(f.galaxy, id)
@@ -2144,6 +2145,7 @@ export class GameModel {
                 : (DESTINATIONS[id]?.mapKind ?? "destination"),
       x: point.x,
       y: point.y,
+      ...(field ? { zone: oreFieldLabel(minedOut) } : {}),
     };
   }
 
@@ -2403,7 +2405,9 @@ export class GameModel {
         live.details.kind !== "quest" ||
         shown.targetId !== marker.id ||
         live.waypointQuest !== waypointQuest ||
-        (waypointQuest !== undefined && live.current.trackedLabel !== marker.trackedLabel)
+        (waypointQuest !== undefined &&
+          (live.current.trackedLabel ?? live.current.zoneLabel) !==
+            (marker.trackedLabel ?? marker.zoneLabel))
       ) {
         return null;
       }

@@ -146,6 +146,8 @@ height:${units(TRACKED_BADGE.size + 2 * TRACKED.padding)};border-radius:${units(
 background:color-mix(in srgb,${MAP_COLORS.ink} 65%,transparent);color:${COLOURS.cream};
 font:${font(TYPE.label)};
 white-space:nowrap;pointer-events:none}
+.ada-penny-tracked[data-plain]{padding-left:${units(TRACKED.padding * 2)}}
+.ada-penny-tracked>[hidden]{display:none}
 .ada-penny-tracked[data-world]{left:50%;bottom:calc(100% + ${units(TRACKED.gap)});translate:-50% 0}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 .ada-penny-marker[data-use-callout]>:not(.ada-penny-tracked){visibility:hidden}
@@ -249,7 +251,8 @@ function chipBadges(marker: PennyMarker): { friend: boolean; repeat: boolean } {
   const chip = !threatDisc(marker);
   return { friend: chip && marker.friend === true, repeat: chip && marker.repeat === true };
 }
-type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen" | "trackedLabel">;
+type PresentedPennyMarker = PennyMarker &
+  Pick<PresentedTargetMarker, "onScreen" | "trackedLabel" | "zoneLabel">;
 
 interface DirectionStyle {
   readonly artTops?: ReadonlyMap<string, number> | undefined;
@@ -317,6 +320,8 @@ interface EdgeLabel {
   readonly edge: MarkerEdge;
   readonly extent: TargetMarkerExtent;
   readonly id: string;
+  /** An untracked zone's label, which gives way to every tracked one. */
+  readonly plain?: boolean;
   readonly size: Pick<Rect, "height" | "width">;
 }
 
@@ -329,7 +334,7 @@ export function layoutTrackedLabels(
   gap: number,
   labels: readonly EdgeLabel[],
 ): ReadonlyMap<string, Vec> {
-  const candidates = labels.map(({ at, edge, extent, id, size }) => {
+  const candidates = labels.map(({ at, edge, extent, id, plain = false, size }) => {
     const axis = edge === "top" || edge === "bottom" ? "x" : "y";
     const across = axis === "x" ? "y" : "x";
     const length = axis === "x" ? "width" : "height";
@@ -350,6 +355,7 @@ export function layoutTrackedLabels(
       high,
       id,
       low,
+      plain,
       towardHigh: at[axis] <= area[axis] + area[length] / 2 + MIDPOINT_EPSILON,
     };
   });
@@ -381,7 +387,10 @@ export function layoutTrackedLabels(
 
   const placed = new Map<string, Rect>();
   const occupied: Rect[] = [];
-  for (const { high, id, low, towardHigh } of candidates) {
+  for (const { high, id, low, towardHigh } of [
+    ...candidates.filter(({ plain }) => !plain),
+    ...candidates.filter(({ plain }) => plain),
+  ]) {
     const box = (towardHigh ? [high, low] : [low, high]).find(
       (side) => rectContains(area, side) && !occupied.some((other) => rectsOverlap(side, other)),
     );
@@ -483,6 +492,8 @@ export function createPennyMarkerLayer(
       const markers = targets.filter((marker) => !marker.useCalloutOnly || marker.id === use?.id);
       const shown = new Set<string>();
       const tracked: { face: string; id: string; label: string; node: HTMLElement }[] = [];
+      // An untracked zone's label, without the highlight.
+      const zones: typeof tracked = [];
       for (const marker of markers) {
         let entry = nodes.get(marker.id);
         if (!entry) {
@@ -521,7 +532,8 @@ export function createPennyMarkerLayer(
           const label =
             marker.id === use?.id
               ? use.label
-              : ((marker.identified ? marker.trackedLabel : undefined) ?? markerName(marker));
+              : ((marker.identified ? (marker.trackedLabel ?? marker.zoneLabel) : undefined) ??
+                markerName(marker));
           if (entry.element.getAttribute("aria-label") !== label) {
             entry.element.setAttribute("aria-label", label);
           }
@@ -575,8 +587,13 @@ export function createPennyMarkerLayer(
             ? TASK_COLORS[marker.taskCategory ?? "generic"]
             : face;
           tracked.push({ face: badgeFace, id: marker.id, label, node });
-        } else if (node.dataset.tracked !== undefined) {
-          delete node.dataset.tracked;
+        } else {
+          if (node.dataset.tracked !== undefined) {
+            delete node.dataset.tracked;
+          }
+          if (marker.identified && marker.zoneLabel) {
+            zones.push({ face, id: marker.id, label: marker.zoneLabel, node });
+          }
         }
         shown.add(marker.id);
       }
@@ -735,11 +752,12 @@ export function createPennyMarkerLayer(
       const labelled = new Set<string>();
       // Each with its element's top left corner, which its pill is placed from.
       const edgeLabels: (EdgeLabel & { readonly origin: Vec })[] = [];
-      const labelSize = (label: string, pill: HTMLElement): Size => {
-        const { height, width } = frameSize(`label:${label}`, pill, true);
+      const labelSize = (label: string, plain: boolean, pill: HTMLElement): Size => {
+        const { height, width } = frameSize(`${plain ? "zone" : "label"}:${label}`, pill, true);
         return { height: height / unit, width: width / unit };
       };
-      for (const entry of tracked) {
+      for (const entry of [...tracked, ...zones]) {
+        const plain = zones.includes(entry);
         const trackedAt = placements.find(({ target }) => target.id === entry.id);
         if (!trackedAt) {
           continue;
@@ -761,6 +779,10 @@ export function createPennyMarkerLayer(
           entry.node.append(pill);
         }
         badge.style.setProperty("--tracked-face", entry.face);
+        if (badge.hidden !== plain) {
+          badge.hidden = plain;
+          pill.toggleAttribute("data-plain", plain);
+        }
         if (text.textContent !== entry.label) {
           text.textContent = entry.label;
         }
@@ -794,7 +816,8 @@ export function createPennyMarkerLayer(
             extent: extents.get(entry.id)!,
             id: entry.id,
             origin: { x: at.x - paint.width / 2, y: at.y - paint.height / 2 },
-            size: labelSize(entry.label, pill),
+            plain,
+            size: labelSize(entry.label, plain, pill),
           });
         }
       }

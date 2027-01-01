@@ -26,8 +26,8 @@ import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { taskQuestId } from "../questDetails.ts";
 import { captainWaypoint } from "../requiredCaptains.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
-import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
+import type { FlightState, GalaxyProgress, GameState, HeldJob } from "../types.ts";
+import { flightWorldContext } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
 
@@ -93,12 +93,8 @@ export function trackedMarkers(
   }
   if (quest.id === friendQuestId(f.galaxy)) {
     const friend = model.friendTarget(f);
-    const inside =
-      friend?.area !== undefined &&
-      worldDistance(flightWorldContext(f), friend, f.player) <= friend.area;
     const target =
       friend &&
-      !inside &&
       (friend.label === undefined
         ? trackedPlace(model, f, known, () => revealed, friend.id)
         : trackedWaypoint(friend.id, friend, "destination", friend.label));
@@ -156,6 +152,24 @@ function trackedPlace(
   return undefined;
 }
 
+const jobSearchArea = ({ id, target, type }: HeldJob): TrackedTrackTarget =>
+  trackedWaypoint(`job:${id}:search`, target, "job", "Search area", type);
+
+/** The job's and the friend's story's search areas, tracked or not. */
+export function searchAreas(model: TrackedTargetContext, f: FlightState): ProjectedTrackedTarget[] {
+  const areas: ProjectedTrackedTarget[] = [];
+  const task = model.state().tasks[f.galaxy];
+  if (task?.kind === "job" && task.type === "search") {
+    areas.push({ ...jobSearchArea(task), category: "job", questId: taskQuestId(f.galaxy, task) });
+  }
+  const friend = model.friendTarget(f);
+  if (friend?.area !== undefined && friend.label !== undefined) {
+    const area = trackedWaypoint(friend.id, friend, "destination", friend.label);
+    areas.push({ ...area, category: "story", questId: friendQuestId(f.galaxy) });
+  }
+  return areas;
+}
+
 /** Where a tracked task sends Ada: a chart sale's station, an activity's step or the job's. */
 function taskTrackTarget(
   model: TrackedTargetContext,
@@ -189,8 +203,7 @@ function taskTrackTarget(
     );
   }
   if (task.kind === "job" && task.type === "search") {
-    const search = `job:${task.id}:search`;
-    return trackedWaypoint(search, task.target, "job", "Search area", task.type);
+    return jobSearchArea(task);
   }
   if (task.kind === "job" && (huntsShip(task.type) || (task.type === "rescue" && !f.tow)) && job) {
     return trackedWaypoint(job.id, job, "job", jobItem(f.galaxy, task), task.type);

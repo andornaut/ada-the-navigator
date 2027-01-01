@@ -62,7 +62,7 @@ it("finds an ore field by sensing it, names it in view and keeps it across fligh
   expect(place(resumed, field.id)).toMatchObject({ label: CARTWHEEL_FIELD_LABELS.open });
 });
 
-it("greys a field with no rock left and drops its edge marker", () => {
+it("greys a field with no rock left and keeps its marker, on screen and at the edge", () => {
   const { field, flight, model } = besideField(700);
   step(model);
   model.markerTargetDisplayed(field.id);
@@ -75,12 +75,19 @@ it("greys a field with no rock left and drops its edge marker", () => {
     label: CARTWHEEL_FIELD_LABELS.minedOut,
     minedOut: true,
   });
-  expect(marker(model, field.id)).toBeUndefined();
-
-  // Tracked, its pin names it in view alone.
-  expect(model.toggleMapTracking(place(model, field.id)!)).toBe(true);
-  expect(marker(model, field.id)).toBeUndefined();
+  const minedOut = { minedOut: true, zoneLabel: CARTWHEEL_FIELD_LABELS.minedOut };
+  expect(marker(model, field.id)).toMatchObject({ ...minedOut, onScreen: false });
   flight.player = { x: field.x, y: field.y };
+  expect(marker(model, field.id)).toMatchObject({ ...minedOut, onScreen: true });
+  flight.objects = [last!];
+  expect(marker(model, field.id)).toMatchObject({
+    onScreen: true,
+    zoneLabel: CARTWHEEL_FIELD_LABELS.open,
+  });
+
+  flight.objects = [];
+  expect(model.toggleMapTracking(place(model, field.id)!)).toBe(true);
+  expect(marker(model, field.id)).not.toHaveProperty("zoneLabel");
   expect(marker(model, field.id)).toMatchObject({
     minedOut: true,
     trackedLabel: CARTWHEEL_FIELD_LABELS.minedOut,

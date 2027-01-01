@@ -59,6 +59,7 @@ export function projectMarkerDetails(
     (site ? landmarkLabel(context.label, site) : "") ||
     context.idLabel(id) ||
     (marker.trackedLabel !== context.label("station") ? marker.trackedLabel : undefined) ||
+    marker.zoneLabel ||
     (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
     (category === "station" ? context.label("station") : "") ||
     (id.startsWith("settlement:") ? context.label("settlement") : "");

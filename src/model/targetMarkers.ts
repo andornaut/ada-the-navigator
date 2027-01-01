@@ -34,6 +34,11 @@ export type TargetResolution =
       readonly state: "present";
       readonly symbol: TargetSymbol;
       readonly taskCategory?: TaskCategory;
+      /**
+       * A place Ada works inside, whose marker stays on screen under this label. A revealed one is
+       * marked without any knowledge of it.
+       */
+      readonly zone?: { readonly label: string; readonly revealed?: true };
     };
 export type TargetObjectResolution =
   | { readonly state: "removed" | "unresolved" }
@@ -96,6 +101,8 @@ export interface TargetMarker extends Vec {
   readonly symbol: TargetSymbol;
   readonly taskCategory?: TaskCategory;
   readonly trackedLabel?: string;
+  /** An untracked zone's label. */
+  readonly zoneLabel?: string;
   readonly onScreen?: boolean;
 }
 export interface TrackedTarget {
@@ -262,7 +269,8 @@ export class TargetMarkerRegistry {
           trackedTarget.manual)
           ? trackedTarget
           : undefined;
-      if (!known && !sensed && !disclosed && !radar && !seen && !tracked) {
+      const zone = resolution.state === "present" && !tracked ? resolution.zone : undefined;
+      if (!known && !sensed && !disclosed && !radar && !seen && !tracked && !zone?.revealed) {
         this.targets.delete(id);
         continue;
       }
@@ -306,12 +314,16 @@ export class TargetMarkerRegistry {
       const onScreen = rectContains(area, { ...at, height: 0, width: 0 });
       const scanLead = group.some(({ source }) => source === "scan");
       const labelled = onScreen && resolution.enemy ? undefined : tracked;
-      if (onScreen && !labelled && !scanLead) {
+      const identified = Boolean(
+        (tracked && (!tracked.manual || tracked.revealed)) ||
+        zone?.revealed ||
+        knowledge === "identified" ||
+        radar,
+      );
+      const zoneLabel = identified ? zone?.label : undefined;
+      if (onScreen && !labelled && !scanLead && zoneLabel === undefined) {
         continue;
       }
-      const identified = Boolean(
-        (tracked && (!tracked.manual || tracked.revealed)) || knowledge === "identified" || radar,
-      );
       entry.marker = {
         id,
         identified,
@@ -324,6 +336,7 @@ export class TargetMarkerRegistry {
             : {}),
         ...(scanLead ? { onScreen } : {}),
         ...(labelled ? { onScreen, trackedLabel: labelled.label } : {}),
+        ...(zoneLabel === undefined ? {} : { onScreen, zoneLabel }),
         x: point.x,
         y: point.y,
       };

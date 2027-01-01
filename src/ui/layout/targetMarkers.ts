@@ -8,6 +8,7 @@ import { edgePoint, gameAreaPoint, type TargetMarker } from "../../model/index.t
 export interface PresentedTargetMarker extends TargetMarker {
   readonly onScreen?: boolean;
   readonly trackedLabel?: string;
+  readonly zoneLabel?: string;
 }
 
 interface TargetMarkerPlacement<T extends TargetMarker = TargetMarker> {
