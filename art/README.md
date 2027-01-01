@@ -16,8 +16,8 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
   Start and galaxy-selector backgrounds.
 - [Station and shop](shop.md) covers station pages, shop and buy confirmation.
   [Map](map.md) covers the pause map, symbols, fog and interactions.
-- [Community projects](projects.md) covers the Projects shop tab and the
-  world changes from funding projects.
+- [Community projects](projects.md) covers the station's Projects page
+  and the world changes from funding projects.
 - Icons: the [app icon](app-icon.md), the [Exit](exit-icon.md),
   [Settings](settings-icon.md) and [Achievements](achievements-icon.md)
   navigation icons, [Settings row icons](settings-icons.md),
@@ -35,8 +35,8 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
   [space visual pass](space-visual-pass.md) maps it to rendered subjects.
 - [Destinations](destinations.md) defines scale, light-field keylines and Use
   callouts. See the [station](station.md), [outposts and discovery cache](outposts.md),
-  and space-facing [job art](jobs.md) for landmarks, the search area and lost
-  item glint, and [galaxy landmarks](landmarks.md) for each galaxy's own kinds. Jobs also have board row icons and Map marks.
+  and space-facing [job art](jobs.md) for the shared landmarks, the search area and the
+  lost item glint, and [galaxy landmarks](landmarks.md) for each galaxy's own kinds.
 - [Asteroids, crystal rocks and backdrop rocks](asteroids.md), [the rock](rock.md)
   and the [aboard backdrop](aboard.md) cover scenery and the ship interior.
 - [Cartwheel](cartwheel.md) covers the hub, mooring buoy and story craft.
@@ -59,6 +59,8 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
 - [Ship geometry](ship.md), [sector one enemies](enemies.md) and
   [heavies](heavies.md) cover spacecraft. The heavies include Admiral Archie's
   capital, destructible hardpoints, aimed turrets and capped weapon mounts.
+  The [flight keyline mock](ship-keyline-proof.md) describes one outline round
+  Ada's hull and jets, and its review producer.
 - [Cartwheel claim jumpers and turret platform](heavies.md#cartwheel-claim-jumpers)
   and [Andromeda garnet drones](andromeda.md#garnet-drones) cover regional enemies.
 - [Enemy fleet](enemy-redesign.md) documents ship models, weapon tops and their
@@ -75,10 +77,11 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
 ## Effects
 
 - [Destruction](destruction.md) and [weapon effects](weapons.md) cover combat.
-- The [polish set](polish-production.md) lists its groups, staging and the
-  [Tech handoff](polish-handoff.md).
-- The [asset audit](asset-audit.md) judges every asset group against the art
-  principles.
+- The [polish set](polish-production.md) lists what each group ships; its
+  [Tech handoff](polish-handoff.md) covers the files, specifications and disabled
+  frames.
+- The [asset audit](asset-audit.md) is a record that judges every asset group
+  against the art principles at named commits.
 - [Stardust](stardust.md), the [holodisk](holodisk.md) and
   [quantum jump](quantum-jump.md) cover pickups and travel.
 
@@ -124,29 +127,30 @@ route order is the game's and needs no manifest change:
 Every manifest has `version`, `assets` and data links in the same schema. An
 entry or data link that exactly one galaxy uses is in that galaxy's manifest,
 generic art included; one that several galaxies or none use (boot, HUD, UI,
-Ada, story) is in core. Usage follows the game's content data: Sunflower holds
-its outposts and their project frames; Cartwheel the hub, mooring buoy, claim
-jumpers, story craft other than the miner, stranded craft, traveling debris
-and the `cartwheelDebris` and `oreField` links; Whirlpool the whale calves,
-river debris, project frames, the nebula banks and the `whales`, `whirlpoolCurrents`,
-`whirlpoolDebris` and `whirlpoolProjects` links; Andromeda the settlers'
-station, the settlements, the guide beacons, their project frames, the garnet
-drones, the Munix portraits, the backdrop haze and the `backdropHaze` link;
-Needle the Weavers' station and its Loom hall, the ring gates, channel debris,
-Channel lights, Elder Loom's saucer and portrait, the crimson drones and the
-`needleGates`, `needleChannels`, `needleEye` and `needleBand` links;
-Phantom its station, the Blurb settlements, its smoke-bank nebulae, the finale
-ally craft and the `allies` link.
-Sunflower, Whirlpool and Cartwheel each also hold their cast's portraits;
-Admiral Archie's and Grandma's are in core. The station, discovery cache, coral
-family, ore nugget, `tow`, the landmarks, the lost item's glint and `jobs` serve every
-galaxy and stay in core, as do the
-miner, the whale, the smaller adult and Pip's courier, which the Phantom
-finale also draws. Core entries keep their files' paths, so a galaxy's art
-stays in its folder wherever its entries are listed. Every galaxy's manifest
-also links its own `backdrop` and its stranded craft's `tow` data (Cartwheel's `tow`
-is the same file as core's, which also holds the tow line); the shared `backdropLayers` rules are in core.
-Tech loads core at boot and a galaxy's manifest with its set.
+Ada, story) is in core. Usage follows the game's content data:
+
+| Manifest  | Entries                                                                                                                             | Data links                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Sunflower | Outposts and their project frames, hull scrap                                                                                       | `seedDrift`                                                           |
+| Cartwheel | Hub, mooring buoy, claim jumpers, story craft other than the miner, traveling debris, spent rocks                                   | `cartwheelDebris`, `oreField`, `oreDust`, `spentRocks`                |
+| Whirlpool | Station, whale calves, twin frigate, Manta dreadnought, river debris, project frames, nebula banks                                  | `whirlpoolCurrents`, `whirlpoolDebris`, `whirlpoolProjects`, `whales` |
+| Andromeda | Settlers' station, settlements, guide beacons, project frames, garnet drones, Glim's ship, backdrop haze                            | `backdropHaze`, `lampLight`                                           |
+| Needle    | Weavers' station and its Loom hall, ring gates, channel debris, Channel lights, practice berth, Elder Loom's saucer, crimson drones | `needleGates`, `needleChannels`, `needleEye`, `needleBand`            |
+| Phantom   | Station, Blurb settlements, smoke-bank nebulae, finale ally craft, forked capital                                                   | `smoke`, `whales`                                                     |
+
+Every galaxy's manifest also holds its cast's portraits, its own landmarks, its
+friend story's object where it has one, its backdrop decorations and its stranded craft, and links
+its own `backdrop`, its `tow` data and the shared `allies` data. Whirlpool and
+Phantom share the `whales` data. Cartwheel's `tow`
+is the same file as core's, which also holds the tow line.
+
+Core holds what several galaxies draw: the station, discovery cache, coral
+family, ore nugget, shared landmarks, lost item's glint, `jobs`, `tow` and the
+`backdropLayers` rules, and Admiral Archie's and Grandma's portraits. The miner,
+the whale, the smaller adult and Pip's courier are in core because the Phantom
+finale also draws them. Entries keep their files' paths, so a galaxy's art stays
+in its folder wherever its entries are listed. Tech loads core at boot and a
+galaxy's manifest with its set.
 
 Generators write through `art/tools/manifest.ts`, naming the target manifest;
 a write fails, leaving the files unchanged, when an id is in two manifests or
@@ -162,34 +166,30 @@ kind is present only when its file exists:
 ```json
 "sidecars": {
   "capital": {
-    "jets": "/art/needle/enemies/capital-jets.json",
-    "hardpoints": "/art/enemies/capital-hardpoints.json"
+    "jets": "/art/enemies/fleetCapitalCrossbow-jets.json",
+    "hardpoints": "/art/enemies/fleetCapitalCrossbow-hardpoints.json"
   }
 }
 ```
 
-A craft's own file is `{craft}-{kind}.json` beside its frames; Pip's scooter
-and the miner are in core with their files in their galaxies' folders.
+| Craft                                       | Files                                                                        |
+| ------------------------------------------- | ---------------------------------------------------------------------------- |
+| Fleet craft, every family                   | `/art/enemies/{key}-jets.json`, `-hardpoints.json` and `-shards-packed.json` |
+| Hostile stations and the Cartwheel platform | `{key}-hardpoints.json` in the family's own `enemies` folder                 |
+| Story craft                                 | `friendly-{craft}-jets.json` in its galaxy's folder, for craft in core too   |
+| Finale ally craft                           | `/art/phantom/friendly-craft-jets.json`, one file for all                    |
+
+Every family reads the core folder's fleet files: jets and shard packs carry
+every family's colours, and hardpoints have none.
+
 Generators write the map with `mergeSidecars` in `art/tools/manifest.ts`, each
 owning only its own crafts' kinds, so a rerun updates them in place and keeps
 every other generator's. Crafts sort by name and kinds follow `jets`,
 `hardpoints`, `shards`.
 
-`public/art/` holds each distinct file once. Generators write through
-`writeOnce` in `art/tools/manifest.ts`: a file identical to one the same
-generator already wrote is not written, and its entries and sidecars name the
-first file's path. A recoloured family's hardpoints carry no colour, so its
-`hardpoints` paths name the coral files in `/art/enemies/`, which its generator
-checks byte for byte against its own output and which must be generated first.
-Shared files are:
-
-- `retaliatorCargoHauler` frames, turret parts, `jets` and `hardpoints`: the
-  `retaliator` files in the same folder (the retaliator hull is the cargo
-  hauler). Its `shards` are its own.
-- Every recoloured family's frigate, capital, hostile station, retaliator and
-  industrial stem `hardpoints`: `/art/enemies/{craft}-hardpoints.json`, the
-  cargo hauler's being `retaliator-hardpoints.json`. Only the claim platform's
-  layout is its family's own.
+A generator that writes through `writeOnce` in the same file ships each distinct
+text once: a file identical to one it already wrote is not written, and its
+entries and sidecars name the first file's path.
 
 ### Generator code
 
@@ -221,7 +221,7 @@ names each exception:
 
 | Set                                                          | Decimals | Reason at one decimal                                                |
 | ------------------------------------------------------------ | -------: | -------------------------------------------------------------------- |
-| Classic landing, boot, Local Map and Shop                    |        2 | 99th percentile 4 levels at display size, 6 at 2x                    |
+| Ada's ship frames                                            |        2 | 99th percentile 4 levels at display size, 6 at 2x                    |
 | Job landmarks                                                |        3 | The beacon arcs, authored to 3 decimals, shift along their length    |
 | Start screen nav glyphs (`achievements`, `exit`, `settings`) |        3 | The trophy handles, authored to 3 decimals, shift along their length |
 
@@ -246,23 +246,26 @@ normal and reverse jets from `ship-jets.json` and `ship-retro-jets.json`.
 Resolve Classic and paid hulls from `ship-materials.json` and `ship-paint.json`;
 the core manifest's ship frame paths are logical references.
 
-Ship material and geometry data are deterministic exports from `art/tools/ship.ts`.
-The stations, outposts, settlements, hostile stations and their project frames
-come from `art/tools/stations.ts` and `art/tools/hostile-stations.ts`
-([Station redesign](station-redesign.md)); the pickups, caches, landmarks,
-galaxy beacons, ring gates, friendly craft and the project sprites' placements
-from `art/tools/friendly.ts` ([Friendly object redesign](friendly-redesign.md));
-and the small enemy craft from `art/tools/fleet.ts`
-([Enemy fleet redesign](enemy-redesign.md)). Asteroid, whale and debris SVGs
-are deterministic exports from `art/tools/asteroids.ts`,
-`art/tools/cartwheel-props.ts` and `art/tools/whirlpool.ts`, with Admiral
-Archie's capital's layered sprites from `art/tools/heavies.ts`. Needle's channels, sky
-and portraits come from `art/tools/needle-channels.ts`, `needle-sky.ts` and
-`needle-portraits.ts`, and the finale allies' data from `art/tools/allies.ts`.
-The
-[backdrop layers](backdrop.md)' data and the nebula textures of Whirlpool and
-Phantom come from `art/tools/backdrop.ts`; edit the generators and regenerate
-the matching outputs. `art/tools/silhouette.ts` is the shared
+Edit the generators and regenerate the matching outputs. Each is deterministic:
+
+| Output                                                                                                                                                                 | Generators in `art/tools/`            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Ship material and geometry data                                                                                                                                        | `ship.ts`                             |
+| Stations, outposts, settlements and their project frames ([Station redesign](station-redesign.md))                                                                     | `stations.ts`                         |
+| Hostile stations and the Cartwheel platform                                                                                                                            | `hostile-stations.ts`                 |
+| Upgrade pickup, caches, landmarks, galaxy beacons, ring gates, friendly craft, whales and project sprite placements ([Friendly object redesign](friendly-redesign.md)) | `friendly.ts`                         |
+| Stardust and ore nugget                                                                                                                                                | `resource-pickups.ts`                 |
+| Enemy fleet ([Enemy fleet redesign](enemy-redesign.md))                                                                                                                | `fleet.ts`                            |
+| Admiral Archie's capital                                                                                                                                               | `heavies.ts`                          |
+| Asteroids                                                                                                                                                              | `asteroids.ts`                        |
+| Traveling and river debris                                                                                                                                             | `cartwheel-props.ts`, `whirlpool.ts`  |
+| Needle's channels and sky                                                                                                                                              | `needle-channels.ts`, `needle-sky.ts` |
+| Finale allies' data                                                                                                                                                    | `allies.ts`                           |
+| [Backdrop layers](backdrop.md) and the nebula textures of Whirlpool and Phantom                                                                                        | `backdrop.ts`                         |
+| Each galaxy's cast portraits, from the bust parts in `bust.ts`                                                                                                         | `{galaxy}-portraits.ts`               |
+| Astra, Admiral Archie and Grandma portraits, compact conversation sheets                                                                                               | `portraits.ts`                        |
+
+`art/tools/silhouette.ts` is the shared
 [tracer](ship.md#shared-tracer) that turns a frame's drawn alpha into convex
 collision parts, for [the ship](ship.md#collision), the
 [sector one enemies](enemies.md#collision), the
@@ -273,12 +276,7 @@ the pickups ([Stardust](stardust.md#pickup), the
 [ore nugget](cartwheel-props.md#ore-nugget), [the upgrade pickup](weapons.md#pickups))
 and the [asteroids](asteroids.md#collision). Reused portrait PNGs remain byte-identical to their documented source exports.
 Portrait and holodisk sheets ship as PNG only: the manifest gives their frames and loops.
-`art/tools/andromeda-portraits.ts` draws Andromeda's Munix portraits, `needle-portraits.ts`
-Needle's Avi portraits, `phantom-portraits.ts` Phantom's Blurb portraits, and
-`art/tools/sunflower-portraits.ts`, `whirlpool-portraits.ts` and
-`cartwheel-portraits.ts` each galaxy's cast, from the bust parts in `art/tools/bust.ts`.
-`art/tools/portraits.ts` draws the Astra, Admiral Archie and Grandma portraits and the compact
-conversation sheets. No generated kit source or assets
+No generated kit source or assets
 from another game's build pipeline are required.
 
 ### Rebuild and verification
@@ -316,49 +314,31 @@ locked card. The preview plan compares the galaxy's effective palette and
 layout inputs plus the selected station frame. Changes elsewhere in a station
 sheet do not invalidate its cards.
 
-The `title` phase rebuilds the title field, wordmark and scene data. When title
-changes affect Core registrations or Aboard's ship inputs, run
-`node art/build.ts title` to rebuild Title and downstream World, then run
-`node art/build.ts --regenerate title` to refresh the receipt. The
-`ship-retro-jets` phase rebuilds the retro plume data from the ship model and
-heading contract. The aggregate `ship` set also runs that producer.
+A phase builds in scratch and installs its own outputs only when the shared
+files it checks are unchanged. When a change alters those files, run the
+aggregate build, review the shared changes, then refresh the receipt:
 
-The `ship` phase verifies shared manifests, ship materials and Aboard before
-installing Ship outputs. Use the aggregate Ship build for changes to shared
-ship materials or manifest registrations.
+| Phase                | Builds                                     | Shared files checked                     | Aggregate build                              | Receipt refresh                                          |
+| -------------------- | ------------------------------------------ | ---------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| `title`              | Title field, wordmark and scene data       | Core registrations, Aboard's ship inputs | `node art/build.ts title`, which runs World  | `node art/build.ts --regenerate title`                   |
+| `ship`               | Ship outputs, retro jets included          | Manifests, ship materials, Aboard        | `node art/build.ts ship jump title app-icon` | `node art/build.ts --regenerate-all <phase>`, each stale |
+| `story`              | Route sky, storybook and household sprites | Manifests                                | `node art/build.ts story`                    | `node art/build.ts --regenerate-all story`               |
+| `story-compositions` | Composition files                          | Core rows, both story links              | `node art/build.ts story-compositions`       | `node art/build.ts --regenerate story-compositions`      |
+| `backdrop`           | Haze, decorations and lattices             | Manifests                                | `node art/build.ts backdrop`                 | `node art/build.ts --regenerate backdrop`                |
+| `portraits`          | Portrait sheets                            | Manifests, retained portrait images      | `node art/build.ts portraits`                | `node art/build.ts --regenerate portraits`               |
+| `jump`               | Quantum jump sheets and data               | Manifests, ship materials                | `node art/build.ts jump`                     | `node art/build.ts --regenerate-all jump`                |
+| `world`              | World's private outputs                    | Manifests, Needle band                   | `node art/build.ts world`                    | `node art/build.ts --regenerate-all world`               |
+| `fleet`              | Fleet outputs                              | Manifests                                | `node art/build.ts fleet`                    | `node art/build.ts --regenerate-all <phase>`, each stale |
+| `weapons`            | Weapon outputs                             | Manifests                                | `node art/build.ts weapons`                  | `node art/build.ts --regenerate-all <phase>`, each stale |
+| `asteroids`          | Asteroid outputs                           | Manifests                                | Full Art graph                               | `node art/build.ts --regenerate-all <phase>`, each stale |
 
-The `story` phase stages route sky, storybook and household sprites against all
-seven manifests. If shared rows change, run `node art/build.ts story` to rebuild
-Story, Story Compositions and fonts before refreshing the Story receipt.
-
-The `story-compositions` phase verifies the generated Core rows and both story
-links before installing composition files. If the registrations change, run
-`node art/build.ts story-compositions`, then refresh the phase receipt with
-`node art/build.ts --regenerate story-compositions`.
-
-The `backdrop` phase rebuilds haze, decorations and lattices in scratch. It
-compares all seven shared manifests before publishing the 21 files. When
-Backdrop changes manifest registrations, run `node art/build.ts backdrop`,
-then `node art/build.ts --regenerate backdrop` to refresh the receipt.
-
-The `portraits` phase stages the Core and Galaxy manifests and the retained
-portrait images, then verifies their bytes before installing the 21 sheets.
-For changes to manifest registrations, run `node art/build.ts portraits`, then
-`node art/build.ts --regenerate portraits` to refresh the receipt.
-
-The `jump` phase stages six files and verifies shared manifests and ship materials
-before installing them. For changes to shared jump metadata or ship materials,
-run `node art/build.ts jump`, then `node art/build.ts --regenerate-all jump`
-to refresh the receipt.
-
-Use `node art/build.ts --plan world` for the scoped World phase. It claims 111
-private outputs and checks the seven shared manifests and Needle band without
-installing changes to those files. Changes to shared World metadata or the
-band require `node art/build.ts world` to rebuild World and downstream Art.
-Then run `node art/build.ts --regenerate-all world` to refresh the exact shared
-manifest hashes. Refresh `ui`, `previews` and `fonts` if their plans report
-changes. Use the same World receipt refresh after other aggregate producers
-legitimately change a shared manifest.
+- The `ship-retro-jets` phase rebuilds only the retro plume data, from the ship
+  model and heading contract.
+- An aggregate build also runs every downstream set. Refresh `ui`, `previews`
+  and `fonts` if their plans report changes.
+- After another aggregate producer changes a shared manifest, refresh the World
+  receipt too.
+- A scoped Asteroids receipt refresh needs the installed aggregate metadata.
 
 The `ui` phase owns the HUD discs, UI sprites, packed icon sheets, UI manifest
 and staged UI rows. Run it after World has produced the Holodisk sprite pair
@@ -395,10 +375,3 @@ the shipped Ada bytes.
 Integration validation checks manifest paths, dimensions, named frame indices
 and idle/thrust geometry. Inspect both ship states at their actual display
 size, then run the project tests and build through the integrated gate.
-
-Fleet, Weapons and Asteroids repair dedicated outputs in scratch. If the
-candidate changes a shared manifest, run the legacy graph with
-`node art/build.ts fleet`, `node art/build.ts weapons`, or the full Art graph
-for Asteroids metadata changes. Review the shared changes, then rebuild the
-affected receipts with `node art/build.ts --regenerate-all PHASE`. A scoped
-Asteroids receipt recovery requires the installed aggregate metadata.

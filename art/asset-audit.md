@@ -1,6 +1,7 @@
 # Art asset audit
 
-Every art asset group in `public/art` judged against the art principles of the
+A record of every art asset group in `public/art`, judged at the commits named
+under [Evidence](#evidence) against the art principles of the
 station, enemy ship and friendly object redesigns: connected solids, clean lines
 and simple large shapes, flat tones under one light, functional detail at a
 medium level, no repeated parallel stripes, no thin rods or spars, no flat-plate

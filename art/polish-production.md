@@ -1,31 +1,30 @@
 # Polish set production
 
-The plan and state of the accepted polish set: what each group ships, where
-it is staged and what remains. Renderer changes are in the
-[Tech handoff](polish-handoff.md).
+What each group of the polish set ships. Its files, renderer specifications and
+disabled frames are in the [Tech handoff](polish-handoff.md).
 
 ## Groups
 
-| Group                         | Deliverable                                                                                                                                          | State                                              |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Weapon and hostile map glyphs | Produced files, replaced in place                                                                                                                    | Produced                                           |
-| Traveling debris              | Produced files and collision data, replaced in place                                                                                                 | Produced                                           |
-| Giant decorations             | Produced files in place for every galaxy, six frames on Sunflower and Andromeda                                                                      | Produced                                           |
-| Backdrop field                | Produced data in place, with its contrast check                                                                                                      | Produced                                           |
-| Quantum jump                  | Produced rasters, replaced in place; the iris rim is a specification                                                                                 | Produced                                           |
-| Weapon and destruction looks  | Specifications drawn by the renderer ([handoff](polish-handoff.md#live-through-renderer-changes)); shard cool and fade in `enemies/destruction.json` | Produced                                           |
-| Runtime effects               | Produced data in place: current streaks, stitch, the Eye and the band                                                                                | Produced                                           |
-| Missile and mine frames       | Produced frames of the solid models and their core manifest rows in [Weapons](weapons.md#missile-and-mine-frames), in place                          | Produced                                           |
-| Galaxy preview cards          | Produced cards, staged beside the captured previews                                                                                                  | Produced from the station redesign's main stations |
-| Disabled frames               | Close X and switch frames added to their sheets in place; pause, menu, cargo and tow icons staged in their own sheets                                | Produced                                           |
+| Group                         | Deliverable                                                                                                                                          |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Weapon and hostile map glyphs | Icon sheet glyphs                                                                                                                                    |
+| Traveling debris              | Sheets and collision data                                                                                                                            |
+| Giant decorations             | Sheets for every galaxy, six frames on Sunflower and Andromeda                                                                                       |
+| Backdrop field                | Data, with its contrast check                                                                                                                        |
+| Quantum jump                  | Rasters; the iris rim is a specification                                                                                                             |
+| Weapon and destruction looks  | Specifications drawn by the renderer ([handoff](polish-handoff.md#live-through-renderer-changes)); shard cool and fade in `enemies/destruction.json` |
+| Runtime effects               | Data: current streaks, stitch, the Eye and the band                                                                                                  |
+| Missile and mine frames       | Frames of the solid models and their core manifest rows ([Weapons](weapons.md#missile-and-mine-frames))                                              |
+| Galaxy preview cards          | Cards drawn from the [main stations](station-redesign.md)                                                                                            |
+| Disabled frames               | Close X, switch, pause, menu, cargo and tow frames ([handoff](polish-handoff.md#disabled-frames))                                                    |
 
-Unchanged by decision: play asteroids, backdrop rocks, portraits, pet sprites
+Outside the set by decision: play asteroids, backdrop rocks, portraits, pet sprites
 and story scenes.
 
 ## Staging
 
-[polish-rows.json](polish-rows.json) holds one group per switch, each
-rewritten whole by its producer. The only group is `disabled-icons`, written by
+[polish-rows.json](polish-rows.json) holds one group per producer, each rewritten
+whole. Its only group is `disabled-icons`, written by
 `art/tools/ui-icon-sheets.ts`.
 
 ## Model layer
@@ -38,13 +37,6 @@ end with their own faces.
 
 ## Review
 
-`node art/tools/polish-contact-sheet.ts <dir>` writes the glyph, debris and
-decoration sheets, and `node art/tools/backdrop.ts --preview <dir>` the
+`node art/tools/polish-contact-sheet.ts <dir>` writes the glyph, debris,
+decoration, disabled and weapon sheets, or only the one named after `<dir>`, and `node art/tools/backdrop.ts --preview <dir>` the
 motif field cameras as `{galaxy}-lattice-{k}.png`.
-
-## Known producer defects
-
-- `art/tools/cartwheel-props.ts` rewrites
-  `public/art/cartwheel/manifest.json` with the `svgSheet` key of the
-  stranded craft rows in a different position. The content is equal; the
-  reordered file is not committed.
