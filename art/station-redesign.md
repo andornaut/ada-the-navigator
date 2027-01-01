@@ -1,9 +1,7 @@
 # Station redesign
 
-Production plan for the stations, outposts, project solids and hostile
-stations: each structure is one model of connected solids, drawn with
-depth-resolved occlusion in flat tones. All three stages are built: the model solids and the stations, the outposts
-and project solids, and the hostile stations with the Claim platform.
+The stations, outposts, project solids and hostile stations: each structure is one
+model of connected solids, drawn with depth-resolved occlusion in flat tones.
 
 ## Rules
 
@@ -15,8 +13,8 @@ and project solids, and the hostile stations with the Claim platform.
 - No repeated parallel stripes, ribs or panel rows. One band at most per body.
 - Nothing thin sticks out. Caps, booms, keels and needle ends are thick
   tapered forms with blunt ends.
-- No flat plates. Petals carry an inner pad, saucers step up and down from the
-  rim deck and arm slabs carry a ridge.
+- No flat plates. Petals carry an inner pad, leaf petals are slabs 6 display px
+  thick, saucers step up and down from the rim deck and arm slabs carry a ridge.
 - Three to five base hues per galaxy. No insignia.
 - No structure is recognisable as a specific film or television station.
 
@@ -33,7 +31,7 @@ and project solids, and the hostile stations with the Claim platform.
 
 ## Pipeline
 
-Every structure follows the same steps from model to shipped files.
+Every structure follows the same steps from model to files.
 
 1. Model. [station-models.ts](tools/station-models.ts) builds each structure
    from the mesh solids in [solid.ts](tools/solid.ts): extruded plans, tubes
@@ -95,16 +93,16 @@ in a pair are the `-a` and `-b` blink frames.
 | Harbour, cracked and mended              | `outpost-harbour-cracked`, `outpost-harbour-mended`      | `/art/phantom/harbour-triarm-sheet.svg`     | 152, 72  | 144.638 by 68.513 | 0.38889 | 136 by 59                |
 | Signal, cracked and mended               | `outpost-signal-cracked`, `outpost-signal-mended`        | `/art/phantom/signal-triarm-sheet.svg`      | 96, 136  | 91.35 by 129.413  | 0.39706 | 82 by 119                |
 
-Display scales follow the shipped rows: `0.4375 * 1.5` for stations and the
+Display scales are `0.4375 * 1.5` for stations and the
 courier school, times 1.4 for Sunflower's outposts and 1.45 for the Andromeda
 and Phantom settlements, and `0.4375 * 1.25` for the hub. Pivot x is 0.5.
 
 ### States
 
 - Frame A or the first half of a loop is lit; frame B or the second half swaps
-  every lamp tone for a dull dark tone. `frameMs` and `frameIndex` keep their
-  shipped values: the Whirlpool loop is 0 and 1 lit, 2 and 3 dim, and Phantom's
-  is 0 to 3 lit, 4 to 7 dim.
+  every lamp tone for a dull dark tone. The Whirlpool loop is 0 and 1 lit, 2 and
+  3 dim, and Phantom's is 0 to 3 lit, 4 to 7 dim; `svgSheetMember` on the repeated
+  rows names the root they share.
 - The states of one structure share a frame and pivot, so a state change swaps
   in place: the growers and their ring, the hub worn and repaired, the
   Weavers' station and its Loom hall, and each settlement cracked and mended.
@@ -124,15 +122,16 @@ and Phantom settlements, and `0.4375 * 1.25` for the hub. Pivot x is 0.5.
 - An outpost's `dock` is on the world plane straight down the screen from the
   pivot, on the body's wall: the seed disc or peg collar, a saucer's rim, the
   harbour's hull between its arms, and for the homes and the signal the end of
-  the arm that cracks, at its cracked length. `outward` is `[0, 1]` and the
-  width is the shipped row's.
+  the arm that cracks, at its cracked length. `outward` is `[0, 1]`.
 - Hub `berths`, left then right, are the large wheel's rim wall at its screen
   left and right, clear of the worn opening: frame px `(26.592, 168)` outward
   `[-1, 0]` and `(333.408, 168)` outward `[1, 0]`, width 28.169, each 83.895
   display px to the side of the pivot.
 - The docking bay's berth is the berth drum's wall, outward from the hub:
   `(346.277, 264)` outward `[0.866, 0.5]`, width 36.742, 90.933 display px
-  right of the pivot and 52.5 below.
+  right of the pivot and 52.5 below. A craft docked there faces heading 8, into the
+  berth drum.
+- `src/data/storyShips.ts` holds the hub's and the bay's berths.
 - Weavers' station `berths` are the needle's blunt ends: `(23.25, 60)` and
   `(504.75, 60)`, outward `[-1, 0]` and `[1, 0]`, width 24.495, each 157.992
   display px from the pivot. With the Loom hall they are `(4.587, 60)` and
@@ -140,7 +139,7 @@ and Phantom settlements, and `0.4375 * 1.25` for the hub. Pivot x is 0.5.
 - The courier school's berth is its saucer's wall straight down the screen:
   `(52, 47.24)` outward `[0, 1]`, width 19.596.
 - The Sunflower, Whirlpool, settlers' and Phantom stations carry no `dock` or
-  `berths`, as shipped.
+  `berths`.
 
 ### Overlays
 
@@ -189,7 +188,8 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   on a heavy hub.
 - Size: each hull is scaled so its widest breadth as it turns is its contract
   span, 7 Ada widths for a station and 4 for the platform
-  (`src/data/enemyDimensions.ts`), as the fleet producer sizes its craft. On
+  (`src/data/enemyDimensions.ts`), as the fleet producer sizes its craft. A station
+  is 160 display px across the screen at its widest and the platform 92. On
   every station `weapon-i` stands opposite `weapon-(i+4)`. The
   frame is the smallest multiple of 8 frame px that holds the hull and every
   base at every heading; display size is `frame * 0.4375`.
@@ -215,8 +215,8 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   Missile `rail` on `weapon-0` and `-4`, Ring burst `dome` on `-1` and `-5`,
   Phaser `dish` on `-2` and `-6` and Rapid Missile `pod` on `-3` and `-7`; each
   station hardpoint names its top. The platform is a Multi-Laser `triple` or a
-  Rapid Missile `pod` variant, its `weaponTops` lists both, and it arms 2 and 3
-  mounts at positions 5 and 6. `headings[k]` holds
+  Rapid Missile `pod` variant with Scattershot `spread` on its other mounts, its
+  `weaponTops` lists all three, and it arms 2 mounts at position 5 and 3 at 6. `headings[k]` holds
   `order` (the hull, then the mounts far to near), each mount's `anchor`,
   `pivot` and per-state `collision`, and the hull's `collision`. A
   mount whose intact collar shows less than half at a heading is `hidden`
@@ -225,10 +225,10 @@ sidecars in the manifests. Reruns are byte-identical. Each design has no engine 
   lower arms and 10 of the Garnet station's lower deck.
 - `tops` (shot origins and collision per aim) comes from the fleet's
   [fleet-tops.json](fleet-tops.json): `rail`, `dome`, `dish` and `pod` for the
-  stations, `triple` and `pod` for the platform.
+  stations, `triple`, `pod` and `spread` for the platform.
 - Top rows are `{prefix}-{t}-top-{i}` for each top the design carries, in the
   fleet's `fleetTop-{t}-sheet.svg` in the design's folder. The producer owns
-  every row under a design's prefix, so a top it no longer carries drops out.
+  every row under a design's prefix.
 - The dome on the coral hub is cut on the light turned into mesh space at
   each heading.
 
@@ -238,69 +238,10 @@ bases. A second argument names a folder of the fleet's top sheets under their
 public paths; with it each armed, unhidden mount carries its top aimed
 outward.
 
-## Replaced producers
-
-| Producer                                 | Replaced by                                                    | Stage |
-| ---------------------------------------- | -------------------------------------------------------------- | ----: |
-| `station.ts`                             | `flower` in the station producer                               |     1 |
-| `whirlpool-station.ts`                   | `whirl`                                                        |     1 |
-| `needle-station.ts`                      | `needle`, with the Loom hall as its two-eye form               |  1, 2 |
-| `andromeda.ts`, station and settlements  | `saucer`: settlers' station, hamlet, lamphouse, courier school |  1, 2 |
-| `phantom-station.ts`, `phantom.ts`       | `twin`: station, homes, harbour and signal, cracked and mended |  1, 2 |
-| `cartwheel.ts`, hub                      | `wheels`: hub worn and repaired, docking bay                   |  1, 2 |
-| `outposts.ts`, outposts and their frames | `leafFlower` (growers, salvagers) and `flower` (workshop)      |     2 |
-| `hostile-station-export.ts` and its kin  | Three family models at 16 headings, and the Claim platform     |     3 |
-
-The station producer's models replace these producers, which are removed with
-their shared sheet and model modules. The Map and edge marker glyph
-`map-hostile-station` is a 20 px grid in `hostile-station-icon.ts`, written by
-`map-icons.ts`. The Needle ring gate, beacons, buoys and lamps belong to
-the friendly objects set.
-
-## Runtime values
-
-- `src/data/storyShips.ts` holds the hub's berths and the bay's in the hub's
-  360 by 288 frame: on screen from the pivot, at the hub's display scale,
-  `(-83.895, 0)`, `(83.895, 0)` and the bay's `(90.933, 52.5)` display px,
-  with outward directions `[-1, 0]`, `[1, 0]` and `[0.866, 0.5]`. A craft
-  docked at the bay faces heading 8, into the berth drum.
-- `svgSheetMember` on the repeated loop rows of the Whirlpool and Phantom
-  stations and on the `-cracked-b` rows names the root they share.
-
-## Stages
-
-1. Model solids and the six main stations. Built.
-2. Outposts, their states and the project solids. Built.
-3. Hostile stations and the Claim platform at 16 headings, their weapon bases
-   and one hardpoints file per family. Built. Weapon tops (`rail`, `dome`,
-   `dish`, `pod`, `triple`) are the [enemy fleet producer](enemy-redesign.md)'s.
-
 ## Open points
 
 - The Andromeda saucers read mostly by their keyline: cream on the periwinkle
   field is 2.38:1, and only the indigo keel, turret and band reach 3:1.
-- The hub's silhouette is 142 display px high against the shipped 175.
-- The hostile stations and the platform are sized to the contract span in
-  model space, so they draw larger than the reference sheet: 160, 160 and 160
-  display px across the screen at their widest against the sheet's 137, 121
-  and 141, and the platform 92 against 76.
-- Mount collars are 9.2 display px across to fit the fleet's tops, against the
-  reference's 12 (9.6 on the platform), and take the fleet's family tones in
-  place of the reference's dark grey.
-- The Garnet station's mounts stand on its decks' corners, as the reference
-  lists them; the reference model placed them over the middle of each flat's
-  edge. The Claim station's blades sit on the lower deck's flats.
 - Hostile stations have no dim frame: enemy rows carry no blink.
-- The stations' `jets` sidecar is unchanged; the designs have no drive.
-- The growers' outpost is the leaf-petal form on a long foot, 132 by 108
-  display px against the shipped 132.3 by 110.25; with the greenhouse ring it
-  is 165 by 121 against 165.4 by 128.6. There is no second Sunflower station.
-- The leaf petals of the growers and the salvagers' yard are slabs 6 display
-  px thick with their walls drawn, where the reference sheet shows them flat.
-- The hub's berths move from the lower left and right of the hull to the
-  rim's screen left and right, which the worn opening leaves whole.
-- The Weavers' station's right berth no longer moves alone when the Loom hall
-  is funded: the hall is a longer needle, so both ends move outward.
-- Display scales follow the shipped rows, so the hub, the outposts and the
-  settlements each keep a factor of their own. One destination scale for every
-  structure would change only the frame px values.
+- The hub, the outposts and the settlements each keep a display scale of their own.
+  One destination scale for every structure would change only the frame px values.

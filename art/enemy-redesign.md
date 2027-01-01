@@ -1,10 +1,9 @@
 # Enemy fleet redesign
 
-Production plan for the enemy fleet: fourteen ship designs and nine weapon tops,
-each built as one model of connected solids and drawn at 16 headings with
-depth-resolved occlusion. All five stages are built: the model layer, the three
-small craft, the three retaliator hulls, the two frigates, the six capitals and
-the nine weapon tops.
+The enemy fleet has fourteen ship designs and nine weapon tops, each built as
+one model of connected solids and drawn at 16 headings with depth-resolved
+occlusion. Admiral Archie's flagship is a separate design
+([Archie](heavies.md#archie)).
 
 ## Rules
 
@@ -24,36 +23,32 @@ the nine weapon tops.
 
 Spans are Ada widths from `src/data/enemyDimensions.ts`.
 
-| Class         | Design                                 | Span | Weapon and mounts                                             | Stage |
-| ------------- | -------------------------------------- | ---: | ------------------------------------------------------------- | ----: |
-| `swarm`       | Pincer drone                           |  0.8 | Laser, one flush nose port. One drive cone                    |     1 |
-| `fighter`     | Arrowhead                              |    1 | Multi-Laser, three flush ports. Two engine pods               |     1 |
-| `interceptor` | Twin tail                              | 0.88 | Phaser and Laser, both ports in the nose tip. Two drive cones |     1 |
-| `retaliator`  | Manta gunship                          |    3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths       |     2 |
-| `retaliator`  | Cargo Hauler (2.5), Mining Freighter   |    3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles      |     2 |
-| `frigate`     | Shoulder frigate (4.35), Twin hull     |    5 | Heavy Missile `rail` on `port`, Laser `gun` on the others     |     3 |
-| `capital`     | Six designs, one per galaxy            |    6 | Charged Lance or Mine Layer, Scattershot elsewhere            |     4 |
-| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail` |      | Aimed tops with capped and destroyed mount states             |     5 |
-|               | `spread`, `lance`, `hopper`, `dome`    |      |                                                               |       |
+| Class         | Design                                                                      |    Span | Weapon and mounts                                                      |
+| ------------- | --------------------------------------------------------------------------- | ------: | ---------------------------------------------------------------------- |
+| `swarm`       | Pincer drone                                                                |     0.8 | Laser, one flush nose port. One drive cone                             |
+| `fighter`     | Arrowhead                                                                   |       1 | Multi-Laser, three flush ports. Two engine pods                        |
+| `interceptor` | Twin tail                                                                   |    0.88 | Phaser and Laser, both ports in the nose tip. Two drive cones          |
+| `retaliator`  | Manta gunship                                                               |       3 | Rapid Missile `pod` top, Multi-Laser port. Three mouths                |
+| `retaliator`  | Cargo Hauler, Mining Freighter                                              |  2.5, 3 | Rapid Missile `pod` top, Multi-Laser port. Three nozzles               |
+| `frigate`     | Shoulder frigate, Twin hull                                                 | 4.35, 5 | Heavy Missile `rail` on `port`, Laser `gun` on the others, a front gun |
+| `capital`     | Six designs, one per galaxy                                                 |       6 | By ship: six mounts ([Weapon tops](#weapon-tops)) and a front gun      |
+| Weapon tops   | `gun`, `triple`, `dish`, `pod`, `rail`, `spread`, `lance`, `hopper`, `dome` |         | Aimed tops with capped and destroyed mount states                      |
 
 - Retaliators roll Manta gunship, Cargo Hauler and Mining Freighter with equal
-  weight in every galaxy, so each of the three ships in every family. The two
+  weight in every galaxy, so each of the three appears in every family. The two
   stems keep their role paint, with the launcher top and jets in the family's.
 - Frigates: Shoulder frigate in Sunflower, Cartwheel and Phantom; Twin hull in
   Whirlpool, Andromeda and Needle.
 - Capitals: Hammer (Sunflower), Manta dreadnought (Whirlpool), Outrigger carrier
   (Cartwheel), Broad wing (Andromeda), Crossbow (Needle), Forked fortress
-  (Phantom).
-- The `frigateNarrow`, `frigateCompact`, `capitalNarrow` and `capitalCompact`
-  profile variants retire with their hulls. Admiral Archie's flagship keeps its
-  shipped design.
-- Health and speed are unchanged.
-- Every frigate, capital and retaliator also fires the Multi-Laser from fixed
-  front ports ([Fixed front guns](#fixed-front-guns)).
+  (Phantom). An ambient capital can fly another galaxy's design
+  ([Ambient admission](../gameplay/ships.md#ambient-admission)).
+- Frigates, capitals and retaliators have a fixed front port
+  ([Fixed front guns](#fixed-front-guns)).
 
 ## Pipeline
 
-Every class follows the same steps from model to shipped files.
+Every class follows the same steps from model to files.
 
 1. Model. [fleet-models.ts](tools/fleet-models.ts) builds each ship from the
    mesh solids in [solid.ts](tools/solid.ts): boxes, extruded plans, lofted
@@ -84,9 +79,10 @@ Every class follows the same steps from model to shipped files.
    capital's 528 px frames make two sheets of nine and seven headings, three to
    a row.
 5. Collision. Hits test the drawn convex outline at the current heading.
-   `traceEnemyFills` traces each heading's fragments into strictly convex
-   parts with the shared checker's thresholds; notch tips draw under the
-   paths. The parts ship per hull and heading as `headings[k].collision`.
+   `traceEnemyFills` in `enemy-outline.ts` traces each heading's fragments into
+   strictly convex parts with the thresholds of `silhouette.ts`; notch tips draw under the
+   paths. The parts ship per hull and heading as `headings[k].collision`,
+   in the jets file or, for a frigate or capital, the hardpoints file.
 6. Jets. `jetsFile` in `crafts.ts` writes the version 1 jets file. Each mouth
    is the aft disc of a drive cone or engine pod, and the jet base is 0.75 of
    its diameter. `familyColors` carries the claim, garnet and needle ramps.
@@ -95,13 +91,14 @@ Every class follows the same steps from model to shipped files.
    spacing and footprint radius. A frigate's or capital's length includes its
    intact engines and command tower. A small craft's `headings[k].muzzles` is its
    shot origin in frame px: the flush port its weapon fires from, which aims
-   independently of the hull. The interceptor has two: its Phaser's, then its Laser's. The fighter's fan of three leaves from its one
-   nose origin. Ships with hardpoints carry `hull` and the hardpoint offsets in
-   `{craft}-hardpoints.json`.
+   independently of the hull. The interceptor has two: its Phaser's, then its
+   Laser's. The fighter's fan of three leaves from its one nose origin. Ships
+   with hardpoints also carry `hull`, and the hardpoint offsets, in
+   `{key}-hardpoints.json`.
 7. Shards. The hull parts split along the craft's wedge cuts, loose parts
    stay whole and four flecks follow, with the seeds of `shard-geometry.ts`.
    Each shard is resolved for occlusion on its own, and ships as the version 2
-   palette pack of [destruction](destruction.md). A craft with `lit` moves its
+   palette pack (`shard-palette-pack.ts`) of [destruction](destruction.md). A craft with `lit` moves its
    shards as its heading 0 solids and draws each heading's from that heading's
    lit solids.
 8. Families. Geometry is produced once in coral. A family's sheet is the coral
@@ -111,16 +108,16 @@ Every class follows the same steps from model to shipped files.
 
 Layers per class:
 
-| Layer                                 | Small craft                  | Retaliator hulls    | Frigates and capitals    |
-| ------------------------------------- | ---------------------------- | ------------------- | ------------------------ |
-| Hull sheet, 16 headings               | Yes                          | Yes                 | Yes                      |
-| Hardpoint bases, intact and destroyed | None                         | Turret base, prow   | Engines, command, mounts |
-| Capped plates                         | None                         | None                | Every weapon mount       |
-| Aimed tops, 16 aims                   | None, weapons are hull ports | `pod`               | Per weapon, stage 5      |
-| Jets and mouths                       | In the jets file             | In the jets file    | Per engine hardpoint     |
-| Collision outlines                    | In the jets file             | Jets and hardpoints | Jets and hardpoints      |
-| Destruction shards                    | Palette pack                 | Palette pack        | None                     |
-| Family recolours                      | claim, garnet, needle        | Top and jets only   | Armour per family        |
+| Layer                                 | Small craft                  | Retaliator hulls                      | Frigates and capitals             |
+| ------------------------------------- | ---------------------------- | ------------------------------------- | --------------------------------- |
+| Hull sheet, 16 headings               | Yes                          | Yes                                   | Yes                               |
+| Hardpoint bases, intact and destroyed | None                         | Turret base, prow, intact only        | Engines, command, mounts, prow    |
+| Capped plates                         | None                         | None                                  | Mounts that a ship leaves unarmed |
+| Aimed tops, 16 aims                   | None, weapons are hull ports | `pod`                                 | Per weapon                        |
+| Jets and mouths                       | In the jets file             | In the jets file                      | Per engine hardpoint              |
+| Collision outlines                    | In the jets file             | Jets and hardpoints                   | In the hardpoints file            |
+| Destruction shards                    | Palette pack                 | Palette pack                          | None                              |
+| Family recolours                      | claim, garnet, needle        | Manta whole; others collar, top, jets | Armour per family                 |
 
 ## Output
 
@@ -133,8 +130,9 @@ Layers per class:
 | Twin tail    | `fleetInterceptor` |   128 |      56 |      2 |          76 |      37.73 |     38 |
 
 The Twin tail is authored at 0.88 of Ada's span. `minFrame` 128 keeps the
-interceptor's display size 56, its jet length and its destruction timings. It is
-Ada's swept delta drawn longer, narrower and in enemy paint, so it stays apart from the fighter's narrow hull and engine pods.
+interceptor's display size at 56, which also sets its jet length and destruction
+timings. The hull is Ada's swept delta drawn longer, narrower and in enemy
+paint, which separates it from the fighter's narrow hull and engine pods.
 
 - Hull: a flat delta in the plate tone (`cap`) from a pointed nose at station 43
   to wing tips at station -21, over a 1.4 skirt. Its ridge climbs to 9.6 at
@@ -181,8 +179,7 @@ state and the `pod` top, named `turret` in its rows and file:
   (`prow`, [Fixed front guns](#fixed-front-guns)) at the 16 hull headings,
   centred on its anchor and cut by the hull. It is never destroyed, so its one
   state is `intact`.
-- `{key}-hardpoints.json`, version 1, in the shipped retaliator's schema:
-  `headings[k]` gives the collar's `anchor`, the top's `pivot` and the collar's
+- `{key}-hardpoints.json`, version 1: `headings[k]` gives the collar's `anchor`, the top's `pivot` and the collar's
   convex `collision`; `tops.turret[i]` gives the two shot origins (one per
   bright cell) and the top's convex collision at aim `i`, relative to the
   pivot. It adds `hull` and each hardpoint's `offset` from the hull pivot, x to
@@ -212,10 +209,9 @@ state and the `pod` top, named `turret` in its rows and file:
 | `spine`     | `[0, 68.58]`            | `[0, 20.57]`       | intact, destroyed, capped |
 | `bow`       | `[0, -86.86]`           | `[0, -18.29]`      | intact, destroyed, capped |
 
-Offsets are frame px from the hull pivot, x to starboard and y aft, as in the
-shipped layout: `port` is the mount to port on screen. The reference sheets
-draw the Heavy Missile on the other wing, because their model axes mirror on
-screen.
+Offsets are frame px from the hull pivot, x to starboard and y aft: `port` is
+the mount to port on screen. The `prow` offsets are in
+[Fixed front guns](#fixed-front-guns).
 
 The Shoulder frigate (key `fleetFrigate`) is one long low hull with a pointed
 bow and decks that step up aft: the main deck, a mid deck with the one band in
@@ -223,18 +219,23 @@ the family's hull colour on its forward face, then a citadel with a dark
 window. One forward-canted angular wing per side, a thick wedge tapering from
 the root to a clipped tip, carries the `port` and `starboard` mounts; `spine`
 stands on the citadel and `bow` on the bow deck. A stern engine block holds
-the twin drive cones. Its span is 4.35 Ada widths (`span` on the craft), 13
-percent narrower than the frigate class's 5; it is 119 by 81.6 display px. The
-Twin hull spans 5 Ada widths (its own `span`).
+the twin drive cones. It spans 4.35 Ada widths and draws at 119 by 81.6 display
+px.
+
+The Twin hull is two parallel hulls on a low bridge deck with a centre command
+pod and one drive cone per hull. It spans 5 Ada widths and draws at 108 by 93.8
+display px. `port` and `starboard` stand one on each hull, `spine` and `bow` on
+the centre pod.
 
 - Armour: the hull, decks and wings in the cold `armour`, the keel in `under`,
-  the tops and collars in the family's `turret` and `collar`. Model: the main hull 14 half-breadth
+  the tops and collars in the family's `turret` and `collar`.
+- Shoulder frigate model: the main hull 14 half-breadth
   from station 48 aft, the mid deck from 26, the citadel from -8 to -40 at
   height 23, the wing plan (-38, 13), (-8, 13), (10, 40.8), (1, 40.8) with its
   top falling from 11 at the root to 5.5 at the tip, and the mounts on the
   wings at (-8, ±27).
-- The prow is `hidden` at headings 8 to 12, where the raised decks cover it.
-
+- The prow is `hidden` where the raised decks cover it: at headings 8 to 12 on
+  the Shoulder frigate and 7 to 13 on the Twin hull.
 - The hull sheet has no hardpoints. Each hardpoint base is its own layer per
   state, centred on its anchor and cut by the hull at each heading: the engine
   (the stern block and twin cones on the Shoulder frigate, one cone per hull on the
@@ -248,7 +249,8 @@ Twin hull spans 5 Ada widths (its own `span`).
   size, a set of 16 to a row, halving the columns (two rows of eight, then
   four of four) while a row passes the 2048 logical px sheet edge.
 - `{key}-jets.json`: two mouths tagged `hardpoint` `engine`, and `hull`.
-- `{key}-hardpoints.json`, version 1, in the shipped frigate's schema:
+- `{key}-hardpoints.json`, version 1
+  ([Hardpoints file](heavies.md#hardpoints-file)):
   `hardpoints` with `capped` and `offset`, `fill`, `weaponTops`, `tiers`,
   per heading the layer `order`, each hardpoint's `anchor`, `pivot` and
   collision by state and the hull's convex `collision`, and `tops` with shot
@@ -256,8 +258,7 @@ Twin hull spans 5 Ada widths (its own `span`).
 - Layer order per heading is the hull, then the hardpoints far to near.
 - Frigates have no shards.
 
-Each galaxy flies one frigate, and the rows are staged so that the frame key
-selects it:
+Each galaxy flies one frigate, and the frame key selects it:
 
 | Galaxy             | Frigate          | Manifest  | Rows                       | Sidecar key   |
 | ------------------ | ---------------- | --------- | -------------------------- | ------------- |
@@ -267,11 +268,9 @@ selects it:
 | Andromeda          | Twin hull        | Andromeda | `enemy-garnet-frigate-...` | `frigate`     |
 | Needle             | Twin hull        | Needle    | `enemy-needle-frigate-...` | `frigate`     |
 
-A family's own `frigate` rows are that family's design, so Cartwheel,
-Andromeda and Needle select as they do now. Whirlpool flies the coral family,
-whose `frigate` is the Shoulder frigate, so the coral Twin hull is the new frame key
-`frigateTwin` in Whirlpool's manifest, its only user. The `frigateNarrow` and
-`frigateCompact` rows and sidecars have no replacement.
+A family's own `frigate` rows are that family's design. Whirlpool flies the
+coral family, whose `frigate` is the Shoulder frigate, so the coral Twin hull has
+the frame key `frigateTwin` in Whirlpool's manifest, its only user.
 
 ### Capitals
 
@@ -279,14 +278,14 @@ whose `frigate` is the Shoulder frigate, so the coral Twin hull is the new frame
 | ----------------- | ----------------------- | --------- | ------ | ----: | ------: | ----------: | -----: | ------------: | -----------: |
 | Hammer            | `fleetCapital`          | Sunflower | coral  |   528 |     231 |       363.3 | 181.65 |            56 |           80 |
 | Manta dreadnought | `fleetCapitalManta`     | Whirlpool | coral  |   512 |     224 |      388.43 | 194.22 |            56 |           56 |
-| Outrigger carrier | `fleetCapitalOutrigger` | Cartwheel | claim  |   488 |   213.5 |       347.3 | 173.65 |            56 |           80 |
+| Outrigger carrier | `fleetCapitalOutrigger` | Cartwheel | claim  |   488 |   213.5 |      347.31 | 173.65 |            56 |           80 |
 | Broad wing        | `fleetCapitalBroad`     | Andromeda | garnet |   456 |   199.5 |      319.89 | 159.94 |            56 |          160 |
 | Crossbow          | `fleetCapitalCrossbow`  | Needle    | needle |   480 |     210 |      379.29 | 189.65 |            48 |           72 |
 | Forked fortress   | `fleetCapitalForked`    | Phantom   | coral  |   512 |     224 |      388.43 | 194.22 |            56 |           80 |
 
 Every capital is 257.28 frame px wide (6 Ada widths, 112.56 display px). Its
-mount bases are frame 32, its `spread` and `lance` tops frame 56 and its
-`hopper` top frame 40.
+mount bases are frame 32, and its tops have the frames in
+[Weapon tops](#weapon-tops).
 
 | Hardpoint                    | Hammer              | Manta dreadnought  | Outrigger carrier   | Broad wing          | Crossbow           | Forked fortress     |
 | ---------------------------- | ------------------- | ------------------ | ------------------- | ------------------- | ------------------ | ------------------- |
@@ -297,44 +296,43 @@ mount bases are frame 32, its `spread` and `lance` tops frame 56 and its
 | `claw-left`, `-right`        | `[∓50.27, -153.09]` | `[∓43.41, -82.26]` | `[∓19.42, -143.95]` | `[∓13.71, -100.54]` | `[∓12.8, -100.54]` | `[∓35.42, -127.96]` |
 
 Offsets are frame px from the hull pivot, x to starboard and y aft; every
-`-left` hardpoint is at negative x.
+`-left` hardpoint is at negative x. The `prow` offsets are in
+[Fixed front guns](#fixed-front-guns).
 
 - Each capital is its own hull in cold grey armour with a shaded keel, one band
-  in its family's hull colour and no insignia. It has the shipped capital's
-  hardpoints in the shipped order: `command`, `engine-left`, `engine-right` and
+  in its family's hull colour. Its hardpoints are, in order, `command`, `engine-left`, `engine-right` and
   six mounts in the fill order `weapon`, `weapon-rear`, `claw`, left then right.
 - The hull sheet has no hardpoints. Each is its own layer per state, cut by the
   hull at each heading: the command tower, one drive cone per engine (a whole
   nacelle on the Broad wing) and each mount's collar on its armour pedestal.
 - States are `intact` and `destroyed` for every hardpoint, and `capped` for the
-  `claw` pair, which ships leave unarmed at route positions 1 and 2, and for
-  any other mount a boss leaves unarmed.
+  `claw` pair, which ships leave unarmed at route positions 1 and 2 and
+  Crossbow's boss leaves unarmed at position 3. The producer adds a cap to any
+  other mount that a ship's loadout leaves unarmed.
   Destroyed, the tower is a low scorched stump with a breach and one
   ember, and each engine is the frigates' wrecked cone with one ember.
-- `fill`, `weaponTops` and `tiers` equal the shipped capital's: Charged Lance
-  `lance` and Scattershot `spread` aim at the target, Mine Layer `hopper` holds
-  its aim aft, and positions 1 to 2 arm four mounts and 3 to 6 arm six. Hammer's
-  file also lets positions 1 to 2 arm its `claw` pair, for its boss's
-  Multi-Laser (`triple`); a ship with no weapon there keeps the capped plates.
+- `weaponTops` lists the tops that the design's ships put on its mounts. Every
+  top aims at the target but the Mine Layer's `hopper`, which holds its aim aft.
+- `tiers` arm four mounts at positions 1 and 2 and six at 3 to 6. Hammer's file
+  also lets positions 1 and 2 arm its `claw` pair, for its boss's Multi-Laser
+  (`triple`); a ship with no weapon there draws the capped plates.
 - `spread` has five shot origins across its mouth, `lance` one and `hopper` one
   at the tray's leading edge.
 - `{key}-jets.json`: one mouth per engine, tagged `hardpoint` `engine-left` or
   `engine-right`, and `hull`.
-- `{key}-hardpoints.json`, version 1, in the shipped capital's schema, with
-  `hull`, each hardpoint's `offset` and the collision of every base and top.
+- `{key}-hardpoints.json`, version 1, as the frigates', with `hull`, each hardpoint's `offset` and the collision of every base and top.
 - A deep hull hides a mount behind it at some headings. `headings[k]` marks
   such a mount `hidden` when less than half of its intact collar shows, and its
   top is not drawn at that heading. A base the hull hides whole is an empty
   frame with no collision. Hidden: the Hammer's `weapon-rear` pair at two
   headings each, the Broad wing's `weapon` pair at three, the Crossbow's
   `weapon-rear` pair at five and the Forked fortress's `claw` pair at two and
-  `weapon-rear` pair at one. The frigates have none.
+  `weapon-rear` pair at one. A frigate's mounts are never hidden.
 - A top draws whole over its mount, so the hull does not cut a top it only
   partly hides.
 - Capitals have no shards.
 
-Each galaxy flies one capital, and the rows are staged so that the frame key
-selects it:
+Each galaxy has one capital of its own, and the frame key selects it:
 
 | Galaxy    | Capital           | Manifest  | Rows                       | Sidecar key     |
 | --------- | ----------------- | --------- | -------------------------- | --------------- |
@@ -346,46 +344,49 @@ selects it:
 | Needle    | Crossbow          | Needle    | `enemy-needle-capital-...` | `capital`       |
 
 Three galaxies fly the coral family. Its `capital` is the Hammer, so the Manta
-dreadnought and the Forked fortress are the new frame keys `capitalManta` and
-`capitalForked`, each in its own galaxy's manifest. The `capitalNarrow` and
-`capitalCompact` rows and sidecars have no replacement.
+dreadnought and the Forked fortress have the frame keys `capitalManta` and
+`capitalForked`, each in its own galaxy's manifest.
 
 ### Fixed front guns
 
-Each frigate, retaliator and capital carries one fixed front gun, firing the
-Multi-Laser but on Manta dreadnought's and Crossbow's bosses, which fire the
-Laser, and Outrigger carrier's, which fires the Scattershot
-(`src/data/enemySignatures.ts`). Each is a
-weapon hardpoint at the prow that fires along the facing only: a flush port, a
-bright emitter panel in a thin dark rim let into the prow deck and following
-its slope, with no barrel. It looks the same for every weapon. As with the fighter's nose port, the Multi-Laser's
-fan leaves from the port's one shot origin, so the port draws as before.
-Destroyed, the rim is a low cut-back stump with a dark breach and no emitter;
-a retaliator's port is never destroyed. The port, `prow`, sits on the
-centreline: Hammer's on its raised centre block, Forked fortress's at the front
-of the hull between its prongs. A retaliator's `prow` stands ahead of its launcher. A gun the
-ship does not carry draws nothing and has no collision: the hull's deck is whole
-under every port, so the bow is plain armour there, unlike the stump of a
-destroyed gun.
+Each frigate, retaliator and capital design has one weapon hardpoint at the prow
+that fires along the facing only: a flush port, a bright emitter panel in a thin
+dark rim let into the prow deck and following its slope, with no barrel. The port,
+`prow`, sits on the centreline: Hammer's on its raised centre block, Forked
+fortress's at the front of the hull between its prongs, and a retaliator's ahead of
+its launcher.
 
-| Craft             | Hardpoints | Offset          | Base frame |
-| ----------------- | ---------- | --------------- | ---------: |
-| Manta gunship     | `prow`     | `[0, -33.7]`    |         32 |
-| Cargo Hauler      | `prow`     | `[0, -82.29]`   |         32 |
-| Mining Freighter  | `prow`     | `[0, -14.28]`   |         24 |
-| Shoulder frigate  | `prow`     | `[0, -130.29]`  |         32 |
-| Twin hull         | `prow`     | `[0, -72]`      |         32 |
-| Hammer            | `prow`     | `[0, -175.937]` |         32 |
-| Manta dreadnought | `prow`     | `[0, -130.239]` |         40 |
-| Outrigger carrier | `prow`     | `[0, -189.647]` |         40 |
-| Broad wing        | `prow`     | `[0, -157.658]` |         32 |
-| Crossbow          | `prow`     | `[0, -166.798]` |         32 |
-| Forked fortress   | `prow`     | `[0, -125.213]` |         32 |
+| Ship                                           | Front gun (`src/data/enemySignatures.ts`) |
+| ---------------------------------------------- | ----------------------------------------- |
+| Every retaliator, frigate and ordinary capital | Multi-Laser                               |
+| Broad wing's boss                              | Multi-Laser                               |
+| Manta dreadnought's and Crossbow's bosses      | Laser                                     |
+| Outrigger carrier's boss                       | Scattershot                               |
+| Hammer's boss                                  | None                                      |
+
+The port looks the same for every weapon, and a Multi-Laser's fan leaves from its
+one shot origin. Destroyed, the rim is a low cut-back stump with a dark breach and
+no emitter; a retaliator's port is never destroyed. A gun the ship does not carry
+draws nothing and has no collision: the hull's deck is whole under every port, so
+the bow is plain armour there, unlike the stump of a destroyed gun.
+
+| Craft             | `prow` offset   | Base frame | Headings hidden |
+| ----------------- | --------------- | ---------: | --------------- |
+| Manta gunship     | `[0, -33.7]`    |         32 | 7 to 13         |
+| Cargo Hauler      | `[0, -82.29]`   |         32 | 7 to 13         |
+| Mining Freighter  | `[0, -14.28]`   |         24 | 7 to 13         |
+| Shoulder frigate  | `[0, -130.29]`  |         32 | 8 to 12         |
+| Twin hull         | `[0, -72]`      |         32 | 7 to 13         |
+| Hammer            | `[0, -175.937]` |         32 | None            |
+| Manta dreadnought | `[0, -130.239]` |         40 | 8 to 12         |
+| Outrigger carrier | `[0, -189.647]` |         40 | 8 to 12         |
+| Broad wing        | `[0, -157.658]` |         32 | 8 to 12         |
+| Crossbow          | `[0, -166.798]` |         32 | 8, 9, 11, 12    |
+| Forked fortress   | `[0, -125.213]` |         32 | None            |
 
 - `{key}-hardpoints.json` lists the guns after the mounts (after `turret` on a
-  retaliator) and in each heading's layer order. Each gun has `role` `turret`,
-  `top` null, `aim` `facing`, states `intact` and `destroyed` (`intact` only on
-  a retaliator), and its `offset`. Per heading it has `anchor`, collision by
+  retaliator) and in each heading's layer order, with `role` `turret`, `top`
+  null, `aim` `facing`, its states and its `offset`. Per heading each has `anchor`, collision by
   state, `hidden` by the mounts' rule, and `muzzles`: one shot origin in hull
   frame px on the emitter's face, which fires along heading k. A hidden gun
   still fires.
@@ -396,32 +397,33 @@ destroyed gun.
 ### Weapon tops
 
 Every top is a separate solid that pivots about its mount's collar centre, at
-16 aims, with its shot origins and convex collision per aim. The mount radius
-is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
+16 aims, with its shot origins and convex collision per aim. In `fleet-tops.json`
+the mount radius is 10.51 frame px (4.6 display px) and the collar is 2.74 frame
+px high.
 
-| Weapon         | Top      | Frame | Shot origins | Carried by                                                                                                  | Design                                               |
-| -------------- | -------- | ----: | -----------: | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `laser`        | `gun`    |    40 |            1 | Frigate and capital mounts                                                                                  | One narrow block along the aim, bright muzzle face   |
-| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, frigate mounts, Outrigger carrier                                             | Three stub lobes fanned from a back bar, bright tips |
-| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow                                                                  | Low disc wider than its collar, dark centre, one dot |
-| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile variant, Manta dreadnought, Outrigger carrier | Low flat box, two bright cells on the face           |
-| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing                             | Dark sled carrying one large missile                 |
-| `scattershot`  | `spread` |    56 |            5 | Capital mounts, platform `starboard`, `aft`                                                                 | Flared fan with a wide bright mouth                  |
-| `chargedLance` | `lance`  |    56 |            1 | Capital `weapon-left`                                                                                       | Capacitor block, two short broad rails round a slot  |
-| `mineLayer`    | `hopper` |    40 |            1 | Capital `weapon-rear-right`, Outrigger carrier's `weapon-rear` pair, held aft                               | Square tray holding two round mines                  |
-| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear` pair                                           | Dome over a bright ring, no barrel                   |
+| Weapon         | Top      | Frame | Shot origins | Carried by                                                                                                      | Design                                               |
+| -------------- | -------- | ----: | -----------: | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `laser`        | `gun`    |    40 |            1 | Frigates, every capital design                                                                                  | One narrow block along the aim, bright muzzle face   |
+| `multiLaser`   | `triple` |    40 |            3 | Platform Multi-Laser variant, Hammer, Outrigger carrier                                                         | Three stub lobes fanned from a back bar, bright tips |
+| `phaser`       | `dish`   |    32 |            1 | Hostile station `weapon-2`, `-6`; Crossbow                                                                      | Low disc wider than its collar, dark centre, one dot |
+| `rapidMissile` | `pod`    |    40 |            2 | Retaliators, station `weapon-3`, `-7`, platform Rapid Missile variant, Manta dreadnought, Outrigger carrier     | Low flat box, two bright cells on the face           |
+| `heavyMissile` | `rail`   |    48 |            1 | Frigate `port`, hostile station `weapon-0`, `-4`, Manta dreadnought, Broad wing                                 | Dark sled carrying one large missile                 |
+| `scattershot`  | `spread` |    56 |            5 | Every capital design, platform `starboard`, `aft`                                                               | Flared fan with a wide bright mouth                  |
+| `chargedLance` | `lance`  |    56 |            1 | Every capital design's `weapon-left`                                                                            | Capacitor block, two short broad rails round a slot  |
+| `mineLayer`    | `hopper` |    40 |            1 | `weapon-rear-right` on the Outrigger carrier and Forked fortress, and the Outrigger's boss's `weapon-rear` pair | Square tray holding two round mines                  |
+| `ringBurst`    | `dome`   |    32 |            8 | Hostile station `weapon-1`, `-5`; Broad wing's `weapon-rear` pair                                               | Dome over a bright ring, no barrel                   |
+
+The Cargo Hauler's launcher is smaller than the others, and its `pod` is frame 32.
 
 - Round solids (the mines and the dome) are lit per aim, so their two tones
   meet on the light's terminator at every aim.
 - A ship's tops are in its part sheets and hardpoints file. Each frigate's
   `weaponTops` maps `heavyMissile` to `rail`, `laser` to `gun` and
-  `multiLaser` to `triple`; a capital's lists the tops its route loadouts put
-  on its mounts. The fighter fires the Multi-Laser and the interceptor the Phaser
-  and Laser from hull ports.
+  `multiLaser` to `triple`, which no frigate mount carries.
 - `WEAPON_TOPS` in [fleet-models.ts](tools/fleet-models.ts) names each
   carried top's carriers: the hostile station's `rail`, `dome`, `dish` and
   `pod` in the coral, claim and garnet families, and the platform's `triple`,
-  `spread` and `pod` in claim. One top can have several carriers. Each ships at game
+  `spread` and `pod` in claim. Each ships at game
   scale as `fleetTop-{t}-sheet.svg` in each family folder that draws it, once
   per family, with its nested roots named by that family's first carrier:
   `enemy-{family}-hostileStation-{t}-top-{i}` (`enemy-` for coral) and
@@ -429,13 +431,16 @@ is 10.51 frame px (4.6 display px) and the collar is 2.74 frame px high.
   the claim station's `pod` roots with `svgSheetMember`. The hostile station
   producer writes the rows.
 - [fleet-tops.json](fleet-tops.json) holds the shot origins and collision of
-  `gun`, `pod`, `dome`, `triple`, `dish` and `rail` per aim, relative to the
+  `gun`, `pod`, `dome`, `triple`, `spread`, `dish` and `rail` per aim, relative to the
   pivot, each top's `carriers` (`{stem} {top}`), and the mount's radius and
   collar height. `gun` has no carrier, so no sheet of it ships.
 
 A sheet whose frames equal one already written ships once: its rows name that
 file and its nested roots with `svgSheetMember`. The Mining Freighter's top is
-the Manta gunship's, and the Manta dreadnought's `hopper` top is the Hammer's.
+the Manta gunship's, and Andromeda's and Needle's Twin hull engines are
+Whirlpool's.
+
+Files and rows:
 
 - `/art/enemies/{key}-sheet.svg`, `{key}-jets.json`, `{key}-shards-packed.json`
   and `{key}-hardpoints.json`: the coral sheet and the data every family
@@ -445,7 +450,8 @@ the Manta gunship's, and the Manta dreadnought's `hopper` top is the Hammer's.
 - The `assets` rows and `sidecars` entries of the core and galaxy manifests
   name these files, and each sheet's nested roots carry its rows' ids.
 
-The producer writes those rows and sidecars into the manifests in place: a row
+The producer writes those rows and sidecars into the manifests in place
+(`manifest.ts`): a row
 it writes keeps its position, and the sidecars sort by craft, so reruns leave
 every manifest byte-identical. Rows with a `family` load with their galaxy.
 
@@ -454,8 +460,8 @@ every heading at 1x and 2x on each family's field, or only the sheets whose
 name has `name`. Each field and scale opens with Ada in Classic paint at the
 same headings, at her game size with her 0.25 px keyline, for size. Retaliators are composed with their collar and top at two
 aims. A frigate shows armed, at route positions 1 to 2 and with every hardpoint
-destroyed; a capital shows its lance profile, its mine profile, route positions
-1 to 2 and every hardpoint destroyed. `fleet-weapon-tops.svg` shows the nine
+destroyed. A capital shows its boss's and ordinary ships' loadouts with the capped
+plates and aft hoppers they have, and every hardpoint destroyed. `fleet-weapon-tops.svg` shows the nine
 tops on a collar at 16 aims, at 1x, 2x and 4x. `fleet-prow-lasers-{key}.svg`
 shows each frigate and capital, and Archie's flagship, at the even headings
 armed, with its fixed front guns destroyed, and armed with each gun's shot
@@ -466,18 +472,5 @@ origin and facing marked.
 Every small craft, retaliator, frigate and capital and every station top draws
 from the fleet producer's rows and sidecars in the six manifests. The
 destruction flash width comes from each archetype's timing in
-`destruction.json` (its shard source half span times 1.98), so no design carries
-its own `flashWidth`. A mount marked `hidden` at a heading draws no top there;
+`destruction.json`: its shard source half span times 1.98. A mount marked `hidden` at a heading draws no top there;
 it still fires and takes hits. Jet length follows frame size.
-
-## Reused and new
-
-Reused: `projection.ts` (heading rotation, projection, jet anchors, JSON
-layout), `src/lib/svgText.ts`, `manifest.ts` (`writeOnce`, `mergeEntries`,
-`mergeSidecars`), `enemy-size.ts` (Ada's span and the contract ratios),
-`enemy-outline.ts` and `silhouette.ts` (collision tracing and checks),
-`crafts.ts` (`jetsFile`, display scale), `hull-roots.ts` (`packHullRoots`),
-`shard-geometry.ts` (seeds and flecks) and `shard-palette-pack.ts`.
-
-New: the mesh solids in `solid.ts`, `visible.ts`, `fleet-models.ts`, `fleet.ts`
-and `fleet-contact-sheet.ts`.

@@ -1,10 +1,15 @@
 # Friendly object redesign
 
-Production plan for the friendly objects and points of interest: the pickups
-and caches, the galaxy beacons, buoys and lamps, the job landmarks, the Needle
-ring gate, the 33 friendly craft and the whales. Each is one model of connected
-solids drawn with depth-resolved occlusion. All four stages are built.
-Stations, outposts, enemy ships and Ada's ship are outside this plan.
+The friendly objects and points of interest: the pickups and caches, the galaxy
+beacons, buoys and lamps, the job landmarks, the Needle ring gate, the 33 friendly
+craft and the whales. Each is one model of connected solids drawn with
+depth-resolved occlusion.
+
+The same producer writes the [galaxy landmarks](landmarks.md) and the objects of the
+[friends' stories](friend-stories.md). [Stardust](stardust.md) and the
+[ore nugget](cartwheel-props.md#ore-nugget) are 9 px pixel sheets, and
+[stations and outposts](station-redesign.md), [enemy ships](enemy-redesign.md) and
+[Ada's ship](ship.md) have their own producers.
 
 ## Rules
 
@@ -21,7 +26,7 @@ Stations, outposts, enemy ships and Ada's ship are outside this plan.
   has a red hull or lamp.
 - Galaxy beacons, buoys and gates are the smallest members of their galaxy's
   station family and take its palette.
-- The shipped frames carry no keyline. The game draws the 1 px ink keyline in
+- The frames carry no keyline. The game draws the 1 px ink keyline in
   every galaxy.
 
 ## Pipeline
@@ -49,53 +54,28 @@ Stations, outposts, enemy ships and Ada's ship are outside this plan.
    with the shared checker's thresholds and ship in
    [pickups.json](../public/art/pickups/pickups.json).
 7. Rows. The producer writes each object's rows, data links and sidecars into
-   its manifest, the whales' included (see [Whale switch](#whale-switch)).
+   its manifest ([Manifests](#manifests)).
 
 `node art/tools/friendly.ts` writes the files and rows; reruns are
 byte-identical. `node art/tools/friendly-contact-sheet.ts <dir> [scale ...]`
-writes two review sheets with the keyline: `friendly-objects.svg`, every fixed
+writes three review sheets with the keyline: `friendly-objects.svg`, every fixed
 object's frames on its galaxy's field, and `friendly-craft.svg`, every craft's
-16 headings on its home galaxy's field.
+16 headings on its home galaxy's field; and `friendly-pickup-loops.svg`, each pickup
+strip frame by frame at 1x and 4x on the lightest field and on Phantom's.
 
-The model layer gained these solids for the friendly objects: `meshRing` (a
-ring on the vertical axis), `meshHoop` (a ring about any axis, whole or the
-half on one side of a plane, with end caps), `meshDome`, `meshSpiral`,
-`meshBlock` and `meshBar` (oriented boxes), `meshPlace` (turn, scale and move),
+The model layer's solids for the friendly objects are `meshRing` (a ring on the
+vertical axis), `meshHoop` (a ring about any axis, whole or the half on one side of
+a plane, with end caps), `meshDome`, `meshSpiral`, `meshBlock` and `meshBar`
+(oriented boxes), `meshPlace` (turn, scale and move),
 `meshCapped` (a convex solid cut by a plane and closed) and `meshBall` (an
 ellipsoid in two tones split on the light).
-
-## Groups and the producers they replace
-
-| Group                                            | Stage | Replaces                                                                                                                                                                              |
-| ------------------------------------------------ | ----: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ammo pack                                        |     1 | `ammo-pack.ts`: `pickups/ammo-pack.png` and `ammo-pack.json`                                                                                                                          |
-| Upgrade pickup                                   |     1 | `upgrade-pickup.ts`: `pickups/upgrade-chevron.svg`                                                                                                                                    |
-| Lost item glint                                  |     1 | `job-art.ts`: `hunt-glint.png` and `hunt-glint.json`                                                                                                                                  |
-| Holodisk and waypoint beacon                     |     1 | `holodisk.ts`: `holodisk.png` and `holodisk-beacon.png`                                                                                                                               |
-| Discovery cache                                  |     1 | `discovery-cache.ts`: `discovery-cache.png` and `discovery-cache.json`                                                                                                                |
-| Survey beacon and wreck                          |     1 | `job-art.ts`: `landmarks/beacon-sheet.svg` and `landmarks/wreck.svg`                                                                                                                  |
-| Salvage beacon                                   |     1 | `outposts.ts`: the two beacon roots of `outposts/outposts-sheet.svg`                                                                                                                  |
-| Mooring buoy                                     |     1 | `cartwheel.ts`: `cartwheel/mooring-buoy-sheet.svg`                                                                                                                                    |
-| Current-map buoy, Nursery beacon, Quiet crossing |     1 | `whirlpool-projects.ts`: the buoy and crossing sheets and the two nursery beacon files                                                                                                |
-| Guide, spare beacon, Route exchange              |     1 | `andromeda.ts`: `andromeda/beacon-*.svg` and `route-exchange-sheet.svg`                                                                                                               |
-| Channel lamp and Practice berth                  |     1 | `needle-projects.ts`: the lamp and berth roots of `needle/projects-sheet.svg`                                                                                                         |
-| Ring gate                                        |     2 | `needle-gates.ts`: `needle/gates-sheet.svg` and `gates.json`                                                                                                                          |
-| Friendly craft                                   |     3 | `crafts.ts` and `story-hull-sheet.ts` (story craft), `cartwheel.ts`, `andromeda.ts` and `needle-craft.ts` (their galaxies' craft), `stranded.ts` and `stranded-craft.ts`, `allies.ts` |
-| Whales                                           |     4 | `whales.ts`, `whale-sheets.ts` and the whale frames of `allies.ts`                                                                                                                    |
-
-The nebula landmark, the search area, the tow line, map marks, job row icons
-and Projects tab icons are unchanged.
-
-Stardust and ore are outside the redesign: they are the 9 px pixel sheets of
-[Stardust](stardust.md) and the [ore nugget](cartwheel-props.md#ore-nugget),
-and the pickups sheet and `pickups.json` carry neither.
 
 ## Stage 1 output
 
 | Object                   | Row ids                                                                       |     Frame | Drawn, display px | Pivot   |
 | ------------------------ | ----------------------------------------------------------------------------- | --------: | ----------------: | ------- |
 | Ammo pack                | `ammo-pack`                                                                   |   40 x 40 |           16 x 15 | centre  |
-| Upgrade pickup           | `upgrade-chevron`                                                             |   40 x 40 |           14 x 16 | centre  |
+| Upgrade pickup           | `upgrade-chevron`                                                             |   40 x 40 |           16 x 16 | centre  |
 | Lost item glint          | `hunt-glint`                                                                  |   24 x 40 |            9 x 15 | centre  |
 | Holodisk                 | `holodisk`                                                                    |   40 x 40 |           16 x 16 | centre  |
 | Holodisk waypoint beacon | `holodisk-beacon-a`, `-b`                                                     |   72 x 64 |           28 x 24 | centre  |
@@ -108,6 +88,7 @@ and the pickups sheet and `pickups.json` carry neither.
 | Nursery beacon           | `whirlpool-nursery-beacon-a`, `-b`                                            | 120 x 168 |           49 x 71 | 0.506   |
 | Quiet crossing marker    | `whirlpool-quiet-crossing-a`, `-b`                                            |  152 x 64 |           64 x 26 | 0.53125 |
 | Guide beacon             | `beacon-guide-lit-a`, `-lit-b`, `-relit-a`, `-relit-b`, `beacon-guide-dented` | 104 x 152 |           44 x 63 | 0.7105  |
+| Lane lamp                | `beacon-lane-lit`, `beacon-lane-dark`                                         |   56 x 96 |           23 x 40 | 0.78125 |
 | Spare beacon             | `beacon-guide-spare-a`, `-b`                                                  |  96 x 112 |           40 x 44 | 0.6429  |
 | Route exchange           | `andromeda-route-exchange-a`, `-b`                                            |   80 x 64 |           34 x 24 | 0.53125 |
 | Channel lamp             | `needle-lamp-a`, `-b`                                                         |   56 x 72 |           21 x 27 | 0.4583  |
@@ -123,10 +104,10 @@ The pivot column is the row's `pivot.y`; `pivot.x` is 0.5 for every row.
   pickup's parts are its rest frame's, so its body holds still through its
   loop.
 - `/art/landmarks/landmarks-sheet.svg`: the survey beacon and the wreck.
-- `/art/{galaxy}/landmarks-sheet.svg` for every galaxy: its two own landmark
-  kinds ([Galaxy landmarks](landmarks.md)).
-- `/art/{galaxy}/beacons-sheet.svg` for Sunflower, Cartwheel, Whirlpool,
-  Andromeda and Needle: that galaxy's beacons, buoys and lamps.
+- `/art/{galaxy}/landmarks-sheet.svg`: that galaxy's own landmark kinds
+  ([Galaxy landmarks](landmarks.md)).
+- `/art/{galaxy}/beacons-sheet.svg`: that galaxy's beacons, buoys and lamps, and
+  its friends' story objects ([Friends' stories](friend-stories.md)).
 
 States:
 
@@ -143,7 +124,7 @@ States:
 The gate is one slim eye ring on edge with a navy band round its rim and, at
 each side, a blunt needle collar carrying one lamp band. It is true to
 Gameplay's gate: `opening` 66 and `rim` inner 33, outer 40 and depth 7 world
-units, unchanged.
+units.
 
 | Rim                                             | World units | Model units |
 | ----------------------------------------------- | ----------: | ----------: |
@@ -153,7 +134,7 @@ units, unchanged.
 | Collar reach from the centre, without collision |        43.6 |        50.4 |
 
 - `/art/needle/ring-gates-sheet.svg`: 20 frames, ids
-  `needle-gate-{state}-{o}-{layer}` as shipped: `state` `dark` or `lit`,
+  `needle-gate-{state}-{o}-{layer}`: `state` `dark` or `lit`,
   orientation `o` 0 to 4, `layer` `back` or `front`. Frame 288 (display 126),
   pivot `(0.5, 0.5)` at the ring's centre.
 - `/art/needle/ring-gates.json`: the gate data, Needle's `needleGates`
@@ -161,7 +142,7 @@ units, unchanged.
 - Orientation `o` puts the gate's axis at `o * 22.5` degrees on the world
   plane. Drawn extents in display px: 97 x 107 at 0 and 4, 119 x 101 at 1 and
   3, 123 x 98 at 2. The opening is 93 px wide and 76 px high at 2.
-- The lamp bands are `#d7263d` lit and `#4a4358` dark. Nothing else differs
+- The lamp bands are `#8b4fe0` lit and `#4a4358` dark. Nothing else differs
   between the states; there is no veil and no guide field.
 - Layers: the front layer is the half of the gate on the viewer's side of the
   plane through its centre whose normal is the view direction projected onto
@@ -194,15 +175,20 @@ the game does, and the two cannot both be exact in this projection:
   art draws it. Choose the orientation by `worldAxis` or `gameAxis`; `axis`
   differs from `gameAxis` by 3.4 degrees at axes 0 and 4 and 4 degrees at
   axes 1 and 3.
-- A gate rendered through the game's own projection would remove the mismatch
-  and would no longer share the projection of every other object.
 
-`ring-gates.json` holds `opening`, `rim` and the orientations, and `collar`, `worldUnit` (display px
-per world unit), `groundDepth` (how many times farther down the screen the art
-draws a ground offset than the game), and per orientation `worldAxis`,
-`gameAxis` and `extent` (the drawn width and height in display px). `colors` holds the rim's and band's three flat tones and the two
-lamp colours. `src/data/needle.ts` imports it and reads `opening`, `rim` and
-the orientations.
+`ring-gates.json` holds:
+
+| Field                      | Content                                                                                                                         |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `opening`, `rim`, `collar` | The gate's sizes in world units                                                                                                 |
+| `worldUnit`                | Display px per world unit                                                                                                       |
+| `groundDepth`              | How many times farther down the screen the art draws a ground offset than the game                                              |
+| `minScreenAngle`           | The least angle, in degrees, of a gate's tangent off screen horizontal                                                          |
+| `light`                    | The fade time and easing of a gate lighting                                                                                     |
+| `orientations[o]`          | `worldAxis`, `gameAxis`, `axis`, `open`, `offHorizontal`, `extent` (the drawn width and height in display px) and the frame ids |
+| `colors`                   | The rim's and band's three flat tones and the two lamp colours                                                                  |
+
+`src/data/needle.ts` imports it.
 
 ## Stage 3 output: friendly craft
 
@@ -278,7 +264,7 @@ Frames and ids:
   headings with 1 px of margin. Display size is the frame times 0.4375.
 - `/art/{folder}/friendly-{name}-sheet.svg`: 16 nested roots four to a row, or
   32 with the A frames first. The folder is the manifest's, except `miner` in
-  `cartwheel` and `pip` in `andromeda`, as shipped.
+  `cartwheel` and `pip` in `andromeda`.
 
 Data files:
 
@@ -288,7 +274,7 @@ Data files:
   Per heading it holds each drive port's `anchor`, `axis` and `half` in frame
   px and that heading's strictly convex `collision` parts; `nose` holds the
   drawn tip and the world distance from the pivot to the point under it. The
-  jet ramps are Ada's level one blues.
+  jet ramps are `#5b93cc` to `#b9ecff` outside and `#8cc4f0` to `#ffffff` in the core.
 - The 11 stranded craft are in their galaxy's `tow` link,
   `/art/{galaxy}/friendly-tow.json`:
   per heading the `tow` point at the bow in frame px and the `collision` parts.
@@ -301,25 +287,24 @@ Data files:
 
 ## Pickup animations
 
-The pickups keep the shipped animations. Each pickup is one row whose nested
-root is a strip of its frames, left to right: `width` spans the strip,
-`frameWidth` and `frameHeight` are one frame in frame px, `displayWidth` and
-`displayHeight` are one frame's display size, and `frames`, `loop` and `climb`
-are the shipped rows' fields. The frame and the drawn sizes in the stage 1
-table are the rest frame's.
+Each pickup is one row whose nested root is a strip of its frames, left to right:
+`width` spans the strip, `frameWidth` and `frameHeight` are one frame in frame px,
+`displayWidth` and `displayHeight` are one frame's display size, and `frames` with
+`loop` or `climb` give the animation. The loader slices an `svgSheet` row that
+carries `frameWidth` and `frameHeight` into frames. The frame and the drawn sizes in
+the [stage 1 table](#stage-1-output) are the rest frame's.
 
-| Pickup            | Strip frames | Animation                                                              | Loop, as shipped                                    |
+| Pickup            | Strip frames | Animation                                                              | Loop                                                |
 | ----------------- | -----------: | ---------------------------------------------------------------------- | --------------------------------------------------- |
 | `hunt-glint`      |            4 | Twinkle: the crystal turns a quarter facet and back as its tones light | rest 420 ms, glint1 60, glint2 80, glint1 60        |
 | `ammo-pack`       |            4 | A glint crosses the crate: top, top and lit side, lit side             | rest 1100 ms, glint1 70, glint2 70, glint3 70       |
 | `holodisk`        |            4 | Turn about its upright diameter: face on, 50, 90 and 130 degrees       | rest 600 ms, turn1 70, edge 70, turn2 70            |
 | `upgrade-chevron` |            3 | Climbing light: rest, lower chevron lit, upper chevron lit             | `climb`: 900 ms unlit, 120 lit lower, 120 lit upper |
 
-- The twinkle strips' fourth frame repeats glint 1, as the shipped strips do,
-  so `loop` indexes frames 0 to 3 unchanged.
-- `upgrade-chevron` gains `frames` `rest`, `lower` and `upper`; a `climb`
-  step's `lit` names the frame to show, and a step without one shows `rest`.
-  The shipped `chevrons` offsets are gone: each frame holds both chevrons.
+- The twinkle strip's fourth frame repeats glint 1, so `loop` indexes frames 0 to 3
+  in order.
+- A `climb` step's `lit` names the frame to show, and a step without one shows
+  `rest`. Each frame of `upgrade-chevron` holds both chevrons.
 - The upgrade pickup is two flat chevrons facing the viewer with a clear gap
   between them, each one tone: `#f0bd68` at rest and `#fff2cc` lit. Its
   collision part is the convex hull of the pair.
@@ -334,9 +319,6 @@ table are the rest frame's.
   `icon-holodisk-24`, the 20 px design rasterised at 24 px, as
   `public/art/ui/sprites/icon-holodisk-24.png` with its Aseprite data and
   keeps its UI manifest entry ([Holodisk](holodisk.md#item-icon)).
-- `node art/tools/friendly-contact-sheet.ts <dir>` also writes
-  `friendly-pickup-loops.svg`: each strip frame by frame at 1x and 4x on the
-  lightest field and on Phantom's.
 
 ## Stage 4 output: whales
 
@@ -369,7 +351,7 @@ The loop has 8 frames, in shares of the length:
 Frames, ids and data:
 
 - Ids are `whale-{kind}-{k}-{f}` for heading `k` of 16 and loop frame `f` of
-  8, as shipped, with `kind`, `directionIndex` and `loopFrame` on each row.
+  8, with `kind`, `directionIndex` and `loopFrame` on each row.
 - A kind's frame is square, a multiple of 8 frame px, and fits every heading
   and loop frame with 1 px of margin. The pivot is `(0.5, 0.5)`, the middle of
   the body on the world plane. Display size is the frame times 0.4375.
@@ -380,18 +362,15 @@ Frames, ids and data:
   headings (1848 x 1848 and 1848 x 1320), the calf one (2016 x 1440) and the
   young calf one (2040 x 960). Each row names its sheet in `path`; the data
   file's `headingsPerSheet` gives the same split.
-- Coordinates keep one decimal. Against three decimals, one decimal moves the
-  99th percentile of frame pixels by 2 levels for Marlo and the adult and by
-  3 at the calves' worst headings, at display size; two decimals hold 1 level
-  and cost 37% more compressed bytes.
-- `/art/friendly-whales.json`, the `whales` link of Whirlpool and Phantom,
-  in the shape of the shipped `whales.json`. The loop timings, each
-  kind's `stationaryHeading`, `reducedMotion` and the `family` offsets are
-  read from the shipped file and unchanged. Per heading it holds the frame,
-  the display size, the pivot and `footprintRadius`: the world distance from
-  the pivot to the farthest point of the whale's plan over the loop.
-- `palette` holds each material's three flat tones and the spot colours;
-  `sheets` replaces `files`.
+- Coordinates keep one decimal, which moves the 99th percentile of frame pixels by 2
+  to 3 levels at display size. Two decimals would cost 37% more compressed bytes.
+- `/art/friendly-whales.json` is the `whales` link of Whirlpool and Phantom. It
+  holds the loop timings, each kind's `stationaryHeading`, `reducedMotion`, the
+  `family` offsets, `palette` (each material's three flat tones and the spot
+  colours) and the `sheets` path pattern. Per heading it holds the frame, the
+  display size, the pivot and `footprintRadius`: the world distance from the pivot to
+  the farthest point of the whale's plan over the loop.
+  [whaleArt.ts](../src/art/whaleArt.ts) reads it.
 
 ### Whale motion and placement
 
@@ -430,33 +409,6 @@ project placements of
 `public/art/projects.json` and the whole of
 `public/art/whirlpool/projects.json` with its `whirlpoolProjects` link. The
 salvage beacons stand on the salvagers' yard, so the
-[station producer](station-redesign.md) places them. Every row is an
+[station producer](station-redesign.md#overlays) places them. Every row is an
 `svgSheet` row whose `width` and `height` are frame px and whose display size
 is the frame times 0.4375.
-
-The animated pickups are vector strips in one nested root with `frames` and
-`loop` fields; the loader slices an `svgSheet` row that carries `frameWidth`
-and `frameHeight` into frames. The upgrade pickup's strip names its lit frames
-in `frames` for its `climb`.
-
-## Whale switch
-
-The whales are switched and live. Their rows are in the core and Whirlpool
-manifests, and the `whales` link of Whirlpool and Phantom names
-`/art/friendly-whales.json`; the producer writes both. Every heading of a kind
-shares one square frame with a centre pivot, at display scale 0.4375.
-[whaleArt.ts](../src/art/whaleArt.ts) reads `kinds`, `family` and
-`reducedMotion` from the data file.
-
-## Stages
-
-1. Pickups, caches, landmarks and galaxy beacons, buoys and lamps. Built.
-2. Ring gate, true to Gameplay's opening of 66 and the rim of 33, 40 and 7
-   world units ([Needle](needle.md#ring-gates)): five axes, lit and dark, back and front layers as closed solids, a
-   288 px frame and the gate data file with the new extents. Built.
-3. The 33 craft at 16 headings: the yard hull with one role feature each, Elder
-   Loom's saucer, Reed's ring ship, the Blocker and the lifeboat pods with
-   their galaxy features and blink frames, with jets and nose sidecars. Ids
-   stay `craft-{name}-{k}`. Built.
-4. The whales (Marlo, adult, calf, young calf) at 16 headings with an 8-frame
-   swim loop that bends the tail stock and fluke. Built.
