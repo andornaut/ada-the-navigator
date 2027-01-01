@@ -27,7 +27,7 @@ export const MINING_CONTRACT_SHIPMENT = 100;
 /** At most what the shipment's ore costs in Trade, so buying ore for contracts earns nothing. */
 export const MINING_CONTRACT_REWARD = 200;
 
-export const DOCK_REPAIR_REWARD = 250;
+export const DOCK_REPAIR_REWARD = 225;
 
 /** Each galaxy's repeatable activity. */
 export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinition>>> = {
@@ -54,21 +54,21 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     id: "guideCalf",
     name: "Guide a calf",
     places: { family: "activityFamily" },
-    reward: 225,
+    reward: 110,
   },
   4: {
     goal: "needleGoal",
     id: "threadNeedle",
     name: "Thread the needle",
     places: { elderLoom: "activityLoom" },
-    reward: 220,
+    reward: 140,
   },
   5: {
     goal: "courierGoal",
     id: "courierRun",
     name: "Courier run",
     places: { pip: "activityPip" },
-    reward: 270,
+    reward: 165,
   },
   6: {
     goal: "dockRepairGoal",

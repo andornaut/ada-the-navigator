@@ -652,7 +652,7 @@ describe("mounted Needle interactions", () => {
       expect(patrols()).toEqual([]);
       expect(model.state.tasks[4]).toBeUndefined();
       expect(model.state.economy.stardust).toBe(reward);
-      expect(model.state.notice).toBe("Job complete: +220 Stardust");
+      expect(model.state.notice).toBe("Job complete: +140 Stardust");
       expect(model.state.progress[4].needle).toEqual(story);
       expect(marker()).toBeUndefined();
     },

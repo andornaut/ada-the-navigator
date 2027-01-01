@@ -74,7 +74,7 @@ describe("saved quest reward boundaries", () => {
     [5, "courierRun", "pip", 180],
     [6, "dockRepairRun", PHANTOM_DESTINATIONS[0]!, 125],
   ] as const)(
-    "keeps galaxy %i's accepted activity quote, below the current reward, valid through save and completion",
+    "keeps galaxy %i's accepted activity quote, whatever the current reward, valid through save and completion",
     (galaxy, id, place, reward) => {
       const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       game.state.tasks[galaxy] = {

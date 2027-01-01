@@ -352,20 +352,20 @@ describe("repeatable activities", () => {
   });
 
   it("pays the approved rewards across the repeatable activities", () => {
-    expect(ACTIVITIES[3]?.reward).toBe(225);
+    expect(ACTIVITIES[3]?.reward).toBe(110);
     expect(ACTIVITIES[2]?.reward).toBe(200);
     expect(ACTIVITIES[1]?.reward).toBeUndefined();
     expect(ACTIVITIES[4]).toMatchObject({
       id: "threadNeedle",
       places: { elderLoom: "activityLoom" },
-      reward: 220,
+      reward: 140,
     });
     expect(ACTIVITIES[5]).toMatchObject({
       id: "courierRun",
       places: { pip: "activityPip" },
-      reward: 270,
+      reward: 165,
     });
-    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 250 });
+    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 225 });
   });
 
   it("pays at most what the mining contract's ore costs in Trade", () => {
@@ -1162,15 +1162,15 @@ describe("Guide a calf", () => {
     flight.player = { x: flight.calf!.x + CALF.release + 10, y: flight.calf!.y };
     model.step(0.05, idle);
     expect(flight.calf!.following).toBe(false);
-    // Home with the family completes the guide, paying 225 with the notice alone.
+    // Home with the family completes the guide, paying 110 with the notice alone.
     const before = model.state.economy.stardust;
     Object.assign(flight.calf!, { x: family.x + CALF.home - 1, y: family.y });
     model.step(0.05, idle);
     expect(model.state.tasks[3]).toBeUndefined();
     expect(flight.calf).toBeUndefined();
     expect(model.calfAway).toBe(false);
-    expect(model.state.economy.stardust).toBe(before + 225);
-    expect(model.state.notice).toBe("Job complete: +225 Stardust");
+    expect(model.state.economy.stardust).toBe(before + 110);
+    expect(model.state.notice).toBe("Job complete: +110 Stardust");
   });
 
   it("drifts the waiting calf with the currents of the flight's chart", () => {
