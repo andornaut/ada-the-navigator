@@ -8229,6 +8229,67 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // A flight line's place tag: each friend's call, and Astra's lead to a place still unknown.
+  async function placeTags() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const clearOf = (model) => {
+      const { flight } = model.state;
+      const { x, y } = flight.player;
+      flight.player = { x: x + 900, y: y + 900 };
+      withoutEnemies(flight);
+      return model;
+    };
+    const scenes = {
+      clover: () => {
+        const { model } = supplyModel({ x: -40, y: -10 });
+        delete model.state.progress[1].friendStory;
+        model.state.rivetGift = true;
+        return clearOf(model);
+      },
+      loom: () => {
+        const model = flightModel(4);
+        finishNeedleChapter(model);
+        besideElderLoom(model);
+        return clearOf(model);
+      },
+      mica: () => {
+        const model = hubModel([]);
+        Object.assign(model.state.progress[2], {
+          captainReleased: true,
+          holodisk: true,
+          questComplete: true,
+          resolved: true,
+          stage: 5,
+        });
+        return clearOf(model);
+      },
+      pip: () => clearOf(letterDue()),
+      unknown: () => {
+        const model = flightModel(3);
+        const { flight } = model.state;
+        flight.player = { x: 24_000, y: 0 };
+        withoutEnemies(flight);
+        return model;
+      },
+    };
+    const items = Object.entries(scenes).flatMap(([name, scene]) =>
+      views.map((view) => ({ ...view, name, scene })),
+    );
+    await inTurn(items, async ({ insets, name, scene, viewport }) => {
+      const file = `place-tag-${name}-${sizeName(insets, viewport)}`;
+      await open(canonical(scene(), file), { live: true, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      const tag = page.locator(".ada-conversation:not([hidden]) .ada-place-tag");
+      await tag.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
+      await ctx.pageShot(`${file}.png`);
+      assert.equal(await tag.count(), 1, `${file} shows the place's tag`);
+    });
+  }
+
   // Phantom's The Admiral's ball, as friendSunflower.
   async function friendPhantom() {
     const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
@@ -12441,6 +12502,7 @@ export function batchCaptures(ctx) {
     "friend-andromeda": friendAndromeda,
     "friend-needle": friendNeedle,
     "friend-sunflower": friendSunflower,
+    "place-tags": placeTags,
     "friend-whirlpool": friendWhirlpool,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,
