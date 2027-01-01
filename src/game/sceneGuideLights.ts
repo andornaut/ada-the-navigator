@@ -262,9 +262,11 @@ export function createGuideLights() {
           }
           if (spareFor.point) {
             const point = scene.project(spareFor.point);
-            const alpha = changeAlpha("spareBeacon", visible(spare.frame, point));
+            const frame =
+              spare.frames[stationFrameIndex(spare, scene.reducedMotion, scene.time.now)]!;
+            const alpha = changeAlpha("spareBeacon", visible(frame, point));
             if (alpha !== undefined) {
-              draw("project:spareBeacon", "guideBeacon", spare.frame, point, alpha);
+              draw("project:spareBeacon", "guideBeacon", frame, point, alpha);
             }
           }
         }

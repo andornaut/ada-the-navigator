@@ -201,6 +201,15 @@ describe("project guide lights", () => {
       "project:spareBeacon",
       expect.anything(),
     );
+    const shown = () => {
+      calls.sprite.mockClear();
+      f.run();
+      return calls.sprite.mock.calls.find(([, key]) => key === "project:spareBeacon")?.[2];
+    };
+    f.scene.time.now = 700;
+    expect(shown()).toBe("beacon-guide-spare-b");
+    f.scene.reducedMotion = true;
+    expect(shown()).toBe("beacon-guide-spare-a");
   });
 
   it("anchors the Whirlpool lights to family and reveals only in visible live flight", () => {

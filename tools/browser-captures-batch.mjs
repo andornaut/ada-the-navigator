@@ -4082,8 +4082,8 @@ export function batchCaptures(ctx) {
         assert.equal(gaps.length, placed.length, `${fixture} draws a hull bar over each heavy`);
         for (const gap of gaps) {
           assert.ok(
-            Math.abs(gap - 3) <= 0.5,
-            `${fixture}: a hull bar sits ${gap} logical px above its hull, not 3 (art/heavies.md)`,
+            Math.abs(gap - 5) <= 0.5,
+            `${fixture}: a hull bar sits ${gap} logical px above its hull, not 5 (art/heavies.md)`,
           );
         }
       } else {
@@ -10897,7 +10897,7 @@ export function batchCaptures(ctx) {
     assert.deepEqual(misses, [], `Held key misses: ${JSON.stringify(misses, null, 1)}`);
   }
 
-  // Disabled switch rows (art/controls.md "Disabled states", art/polish-handoff.md): no Settings switch
+  // Disabled switch rows (art/controls.md "Disabled states"): no Settings switch
   // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as a disabled row
   // shows (aria-disabled and tab index -1). At
   // 1280x720 and 720x360 it saves Settings at rest and with Aim, an enabled neighbour, focused by

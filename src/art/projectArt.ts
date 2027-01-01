@@ -47,7 +47,7 @@ export interface PathProjectArt<T> {
 }
 
 export type WorldProjectArt<T extends StationFrame> =
-  | { readonly kind: "overlay"; readonly frame: T }
+  | ({ readonly kind: "overlay" } & StationArt<T>)
   | ({ readonly kind: "path" } & PathProjectArt<T>)
   | {
       readonly kind: "stationOverlay";
@@ -250,9 +250,11 @@ export function readProjectArt<T extends StationFrame>(
       spec.outpost === undefined &&
       spec.beacon === "guide" &&
       spec.state === "relit" &&
-      frames?.[0].id === "beacon-guide-spare-a"
+      frames?.[0].id === "beacon-guide-spare-a" &&
+      isFiniteNumber(frames[0].frameMs) &&
+      frames[0].frameMs > 0
     ) {
-      world.set(id, { frame: frames[0], kind: "overlay" });
+      world.set(id, { frameMs: frames[0].frameMs, frames, kind: "overlay" });
       continue;
     }
     if (

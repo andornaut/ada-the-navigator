@@ -1,6 +1,6 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-import { SPACING } from "../layout/index.ts";
+import { BUTTON_GAP, STACK_BUTTON_GAP } from "../layout/index.ts";
 
 /** One actionable row supplied by the game. */
 export type CheatRowData = { readonly id: string; readonly label: string };
@@ -36,7 +36,7 @@ export function cheatsTree(
     rows: readonly LayoutNode<CheatsSchema>[],
   ): LayoutNode<CheatsSchema> => ({
     children: rows,
-    gap: SPACING.rowGap,
+    gap: STACK_BUTTON_GAP,
     key,
     kind: "stack",
     padding: 0,
@@ -60,7 +60,7 @@ export function cheatsTree(
                 ? [
                     {
                       children: buttons,
-                      gap: SPACING.columnGap,
+                      gap: BUTTON_GAP,
                       key: "grants",
                       kind: "columns",
                       padding: 0,
@@ -71,7 +71,7 @@ export function cheatsTree(
               ...(tools.length ? [column("tools-actions", tools)] : []),
             ]),
           ],
-          gap: SPACING.columnGap * 2,
+          gap: BUTTON_GAP,
           key: "columns",
           kind: "columns",
           padding: 0,

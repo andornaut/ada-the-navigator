@@ -416,7 +416,7 @@ ${PRESSED_WEAPON}{
   ${LIGHT_INACTIVE_MARK} .ada-disc::after{
     border-color:${COLOURS.rowDisabled}
   }
-  ${LIGHT_WEAPON}[data-state=empty]${ENABLED_AT_REST}{
+  ${LIGHT_WEAPON}[data-state=empty]:not([data-ui-refusal-red])${ENABLED_AT_REST}{
     --disc-glyph:${COLOURS.supporting}
   }
 }

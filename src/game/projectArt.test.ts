@@ -51,7 +51,8 @@ describe("project world-change art", () => {
 
   it("reads the spare overlay without an outpost and the Needle practice path with its own pair", () => {
     expect(art.world.get("spareBeacon")).toMatchObject({
-      frame: { id: "beacon-guide-spare-a" },
+      frameMs: 700,
+      frames: [{ id: "beacon-guide-spare-a" }, { id: "beacon-guide-spare-b" }],
       kind: "overlay",
     });
     expect(art.world.get("channelLights")).toMatchObject({

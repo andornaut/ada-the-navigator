@@ -220,7 +220,7 @@ describe("HUD weapon buttons", () => {
   ${selector} .ada-disc::after{
     border-color:#a6a2b8
   }
-  ${lightWeapon}[data-state=empty]:not([data-weapon-pressed],:disabled){
+  ${lightWeapon}[data-state=empty]:not([data-ui-refusal-red]):not([data-weapon-pressed],:disabled){
     --disc-glyph:#b8b3c9
   }
 }`);
