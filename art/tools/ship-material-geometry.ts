@@ -9,7 +9,6 @@ import {
   type Pose,
 } from "./ship-model.ts";
 import { svgPaths } from "./ship-paths.ts";
-import { WARP_FRAME, WARP_HEADING, WARP_POSES } from "./ship-poses.ts";
 
 export const SHIP_MATERIAL_SLOTS = PAINT_SLOTS;
 export type ShipMaterialSlot = PaintSlot;
@@ -20,13 +19,13 @@ export interface ShipMaterialDraw {
   readonly alpha: 1;
 }
 
-/** Exact opaque unions per material slot for every heading and warp pose. */
+/** Exact opaque unions per material slot for every heading. */
 export function shipMaterialGeometry() {
   const paths: string[] = [];
   const pathIndices = new Map<string, number>();
   const roles = Object.fromEntries(PAINT_SLOTS.map((slot) => [slot, slot])) as Paint;
   const draws = (pivot: number, pose: Pose): ShipMaterialDraw[] =>
-    svgPaths(drawn(pivot, roles, { ...pose, thrust: false })).map(({ color, path }) => {
+    svgPaths(drawn(pivot, roles, pose)).map(({ color, path }) => {
       let index = pathIndices.get(path);
       if (index === undefined) {
         index = paths.length;
@@ -48,16 +47,6 @@ export function shipMaterialGeometry() {
       headings: Array.from({ length: SHIP_HEADINGS }, (_, index) => ({
         index,
         draws: draws(FRAME / 2, { yaw: index }),
-      })),
-    },
-    warp: {
-      frame: WARP_FRAME,
-      heading: WARP_HEADING,
-      displayScale: DISPLAY / FRAME,
-      pivot: [0.5, 0.5] as const,
-      poses: WARP_POSES.map(({ id, ...pose }) => ({
-        id,
-        draws: draws(WARP_FRAME / 2, { ...pose, yaw: WARP_HEADING }),
       })),
     },
   };

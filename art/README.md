@@ -319,7 +319,7 @@ aggregate build, review the shared changes, then refresh the receipt:
 | `story-compositions` | Composition files                          | Core rows, both story links              | `node art/build.ts story-compositions`       | `node art/build.ts --regenerate story-compositions`      |
 | `backdrop`           | Haze, decorations and lattices             | Manifests                                | `node art/build.ts backdrop`                 | `node art/build.ts --regenerate backdrop`                |
 | `portraits`          | Portrait sheets                            | Manifests, retained portrait images      | `node art/build.ts portraits`                | `node art/build.ts --regenerate portraits`               |
-| `jump`               | Quantum jump sheets and data               | Manifests, ship materials                | `node art/build.ts jump`                     | `node art/build.ts --regenerate-all jump`                |
+| `jump`               | Quantum jump sheets and data               | Manifests                                | `node art/build.ts jump`                     | `node art/build.ts --regenerate-all jump`                |
 | `world`              | World's private outputs                    | Manifests, Needle band                   | `node art/build.ts world`                    | `node art/build.ts --regenerate-all world`               |
 | `fleet`              | Fleet outputs                              | Manifests                                | `node art/build.ts fleet`                    | `node art/build.ts --regenerate-all <phase>`, each stale |
 | `weapons`            | Weapon outputs                             | Manifests                                | `node art/build.ts weapons`                  | `node art/build.ts --regenerate-all <phase>`, each stale |
@@ -347,7 +347,7 @@ sets and every declared downstream set against the shipped bytes.
 
 | Changed input                                                    | Starting set                                  |
 | ---------------------------------------------------------------- | --------------------------------------------- |
-| Ship hull, material geometry or shared ship pose inputs          | `ship jump`                                   |
+| Ship hull or material geometry                                   | `ship jump`                                   |
 | Galaxy layout or palette data published by the galaxies producer | `galaxies`                                    |
 | Rock or ore inputs                                               | `asteroids`                                   |
 | Station, friendly craft or job art inputs                        | `world`                                       |

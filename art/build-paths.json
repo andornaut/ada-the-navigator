@@ -258,8 +258,6 @@
   "jump": [
     "public/art/cinematic-warp-current.webp",
     "public/art/quantum-jump-field.webp",
-    "public/art/quantum-jump-glow.png",
-    "public/art/quantum-jump-star.png",
     "public/art/quantum-jump-tunnel.webp",
     "public/art/quantum-jump.json"
   ],

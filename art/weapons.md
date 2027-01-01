@@ -272,7 +272,7 @@ life.
   `1 - p`. The lance contact uses the same ring at scale 1.
 
 The four-point burst of the [lance contact](#charged-lance) has its notches at 0.3 of its
-point radius, as the [quantum jump](quantum-jump.md) star does.
+point radius.
 
 ## Enemy shots
 
