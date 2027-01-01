@@ -1466,10 +1466,9 @@ The station header names the location and the speaker tab names the keeper.
 Keeper dialogue uses local references such as here unless the station name
 helps identify a destination.
 
-Where the common welcome applies, the first docking joins the common intro,
-the galaxy's flavor and the specialty line in one paragraph. Later dockings cycle
-through the three shared return lines in order, tracked per station. See
-[Greeters](player-copy.md#greeters).
+A station's keeper greets Ada in one paragraph that follows the galaxy's main
+quest, tracked per station and quest stage. See
+[Ordinary station welcome](player-copy.md#ordinary-station-welcome).
 
 The compact Dock card shows the generated keeper’s personal name,
 "{givenName} {familyName}", on one line. The full identity retains the
