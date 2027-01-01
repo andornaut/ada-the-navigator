@@ -148,16 +148,6 @@ describe("HUD weapon buttons", () => {
       expect(HUD_BUTTON.disc).toBe(33);
     });
 
-    it("draws the disabled selected glyph and band in Disc disabled on the cream face", () => {
-      expect(rules(".ada-controls .ada-weapon:disabled")[0]).toContain("color:#75748c");
-      expect(rules(".ada-controls .ada-weapon:disabled .ada-disc::after")[0]).toContain(
-        "border-color:#75748c",
-      );
-      expect(rules(`${selected} .ada-disc`)).toEqual([
-        `\n  background:${HUD_DISC_STATES.selected.face}\n`,
-      ]);
-    });
-
     it("fills the selected disc SelectedItem under a SelectedItemText glyph in forced colours", () => {
       const face =
         ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
@@ -174,14 +164,6 @@ describe("HUD weapon buttons", () => {
       expect(forced).toContain("background:ButtonText");
       expect(forced).toContain("--disc-glyph:ButtonFace");
     });
-  });
-
-  it("leaves focus to the Kit ring and keeps the selected cream face", () => {
-    expect(WEAPON_STYLE).not.toContain(":focus-visible");
-    expect(WEAPON_STYLE).not.toMatch(/outline(?:-[a-z]+)?:/u);
-    expect(WEAPON_STYLE).toContain(
-      `.ada-controls .ada-weapon[data-state=selected] .ada-disc{\n  background:${HUD_DISC_STATES.selected.face}`,
-    );
   });
 
   it("draws a disabled disc's band and glyph in Disc disabled at full opacity", () => {

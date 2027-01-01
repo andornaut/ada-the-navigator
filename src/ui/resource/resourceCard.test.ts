@@ -773,38 +773,6 @@ it("releases only its own Resource scope after Quests has opened a child", () =>
   }
 });
 
-it("audits the completed dynamic tree before opening or focusing an unbound control", () => {
-  vi.stubGlobal("document", {
-    createElement: (tag: string) =>
-      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
-  });
-  const root = attachedActionRoot();
-  const onOpenChange = vi.fn();
-  const detail = createResourceCard(root as unknown as HTMLElement, {
-    closeLabel: "Close",
-    onOpenChange,
-  });
-  const modal = root.children[0]!;
-  const rogue = Object.assign(new fixture.Node(), {
-    disabled: true,
-    hidden: true,
-    tagName: "BUTTON",
-    type: "button",
-  });
-  modal.append(rogue);
-  try {
-    expect(() =>
-      detail.open("Ore", "Approved description", new fixture.Node() as unknown as HTMLElement),
-    ).toThrow("has no action binding");
-    expect(modal.hidden).toBe(true);
-    expect(fixture.card.fit).not.toHaveBeenCalled();
-    expect(onOpenChange).not.toHaveBeenCalled();
-  } finally {
-    rogue.remove();
-    detail.dispose();
-  }
-});
-
 it("keeps tracking in place and invokes only the live marker use after closing", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>

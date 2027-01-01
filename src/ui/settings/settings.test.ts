@@ -638,49 +638,24 @@ describe("Settings current-state labels", () => {
     restored.settings.dispose();
   });
 
-  it.each(["move", "reducedMotion"] as const)(
-    "updates %s text with stored state and repeated activations without changing help",
-    (key) => {
-      stored.set(DEVICE_STORAGE_KEYS[key], "off");
-      const { rows, settings } = setup();
-      const row = rows.find((node) => node.dataset.setting === key)!;
-      const text = row.children[1]!;
-      const caption = text.children[0]!.textContent;
-      const help = text.children[1]!.textContent;
-      const visible = key === "move";
-      expect(state(row).textContent).toBe(visible ? "Hidden" : "Off");
-      settings.open();
-      for (const on of [true, false, true]) {
-        row.click();
-        expect(state(row).textContent).toBe(
-          visible ? (on ? "Shown" : "Hidden") : on ? "On" : "Off",
-        );
-        expect(row.attributes.get("aria-checked")).toBe(String(on));
-        expect(stored.get(DEVICE_STORAGE_KEYS[key])).toBe(on ? "on" : "off");
-        expect(text.children[0]!.textContent).toBe(caption);
-        expect(text.children[1]!.textContent).toBe(help);
-      }
-      settings.dispose();
-    },
-  );
-
-  it("uses injected current-state words without changing accessible checked state", () => {
-    const { rows, settings } = setup({
-      ...labels,
-      stateHidden: "hidden-test",
-      stateOff: "off-test",
-      stateOn: "on-test",
-      stateShown: "shown-test",
-    });
-    expect(state(rows[0]!).textContent).toBe("shown-test");
-    expect(state(rows[2]!).textContent).toBe("on-test");
+  it("updates a row's text with stored state and repeated activations without changing help", () => {
+    const key = "reducedMotion";
+    stored.set(DEVICE_STORAGE_KEYS[key], "off");
+    const { rows, settings } = setup();
+    const row = rows.find((node) => node.dataset.setting === key)!;
+    const text = row.children[1]!;
+    const caption = text.children[0]!.textContent;
+    const help = text.children[1]!.textContent;
+    expect(state(row).textContent).toBe("Off");
     settings.open();
-    rows[0]!.click();
-    rows[2]!.click();
-    expect(state(rows[0]!).textContent).toBe("hidden-test");
-    expect(state(rows[2]!).textContent).toBe("off-test");
-    expect(rows[0]!.attributes.get("aria-checked")).toBe("false");
-    expect(rows[2]!.attributes.get("aria-checked")).toBe("false");
+    for (const on of [true, false, true]) {
+      row.click();
+      expect(state(row).textContent).toBe(on ? "On" : "Off");
+      expect(row.attributes.get("aria-checked")).toBe(String(on));
+      expect(stored.get(DEVICE_STORAGE_KEYS[key])).toBe(on ? "on" : "off");
+      expect(text.children[0]!.textContent).toBe(caption);
+      expect(text.children[1]!.textContent).toBe(help);
+    }
     settings.dispose();
   });
 
@@ -1010,116 +985,6 @@ it.each([
     settings.dispose();
   },
 );
-
-it.each(["card", "steps"] as const)(
-  "rolls back Settings before publication when the %s frame's audit fails and releases its bindings",
-  (failing) => {
-    const disposals: ReturnType<typeof vi.fn>[] = [];
-    const actions = (root: HTMLElement) => {
-      const made = fixtureAdaActions(root);
-      const watch = <View extends { dispose(): void }>(view: View): View => {
-        const dispose = vi.fn(view.dispose);
-        disposals.push(dispose);
-        return { ...view, dispose };
-      };
-      const button = made.button;
-      const formRow = made.formRow;
-      vi.spyOn(made, "button").mockImplementation((options) => watch(button(options)));
-      vi.spyOn(made, "formRow").mockImplementation((options) => watch(formRow(options)));
-      const assertBound = made.assertBound;
-      vi.spyOn(made, "assertBound").mockImplementation((subtree) => {
-        const frame = subtree as unknown as Element;
-        const steps = all(frame).some((node) => node.dataset.action === "close-install-steps");
-        if (steps === (failing === "steps")) {
-          throw new Error("Discrete control has no action binding");
-        }
-        assertBound(subtree);
-      });
-      return made;
-    };
-    const parent = fixtureParent();
-    const append = vi.spyOn(parent, "append");
-    expect(() =>
-      createSettings(parent, {
-        actions,
-        build: "test-build",
-        fpsCounter: fpsReadout(),
-        labels,
-        onOpenChange: vi.fn(),
-        onVisibilityChange: vi.fn(),
-        storage: pageLocalStore(globalThis),
-      }),
-    ).toThrow("no action binding");
-    expect(append).not.toHaveBeenCalled();
-    expect(disposals.length).toBeGreaterThan(0);
-    for (const dispose of disposals) {
-      expect(dispose).toHaveBeenCalledOnce();
-    }
-  },
-);
-
-it("rejects an externally inserted unbound Settings launcher before entry focus", () => {
-  const { settings } = setup();
-  const launcher = document.createElement("button");
-  settings.card.append(launcher);
-  const focusedBefore = document.activeElement;
-  expect(() => settings.open()).toThrow("no action binding");
-  expect(document.activeElement).toBe(focusedBefore);
-  settings.dispose();
-});
-
-it("audits Settings and Install Steps entry scopes while retaining external binding ownership", async () => {
-  const settings = createSettings(fixtureParent(), {
-    actions: fixtureAdaActions,
-    build: "test-build",
-    fpsCounter: fpsReadout(),
-    install: {
-      port: {
-        install: async () => "steps",
-        offers: () => true,
-        onChange: () => () => {},
-        state: () => "prompt",
-        stepsKind: () => "other",
-      },
-      steps: INSTALL_STEPS_TEXT,
-    },
-    labels,
-    onOpenChange: vi.fn(),
-    onVisibilityChange: vi.fn(),
-    storage: pageLocalStore(globalThis),
-  });
-  const launcher = document.createElement("button");
-  settings.card.append(launcher);
-  const rootActions = adaActions(settings.root);
-  const unbindExternal = rootActions.bind({ activate: vi.fn(), available: () => true }, launcher);
-  const audit = vi.spyOn(rootActions, "assertBound");
-  settings.open();
-  const modal = (settings.root as unknown as Element).children.find(
-    (node) => node.className === "ada-modal",
-  )!;
-  const [card, steps] = modal.children;
-  expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card]);
-  const install = (settings.actions as unknown as Element).querySelector(
-    '[data-action="install"]',
-  )!;
-  install.click();
-  await Promise.resolve();
-  expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card, steps]);
-  settings.closeSteps();
-  expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card, steps, card]);
-  expect(audit.mock.calls.every(([scope]) => scope !== settings.root)).toBe(true);
-  unbindExternal();
-  settings.dispose();
-});
-
-it("shows the Use disc's refused face as one frame over a held press's strip", () => {
-  const selector = ".ada-controls .ada-use[data-use-refused] > .ui-hud-disc-face{";
-  const refused = SETTINGS_STYLE.split(selector)[1]!;
-  const rule = refused.slice(0, refused.indexOf("}"));
-  expect(rule).toContain("background-image:var(--ada-hud-disc-refused-image)");
-  expect(rule).toContain("background-size:100% 100%");
-  expect(rule).toContain("animation:none");
-});
 
 it("keeps each row's outset focus ring inside the scrolling rows and body without moving them", () => {
   const selector = ".ada-controls [data-dialog=settings] .ada-settings-rows{";

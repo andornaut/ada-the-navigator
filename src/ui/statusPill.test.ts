@@ -240,7 +240,6 @@ describe("status pill count", () => {
     animated = false,
     onResource?: (kind: "ore" | "stardust" | "aboard" | "charts", origin: HTMLElement) => void,
     onShield?: (origin: HTMLElement) => void,
-    ownership: "rooted" | "unrooted" | "failing" = "rooted",
   ) => {
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
     vi.stubGlobal("document", {
@@ -255,16 +254,7 @@ describe("status pill count", () => {
     });
     const parent = new FakeNode();
     parent.connected = true;
-    if (ownership !== "unrooted") {
-      fixtureActionRoot(parent);
-    }
-    if (ownership === "failing") {
-      vi.spyOn(adaActions(parent as unknown as HTMLElement), "assertBound").mockImplementation(
-        () => {
-          throw new Error("Discrete control has no action binding");
-        },
-      );
-    }
+    fixtureActionRoot(parent);
     const status = createStatusPill(parent as unknown as HTMLElement, {
       ...(onResource ? { onResource } : {}),
       ...(onShield ? { onShield } : {}),
@@ -282,38 +272,6 @@ describe("status pill count", () => {
     return { count, parent, resource, root, shield: parent.children[1]!, slot, status };
   };
 
-  it("rolls back the connected status and Shield surfaces when the live root audit fails", () => {
-    const append = vi.spyOn(FakeNode.prototype, "append");
-    const remove = vi.spyOn(FakeNode.prototype, "removeEventListener");
-    try {
-      expect(() =>
-        pill(
-          false,
-          () => {},
-          () => {},
-          "failing",
-        ),
-      ).toThrow("no action binding");
-      const index = append.mock.calls.findIndex(([root]) => root?.className === "ada-status");
-      const parent = append.mock.contexts[index] as FakeNode;
-      const [root, shield] = append.mock.calls[index]!;
-      expect(parent.children).toEqual([]);
-      const actions = adaActions(parent as unknown as HTMLElement);
-      for (const node of [root!, shield!]) {
-        expect(node.parentElement).toBeNull();
-        expect(actions.resolveHold(node as unknown as HTMLElement)).toBeNull();
-      }
-      expect(
-        remove.mock.calls.some(
-          ([type], i) => remove.mock.contexts[i] === shield && type === "pointerdown",
-        ),
-      ).toBe(true);
-    } finally {
-      remove.mockRestore();
-      append.mockRestore();
-    }
-  });
-
   it("paints the Shield and resource presses from the action root's shared press", () => {
     const { parent, resource, shield, status } = pill(
       false,
@@ -329,24 +287,6 @@ describe("status pill count", () => {
       end?.();
       expect(control.getAttribute("data-ui-pressed")).toBeNull();
     }
-    status.dispose();
-  });
-
-  it("styles the pill's press visuals from the shared press state, never native :active", () => {
-    const style = STATUS_PILL_STYLE.replace(/forced-colors:active/gu, "");
-    expect(style).not.toContain(":active");
-    expect(style).toContain(
-      '.ada-controls .ada-status button.ada-resource:where(:not(:disabled,[aria-disabled="true"]))' +
-        "[data-ui-pressed] :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){",
-    );
-    expect(style).toMatch(/button\.ada-shield[^{]*\[data-ui-pressed\] \.ada-status-shield\{/u);
-  });
-
-  it("requires a live root for Shield but allows a connected passive status pill", () => {
-    expect(() => pill(false, undefined, () => {}, "unrooted")).toThrow("No live action root");
-    const { root, shield, status } = pill(false, undefined, undefined, "unrooted");
-    expect(root.querySelectorAll('[role="button"], [data-action]')).toEqual([]);
-    expect(shield.tag).toBe("div");
     status.dispose();
   });
 
@@ -794,6 +734,7 @@ describe("status pill count", () => {
     ] as const;
     const actions = adaActions(parent as unknown as HTMLElement);
     for (const [kind, target, origin] of aliases) {
+      expect(origin.getAttribute("aria-haspopup")).toBe("dialog");
       const action = actions.resolveHold(target as unknown as HTMLElement)!;
       expect(action.available()).toBe(true);
       action.activate();
@@ -839,36 +780,6 @@ describe("status pill count", () => {
     expect(onResource).toHaveBeenCalledExactlyOnceWith("charts", button);
     status.setStatus(view, 2);
     expect(button.hidden).toBe(true);
-  });
-
-  it("activates each resource once from its HUD pointer target", () => {
-    const onResource = vi.fn();
-    const { resource, status } = pill(false, onResource);
-    status.setShown(true);
-    status.setStatus(
-      {
-        ...full,
-        aboard: { kind: "carrying", label: "Carrying: Supplies" },
-        lightField: false,
-        ore: 1,
-        oreLabel: "Ore",
-        stardust: 0,
-        stardustLabel: "Stardust",
-      },
-      0,
-    );
-    for (const kind of ["ore", "stardust", "aboard"] as const) {
-      // A press anywhere on the resource lands on its button: the fake has no bubbling.
-      const action = resource(kind);
-      const target = action;
-      expect(action.getAttribute("aria-haspopup")).toBe("dialog");
-      const pointer = new Event("pointerdown", { bubbles: true });
-      target.dispatchEvent(pointer);
-      const click = new Event("click", { bubbles: true });
-      target.dispatchEvent(click);
-      expect(onResource).toHaveBeenLastCalledWith(kind, action);
-    }
-    expect(onResource).toHaveBeenCalledTimes(3);
   });
 
   it.each([

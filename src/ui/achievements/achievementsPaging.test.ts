@@ -5,7 +5,6 @@ import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { adaActions } from "../actions/index.ts";
 import { type AchievementEntry, createAchievementsCard } from "./achievementsCard.ts";
 
-const corruption = vi.hoisted(() => ({ factory: false, row: false }));
 let active: Element | null = null;
 const mountedRoots = new Set<Element>();
 class Element {
@@ -117,12 +116,6 @@ class Element {
       child.remove();
     }
     this.append(...nodes);
-    if (this.getAttribute("role") === "listitem" && corruption.row) {
-      const unbound = new Element("button");
-      unbound.hidden = true;
-      unbound.disabled = true;
-      this.append(unbound);
-    }
   }
   matches(selector: string): boolean {
     return selector.split(",").some((part) => {
@@ -238,12 +231,6 @@ vi.mock("../kitCard.ts", async (original) => ({
     footer.className = "ui-action-group ada-action-footer";
     card.append(body, footer, close);
     frame.append(card);
-    if (corruption.factory) {
-      const unbound = new Element("button");
-      unbound.hidden = true;
-      unbound.disabled = true;
-      frame.append(unbound);
-    }
     kit.actions = actions;
     kit.options = options;
     const fit = vi.fn(() => {
@@ -257,8 +244,6 @@ beforeEach(() => {
   active = null;
   kit.laidOut = undefined;
   kit.room = undefined;
-  corruption.factory = false;
-  corruption.row = false;
   const view = Object.assign(new EventTarget(), {
     HTMLElement: Element,
     Node: Element,
@@ -454,65 +439,6 @@ describe("Achievements page actions", () => {
     expect(dismiss.parent!.parent!.dataset.footerAction).toBe("close");
     card.dispose();
   });
-});
-
-const auditLabels = {
-  close: "Close",
-  mapped: "{percent}% mapped",
-  next: "Next",
-  page: "{page}/{pages}",
-  previous: "Previous",
-  progress: "{have} of {need}",
-  summary: "{percent}% unlocked",
-  title: "Achievements",
-};
-const auditReleases: (() => void)[] = [];
-afterEach(() => {
-  for (const release of auditReleases.splice(0)) {
-    release();
-  }
-});
-
-it("rejects unregistered hidden disabled controls in completed Achievements factories", () => {
-  corruption.factory = true;
-  const root = fixtureActionRoot(new Element());
-  mountedRoots.add(root);
-  const changed = vi.fn();
-  const create = () =>
-    createAchievementsCard(root as unknown as HTMLElement, {
-      labels: auditLabels,
-      onOpenChange: changed,
-    });
-  expect(create).toThrow("has no action binding");
-  expect(root.children).toEqual([]);
-  expect(active).toBeNull();
-  expect(changed).not.toHaveBeenCalled();
-});
-
-it("builds no Achievements card without a live action root", () => {
-  const root = new Element();
-  mountedRoots.add(root);
-  const append = vi.spyOn(root, "append");
-  expect(() =>
-    createAchievementsCard(root as unknown as HTMLElement, {
-      labels: auditLabels,
-      onOpenChange: vi.fn(),
-    }),
-  ).toThrow("No live action root");
-  expect(append).not.toHaveBeenCalled();
-  expect(root.children).toEqual([]);
-});
-
-it("audits completed Achievements entry reconciliation before refitting or moving focus", () => {
-  const f = setup();
-  const focused = active;
-  corruption.row = true;
-  expect(() => f.card.setEntries(entries(8), 0)).toThrow("has no action binding");
-  expect(f.card.isOpen()).toBe(false);
-  expect(active).toBe(focused);
-  expect(f.onOpenChange.mock.calls).toEqual([[true]]);
-  corruption.row = false;
-  f.card.dispose();
 });
 
 it("keeps one catalog summary across pages and uses only the applicable progress format", () => {

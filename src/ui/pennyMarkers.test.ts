@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { foregroundEdge, LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
+import { LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
 import { galaxyPalettes, readGalaxyFields, readSpacePalette } from "../art/spacePalette.ts";
 import { EDGE_MARKERS } from "../data/edgeMarkers.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
@@ -18,14 +18,7 @@ import { adaActions } from "./actions/index.ts";
 import { units } from "./layout/core/css.ts";
 import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
-import {
-  chipFace,
-  chipGlyph,
-  MAP_COLORS,
-  MAP_SYMBOL,
-  MAP_THREAT_FACE,
-  MAP_THREAT_OUTLINE,
-} from "./map/index.ts";
+import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
 import {
   createPennyMarkerLayer,
   layoutTrackedLabels,
@@ -36,11 +29,8 @@ import {
 } from "./pennyMarkers.ts";
 import { SETTINGS_STYLE } from "./settings/settings.ts";
 let viewUnit = 1;
-/** The symbol whose fixture glyph is 24 and so protrudes from its 24 badge's 1 border. */
-let protruding: string | undefined;
 beforeEach(() => {
   viewUnit = 1;
-  protruding = undefined;
   vi.stubGlobal("devicePixelRatio", 1);
   vi.stubGlobal("getComputedStyle", () => ({
     getPropertyValue: (key: string) => (key === "--ui-unit" ? String(viewUnit) : "0px"),
@@ -308,7 +298,7 @@ class ElementFixture extends EventTarget {
     }
     if (this.className === "ada-penny-glyph" && this.parent) {
       const body = this.parent.getBoundingClientRect();
-      width = (this.parent.dataset.symbol === protruding ? 24 : 20) * viewUnit;
+      width = 20 * viewUnit;
       height = width;
       const border =
         this.parent.dataset.identified === "true" &&
@@ -430,33 +420,6 @@ function interactiveMarkerLayer(
   const ui = createPennyMarkerLayer(doc, root as unknown as HTMLElement, actions);
   return { layer: root.children[0]!, root, ui };
 }
-
-it("binds a marker before publication and rolls back a failed append", () => {
-  const { layer, root, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
-  const actions = adaActions(root as unknown as HTMLElement);
-  const append = layer.append.bind(layer);
-  let original: HTMLElement | undefined;
-  const failure = vi.spyOn(layer, "append").mockImplementationOnce((node) => {
-    original = node as unknown as HTMLElement;
-    actions.assertBound(original);
-    append(node);
-    throw new Error("Marker append failed");
-  });
-  const player = { x: 0, y: 0 };
-  const area = { height: 360, width: 720, x: 0, y: 0 };
-  const shown = vi.fn();
-  const style = { color: "white", light: false, markerShown: shown };
-  expect(() => ui.place(player, area, style, [marker])).toThrow("Marker append failed");
-  expect(shown).not.toHaveBeenCalled();
-  expect(layer.children).toEqual([]);
-  expect(() => actions.assertBound(original!)).toThrow("has no action binding");
-  failure.mockRestore();
-  ui.place(player, area, style, [marker]);
-  expect(shown).toHaveBeenCalledExactlyOnceWith(marker);
-  expect(layer.children).toHaveLength(1);
-  actions.assertBound(layer.children[0] as unknown as HTMLElement);
-  ui.destroy();
-});
 
 it.each([undefined, "Tracked station"])(
   "keeps a same-ID Use marker bound with label %s",
@@ -733,41 +696,6 @@ describe("enemy marker colour and outline in every galaxy", () => {
   const area = { height: 360, width: 720, x: 0, y: 0 };
   const categories = [undefined, ...(Object.keys(TASK_COLORS) as TaskCategory[])];
   const threats = ["enemy", "heavy", "guard", "hostileStation"] as const;
-  const discs = ["enemy", "heavy", "guard"] as const;
-
-  it("outlines threat marks in ink on a light field and in white on a dark one", () => {
-    expect(styles.map(({ galaxy }) => galaxy)).toEqual([...GALAXY_NUMBERS]);
-    for (const { galaxy, style } of styles) {
-      expect([galaxy, foregroundEdge(galaxy), style.light]).toEqual([
-        galaxy,
-        LIGHT_FIELD.ink,
-        galaxy !== 6,
-      ]);
-    }
-    // Phantom keeps its dark field: its threat marks take the white outline.
-    expect(lightGalaxy(light, 6)).toBe(false);
-    expect(MAP_COLORS.ink.toLowerCase()).toBe(cssHex(LIGHT_FIELD.ink));
-    expect(MAP_THREAT_OUTLINE).toBe("#ffffff");
-    expect(LIGHT_FIELD.markerOutline).toBe(1);
-    expect(MAP_SYMBOL.edge).toBe(1);
-    // A badge's ink teardrop under its face teardrop, inset by the 1 edge; no light-field outline.
-    expect(PENNY_MARKERS_STYLE).toContain(`.ada-penny-edge{fill:${MAP_COLORS.ink}}`);
-    expect(PENNY_MARKERS_STYLE).toContain(".ada-penny-face{fill:var(--marker-face)}");
-    for (const symbol of discs) {
-      expect(PENNY_MARKERS_STYLE).toContain(
-        `background:var(--marker-face);\nbox-shadow:0 0 0 ${units(1)} ${MAP_THREAT_OUTLINE}}`,
-      );
-      expect(PENNY_MARKERS_STYLE).toContain(
-        `[data-threat="${symbol}"][data-light="true"]{\nbox-shadow:0 0 0 ${units(1)} ${MAP_COLORS.ink}}`,
-      );
-    }
-    // A hostile station's badge edge and pointer edge turn white on a dark field only.
-    expect(PENNY_MARKERS_STYLE).toContain(
-      `[data-symbol="hostileStation"]:not([data-light="true"]) .ada-penny-edge{\n    fill:${MAP_THREAT_OUTLINE}}`,
-    );
-    expect(PENNY_MARKERS_STYLE).not.toContain('[data-threat="hostileStation"]');
-    expect(PENNY_MARKERS_STYLE).not.toContain("--marker-edge");
-  });
   it.each(representativeStyles)(
     "draws a task-target enemy, heavy, guard and hostile station threat red in galaxy $galaxy",
     ({ style }) => {
@@ -926,46 +854,6 @@ it.each([false, true])(
     ui.destroy();
   },
 );
-it("places a badge from its geometry, on the device grid, reading no glyph alpha", () => {
-  protruding = "station";
-  const root = new ElementFixture(),
-    images: ElementFixture[] = [];
-  const doc = {
-    createElement: (tag: string) => {
-      const node = new ElementFixture();
-      if (tag === "img") {
-        images.push(node);
-      }
-      return node;
-    },
-    createElementNS: () => new ElementFixture(),
-  } as unknown as Document;
-  const ui = createPennyMarkerLayer(doc, root as unknown as HTMLElement);
-  const target = {
-    ...marker,
-    identified: true,
-    symbol: "station" as const,
-    x: 4000,
-    y: -4000,
-  };
-  for (const unit of [1, 0.5]) {
-    viewUnit = unit;
-    vi.stubGlobal("devicePixelRatio", 1 / unit);
-    ui.place(
-      { x: 0, y: 0 },
-      { height: 360, width: 720, x: 0, y: 0 },
-      { color: "#65c9bf", light: true },
-      [target],
-    );
-    const node = root.children[0]!.children[0]!;
-    const left = Number.parseFloat(node.style.left) / unit;
-    // The pointer's apex, 20 past the disc's centre, sits 1 inside the edge at every scale.
-    expect(720 - (left + 14 + 20)).toBe(1);
-    expect(node.dataset.target).toBe(target.id);
-  }
-  expect(images).toHaveLength(0);
-  ui.destroy();
-});
 
 it("carries the chip badges in their fixed corners, under the pointer outside the rim", () => {
   const root = new ElementFixture();

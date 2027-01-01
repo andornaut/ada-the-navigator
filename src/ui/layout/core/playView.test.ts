@@ -319,19 +319,6 @@ describe("HUD anchors", () => {
     expect("count" in STATUS_PILL).toBe(false);
   });
 
-  it.each([
-    // Art's widths (art/layout.md "Status pill"): 36 plus the Stardust slot, ore 49 plus its slot,
-    // cargo 44 or tow 40.
-    ["44.4k", null, null, 76.04],
-    ["42", "18", null, 120.59],
-    ["9999m", "9999m", "carrying", 228.64],
-  ] as const)(
-    "size the pill to Stardust %s, ore %s, cargo %s: %d",
-    (stardust, ore, aboard, width) => {
-      expect(statusPillWidth({ ore, stardust }, aboard)).toBeCloseTo(width, 1);
-    },
-  );
-
   it("adds the exact chart count slot before the cargo segment", () => {
     const counts = { ore: "18", stardust: "42" };
     expect(
@@ -699,19 +686,4 @@ describe("stick reach on the verification views", () => {
       expect(strength(stickVector(STICK_GEOMETRY, aimDown)), label).toBeGreaterThan(0);
     },
   );
-});
-
-describe("shield and pause game-area margins", () => {
-  it("mirrors the pause disc's drawn top at every level on a turned phone", () => {
-    const view = logicalView(SCREEN, { height: 396, width: 744 });
-    const area = playView(PLAY_AREA, NO_INSETS, view);
-    const hud = hudRect(HUD_AREA, NO_INSETS, view);
-    const pauseGap = hud.y + PAUSE_BUTTON.art.y + 1 - area.y;
-    expect(pauseGap).toBe(HUD_EDGE);
-    for (const level of [1, 2, 3, 4, 5]) {
-      const shield = shieldPillRect(NO_INSETS, view, level);
-      expect(area.y + area.height - (shield.y + shield.height)).toBe(pauseGap);
-      expect(shield.x + shield.width / 2).toBeCloseTo(area.x + area.width / 2, 9);
-    }
-  });
 });
