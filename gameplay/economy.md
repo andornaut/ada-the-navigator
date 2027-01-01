@@ -243,18 +243,13 @@ is the same fungible ore, collected by normal contact and the tractor beam. The
 size cap counts resource units, not pickup sprites. Chunk pickups have no
 selection bias. Enemy loot, discovery caches and job rewards keep their own rules.
 
-A drop splits its Stardust into whole-Stardust pickups, as evenly as possible with
-the larger pieces first, so one pickup can carry more than 1 Stardust. The number
-of pickups is the drop's value, capped by source as the table lists, and one per
-Stardust for asteroids. A drop above its cap, such as a destroyed capital's,
-splits into pickups worth more than 1 Stardust.
+Ship and asteroid drops group their Stardust in the same way, into pickups of the
+Stardust chunk size with any remainder as one-unit pickups.
 
-| Pickup grouping           | Amount |
-| ------------------------- | -----: |
-| Ore chunk size            |  5 ore |
-| Pickup cap, small craft   |      8 |
-| Pickup cap, frigates      |     16 |
-| Pickup cap, capital ships |     24 |
+| Pickup grouping     |     Amount |
+| ------------------- | ---------: |
+| Ore chunk size      |      5 ore |
+| Stardust chunk size | 5 Stardust |
 
 Upgrades are sold at stations and are also rare drops, at the same rates in
 every galaxy. Destroyed small ships and ordinary heavies use the upgrade chances
@@ -324,7 +319,6 @@ the weapon icon using the actual ammunition added.
 
 An asteroid that rolls ammunition drops only the ammo pack. Every other
 destroyed asteroid uses the size-based resource yields and combined floor above.
-Ordinary resource drops can meet the floor with either resource or a mix.
 Loot is released once on destruction, never for an intact or indestructible rock.
 A destroyed asteroid's drops release after the asteroid drop delay, spread
 within the asteroid drop spread from its centre (see the pickup and drop values
@@ -368,9 +362,6 @@ See [Quests](quests.md#rewards) for job payouts and the rules for saved tasks.
 A Bounty's ship also gives its ordinary drop.
 
 ## Stations
-
-The stock and service decisions are recorded in
-Station, Shop and Exchange (ada-0339).
 
 Stations are common near the galactic center and grow sparser outward. The
 galaxy is a grid of station cells (see the table below). A cell whose centre is
@@ -425,9 +416,7 @@ everywhere. Andromeda's existing settlements stay at their legacy station
 positions, derived from a station in every cell, plus the legacy offset, with
 the legacy station clearance. New candidates avoid existing destinations;
 validation must not apply the denser placement rules retroactively to remove or
-move legacy sites. Tech owns the placement algorithm and must measure accepted
-station density after candidate rejections against that target, rather than
-counting layers. A discovered station becomes a travel destination like other
+move legacy sites. A discovered station becomes a travel destination like other
 destinations. An undiscovered station within the direction indicator range of
 Ada is marked by the direction indicator, so stations remain findable. A station
 protects Ada only while she is docked; near it, normal combat applies
@@ -438,8 +427,8 @@ dock mouth and flying over it does nothing. Undocking leaves Ada at rest where
 she docked, so Use offers Dock again at once, and starts the arrival grace. A
 normal docking opens the Station welcome with the keeper's paragraph and the
 available service actions (see [Species and
-greeters](rules.md#species-and-greeters)). Every station offers Jobs (with its
-Projects pane once unlocked), Trade and a Shop. Every shop has two stock
+greeters](rules.md#species-and-greeters)). Every station offers Jobs, Trade and a
+Shop, and [Projects](#donations) once they unlock. Every shop has two stock
 panes, without tabs, scrolling or pagination: Gear on the left and Ammo on the
 right. Gear follows [Shop stock](#shop-stock). The Ammo pane shows two to four of
 the weapons unlocked in the galaxy, or all of them if fewer than two are, fixed
@@ -547,12 +536,11 @@ rotation. Ammunition never sells out or starts a slot rotation.
 | ---------------------------- | ----------: |
 | Restock time (active flight) | 300 seconds |
 
-Ownership and prices follow their existing rules. Restocking never buys gear for Ada.
-Names, prices and unlocks follow the canonical catalogue.
+Restocking never buys gear for Ada.
 
 A purchasable Shop row opens item details with the item name, icon, price,
-Back and Buy. Most details use a Small card. Ammo uses a Medium card
-with the pack quantity in the heading, such as “Multi-Laser ammo [×90]”.
+Back and Buy. Every detail uses a Small card. An ammo card has
+the pack quantity in its heading, such as “Multi-Laser ammo [×90]”.
 The ammo card omits the description row. On return, focus goes to the same
 offer or the nearest available one. Unaffordable, locked and full-ammo rows
 stay visible with grey styling, including paint swatches. Activating one
@@ -570,8 +558,7 @@ even when Ada cannot buy it yet. A purchased slot shows the level it sold until
 restock. The purchase detail describes the offered level.
 
 Ship paint schemes are Classic (the free white and blue default), Cobalt,
-Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. A purchased slot shows “Owned” until
-restock. The five paid schemes cost by purchase order (table below), whichever
+Obsidian, Crimson, Iris and Amber. Buying paint equips it immediately. The five paid schemes cost by purchase order (table below), whichever
 scheme Ada chooses next. Classic stays free and does not advance that order.
 In Paused → Ship → Equipment, the paint button shows the current swatch and name.
 It opens the picker for owned schemes, including
@@ -652,7 +639,7 @@ the price, purchase availability and purchase actions. Quantity and dismissal
 reflect the item and the opening context.
 
 A weapon card's header shows its canonical weapon glyph and compact name.
-Level 1 has no suffix. Levels 2 through 4 use `[2]`, `[3]` and `[4]`. The body
+Level 1 has no suffix. Levels 2 through 5 use `[2]`, `[3]`, `[4]` and `[5]`. The body
 contains only the description lines below, with no separate level or ammunition
 text. Below the description, a separate quantity row shows the weapon's actual
 ammunition icon beside its current count. Laser uses its own canonical glyph
@@ -707,6 +694,9 @@ for the maximum level shows neither line.
 | Engine tuning | "Raises your top speed and helps you accelerate and turn faster." |
 | Tractor beam  | "Pulls nearby pickups toward your ship."                          |
 | Radar         | "Spots ships and places around you."                              |
+
+Shield's card adds the recharge text of the shield pill's detail after its description
+([Shared interface text](player-copy.md#shared-interface-text)).
 
 ## Donations
 
@@ -796,7 +786,6 @@ earning and donating Stardust.
 An unfunded project's row uses the unaffordable state when Ada has less Stardust
 than the remaining cost. Show the required amount. Ada can open the details to
 read the description. Donate is disabled.
-Existing donations count toward the remaining cost.
 
 Activating an affordable row opens the project details with its name as the
 heading, its description, Back and Donate. The body shows the quoted Stardust
@@ -804,8 +793,7 @@ amount and Donate's accessible name includes it. The amount is the full
 remaining cost. Recheck affordability on confirmation, then pay that amount
 in one transaction. Funding closes the card and plays the thank-you line in
 the conversation card. A world change is Art's
-sprite placed at its site and shows on every later flight; until its art lands,
-funding changes nothing in the world. World changes are passable decoration:
+sprite placed at its site and shows on every later flight. World changes are passable decoration:
 they never block Ada or shots, Ada is drawn in front of them while she overlaps
 one, and the local map shows none of them. The nursery beacon's calves are the
 family's calves in their usual idle, gathered in its light. The current-map
@@ -813,12 +801,12 @@ buoys line both edges of the whales' current (see
 [Whirlpool](rules.md#galaxy-two-whirlpool-whale-family)), placed as the table
 below gives. The spare guide beacon stands beside the relit beacon, on the side
 away from the chain. The channel lamps line both edges of Needle's practice
-channel the same way, alternating their two looks.
+channel, alternating their two looks.
 
 | World change      | Spacing along the edge | Placement                            |
 | ----------------- | ---------------------: | ------------------------------------ |
 | Current-map buoys |        128 world units | 20 world units outside each edge     |
-| Channel lights    |        128 world units | 20 world units outside each edge     |
+| Channel lights    |         80 world units | 4 world units inside each edge       |
 | Spare beacon      |                      - | 96 world units from the relit beacon |
 
 | Project            | Id               | Effect line                    | Description                                                               |
@@ -842,7 +830,7 @@ Effect lines use the keys `projectEffectGreenhouse`, `projectEffectCrane`,
 `projectEffectBeacons`, `projectEffectDockingBay`, `projectEffectHubRepairs`,
 `projectEffectNursery`, `projectEffectCurrentBuoys`,
 `projectEffectCourierSchool`, `projectEffectSpareBeacon`,
-`projectEffectChannelLights` `projectEffectLoomHall`,
+`projectEffectChannelLights`, `projectEffectLoomHall`,
 `projectEffectQuietCrossing`, `projectEffectPracticeBerth` and
 `projectEffectRouteExchange`; descriptions use the same suffixes after
 `projectAbout`.
@@ -881,7 +869,6 @@ The shield shop row reuses the existing `shield` label.
 | `station`                    | Station                                                                   |
 | `shop`                       | Shop                                                                      |
 | `shopWeapons`                | Weapons                                                                   |
-| `shopShip`                   | Ship                                                                      |
 | `owned`                      | Owned                                                                     |
 | `level`                      | Level {level} of {max}                                                    |
 | `confirmLeft`                | {amount} left after                                                       |
@@ -924,7 +911,6 @@ The shield shop row reuses the existing `shield` label.
 | `detailMaxed`                | Fully upgraded.                                                           |
 | `detailUnlimited`            | Unlimited                                                                 |
 | `detailIncludesAmmo`         | Comes with 2 ammo packs.                                                  |
-| `detailClose`                | Close                                                                     |
 
 ## Trade
 

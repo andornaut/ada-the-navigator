@@ -69,9 +69,9 @@ return one layer to the Station welcome. Projects follow
 - Untaken offers other than posted leads re-roll at the start of each new
   flight. A slot refills with a new job from the pool when its job is completed.
   When every landmark in a galaxy is charted, its boards stop offering surveys.
-- An offer whose target becomes invalid, such as a survey landmark charted
-  meanwhile or a target another offer already uses, is replaced with a new job
-  from the pool.
+- An offer whose target becomes invalid, such as a survey landmark whose chart
+  has [sold](#chart-sales) or a target another offer already uses, is replaced
+  with a new job from the pool.
 - Completing an accepted job shows a Job complete notification with its reward
   once, using the same presentation as quest completion. A Search job completes on
   item pickup and shows the notification then.
@@ -383,7 +383,8 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
 ### Station job briefs and compact descriptions
 
 Use these keeper briefs in Accept and Drop. The board still gives the
-job's action and target in its title.
+job's action and target in its title. [The briefs file](../src/data/station-job-briefs.json)
+also holds the ones not listed here.
 
 | Galaxy    | Job      | Brief                                                           |
 | --------- | -------- | --------------------------------------------------------------- |
@@ -435,8 +436,8 @@ linked details and checklist visible in their existing views.
 | `jobReward`           | {amount} Stardust                                    |
 | `jobComplete`         | Job complete: +{amount} Stardust                     |
 | `tow`                 | Tow                                                  |
-| `towTravel`           | Unavailable while towing.                            |
-| `carryTravel`         | Unavailable while carrying a delivery.               |
+| `towTravel`           | Tow the craft to safety first                        |
+| `carryTravel`         | Deliver your cargo first                             |
 | `surveyTitle`         | Chart the {landmark}                                 |
 | `surveyAbout`         | Scan nearby.                                         |
 | `deliveryTitle`       | Deliver {item} to {place}                            |
@@ -518,8 +519,8 @@ one Scan recovers that site's existing loot and shows Astra's brief in-flight
 receipt, “I got {amount} Stardust out of the wreck.”, or “I got {amount} Stardust and
 an upgrade out of the wreck.” when it also drops an upgrade pickup. There is no modal. A repeat
 uses the existing remembered receipt and pays nothing. A scan that posts a
-station job uses its existing issuer cue and marks that known station's Jobs &
-Projects entry. If neither a wreck recovery nor a job lead applies and an
+station job uses its existing issuer cue and marks that known station's Jobs
+entry. If neither a wreck recovery nor a job lead applies and an
 existing known patrol is nearby, point to its known area and say “Drones are
 patrolling nearby. Give them room.” Use only the normal known-target range.
 Drop the cue when the patrol is no longer there. Other sites keep their
@@ -713,8 +714,7 @@ the clearance from stations and story destinations, so no more than one lies wit
 positions come from the galaxy's [layout](rules.md#persistence-and-regeneration), so
 they differ between games and stay the same on every flight. The layout also draws
 which landmark has which kind and name: four of each shared kind in the progress
-circle, and the galaxy's five kinds in even shares beyond it. Measure accepted safe placements after
-rejection; the target is not an unverified accepted count. Keep each landmark's
+circle, and the galaxy's five kinds in even shares beyond it. Keep each landmark's
 id, kind, name, charted state and saved survey targets. Chunk generation keeps
 landmark space clear.
 
@@ -756,9 +756,7 @@ expand the mapping-progress or survey-area denominator.
 Every landmark Ada charts by Scan becomes an unsold chart, unless the scan
 completes her held survey job. A landmark pays once, by its survey job or its
 chart sale, never both. Taking a survey for an unsold chart's landmark
-withdraws that chart from sale, and the survey pays. A survey offer whose
-landmark's chart is already sold is invalid and replaced like any charted
-target.
+withdraws that chart from sale, and the survey pays.
 
 Docking at any station in the chart's galaxy sells all of that galaxy's unsold
 charts at once, with no accept step and no Quests visit. The sale pays when the
@@ -774,7 +772,6 @@ save charted before chart sales existed count as sold.
 
 Each chart's price is drawn by the galaxy's [layout](rules.md#persistence-and-regeneration)
 from the range below in steps of 5, equally likely, in every galaxy. Chart prices are final amounts.
-They are provisional until the pacing simulation runs.
 
 | Chart price (Stardust) |
 | ---------------------: |
@@ -871,11 +868,9 @@ layout draws:
 
 ### Status and scope
 
-The shared ranges are in the table below ([Ranges](rules.md#ranges)). Tech
-implements the registry in
+The shared ranges are in the table below ([Ranges](rules.md#ranges)). The registry is in
 `src/model/targetMarkers.ts` and edge placement in `src/ui/layout/targetMarkers.ts`.
-See [the marker work item](../docs/summaries/maps-and-discovery.md) for implementation evidence.
-Full all-edge rendered acceptance remains unverified here.
+[Maps and discovery](../docs/summaries/maps-and-discovery.md) lists the decisions.
 
 | Parameter                                                                | Value                                                |
 | ------------------------------------------------------------------------ | ---------------------------------------------------- |
@@ -918,10 +913,10 @@ Full all-edge rendered acceptance remains unverified here.
   Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no edge icon, except a [zone](#zone-markers), and an on-screen enemy shows no marker at all, tracked or not.
 - The map and the markers agree. A place on the local map has a marker when Ada is within the marker range, tracked or
-  not, before and after its galaxy's story. A place with nothing left at it leaves both, as the
-  [holding points](rules.md#ore-at-the-holding-points) do. A discovery cache has neither.
+  not, before and after its galaxy's story. A place with nothing left at it leaves both. A discovery cache has neither.
 - This covers the starts of Needle's ring courses. While Ada is flying a course, the next ring's marker stands in
   for that course's start.
+- One exception: while the miner and the visitors wait at their [holding points](rules.md#ore-at-the-holding-points), those two places have markers but no map entry, because the map shows the hub for them.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
   target or save/Continue must not remove an otherwise eligible marker.
 - Destroyed or explicitly removed targets clear their markers. Unloading a
@@ -1012,8 +1007,7 @@ not a universal exact-one-pixel requirement. Preserve fractional-scale and
 paint-grid rounding and the retained small-marker half-scale corner case with
 the table's corner inset. That corner exception is not a new global
 margin. Measure actual visible art, outline and scale rather than transparent
-image bounds; do not infer universal zero error or exact one-to-two-pixel
-containment from component evidence. Penny's `?`, known quests, bosses and other
+image bounds. Penny's `?`, known quests, bosses and other
 markers follow this placement rule. The marker range applies to ordinary
 markers and to required route guards and bosses Ada has seen; other enemies use the enemy marker
 range, and the
@@ -1133,11 +1127,6 @@ name, icon and disclosure state when tracking changes.
 
 ### Task category colours
 
-[Shared task colours](../docs/summaries/maps-and-discovery.md) are approved work. An eligible
-unknown target keeps its question-mark glyph. Its tint can indicate the task
-category without revealing the target's name or kind. Multiple contributions
-still produce one marker. Follow the work item for the overlap rule and evidence.
-
 Only the place a quest or job sends Ada to now takes its tint, on the Map and on
 edge markers:
 
@@ -1170,20 +1159,14 @@ outline of scaled known and unknown glyphs. Exercise identification, range
 exit and re-entry, view transitions, wrapped seams, Continue, disposal versus
 removal, multiple contributors and distinct targets on overlapping bearings.
 Check quest-revealed destinations, undisclosed search items and the activation and termination of distant
-boss exceptions. Follow the [marker work item](../docs/summaries/maps-and-discovery.md) for
-results.
+boss exceptions.
 
 ## Scan feedback
 
 ### Scan scope
 
 `ScanOutcome` drives a visual notice and [Astra's receipt](player-copy.md#canonical-astra-outcome-copy).
-The model submits the outcome and the scene drains it into the view. See
-[scan timing](../docs/summaries/story-and-conversations.md), notice placement (ada-0401)
-for the scoped checks. The earlier placement checks (ada-0321)
-cover a superseded layout. Ordinary scans, remembered credit and contextual Use
-remain subject to their own flow verification. No scan mock-first or sequencing
-hold applies.
+The model submits the outcome and the scene drains it into the view.
 
 ### Scan outcomes
 
@@ -1195,7 +1178,7 @@ hold applies.
   completion, and a completed task does not imply a completed quest.
 - Task completion uses a checkbox, task text and the related quest icon.
 - Quest completion uses the quest icon and quest name, with no checkbox or task
-  icon. Preserve this distinction in both mocks and implementation.
+  icon.
 
 ### Repeat Scan and Use guidance
 
@@ -1233,7 +1216,7 @@ across save/Continue or repeated reconciliation.
 Use the same [completion treatment](#scan-outcomes). Astra acknowledges
 remembered credit using the [canonical outcome copy](player-copy.md#canonical-astra-outcome-copy).
 
-The current exclusion of already-charted survey job offers must not discard a
+The exclusion of survey offers whose chart has sold must not discard a
 valid accepted quest whose scan requirement was satisfied before acceptance.
 Keep offer filtering separate from reconciliation of accepted quest progress.
 
@@ -1258,12 +1241,7 @@ the same placement and timing.
 
 ### Quest details through contextual Use
 
-Direct world-object click/tap inspection is cancelled because it conflicts with
-joystick interaction. Do not implement that trigger or treat its former approval
-as active.
-
-The contextual Use replacement remains approved; full interaction checks and
-acceptance remain unverified. Real Scan, Dock, Deliver and
+Real Scan, Dock, Deliver and
 other immediate actions take priority, including every available repeatable
 action. Dock remains repeatable on every visit: a visited or action-done flag
 must never replace available Dock with Quest details. Every Use input,
@@ -1294,8 +1272,8 @@ list Close and X return to gameplay. Preserve this caller context throughout.
 Use the existing proximity, availability and input guards. Do not invent an
 inspection range or quest associations, change joystick behavior, or alter held
 fire and cancelled-gesture handling. Inspection must not mutate quests or
-rewards, change discovery state or reveal hidden targets. World objects remain
-non-clickable and non-tappable.
+rewards, change discovery state or reveal hidden targets. World objects are
+not clickable or tappable, because that conflicts with joystick interaction.
 
 Stations retain their existing quest interface and All quests access. This
 contract does not redesign station flows.
@@ -1313,7 +1291,7 @@ Check contextual Use for Scan before and after completion, a repeatable Dock,
 a blocked story step, an authored pilot response, a spent delivery stop and
 a hooked craft with no Use action, and the existing calf reminder. Verify single and multiple linked Quest
 details, their return paths, proximity and gesture guards. Inspect the centred
-quest icon. See the [scan scope](#scan-scope) for available evidence.
+quest icon.
 
 ## Repeatable activities
 
@@ -1336,7 +1314,7 @@ accepted activity keeps the amount it was offered at.
   asks "Drop this activity?" with Cancel and Drop. Dropping loses its progress.
 - While a job holds the slot, Talk plays the activity line, and Accept refuses
   with "Finish or drop your current job first."
-- The Quests list shows an active activity under "Station jobs".
+- The Quests list shows an active activity under "Jobs".
 - Use the shared Repeatable mark on every repeatable activity's Talk offer,
   Station Jobs row and Quests row. It pairs the standard repeat-arrow icon
   with the text "Repeatable". Include the word once in the accessible name
@@ -1539,7 +1517,7 @@ The lines are in the [player copy](player-copy.md#ring-course-clock).
 
 ### Opening clues
 
-`questExploreDetail` has one text per galaxy. Each tells Ada what to look for in space, and what
+Each galaxy's chapter has one `openingClue`. It tells Ada what to look for in space, and what
 she sees there leads to the galaxy's [first story place](rules.md#first-story-place) without
 naming it. A change to what leads there changes its clue too.
 

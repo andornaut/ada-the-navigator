@@ -8,10 +8,10 @@ inline icons, choice IDs and route stay in place.
 ## Point-of-interest variants
 
 Paths below are relative to the galaxy key in
-[poiFlavourCopy.json](../src/data/poiFlavourCopy.json). Each row changes the
-`text` field only. A numeric suffix in brackets is a zero-based variant index.
+[poiFlavourCopy.json](../src/data/poiFlavourCopy.json). Each row gives the
+`text` field. A numeric suffix in brackets is a zero-based variant index.
 
-These entries cover changed fields. All other variants use the catalog copy.
+Variants not listed here are in the catalog only.
 
 The id in a `namedLandmark` key stands for the landmark name its lines belong to, the
 catalog entry's `nameKey`; the galaxy's
@@ -251,7 +251,7 @@ patches, rigging, markings, interiors or animation.
 
 In [poiDiscoveryLore.ts](../src/data/poiDiscoveryLore.ts), the existing approach
 lines apply only while closing on the marked target. Keep their two variants
-per kind. These replacements address the two least specific lines.
+per kind.
 
 | Key                             | Copy                                        |
 | ------------------------------- | ------------------------------------------- |
@@ -298,26 +298,16 @@ conditions. Knowing a marker does not prove Ada completed its story.
   `flight:quip:<galaxy>:<variant>`. The existing food, field ore, current,
   practice exit, repaired beacon and completed aftermath gates determine which
   exchange can play. Each galaxy has two exchanges with two lines apiece.
-  Copy changes use these variant and line pairs, in galaxy ID order:
-  `1:0/1`, `2:0/1,1/0`, `3:1/0,1/1`, `4:0/0,1/0,1/1`,
-  `5:1/0` and `6:0/1,1/0,1/1`.
 - The [ordinary in-flight conversations](player-copy.md#in-flight-conversations)
   map to `CONVERSATIONS` in [conversations.ts](../src/data/conversations.ts).
-  The revised fields are `meeting:2:cobbles` line 0,
-  `meeting:3:family` line 2, `meeting:4:avi` line 0, and
-  `quiet:5:disks` line 0 and `quiet:5:pretend` lines 0 and 1.
-  Use the existing conversation IDs and line indexes. The hub cue proves proximity,
+  The hub cue proves proximity,
   and the whale and Avi cues prove an on-screen actor, so the lines avoid
   requiring a wave or a particular pose.
 
 ## Finale and return flights
 
 [Chapter six](player-copy.md#chapter-six-the-garden-party) holds the finale
-exchanges. In [phantom.ts](../src/data/phantom.ts) the copy changes map to
-`PHANTOM_COPY.phantomSettlement1.lines[1,3].text`,
-`phantomSettlement2.lines[3].text`, `flagshipAttack.lines[1].text`,
-`aftermath.lines[1,3].text` and
-`aftermath.topics[0].lines[0].text`. Here `[1,3]` means two separate fields.
+exchanges, whose source is `PHANTOM_COPY` in [phantom.ts](../src/data/phantom.ts).
 The first settlement names the locals via the Blurbs' speaker tab and optional
 introduction. The exchange asks who can leave. Archie still names the Blurbs
 when he takes responsibility for their docks.
@@ -326,10 +316,10 @@ when he takes responsibility for their docks.
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Settlements and blockades    | `PHANTOM_COPY.phantomSettlement1` through `phantomSettlement3`, including topics and exits. [Settlement copy selection](../src/model/phantom/authored/index.ts) follows cleared settlements in encounter order. [Blockade guidance](../src/model/phantom/blockadeCue.ts) remains as authored.                                                                                                                                                                                                                                                                   |
 | Flagship approach and attack | `battleAllies`, `battleAlone` and `flagshipAttack` are [story calls](rules.md#story-calls). Any optional ally chooses `battleAllies`; with only Marlo and Pip, `battleAlone` plays. The attack reply asks Archie to stand down his drones and keeps Astra's decision with her.                                                                                                                                                                                                                                                                                  |
-| Authored fallback fields     | `flagshipHardpoint` and `flagshipDisabled` have producers but are absent from the flight conversation registration at this source revision. `flagshipSalvage` is a separate authored interaction for the disabled-target recovery path. Keep their copy, IDs, topic choices and inline disk slot.                                                                                                                                                                                                                                                               |
-| Surrender and memory         | The [surrender latch](../src/model/phantom/chapter.ts) opens `flagshipStandDown` and `flagshipSurrender` as one [story call](rules.md#story-calls), then the holodisk scene. Preserve the inline holodisk slot in `flagshipSurrender`. The [sixth memory](player-copy.md#prologue) sets `PREMISE.holodisk.memories[5]` in [premiseCopy.ts](../src/data/premiseCopy.ts) supplies the scene's memory page, whole. Earlier memories and insertion pages stay as authored.                                                                                          |
+| Authored fallback fields     | `flagshipHardpoint` and `flagshipDisabled` have producers but are absent from the flight conversation registration. `flagshipSalvage` is a separate authored interaction for the disabled-target recovery path. Keep their copy, IDs, topic choices and inline disk slot.                                                                                                                                                                                                                                                                                       |
+| Surrender and memory         | The [surrender latch](../src/model/phantom/chapter.ts) opens `flagshipSurrender` as a [story call](rules.md#story-calls), then the holodisk scene. Preserve the inline holodisk slot in `flagshipSurrender`. The [sixth memory](player-copy.md#prologue), `PREMISE.holodisk.memories[5]` in [premiseCopy.ts](../src/data/premiseCopy.ts), supplies the scene's memory page, whole. Earlier memories and insertion pages stay as authored.                                                                                                                       |
 | Aftermath                    | [The model](../src/model/game/gameModel.ts) opens the aftermath card when the holodisk scene ends. The map and repair exchanges retain their topic IDs, the `show-map` target and the existing Continue outcome.                                                                                                                                                                                                                                                                                                                                                |
-| Archive and ending           | The last memory lives in the holodisk scene. The surrender HUD and chapter-complete notice use their existing labels. The Earth ending and replay use [Storybook](../src/model/storybook.ts), including `PHANTOM_CHAPTER.closing` and `PHANTOM_CLOSING`. Keep the final Astra and Ada exchange.                                                                                                                                                                                                                                                                 |
+| Archive and ending           | The last memory lives in the holodisk scene. The surrender HUD and chapter-complete notice use their existing labels. The Earth ending and replay use [Storybook](../src/model/storybook.ts), including `closing` and `closingLines` of `EARTH_CHAPTERS[6]` in [earthChapters.ts](../src/data/earthChapters.ts). Keep the final Astra and Ada exchange.                                                                                                                                                                                                         |
 | Repair and return            | [The dock repair offer](quests.md#repeatable-activities) maps to `CONTENT.labels.dockRepairOffer` in [content.ts](../src/data/content.ts). Keep `{destination}`, the `repair parts` icon span, objective and payout. Delivery uses the ordinary activity completion notice. [Archie's post-aftermath keeper copy](player-copy.md#retained-keeper-and-scene-copy) maps its revised line to `PHANTOM_KEEPER_GREETINGS.later[1]` in [keepers.ts](../src/data/keepers.ts). It acknowledges ongoing repair without claiming a measured stage or visible scaffolding. |
 | Ordinary job completion      | [Job lore](quests.md#station-jobs) maps to [jobs.ts](../src/data/jobs.ts) `JOB_LORE[1][0]` and `JOB_LORE[6][1]`. Other variants stay as authored. Its event is an eligible completed station job. The dock repair activity pays through its own activity completion path and does not spend a job-lore variant.                                                                                                                                                                                                                                                 |
 
