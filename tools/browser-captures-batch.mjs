@@ -2329,8 +2329,9 @@ export function batchCaptures(ctx) {
     await page.waitForTimeout(400);
   }
 
-  // Ada's ship fixes at 2 device px per CSS px: the start screen, then, in one set per
-  // plume size, her plumes at headings 0, 16, 32 and 48 under way forward and in reverse. Each view adds a close-up of her canopy, tail and plume roots.
+  // Ada's ship fixes at 2 device px per CSS px: the start screen, then, in one set per plume
+  // size, her plumes at headings 0, 16, 32 and 48 under way forward and in reverse. Each view
+  // adds a close-up of her canopy, tail and plume roots.
   const FIX_SCALE = { deviceScaleFactor: 2 };
   const FIX_HEADINGS = [0, 16, 32, 48];
   // Plume sizes as fractions of her top speed.
@@ -2374,7 +2375,8 @@ export function batchCaptures(ctx) {
 
   // Ada's one keyline round hull and plumes at 2 device px per CSS px: under way forward at 0.6
   // of her top speed at headings 0, 16, 32 and 48 of 64 in Sunflower's light field and Phantom's
-  // dark one, then the 280 px start screen ship and the Galaxy Map ship. Each view adds a close-up of her hull and plumes.
+  // dark one, then the 280 px start screen ship and the Galaxy Map ship. Each view adds a close-
+  // up of her hull and plumes.
   async function shipKeyline() {
     await inTurn(
       [1, 6].flatMap((galaxy) => FIX_HEADINGS.map((heading) => [galaxy, heading])),
@@ -2392,7 +2394,7 @@ export function batchCaptures(ctx) {
     await home.waitForTimeout(500);
     await ctx.pageShot("ship-keyline-title.png");
     await ctx.closeUp("ship-keyline-title-close.png", { selector: ".ada-start-ship" });
-    const page = await galaxyMap("ship-keyline-map", FIX_SCALE);
+    await galaxyMap("ship-keyline-map", FIX_SCALE);
     await ctx.pageShot("ship-keyline-map.png");
     await ctx.closeUp("ship-keyline-map-close.png", { selector: ".ada-route-ship", side: 160 });
   }
