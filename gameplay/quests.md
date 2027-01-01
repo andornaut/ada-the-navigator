@@ -1650,7 +1650,7 @@ rules.
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Completionist       | Reach 100% mapped in all six galaxies.                        |
 | Port of Call        | Dock at 30 different stations.                                |
-| Finders Keepers     | Salvage 25 wrecks.                                            |
+| Finders Keepers     | Scan 25 wrecks.                                               |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
 | Back for More       | Complete three different repeatable activities.               |
@@ -1778,9 +1778,13 @@ full in that flight. Continue preserves the attempt. Shield failure, a
 return to Earth or a new galaxy flight ends the attempt. A full shield from
 launching or changing equipment does not complete it.
 
-Finders Keepers counts each environmental wreck once, when Scan recovers its
-loot. A repeat Scan of the same wreck adds nothing. Keep the lifetime total through
-Continue, Restart and galaxy reset. An older save without a count starts at zero.
+Finders Keepers counts each wreck once, on its first Scan: a landmark of the galaxy's Wreck kind, or an environmental
+wreck. A repeat Scan of the same wreck adds nothing. Keep the lifetime total through
+Continue, Restart and galaxy reset.
+
+A save from before landmarks counted is credited once, when it loads. Its total becomes the larger of its saved count
+and the number of scanned wrecks, of both sorts, in its galaxies' records. If that reaches the goal, the achievement
+unlocks as it does in play.
 
 Not a Scratch follows one frigate from the first damage Ada does to it until she
 destroys it. Any hit on Ada in that time, from any enemy, ends the attempt with
@@ -1910,7 +1914,7 @@ unlocked achievement stays unlocked when a total changes.
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
 | Completionist      | Galaxies ever 100% mapped, of 6                          |
 | Port of Call       | Distinct stations Ada has docked at, of 30               |
-| Finders Keepers    | Lifetime wrecks salvaged, of 25                          |
+| Finders Keepers    | Lifetime wrecks scanned, of 25                           |
 | Reliable Hand      | Lifetime completed station jobs, of 10                   |
 | Back for More      | Distinct completed repeatable activities, of 3           |
 | Clear Skies        | Of those four captains, how many are defeated            |
