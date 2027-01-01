@@ -45,7 +45,7 @@
     "public/art/portraits/trista.png": "bf8f6344b56ee5bcca4f66bfa01c188e4d3a8481a3f87b385936f4f1d8b361d0",
     "public/art/sunflower/manifest.json": "70ed1704d3a692c8bd1442ae9694fb6b0d287d0961ca582bb35116cf93aee624",
     "public/art/whirlpool/manifest.json": "368842a37572a9c89a0559899eddf2e2b90f84dc6d7d3294da7fee52f5a824e7",
-    "src/data/achievements.ts": "f306ba1314c4fcc53a155f0276e7a2896b5b851655b92ad1712d22062f165a6f",
+    "src/data/achievements.ts": "f1802ca667dab14520d14189f4031785509cf05882346007e20f102b92eafcb3",
     "src/data/activities.ts": "fc8eda29b740fba0cf08a5db1b1643117fc7f3adb8ab3845ba901846b71e41d0",
     "src/data/andromeda.ts": "5c381c768ee9111b3806669a854aad2548060a912b98c7bfcd1b014ee60fb0c6",
     "src/data/asteroidCatalog.test.ts": "5002e2d2a3a3e4002814a7e60732235aa70a03bdcb95ac053e7b1840a234e5fa",
