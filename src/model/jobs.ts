@@ -377,14 +377,18 @@ function makeOffer(
 
 const isRematch = ({ type }: JobOffer): boolean => type === "rematch";
 
+/** A rematch's pay, which has no range. */
+const rematchReward = (galaxy: GalaxyNumber): number | undefined =>
+  byPosition(JOB_REWARDS, galaxy).rematch?.[0];
+
 /** The board's rematch, at a spot with room for the most escorts, or null while there is none. */
 function rematchOffer(
   { rematch, ...context }: BoardContext,
   book: JobBook,
   station: StationSite,
 ): JobOffer | null {
-  const range = byPosition(JOB_REWARDS, context.galaxy).rematch;
-  if (!rematch || !range) {
+  const reward = rematchReward(context.galaxy);
+  if (!rematch || reward === undefined) {
     return null;
   }
   const { made } = book.jobs;
@@ -397,7 +401,7 @@ function rematchOffer(
       return {
         id: `job:${made}`,
         item: rematch.ship,
-        reward: drawReward(range, next),
+        reward,
         rewardIsFinal: true,
         station: station.id,
         target: { id: "", ...spot },
@@ -421,9 +425,14 @@ export function stationBoard(
   const boards = (book.jobs.boards[context.galaxy] ??= {});
   const held = heldJob(context.galaxy, book);
   const saved = boards[station.id] ?? [];
+  const kept = saved.find(
+    (offer) => isRematch(offer) && (context.rematch || offer.id === held?.id),
+  );
+  // An accepted rematch keeps its quoted pay; an open offer takes the current one.
   const rematch =
-    saved.find((offer) => isRematch(offer) && (context.rematch || offer.id === held?.id)) ??
-    rematchOffer(context, book, station);
+    kept && kept.id !== held?.id
+      ? { ...kept, reward: rematchReward(context.galaxy) ?? kept.reward }
+      : (kept ?? rematchOffer(context, book, station));
   const board = (boards[station.id] = saved.filter((offer) => !isRematch(offer)));
   for (let slot = 0; slot < board.length; slot++) {
     const offer = board[slot]!;

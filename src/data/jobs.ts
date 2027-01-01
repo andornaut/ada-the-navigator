@@ -76,11 +76,13 @@ const BASE_JOB_REWARDS = {
   bounty: [40, 60],
   deliveryLong: [50, 60],
   deliveryShort: [35, 45],
-  rematch: [100, 100],
   rescue: [50, 60],
   search: [35, 45],
   survey: [20, 30],
-} as const satisfies Readonly<Record<JobRewardKind, RewardRange>>;
+} as const satisfies Readonly<Record<Exclude<JobRewardKind, "rematch">, RewardRange>>;
+
+/** A captain rematch's Stardust per route position (quests.md "Captain rematches"). */
+const REMATCH_REWARD_STEP = 20;
 
 /** Each route position after Sunflower's adds this percentage of Sunflower's job pay. */
 const JOB_PAY_STEP_PERCENT = 40;
@@ -90,7 +92,7 @@ export const jobPayPercent = (position: RoutePosition): number =>
   100 + JOB_PAY_STEP_PERCENT * (position - 1);
 
 /** A job's range at a route position, both ends rounded to the nearest reward step, halves up. */
-function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRange {
+function jobRewardRange(kind: keyof typeof BASE_JOB_REWARDS, position: RoutePosition): RewardRange {
   const [low, high] = BASE_JOB_REWARDS[kind];
   // Whole percentages keep a half exact, which a fractional multiplier can miss.
   const percent = jobPayPercent(position);
@@ -100,11 +102,12 @@ function jobRewardRange(kind: JobRewardKind, position: RoutePosition): RewardRan
 }
 
 function jobRewards(position: RoutePosition): Readonly<Record<JobRewardKind, RewardRange>> {
+  const rematch = REMATCH_REWARD_STEP * position;
   return {
     bounty: jobRewardRange("bounty", position),
     deliveryLong: jobRewardRange("deliveryLong", position),
     deliveryShort: jobRewardRange("deliveryShort", position),
-    rematch: jobRewardRange("rematch", position),
+    rematch: [rematch, rematch],
     rescue: jobRewardRange("rescue", position),
     search: jobRewardRange("search", position),
     survey: jobRewardRange("survey", position),

@@ -182,13 +182,14 @@ their captains, and Ada can fight each one again, as often as she likes.
 
 | Galaxy    | Captain         | Ship              | Reward |
 | --------- | --------------- | ----------------- | -----: |
-| Sunflower | Captain Tally   | Hammer            |    100 |
-| Whirlpool | Captain Sounder | Manta Dreadnought |    140 |
-| Needle    | Captain Cadence | Crossbow          |    180 |
-| Andromeda | Captain Redact  | Broad Wing        |    220 |
-| Cartwheel | Captain Claim   | Outrigger Carrier |    260 |
+| Sunflower | Captain Tally   | Hammer            |     20 |
+| Whirlpool | Captain Sounder | Manta Dreadnought |     40 |
+| Needle    | Captain Cadence | Crossbow          |     60 |
+| Andromeda | Captain Redact  | Broad Wing        |     80 |
+| Cartwheel | Captain Claim   | Outrigger Carrier |    100 |
 
-The rewards are 100 Stardust times the [job pay multiplier](#rewards). The lines are in the
+The reward rises by 20 Stardust per route position, without the [job pay multiplier](#rewards). It stays low
+because the captain and its escorts also drop their own loot. The lines are in the
 [player copy](player-copy.md#captain-rematches).
 
 ### Tow handling
@@ -323,7 +324,7 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 A job pays Stardust and a lore line, on top of ordinary earnings from asteroids
 and drones met on the way. Pay rises along the route, so later galaxies always pay
 better than earlier ones: each range is Sunflower's times the galaxy's job pay
-multiplier, which adds 0.4 per route position, with both ends rounded to the nearest 5, halves up. Each offer draws its amount from the job's range in steps of 5,
+multiplier, which adds 0.4 per route position, with both ends rounded to the nearest 5, halves up. [Captain rematches](#captain-rematches) are the exception, with their own fixed rewards. Each offer draws its amount from the job's range in steps of 5,
 equally likely; the amount is final, shown at offer and paid on completion.
 Saved accepted tasks keep their quoted payout. An offer already on a board keeps its
 payout until that board is next redrawn, and new offers use the current table. Preserve paid balances and once-only completion guards.
