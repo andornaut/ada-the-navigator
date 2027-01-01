@@ -917,6 +917,11 @@ Full all-edge rendered acceptance remains unverified here.
   keep the marker range. An unseen enemy shows its own enemy marker, never `?`.
   Leaving range hides the marker
   without erasing knowledge; re-entry restores it. An on-screen target needs no edge icon, except a [zone](#zone-markers), and an on-screen enemy shows no marker at all, tracked or not.
+- The map and the markers agree. A place on the local map has a marker when Ada is within the marker range, tracked or
+  not, before and after its galaxy's story. A place with nothing left at it leaves both, as the
+  [holding points](rules.md#ore-at-the-holding-points) do. A discovery cache has neither.
+- This covers the starts of Needle's ring courses. While Ada is flying a course, the next ring's marker stands in
+  for that course's start.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
   target or save/Continue must not remove an otherwise eligible marker.
 - Destroyed or explicitly removed targets clear their markers. Unloading a
