@@ -1650,7 +1650,7 @@ rules.
 | Astra's Atlas       | Chart every landmark in all six galaxies.                     |
 | Full Circle         | Reach 100% mapped in any galaxy.                              |
 | Completionist       | Reach 100% mapped in all six galaxies.                        |
-| Port of Call        | Dock at 20 different stations.                                |
+| Port of Call        | Dock at 30 different stations.                                |
 | Finders Keepers     | Salvage 25 wrecks.                                            |
 | Helping Hand        | Complete a station job.                                       |
 | Reliable Hand       | Complete 10 station jobs.                                     |
@@ -1747,7 +1747,7 @@ qualifying galaxy once as lifetime achievement progress. Use saved map
 coverage to backfill qualifying galaxies silently and preserve credit across
 galaxy resets.
 
-Port of Call counts successful dockings at twenty distinct friendly stations
+Port of Call counts successful dockings at thirty distinct friendly stations
 across any galaxies. Identify a station by its galaxy and stable station ID.
 Count each station once. Map discovery, a jump to the station without
 docking, and an unsuccessful Dock attempt contribute nothing. Preserve
@@ -1839,7 +1839,7 @@ Preserve urgent dialogue priority.
 | Astra's Atlas       | You've charted every landmark in all six galaxies.                         |
 | Full Circle         | No blank spots left on this chart. Penny, you can stop looking now.        |
 | Completionist       | Six maps filled in. I think that calls for six treats, Penny.              |
-| Port of Call        | Twenty stations. Penny’s already picked her favorite welcome mat.          |
+| Port of Call        | Thirty stations. Penny’s already picked her favorite welcome mat.          |
 | Finders Keepers     | Twenty-five wrecks searched. Penny calls it fetch.                         |
 | Helping Hand        | That's your first station job finished.                                    |
 | Reliable Hand       | Ten jobs done. We’re getting very good at showing up.                      |
@@ -1910,7 +1910,7 @@ unlocked achievement stays unlocked when a total changes.
 | Astra's Atlas      | Landmarks ever charted across all six galaxies           |
 | Full Circle        | Highest percentage mapped in any galaxy, of 100          |
 | Completionist      | Galaxies ever 100% mapped, of 6                          |
-| Port of Call       | Distinct stations Ada has docked at, of 20               |
+| Port of Call       | Distinct stations Ada has docked at, of 30               |
 | Finders Keepers    | Lifetime wrecks salvaged, of 25                          |
 | Reliable Hand      | Lifetime completed station jobs, of 10                   |
 | Back for More      | Distinct completed repeatable activities, of 3           |
