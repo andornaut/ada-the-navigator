@@ -1,68 +1,16 @@
-import {
-  asRecord,
-  isFiniteNumber,
-  isFraction,
-  isHexColour,
-  isNonEmptyString,
-} from "@andornaut/game-kit/runtime/json";
+import { asRecord, isFiniteNumber, isNonEmptyString } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
-import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
-// Art's quantum jump effect (art/quantum-jump.md): the data, its step timeline, the warp ship's
-// poses and the shared canvas fit.
+// Art's quantum jump effect (art/quantum-jump.md): the data, the reduced-motion
+// cross-fade and the shared canvas fit.
 
-export interface JumpIris {
-  readonly radius?: number;
-  /** Radius as a share of the view's half-diagonal. */
-  readonly reach?: number;
-}
-
-/** A step's warp ship: a pose at a scale, the sprite's share of its turn, and its whitening. */
-export interface WarpShip {
-  readonly pose: string;
-  readonly scale: number;
-  readonly turn?: number;
-  readonly white?: number;
-}
-
-/** One held step of a phase: what it draws, unchanged for its ms; nothing tweens between steps. */
-export interface JumpStep {
-  readonly glow?: string;
-  readonly iris?: JumpIris;
-  readonly ms: number;
-  readonly ship?: WarpShip;
-  readonly star?: boolean;
-  readonly streak?: number;
-  readonly tunnel?: string;
-}
-
-/** A phase of the timeline and its steps, which fill its ms. */
-export interface JumpFrame {
-  readonly bright?: boolean;
-  readonly destination?: boolean;
-  readonly ms: number;
-  readonly name: string;
-  readonly startMs: number;
-  readonly steps: readonly JumpStep[];
-}
-
-export interface WarpPose {
-  readonly id: string;
-  /** Full-pose projected geometry, independent of the selected engine material. */
-  readonly jets?: JetGeometry;
-  /** Each paint scheme's SVG path. */
-  readonly paths: Readonly<Record<string, string>>;
-}
-
-/** The warp ship: the arrival heading, the pose frame and its display scale, and the poses. */
+/** The arrival heading, the ship's display scale and the sheet of the tunnel's still. */
 export interface Warp {
   readonly displayScale: number;
-  readonly frame: number;
   readonly heading: number;
-  readonly poses: readonly WarpPose[];
   readonly tunnel: string;
 }
 
@@ -75,16 +23,7 @@ export type ReducedStep =
     };
 export type ReducedScene = "source" | "still" | "destination";
 export interface QuantumJump {
-  readonly durationMs: number;
-  readonly emergency: {
-    readonly charge: { readonly glow: string; readonly wash: { colour: string; alpha: number } };
-    readonly still: string;
-  };
-  readonly frames: readonly JumpFrame[];
-  readonly iris: {
-    readonly line: { readonly at: number; readonly colour: string; readonly width: number };
-    readonly rim: { readonly colour: string; readonly from: number; readonly to: number };
-  };
+  readonly emergency: { readonly still: string };
   readonly reducedMotion: {
     readonly durationMs: number;
     /** The ship holds still until holdToMs, then cross-fades into the destination's by crossFadeToMs. */
@@ -92,159 +31,25 @@ export interface QuantumJump {
     readonly steps: readonly ReducedStep[];
     readonly still: string;
   };
-  readonly streak: { readonly colour: string; readonly length: number; readonly width: number };
   readonly warp: Warp;
 }
 
 const SCENES: readonly ReducedScene[] = ["source", "still", "destination"];
 
-// Undefined when absent, null when malformed.
-function readIris(value: unknown): JumpIris | null | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  const iris = asRecord(value);
-  if (
-    !iris ||
-    (isFiniteNumber(iris.radius) ? iris.reach !== undefined : !isFiniteNumber(iris.reach))
-  ) {
-    return null;
-  }
-  return isFiniteNumber(iris.radius) ? { radius: iris.radius } : { reach: iris.reach as number };
-}
-
-function readShip(value: unknown): WarpShip | null | undefined {
-  if (value === undefined) {
-    return undefined;
-  }
-  const ship = asRecord(value);
-  if (
-    !ship ||
-    !isNonEmptyString(ship.pose) ||
-    !isFiniteNumber(ship.scale) ||
-    ship.scale <= 0 ||
-    (ship.turn !== undefined && !isFraction(ship.turn)) ||
-    (ship.white !== undefined && !isFraction(ship.white))
-  ) {
-    return null;
-  }
-  return {
-    pose: ship.pose,
-    scale: ship.scale,
-    ...(isFiniteNumber(ship.turn) ? { turn: ship.turn } : {}),
-    ...(isFiniteNumber(ship.white) ? { white: ship.white } : {}),
-  };
-}
-
-function readStep(value: unknown): JumpStep | undefined {
-  const step = asRecord(value);
-  if (!step || !isFiniteNumber(step.ms) || step.ms <= 0) {
-    return undefined;
-  }
-  const iris = readIris(step.iris);
-  const ship = readShip(step.ship);
-  if (
-    iris === null ||
-    ship === null ||
-    (step.glow !== undefined && !isNonEmptyString(step.glow)) ||
-    (step.tunnel !== undefined && !isNonEmptyString(step.tunnel)) ||
-    (step.streak !== undefined && !isFiniteNumber(step.streak))
-  ) {
-    return undefined;
-  }
-  return {
-    ...(isNonEmptyString(step.glow) ? { glow: step.glow } : {}),
-    ...(iris ? { iris } : {}),
-    ms: step.ms,
-    ...(ship ? { ship } : {}),
-    ...(step.star === true ? { star: true } : {}),
-    ...(isFiniteNumber(step.streak) ? { streak: step.streak } : {}),
-    ...(isNonEmptyString(step.tunnel) ? { tunnel: step.tunnel } : {}),
-  };
-}
-
-// A phase whose steps fill its ms exactly; the per-phase fields Art keeps for the older renderer
-// are not read.
-function readFrame(value: unknown): JumpFrame | undefined {
-  const frame = asRecord(value);
-  if (
-    !frame ||
-    !isNonEmptyString(frame.name) ||
-    !isFiniteNumber(frame.startMs) ||
-    !isFiniteNumber(frame.ms) ||
-    frame.ms <= 0 ||
-    !Array.isArray(frame.steps)
-  ) {
-    return undefined;
-  }
-  const steps = (frame.steps as unknown[]).map(readStep);
-  if (!steps.length || steps.some((step) => !step)) {
-    return undefined;
-  }
-  const total = (steps as JumpStep[]).reduce((sum, step) => sum + step.ms, 0);
-  if (Math.abs(total - frame.ms) > 1e-6) {
-    return undefined;
-  }
-  return {
-    ...(frame.bright === true ? { bright: true } : {}),
-    ...(frame.destination === true ? { destination: true } : {}),
-    ms: frame.ms,
-    name: frame.name,
-    startMs: frame.startMs,
-    steps: steps as JumpStep[],
-  };
-}
-
-// The warp: every pose names a path for the same paint schemes.
 function readWarp(value: unknown): Warp | undefined {
   const warp = asRecord(value);
-  if (
-    !warp ||
-    !Number.isInteger(warp.heading) ||
-    (warp.heading as number) < 0 ||
-    (warp.heading as number) >= SHIP_HEADINGS ||
-    !isFiniteNumber(warp.frame) ||
-    !isFiniteNumber(warp.displayScale) ||
-    !isNonEmptyString(warp.tunnel) ||
-    !Array.isArray(warp.poses) ||
-    warp.poses.length === 0
-  ) {
-    return undefined;
-  }
-  const poses: WarpPose[] = [];
-  let schemes: string | undefined;
-  for (const entry of warp.poses as unknown[]) {
-    const pose = asRecord(entry);
-    const paths = asRecord(pose?.paths);
-    if (
-      !pose ||
-      !isNonEmptyString(pose.id) ||
-      !paths ||
-      !Object.values(paths).every(isNonEmptyString)
-    ) {
-      return undefined;
-    }
-    const keys = Object.keys(paths).sort().join(",");
-    if (!keys || (schemes !== undefined && keys !== schemes)) {
-      return undefined;
-    }
-    const jets = pose.jets === undefined ? undefined : readJetGeometry(pose.jets);
-    if (
-      pose.jets !== undefined &&
-      (!jets || jets.frame !== warp.frame || jets.headings.length !== 1)
-    ) {
-      return undefined;
-    }
-    schemes = keys;
-    poses.push({ id: pose.id, paths: paths as Record<string, string>, ...(jets ? { jets } : {}) });
-  }
-  return {
-    displayScale: warp.displayScale,
-    frame: warp.frame,
-    heading: warp.heading as number,
-    poses,
-    tunnel: warp.tunnel,
-  };
+  return warp &&
+    Number.isInteger(warp.heading) &&
+    (warp.heading as number) >= 0 &&
+    (warp.heading as number) < SHIP_HEADINGS &&
+    isFiniteNumber(warp.displayScale) &&
+    isNonEmptyString(warp.tunnel)
+    ? {
+        displayScale: warp.displayScale,
+        heading: warp.heading as number,
+        tunnel: warp.tunnel,
+      }
+    : undefined;
 }
 
 function readReducedStep(value: unknown): ReducedStep | undefined {
@@ -275,13 +80,7 @@ function readReducedStep(value: unknown): ReducedStep | undefined {
 /** Validate Art's quantum-jump.json version 1; anything malformed disables the effect. */
 export function readQuantumJump(value: unknown): QuantumJump | undefined {
   const root = asRecord(value);
-  const iris = asRecord(root?.iris);
-  const rim = asRecord(iris?.rim);
-  const line = asRecord(iris?.line);
-  const streak = asRecord(root?.streak);
   const emergency = asRecord(root?.emergency);
-  const charge = asRecord(emergency?.charge);
-  const wash = asRecord(charge?.wash);
   const reduced = asRecord(root?.reducedMotion);
   const reducedShip = asRecord(reduced?.ship);
   const warp = readWarp(root?.warp);
@@ -289,26 +88,7 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
     !root ||
     root.version !== 1 ||
     !readShipHeadingContract(root.shipHeadings) ||
-    !isFiniteNumber(root.durationMs) ||
-    !Array.isArray(root.frames) ||
     !warp ||
-    !rim ||
-    !isHexColour(rim.colour) ||
-    !isFiniteNumber(rim.from) ||
-    !isFiniteNumber(rim.to) ||
-    !line ||
-    !isHexColour(line.colour) ||
-    !isFiniteNumber(line.at) ||
-    !isFiniteNumber(line.width) ||
-    !streak ||
-    !isHexColour(streak.colour) ||
-    !isFiniteNumber(streak.length) ||
-    !isFiniteNumber(streak.width) ||
-    !charge ||
-    !isNonEmptyString(charge.glow) ||
-    !wash ||
-    !isHexColour(wash.colour) ||
-    !isFiniteNumber(wash.alpha) ||
     !isNonEmptyString(emergency?.still) ||
     !reduced ||
     !isFiniteNumber(reduced.durationMs) ||
@@ -321,34 +101,18 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
   ) {
     return undefined;
   }
-  const frames = (root.frames as unknown[]).map(readFrame);
   const steps = (reduced.steps as unknown[]).map(readReducedStep);
-  if (
-    !frames.length ||
-    frames.some((frame) => !frame) ||
-    !steps.length ||
-    steps.some((step) => !step)
-  ) {
+  if (!steps.length || steps.some((step) => !step)) {
     return undefined;
   }
   return {
-    durationMs: root.durationMs,
-    emergency: {
-      charge: { glow: charge.glow, wash: { alpha: wash.alpha, colour: wash.colour } },
-      still: emergency!.still as string,
-    },
-    frames: frames as JumpFrame[],
-    iris: {
-      line: { at: line.at, colour: line.colour, width: line.width },
-      rim: { colour: rim.colour, from: rim.from, to: rim.to },
-    },
+    emergency: { still: emergency!.still as string },
     reducedMotion: {
       durationMs: reduced.durationMs,
       ship: { crossFadeToMs: reducedShip.crossFadeToMs, holdToMs: reducedShip.holdToMs },
       steps: steps as ReducedStep[],
       still: reduced.still,
     },
-    streak: { colour: streak.colour, length: streak.length, width: streak.width },
     warp,
   };
 }

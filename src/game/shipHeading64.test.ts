@@ -18,7 +18,6 @@ import {
   jetsInFront,
   jetTriangles,
   readEngineJets,
-  readJetGeometry,
   readQuantumJump,
   readShipJets,
 } from "../art/index.ts";
@@ -211,18 +210,10 @@ describe("atomic 64-heading player package", () => {
     }
   });
 
-  it("keeps the same physical title and warp views without changing singleton pose geometry", () => {
+  it("keeps the same physical title and warp views", () => {
     expect(title.ship.frame).toBe(52);
     expect(quantum.warp.heading).toBe(48);
     expect(manifest.assets.find(({ id }) => id === "ship")?.directionIndex).toBe(40);
-    const jump = readQuantumJump(quantum)!;
-    expect(jump.warp.poses).toHaveLength(9);
-    expect(jump.warp.poses.filter(({ jets }) => jets)).toHaveLength(7);
-    for (const pose of quantum.warp.poses) {
-      if ("jets" in pose) {
-        expect(readJetGeometry(pose.jets)?.headings).toHaveLength(1);
-      }
-    }
     const generic = {
       ...mainData,
       headings: mainData.headings.slice(0, 16),

@@ -56,7 +56,6 @@ import {
   readJobArt,
   readLampLight,
   readMarloArt,
-  readQuantumJump,
   readSeedDrift,
   readShardPalettePack,
   readShards,
@@ -154,24 +153,17 @@ export function queueShipMaterialSources(
     if (
       queued ||
       !scene.cache.json.exists("ship-materials") ||
-      !scene.cache.json.exists("ship-material-palettes") ||
-      !scene.cache.json.exists("quantum-jump")
+      !scene.cache.json.exists("ship-material-palettes")
     ) {
       return;
     }
     queued = true;
-    const jump = readQuantumJump(scene.cache.json.get("quantum-jump"));
-    const geometry = jump
-      ? readShipMaterials(
-          { poses: jump.warp.poses.map(({ id }) => id), warpHeading: jump.warp.heading },
-          scene.cache.json.get("ship-materials"),
-        )
-      : undefined;
+    const geometry = readShipMaterials(scene.cache.json.get("ship-materials"));
     const palettes = readShipMaterialPalettes(
       ECONOMY.paintOrder,
       scene.cache.json.get("ship-material-palettes"),
     );
-    if (!geometry || !palettes || !jump) {
+    if (!geometry || !palettes) {
       return;
     }
     materialCaches.set(scene, {

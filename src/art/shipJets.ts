@@ -279,7 +279,7 @@ function readProfile(value: unknown): JetProfile | undefined {
 }
 
 /** Validates a jet file's version, frame, length rule, optional profile and headings. */
-export function readJetGeometry(value: unknown): JetGeometry | undefined {
+function readJetGeometry(value: unknown): JetGeometry | undefined {
   const root = asRecord(value);
   const length = asRecord(root?.length);
   const profile = root?.profile === undefined ? undefined : readProfile(root.profile);

@@ -1,16 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { JET_PROFILE } from "../../art/tools/ship-jet-layers.ts";
-import { plumePolygon } from "../../art/tools/ship-plume.ts";
 import manifest from "../../public/art/manifest.json";
 import data from "../../public/art/quantum-jump.json";
-import jetData from "../../public/art/ship-jets.json";
 import {
-  AUTHORED_JET_LENGTH,
   canvasFit,
   emergencyStartMs,
-  jetShapePolygons,
-  jetsInFront,
   readQuantumJump,
   reducedShipWeights,
   reducedWeights,
@@ -29,119 +23,13 @@ const sheet = (id: string): SheetArt => {
 
 describe("quantum jump data", () => {
   it("reads Art's effect and rejects malformed data", () => {
-    expect(jump.durationMs).toBe(1000);
-    expect(jump.frames.map((frame) => frame.name)).toEqual([
-      "space",
-      "charge",
-      "close",
-      "tight",
-      "jump",
-      "open",
-      "clear",
-    ]);
+    expect(jump.warp).toEqual({ displayScale: 0.4375, heading: 48, tunnel: "quantum-jump-tunnel" });
     expect(readQuantumJump({ ...data, version: 2 })).toBeUndefined();
+    expect(readQuantumJump({ ...data, warp: { ...data.warp, heading: 64 } })).toBeUndefined();
+    expect(readQuantumJump({ ...data, emergency: {} })).toBeUndefined();
     expect(
-      readQuantumJump({ ...data, frames: [{ ms: 0, name: "space", startMs: 0 }] }),
+      readQuantumJump({ ...data, reducedMotion: { ...data.reducedMotion, steps: [] } }),
     ).toBeUndefined();
-    expect(
-      readQuantumJump({
-        ...data,
-        frames: [
-          { ms: 10, name: "x", startMs: 0, steps: [{ iris: { radius: 4, reach: 1 }, ms: 10 }] },
-        ],
-      }),
-    ).toBeUndefined();
-    // A phase's steps fill its ms exactly, and a ship step names a pose at a positive scale.
-    expect(
-      readQuantumJump({ ...data, frames: [{ ms: 10, name: "x", startMs: 0, steps: [{ ms: 5 }] }] }),
-    ).toBeUndefined();
-    expect(
-      readQuantumJump({
-        ...data,
-        frames: [
-          {
-            ms: 10,
-            name: "x",
-            startMs: 0,
-            steps: [{ ms: 10, ship: { pose: "bank-8", scale: 0 } }],
-          },
-        ],
-      }),
-    ).toBeUndefined();
-    expect(jump.frames.map((frame) => frame.steps.length)).toEqual([1, 3, 3, 2, 1, 6, 2]);
-  });
-
-  it("reads seven full-pose jet geometries without changing coast or pose scaling", () => {
-    expect(jump.warp.poses.filter((pose) => pose.jets)).toHaveLength(7);
-    for (const pose of jump.warp.poses) {
-      if (pose.jets) {
-        expect(pose.jets.frame).toBe(jump.warp.frame);
-        expect(pose.jets.headings).toHaveLength(1);
-        expect(pose.jets.length).toEqual({ base: 16, exponent: 2, scale: 0 });
-        expect(pose.jets.headings[0]).toHaveLength(2);
-        const layers = jetData.engineLevels[0]!.layers;
-        // Every warp mouth draws its plume above the hull and redraws the hull in its occluders.
-        expect(jetData.profile).toEqual(JET_PROFILE);
-        expect(jetsInFront(pose.jets, 0)).toBe(true);
-        for (const mouth of pose.jets.headings[0]!) {
-          const plumes = jetShapePolygons(mouth, layers, pose.jets.length.base, 1, JET_PROFILE);
-          expect(plumes.map(({ layerIndex }) => layerIndex)).toEqual(layers.map((_, i) => i));
-          for (const { layerIndex, points } of plumes) {
-            const expected = plumePolygon(
-              JET_PROFILE,
-              {
-                anchor: [mouth.anchor.x, mouth.anchor.y],
-                axis: [mouth.axis.x, mouth.axis.y],
-                half: [mouth.half.x, mouth.half.y],
-              },
-              layers[layerIndex]!,
-              AUTHORED_JET_LENGTH,
-            ).flat();
-            const actual = points.flatMap(({ x, y }) => [x, y]);
-            expect(actual).toHaveLength(expected.length);
-            actual.forEach((value, at) => expect(value).toBeCloseTo(expected[at]!, 12));
-          }
-        }
-      }
-    }
-    // One settle-10 mouth has no nearer hull surface; its empty list still draws in front.
-    const settle = jump.warp.poses.find(({ id }) => id === "settle-10")!.jets!;
-    expect(settle.headings[0]!.some(({ occluders }) => occluders?.length === 0)).toBe(true);
-    expect(jump.warp.poses.find(({ id }) => id === "bank-8")?.jets).toBeUndefined();
-    expect(jump.warp.poses.find(({ id }) => id === "settle-5")?.jets).toBeUndefined();
-  });
-
-  it("rejects malformed, wrong-frame and multi-heading optional pose jets but supports absent geometry", () => {
-    const geometry = {
-      frame: data.warp.frame,
-      headings: [{ index: 0, mouths: [{ anchor: [128, 128], axis: [0, 1], half: [2, 0] }] }],
-      length: { base: 16, exponent: 2, scale: 0 },
-      version: 1,
-    };
-    for (const jets of [
-      null,
-      { ...geometry, frame: 96 },
-      { ...geometry, version: 2 },
-      { ...geometry, headings: [...geometry.headings, { ...geometry.headings[0], index: 1 }] },
-      {
-        ...geometry,
-        headings: [
-          {
-            index: 0,
-            mouths: [{ anchor: [0, 0], axis: [0, 1], half: [2, 0], occluders: {} }],
-          },
-        ],
-      },
-    ]) {
-      const value = structuredClone(data);
-      Object.assign(value.warp.poses[0]!, { jets });
-      expect(readQuantumJump(value)).toBeUndefined();
-    }
-    const legacy = structuredClone(data);
-    for (const pose of legacy.warp.poses) {
-      Reflect.deleteProperty(pose, "jets");
-    }
-    expect(readQuantumJump(legacy)).toBeDefined();
   });
 
   it("starts an emergency as the source begins to fade, and switches as the still is held", () => {
@@ -174,49 +62,11 @@ describe("quantum jump data", () => {
     expect(wide.x).toBeCloseTo(0);
   });
 
-  it("reads the warp's nine poses", () => {
-    const { warp } = jump;
-    expect(warp.heading).toBe(48);
-    expect(warp.tunnel).toBe("quantum-jump-tunnel");
-    expect(warp.poses.map((pose) => pose.id)).toEqual([
-      "bank-8",
-      "bank-16",
-      "bank-24",
-      "bank-30",
-      "stretch-30",
-      "settle-24",
-      "settle-16",
-      "settle-10",
-      "settle-5",
-    ]);
-    // Every pose names the same paints.
-    const [first, second] = data.warp.poses;
-    const uneven = { ...data.warp, poses: [first, { ...second, paths: { classic: "/x.svg" } }] };
-    expect(readQuantumJump({ ...data, warp: uneven })).toBeUndefined();
-  });
-
   it("locates every named frame in Art's sheets", () => {
     const field = sheet("quantum-jump-field");
-    const glow = sheet("quantum-jump-glow");
-    const tunnel = sheet(jump.warp.tunnel);
-    const poses = new Set(jump.warp.poses.map((pose) => pose.id));
-    for (const frame of jump.frames) {
-      for (const step of frame.steps) {
-        if (step.tunnel) {
-          expect(sheetFrame(tunnel, step.tunnel), frame.name).not.toBeNull();
-        }
-        if (step.glow) {
-          expect(sheetFrame(glow, step.glow), frame.name).not.toBeNull();
-        }
-        if (step.ship && step.ship.pose !== "sprite") {
-          expect(poses.has(step.ship.pose), frame.name).toBe(true);
-        }
-      }
-    }
-    expect(sheetFrame(glow, "emergency")).toEqual({ height: 112, width: 112, x: 336, y: 0 });
     expect(sheetFrame(field, jump.reducedMotion.still)).not.toBeNull();
     expect(sheetFrame(field, jump.emergency.still)).not.toBeNull();
-    expect(sheetFrame(sheet("quantum-jump-star"), "jump")).not.toBeNull();
+    expect(sheetFrame(sheet(jump.warp.tunnel), "t3")).not.toBeNull();
   });
 });
 

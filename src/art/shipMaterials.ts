@@ -23,6 +23,9 @@ export const SHIP_MATERIAL_SLOTS = [
   "engineOpening",
 ] as const;
 
+/** The ship drawings' square frame. */
+const SHIP_FRAME = 96;
+
 type MaterialSlot = (typeof SHIP_MATERIAL_SLOTS)[number];
 export type ShipMaterialPalette = Readonly<Record<MaterialSlot, string>>;
 interface DrawRef {
@@ -34,8 +37,6 @@ export interface ShipMaterials {
   /** Each heading's ordered draws, shared by every paint. */
   readonly headings: ReadonlyMap<number, readonly DrawRef[]>;
   readonly paths: readonly string[];
-  /** Each warp pose's ordered draws. */
-  readonly poses: ReadonlyMap<string, readonly DrawRef[]>;
 }
 export interface MaterialSvg {
   readonly svg: string;
@@ -71,14 +72,10 @@ function readDraws(paths: readonly string[], value: unknown): readonly DrawRef[]
 }
 
 /** Read the producer's exact geometry and ordered draws, retaining every path. */
-export function readShipMaterials(
-  expected: { readonly poses: readonly string[]; readonly warpHeading: number },
-  value: unknown,
-): ShipMaterials | undefined {
+export function readShipMaterials(value: unknown): ShipMaterials | undefined {
   const root = asRecord(value);
   const contract = asRecord(root?.shipHeadings);
   const ship = asRecord(root?.ship);
-  const warp = asRecord(root?.warp);
   if (
     root?.version !== 2 ||
     contract?.count !== SHIP_HEADINGS ||
@@ -94,17 +91,11 @@ export function readShipMaterials(
     root.slots.length !== SHIP_MATERIAL_SLOTS.length ||
     !SHIP_MATERIAL_SLOTS.every((name, index) => (root.slots as unknown[])[index] === name) ||
     root.palettePath !== "/art/ship-paint.json" ||
-    ship?.frame !== 96 ||
+    ship?.frame !== SHIP_FRAME ||
     ship.displayScale !== 0.4375 ||
     !pivot(ship.pivot) ||
     !Array.isArray(ship.headings) ||
-    ship.headings.length !== SHIP_HEADINGS ||
-    warp?.frame !== 256 ||
-    warp.heading !== expected.warpHeading ||
-    warp.displayScale !== 0.4375 ||
-    !pivot(warp.pivot) ||
-    !Array.isArray(warp.poses) ||
-    warp.poses.length !== expected.poses.length
+    ship.headings.length !== SHIP_HEADINGS
   ) {
     return undefined;
   }
@@ -125,21 +116,7 @@ export function readShipMaterials(
     }
     headings.set(heading.index, draws);
   }
-  const poses = new Map<string, readonly DrawRef[]>();
-  for (const value of warp.poses as unknown[]) {
-    const pose = asRecord(value);
-    const draws = readDraws(paths, pose?.draws);
-    if (
-      !draws ||
-      typeof pose?.id !== "string" ||
-      !expected.poses.includes(pose.id) ||
-      poses.has(pose.id)
-    ) {
-      return undefined;
-    }
-    poses.set(pose.id, draws);
-  }
-  return { headings, paths, poses };
+  return { headings, paths };
 }
 
 /** Every declared paint supplies its own exact material colours, not a global tint. */
@@ -183,7 +160,7 @@ export class ShipMaterialSources {
   }
 
   ship(paint: string, heading: number): MaterialSvg | undefined {
-    return this.source(`ship:${paint}:${heading}`, paint, 96, this.materials.headings.get(heading));
+    return this.source(`ship:${paint}:${heading}`, paint, this.materials.headings.get(heading));
   }
 
   /** The same geometry serialized as a standalone Classic SVG with its title. */
@@ -229,14 +206,9 @@ export class ShipMaterialSources {
     return mask;
   }
 
-  pose(paint: string, id: string): MaterialSvg | undefined {
-    return this.source(`pose:${paint}:${id}`, paint, 256, this.materials.poses.get(id));
-  }
-
   private source(
     key: string,
     paint: string,
-    frame: number,
     draws: readonly DrawRef[] | undefined,
   ): MaterialSvg | undefined {
     const cached = this.sources.get(key);
@@ -251,8 +223,8 @@ export class ShipMaterialSources {
       ({ path, slot }) => `<path fill="${palette[slot]}" d="${this.materials.paths[path]}"/>`,
     );
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${frame}" height="${frame}" ` +
-      `viewBox="0 0 ${frame} ${frame}">\n${paths.join("\n")}\n</svg>`;
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${SHIP_FRAME}" height="${SHIP_FRAME}" ` +
+      `viewBox="0 0 ${SHIP_FRAME} ${SHIP_FRAME}">\n${paths.join("\n")}\n</svg>`;
     const source = { svg, url: `data:image/svg+xml;base64,${btoa(svg)}` };
     this.sources.set(key, source);
     return source;

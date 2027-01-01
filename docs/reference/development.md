@@ -485,14 +485,12 @@ four frames after the trigger.
 The ship-fix sets run at 2 device px per CSS px, each view with a close-up of
 Ada's canopy, tail and plume roots.
 
-- `ship-fixes` takes the start screen and the warp's settle-24, settle-16 and
-  settle-10 poses. `ship-fixes-l`, `ship-fixes-m` and `ship-fixes-s` take her
+- `ship-fixes` takes the start screen. `ship-fixes-l`, `ship-fixes-m` and `ship-fixes-s` take her
   plumes at 1, 0.6 and 0.25 of her top speed, forward and in reverse, at headings
   0, 16, 32 and 48 of 64: eight fixtures per set.
 - `ship-keyline` takes her one ink keyline round hull and plumes: her forward
   plumes at those headings at 0.6 of her top speed in Sunflower's light field and
-  Phantom's dark one, then the start screen ship, the Galaxy Map ship and the
-  warp's settle-24 pose.
+  Phantom's dark one, then the start screen ship and the Galaxy Map ship.
 - `ship-shape` takes her flight at headings 0, 16, 32 and 48 at 0.6 of her top
   speed, the start screen, the holodisk moment's first page aboard, with Art's
   frames over the start screen's ship, and the aboard page after it, which draws

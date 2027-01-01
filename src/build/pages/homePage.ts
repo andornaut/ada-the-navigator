@@ -4,7 +4,6 @@ import { installStepsDialogHtml } from "@andornaut/game-kit/runtime/web/pwa/inst
 import type { Plugin } from "vite";
 
 import {
-  readQuantumJump,
   readShipMaterialPalettes,
   readShipMaterials,
   ShipMaterialSources,
@@ -65,18 +64,11 @@ async function prebootShipSources(): Promise<ShipMaterialSources> {
   const art = new URL("../../../public/art/", import.meta.url);
   const json = async (path: string): Promise<unknown> =>
     JSON.parse(await readFile(new URL(path, art), "utf8"));
-  const [payload, colors, jumpData] = await Promise.all([
+  const [payload, colors] = await Promise.all([
     json("ship-materials.json"),
     json("ship-paint.json"),
-    json("quantum-jump.json"),
   ]);
-  const jump = readQuantumJump(jumpData);
-  const geometry =
-    jump &&
-    readShipMaterials(
-      { poses: jump.warp.poses.map(({ id }) => id), warpHeading: jump.warp.heading },
-      payload,
-    );
+  const geometry = readShipMaterials(payload);
   const palettes = readShipMaterialPalettes(ECONOMY.paintOrder, colors);
   if (!geometry || !palettes) {
     throw new Error("Required preboot ship materials are invalid");

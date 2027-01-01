@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 
 import manifest from "../../public/art/manifest.json" with { type: "json" };
-import quantum from "../../public/art/quantum-jump.json" with { type: "json" };
 import paints from "../../public/art/ship-paint.json" with { type: "json" };
 import title from "../../public/art/title-screen.json" with { type: "json" };
 import { readShipMaterialPalettes, readShipMaterials, ShipMaterialSources } from "../art/index.ts";
@@ -14,7 +13,6 @@ function shippedShipSources(): ShipMaterialSources | null {
     return null;
   }
   const geometry = readShipMaterials(
-    { poses: quantum.warp.poses.map(({ id }) => id), warpHeading: quantum.warp.heading },
     JSON.parse(readFileSync(new URL(`../../public${path}`, import.meta.url), "utf8")),
   );
   const palettes = readShipMaterialPalettes(ECONOMY.paintOrder, paints);

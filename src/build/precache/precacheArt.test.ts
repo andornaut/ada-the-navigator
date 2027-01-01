@@ -136,7 +136,6 @@ describe("artUrls", () => {
     const urls = artUrls(artFiles);
     const manifest = read("/art/manifest.json") as {
       assets: { id: string; path: string; directionIndex?: number; paint?: string }[];
-      quantumJump: string;
       shipMaterials?: string;
       ui: { basePath: string; manifest: string };
     };
@@ -167,27 +166,6 @@ describe("artUrls", () => {
         : [],
     );
     expect(urls).not.toContain("/art/ship.svg");
-    const jump = read(manifest.quantumJump) as {
-      warp: { poses: { id: string; paths: Record<string, string> }[] };
-    };
-    let generatedPoses = 0;
-    const poses = jump.warp.poses.map((pose) => ({
-      ...pose,
-      paths: Object.fromEntries(
-        Object.entries(pose.paths).map(([scheme, path]) => {
-          if (!SHIPPED_SHIP_SOURCES) {
-            return [scheme, path];
-          }
-          const source = SHIPPED_SHIP_SOURCES.pose(scheme, pose.id);
-          expect(source, `${scheme}:${pose.id}`).toBeDefined();
-          generatedPoses++;
-          return [scheme, source!.url];
-        }),
-      ),
-    }));
-    expect(generatedPoses).toBe(
-      SHIPPED_SHIP_SOURCES ? ECONOMY.paintOrder.length * jump.warp.poses.length : 0,
-    );
     const ui = read(manifest.ui.manifest) as {
       fonts: { fnt?: string; png: string }[];
       sprites: { json?: string; png: string }[];
@@ -195,7 +173,6 @@ describe("artUrls", () => {
     const named = [
       "/art/manifest.json",
       ...namedArtUrls({ ...manifest, assets }).filter((url) => url !== manifest.ui.basePath),
-      ...namedArtUrls({ ...jump, warp: { ...jump.warp, poses } }),
       ...(manifest.shipMaterials ? namedArtUrls(read(manifest.shipMaterials)) : []),
       ...[
         ...ui.fonts.flatMap(({ fnt, png }) => (fnt === undefined ? [png] : [png, fnt])),

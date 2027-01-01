@@ -11,18 +11,6 @@ import {
   ShipMaterialSources,
 } from "./shipMaterials.ts";
 
-const poses = [
-  "bank-8",
-  "bank-16",
-  "bank-24",
-  "bank-30",
-  "stretch-30",
-  "settle-24",
-  "settle-16",
-  "settle-10",
-  "settle-5",
-];
-const expected = { poses, warpHeading: 48 };
 const draws = () => [
   { alpha: 1, path: 0, slot: "top" },
   { alpha: 1, path: 1, slot: "engineOpening" },
@@ -40,18 +28,11 @@ const fixture = () => ({
   shipHeadings: { count: 64, version: 2 },
   slots: [...SHIP_MATERIAL_SLOTS],
   version: 2,
-  warp: {
-    displayScale: 0.4375,
-    frame: 256,
-    heading: 48,
-    pivot: [0.5, 0.5],
-    poses: poses.map((id) => ({ draws: draws(), id })),
-  },
 });
 
 describe("semantic ship material sources", () => {
   it("fills each ordered draw from the selected paint's slot colour", () => {
-    const materials = readShipMaterials(expected, fixture());
+    const materials = readShipMaterials(fixture());
     const palettes = readShipMaterialPalettes(
       paints.schemes.map(({ id }) => id),
       paints,
@@ -70,19 +51,15 @@ describe("semantic ship material sources", () => {
         '<path fill="#0e1a46" d="M0,0L2,0L2,2L0,2Z"/>',
     );
     expect(sources.ship("cobalt", 0)).toBe(cobalt);
-    expect(sources.pose("cobalt", "bank-30")?.svg).toContain('viewBox="0 0 256 256"');
     expect(sources.ship("cobalt", 63)).toBeDefined();
     expect(sources.ship("cobalt", 64)).toBeUndefined();
   });
 
-  it("draws every shipped heading and pose in every paint from the 15 slots", () => {
+  it("draws every shipped heading in every paint from the 15 slots", () => {
     const sources = SHIPPED_SHIP_SOURCES!;
     for (const { id } of paints.schemes) {
       for (let heading = 0; heading < 64; heading++) {
         expect(sources.ship(id, heading)?.svg).toMatch(/<path fill="#[0-9a-f]{6}"/u);
-      }
-      for (const pose of poses) {
-        expect(sources.pose(id, pose)?.svg).toContain('viewBox="0 0 256 256"');
       }
     }
     expect(sources.standaloneClassic(40)!.svg).toContain("<title>Ship 40 idle</title>");
@@ -93,39 +70,36 @@ describe("semantic ship material sources", () => {
       readFileSync(new URL("../../public/art/ship-materials.json", import.meta.url), "utf8"),
     ) as { slots: string[] };
     expect(SHIP_MATERIAL_SLOTS).toEqual(shipped.slots);
-    expect(readShipMaterials(expected, { ...fixture(), version: 1 })).toBeUndefined();
+    expect(readShipMaterials({ ...fixture(), version: 1 })).toBeUndefined();
     const reordered = fixture();
     reordered.slots.reverse();
-    expect(readShipMaterials(expected, reordered)).toBeUndefined();
+    expect(readShipMaterials(reordered)).toBeUndefined();
     const profiled = fixture();
     Reflect.set(profiled.ship.headings[0]!, "profiles", { distinct: draws() });
     Reflect.deleteProperty(profiled.ship.headings[0]!, "draws");
-    expect(readShipMaterials(expected, profiled)).toBeUndefined();
+    expect(readShipMaterials(profiled)).toBeUndefined();
     const unknownSlot = fixture();
     unknownSlot.ship.headings[0]!.draws[0]!.slot = "frontSides";
-    expect(readShipMaterials(expected, unknownSlot)).toBeUndefined();
+    expect(readShipMaterials(unknownSlot)).toBeUndefined();
   });
 
-  it("rejects incomplete heading/pose geometry, foreign XML, and changed opacity", () => {
+  it("rejects incomplete heading geometry, foreign XML, and changed opacity", () => {
     const partial = fixture();
     partial.ship.headings.pop();
-    expect(readShipMaterials(expected, partial)).toBeUndefined();
-    const wrongPose = fixture();
-    wrongPose.warp.poses[0]!.id = "invented-pose";
-    expect(readShipMaterials(expected, wrongPose)).toBeUndefined();
+    expect(readShipMaterials(partial)).toBeUndefined();
     const foreignXml = fixture();
     foreignXml.paths[0] = "<script>alert(1)</script>";
-    expect(readShipMaterials(expected, foreignXml)).toBeUndefined();
+    expect(readShipMaterials(foreignXml)).toBeUndefined();
     // An empty path draws nothing and is retained; a path that is not path data is refused.
     const empty = fixture();
     empty.paths[0] = "";
-    expect(readShipMaterials(expected, empty)?.paths[0]).toBe("");
+    expect(readShipMaterials(empty)?.paths[0]).toBe("");
     const text = fixture();
     text.paths[0] = "hello";
-    expect(readShipMaterials(expected, text)).toBeUndefined();
+    expect(readShipMaterials(text)).toBeUndefined();
     const changedAlpha = fixture();
     changedAlpha.ship.headings[0]!.draws[0]!.alpha = 0.5;
-    expect(readShipMaterials(expected, changedAlpha)).toBeUndefined();
+    expect(readShipMaterials(changedAlpha)).toBeUndefined();
   });
 
   it("does not synthesize a missing paint or accept invalid material colours", () => {

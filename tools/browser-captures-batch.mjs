@@ -2329,9 +2329,8 @@ export function batchCaptures(ctx) {
     await page.waitForTimeout(400);
   }
 
-  // Ada's ship fixes at 2 device px per CSS px: the start screen and the warp's settle poses,
-  // then, in one set per plume size, her plumes at headings 0, 16, 32 and 48 under way forward
-  // and in reverse. Each view adds a close-up of her canopy, tail and plume roots.
+  // Ada's ship fixes at 2 device px per CSS px: the start screen, then, in one set per
+  // plume size, her plumes at headings 0, 16, 32 and 48 under way forward and in reverse. Each view adds a close-up of her canopy, tail and plume roots.
   const FIX_SCALE = { deviceScaleFactor: 2 };
   const FIX_HEADINGS = [0, 16, 32, 48];
   // Plume sizes as fractions of her top speed.
@@ -2361,18 +2360,6 @@ export function batchCaptures(ctx) {
     await home.waitForTimeout(500);
     await ctx.pageShot("ship-fixes-title.png");
     await ctx.closeUp("ship-fixes-title-close.png", { selector: ".ada-start-ship" });
-    const page = await galaxyMap("ship-fixes-jump", FIX_SCALE);
-    await selectWhirlpool(page);
-    await pauseClock(page);
-    await page.locator('[data-action="galaxy-jump"]').click();
-    // settle-24, settle-16 and settle-10 each hold 50 ms from 600 ms of the jump; one shot apiece
-    // at its midpoint.
-    await page.clock.runFor(625);
-    await inTurn([24, 16, 10], async (pose) => {
-      await ctx.pageShot(`ship-fixes-settle-${pose}.png`);
-      await ctx.closeUp(`ship-fixes-settle-${pose}-close.png`, { side: 320 });
-      await page.clock.runFor(50);
-    });
   }
   const plumeSet = (size) => () =>
     inTurn(
@@ -2387,8 +2374,7 @@ export function batchCaptures(ctx) {
 
   // Ada's one keyline round hull and plumes at 2 device px per CSS px: under way forward at 0.6
   // of her top speed at headings 0, 16, 32 and 48 of 64 in Sunflower's light field and Phantom's
-  // dark one, then the 280 px start screen ship, the Galaxy Map ship and the warp's settle-24
-  // pose. Each view adds a close-up of her hull and plumes.
+  // dark one, then the 280 px start screen ship and the Galaxy Map ship. Each view adds a close-up of her hull and plumes.
   async function shipKeyline() {
     await inTurn(
       [1, 6].flatMap((galaxy) => FIX_HEADINGS.map((heading) => [galaxy, heading])),
@@ -2406,16 +2392,9 @@ export function batchCaptures(ctx) {
     await home.waitForTimeout(500);
     await ctx.pageShot("ship-keyline-title.png");
     await ctx.closeUp("ship-keyline-title-close.png", { selector: ".ada-start-ship" });
-    const page = await galaxyMap("ship-keyline-jump", FIX_SCALE);
+    const page = await galaxyMap("ship-keyline-map", FIX_SCALE);
     await ctx.pageShot("ship-keyline-map.png");
     await ctx.closeUp("ship-keyline-map-close.png", { selector: ".ada-route-ship", side: 160 });
-    await selectWhirlpool(page);
-    await pauseClock(page);
-    await page.locator('[data-action="galaxy-jump"]').click();
-    // settle-24 holds 50 ms from 600 ms of the jump; one shot at its midpoint.
-    await page.clock.runFor(625);
-    await ctx.pageShot("ship-keyline-settle-24.png");
-    await ctx.closeUp("ship-keyline-settle-24-close.png", { side: 320 });
   }
 
   // Ada's hull shape at 2 device px per CSS px: flight under way at 0.6 of her top speed at
@@ -2505,19 +2484,11 @@ export function batchCaptures(ctx) {
       await ctx.frames(`ship-flight-${paint}-engine-${engine}`, { every: 120, shots: 2 });
       await page.keyboard.up("KeyW");
     });
-    // The galaxy map from flight, and the quantum jump to Whirlpool from it.
+    // The galaxy map from flight, and Whirlpool selected on it.
     const page = await galaxyMap("ship-map");
     await ctx.pageShot("ship-map.png");
     await selectWhirlpool(page);
     await ctx.pageShot("ship-map-whirlpool.png");
-    await pauseClock(page);
-    await page.locator('[data-action="galaxy-jump"]').click();
-    // The plume poses run from 300 to 750 ms of the 1000 ms jump.
-    await page.clock.runFor(300);
-    await inTurn([0, 1, 2, 3], async (step) => {
-      await ctx.pageShot(`ship-jump-${step + 1}.png`);
-      await page.clock.runFor(150);
-    });
   }
 
   /** A flight in `galaxy` with nothing in view and `weapon` equipped, Ada facing `facing`. */

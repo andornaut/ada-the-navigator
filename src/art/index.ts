@@ -266,8 +266,6 @@ export {
 export {
   canvasFit,
   emergencyStartMs,
-  type JumpFrame,
-  type JumpStep,
   type QuantumJump,
   readQuantumJump,
   reducedShipWeights,
@@ -308,7 +306,6 @@ export {
   layerColor,
   levelLayers,
   readEngineJets,
-  readJetGeometry,
   readJetMouths,
   readLevelLayers,
   readShipJets,

@@ -100,7 +100,6 @@ describe("production decoration SVG loader", () => {
       {
         headings: new Map([[0, refs]]),
         paths: ["M0 0L1 0L0 1Z"],
-        poses: new Map(),
       },
       new Map(paints.schemes.map((paint) => [paint.id, paint])),
     );
