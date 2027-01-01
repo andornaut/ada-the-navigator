@@ -147,6 +147,25 @@ describe("a save from the earlier goals of 60, 100 and 140 ore", () => {
   });
 });
 
+describe("a return to Cartwheel between the ore goals", () => {
+  it.each([
+    [120, false],
+    [150, true],
+  ])("with %i ore given keeps the count and shows Mica: %s", (deposited, shown) => {
+    const { model } = atHub(0, { deposited, stage: 2 });
+    model.undock();
+    model.state.flight!.dangerFor = 0;
+    model.openGalaxyMap();
+    model.leaveCockpit();
+    expect(model.state.mode).not.toBe("space");
+    const loaded = relaunch(CONTENT, model.save());
+    loaded.startGalaxy(2);
+    loaded.step(0.05, idle);
+    expect(loaded.state.progress[2]).toMatchObject({ deposited, stage: 2 });
+    expect(loaded.state.flight!.objects.some(({ id }) => id === "miner")).toBe(shown);
+  });
+});
+
 it("advances through Mica, Opal and the approach with 700 ore already given", () => {
   const { flight, model, progress } = atHub(20, { deposited: 700, stage: 2 });
   model.undock();

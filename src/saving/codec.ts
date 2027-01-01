@@ -2411,15 +2411,14 @@ function checkPendingStory(content: GameContent, value: SavedRoot): boolean {
 }
 
 /**
- * Cartwheel's second ore goal was once 100: a save that Mica already waited in counts as having
- * met today's goal, also when no Cartwheel flight is left to show Mica.
+ * Cartwheel's second ore goal was once 100: a save that Mica already waits in counts as having met
+ * today's goal.
  */
 function keepMicaReady(content: GameContent, { flight, progress }: GameSave): void {
   const cartwheel = progress[2];
   const ready =
-    flight?.galaxy === 2
-      ? flight.objects.some((object) => object.kind === "destination" && object.id === "miner")
-      : cartwheel.deposited >= 100;
+    flight?.galaxy === 2 &&
+    flight.objects.some((object) => object.kind === "destination" && object.id === "miner");
   if (cartwheel.stage === 2 && ready) {
     cartwheel.deposited = Math.max(cartwheel.deposited, content.tuning.miningMilestones[1]);
   }

@@ -205,6 +205,8 @@ export function advanceRequiredRoute(
       content.tuning.introFreshDistance + progress.stage * content.tuning.encounterFreshDistance ||
       // A place Ada has seen stays where she saw it on every later flight.
       progress.markerKnowledge?.[id] !== undefined ||
+      // Mica waits by the hub from the second ore goal on, whichever flight met it.
+      (id === "miner" && progress.deposited >= content.tuning.miningMilestones[1]) ||
       // A step that names its destination places it at once, where the Map shows it.
       revealedPlaces(f).some((place) => place.id === id))
   ) {
