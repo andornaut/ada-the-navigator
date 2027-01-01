@@ -196,7 +196,7 @@ it("a rematch beyond the pane's rows takes the last ordinary offer's row", () =>
 
 describe("a held rematch", () => {
   it.each(GALAXIES)(
-    "brings galaxy %i's captain back whole, saves mid-fight, pays and can be taken again",
+    "brings galaxy %i's captain back whole, saves mid-fight and after it, pays and can be taken again",
     (galaxy) => {
       const rematch = REMATCHES[galaxy]!;
       let model = finished(galaxy);
@@ -244,6 +244,8 @@ describe("a held rematch", () => {
       expect(after.objects.filter(({ kind }) => kind === "destination")).toHaveLength(places);
       expect(after.claimAllies).toEqual(claimAllies);
       expect(hears(model, rematch.resolved.text)).toBe(true);
+      model = relaunch(CONTENT, model.save());
+      expect(model.state.progress[galaxy].lastCompletedStationJob).toBe("rematch");
 
       const again = accept(model);
       expect(again.id).not.toBe(job.id);

@@ -998,7 +998,8 @@ function sounderFlightConsistent(progress: GalaxyProgress, flight: FlightState):
 
 /**
  * The flight as its story knows it: without a rematch's boss, which may fly under the story boss's
- * id once that fight is over. A held rematch outlasts a reset of Phantom.
+ * id once that fight is over, and without the null entry its defeat leaves. A held rematch outlasts a
+ * reset of Phantom.
  */
 function storyFlight(progress: GameState["progress"], flight: FlightState): FlightState {
   const { galaxy } = flight;
@@ -1008,12 +1009,13 @@ function storyFlight(progress: GameState["progress"], flight: FlightState): Flig
   }
   const { [id]: retained, ...notables } = flight.world.notables;
   const boss = flight.objects.find((object) => object.id === id) ?? retained;
-  return boss?.enemy?.archetype === "capital" &&
-    boss.routeId === undefined &&
-    boss.enemy.packId === null &&
-    boss.enemy.escortOf === null &&
-    !boss.enemy.disabled &&
-    boss.hp > 0
+  return boss === null ||
+    (boss?.enemy?.archetype === "capital" &&
+      boss.routeId === undefined &&
+      boss.enemy.packId === null &&
+      boss.enemy.escortOf === null &&
+      !boss.enemy.disabled &&
+      boss.hp > 0)
     ? {
         ...flight,
         objects: flight.objects.filter((object) => object !== boss),
