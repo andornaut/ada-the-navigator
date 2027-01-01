@@ -1027,7 +1027,7 @@ const FREED_CONVERSATION: InteractionCopy = {
     },
     {
       speaker: "Marlo",
-      text: "I don't know where my family went. Would you look for them?",
+      text: "The rocks are clear, but I can't hear my family. Would you look for them?",
     },
     {
       speaker: "Ada",
@@ -1292,7 +1292,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Patch",
-            text: "Things people lose or leave behind. A lot of it still works.",
+            text: "Things people leave behind. A bent panel can still be a good patch.",
           },
         ],
         returnTo: "topics",
@@ -1366,7 +1366,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Rivet",
-            text: "They can use the tools. We could use the parts.",
+            text: "We've got spare tools. They've got the parts we need.",
           },
         ],
         returnTo: "topics",
@@ -1390,7 +1390,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       },
       {
         speaker: "Jasper",
-        text: "We're staying right here.",
+        text: "We'll stay right here till you're docked, Mica.",
       },
     ],
     party: "Jasper",
@@ -1418,7 +1418,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
       { speaker: "Astra", text: "That's one of mine!" },
       {
         speaker: "Quartz",
-        text: "Then take it. You made this a better place to dock.",
+        text: "Then take it. I saw you stay with Mica all the way in.",
       },
     ],
     party: "Quartz",
@@ -1585,7 +1585,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Opal",
-            text: "We'll fly in together, make room and stay close.",
+            text: "Mica can lead. I'll stay close on the way in.",
           },
         ],
         returnTo: "topics",
@@ -1621,7 +1621,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Whale family",
-            text: "Marlo. They're all alone out there. We want them back with us.",
+            text: "Marlo. We keep singing so they can find us.",
           },
         ],
         returnTo: "topics",
@@ -1846,7 +1846,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Marlo",
-            text: "We follow the currents through space. We have places we like to visit together.",
+            text: "We ride the currents together. The calves like the gentle ones.",
           },
         ],
         returnTo: "topics",
@@ -1893,7 +1893,7 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         lines: [
           {
             speaker: "Marlo",
-            text: "We follow the currents through space. We have places we like to visit together.",
+            text: "We ride the currents together. The calves like the gentle ones.",
           },
         ],
         returnTo: "topics",

@@ -34,7 +34,11 @@ function practiceComplete(next: string): InteractionCopy {
   return {
     lines: [
       { speaker: "loom", text: "There. Two gates, one at a time." },
-      { id: "short-channel-helped", speaker: "ada", text: "The short channel helped." },
+      {
+        id: "short-channel-helped",
+        speaker: "ada",
+        text: "By the second ring I knew when to slow down.",
+      },
       { speaker: "loom", text: next },
       { speaker: "ada", text: "I'll take each gate nice and slow." },
     ],
@@ -50,7 +54,7 @@ function practiceComplete(next: string): InteractionCopy {
       {
         id: "safe-pace",
         label: "Can I go faster?",
-        lines: [{ speaker: "loom", text: "No. Take your time through every channel." }],
+        lines: [{ speaker: "loom", text: "Not through a ring. Ease off early, then glide." }],
         returnTo: "topics",
       },
     ],

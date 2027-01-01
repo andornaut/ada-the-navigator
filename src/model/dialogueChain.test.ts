@@ -52,7 +52,7 @@ describe("space dialogue panels", () => {
     expect(walk(2, "approach")).toEqual([
       [
         "Regular visitor",
-        "There's room for everyone here. Let them dock. We're staying right here.",
+        "There's room for everyone here. Let them dock. We'll stay right here till you're docked, Mica.",
       ],
       [
         CONTENT.chapters[2]!.name,

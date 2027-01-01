@@ -14,7 +14,12 @@ const lines = (
 const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLine[])[]>> = {
   1: [
     lines("penny", "Sniff, sniff.", "ada", "That's for the workshop, Penny."),
-    lines("astra", "The food's safe in the hold.", "ada", "Penny would like to check."),
+    lines(
+      "astra",
+      "The growers' food is safe in the hold.",
+      "ada",
+      "Penny thinks the workshop should share.",
+    ),
   ],
   2: [
     lines("penny", "Ruff!", "ada", "That's a rock we get to keep, Penny."),
@@ -29,7 +34,12 @@ const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLi
     lines("astra", "Both gates clear, Navigator.", "ada", "One at a time really works!"),
   ],
   5: [
-    lines("astra", "The beacon’s holding steady.", "ada", "It’s good to see it lit."),
+    lines(
+      "astra",
+      "The beacon’s holding steady.",
+      "ada",
+      "That's the light the lost pilots needed.",
+    ),
     lines(
       "ada",
       "I bet Pip is glad that light is back.",
@@ -97,9 +107,9 @@ const reactions = {
   phantomRepair: lines("penny", "Ruff!", "ada", "That's one crate delivered. I'd do that again."),
   phantomSettlement: lines(
     "ada",
-    "That whole settlement's just one little dot on the map.",
+    "One little dot. That's where all those Blurbs live.",
     "astra",
-    "And now they can get home.",
+    "They can leave that dock again.",
   ),
   rescue: lines("penny", "Huff.", "ada", "They’re safe now, Penny."),
   sunflowerCharts: lines("penny", "Ruff!", "ada", "If they paid for sniffing, you'd be rich."),

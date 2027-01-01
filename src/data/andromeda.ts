@@ -208,7 +208,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         label: "What needs fixing?",
         returnTo: "topics",
         speaker: "Wick",
-        text: "The beacon that went dark. Ships need that light.",
+        text: "The light Pip clipped. Without it, ships miss the turn.",
       },
     ],
     topicExit: { label: "Talk about fixing the beacon", target: "wick-responds" },

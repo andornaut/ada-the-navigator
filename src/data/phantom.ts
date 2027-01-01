@@ -233,7 +233,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       line("blurbs", "Blub! The drones are gone!"),
       { ...line("ada", "Can you all come out now?"), id: "leave-homes" },
       line("blurbs", "We haven't left since the Admiral came."),
-      line("ada", "You can get through now."),
+      line("ada", "You can take your ship out again."),
     ],
     topicExit: { label: "Ask if they can leave", target: "leave-homes" },
     topics: [
@@ -256,7 +256,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       line("blurbs", "You broke the blockade!"),
       { ...line("ada", "Were people stuck out there?"), id: "ask-travelers" },
       line("blurbs", "Yes! Now they can finally come home."),
-      line("ada", "I hope they're back soon."),
+      line("ada", "Keep a dock light on for them."),
     ],
     topicExit: { label: "Ask about stranded travelers", target: "ask-travelers" },
     topics: [
@@ -276,7 +276,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   },
   phantomSettlement3: {
     lines: [
-      line("dollop", "Thank you, Navigator."),
+      line("dollop", "All three ways in are open now. Thank you."),
       { ...line("ada", "Where's the Admiral's flagship?"), id: "find-flagship" },
       line("dollop", "Past the dark nebula."),
       line("dollop", "We'll send word to everyone you've helped."),

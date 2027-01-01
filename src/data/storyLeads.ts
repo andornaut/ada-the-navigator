@@ -28,7 +28,7 @@ const unseen: Exchanges = {
     ),
     exchange(
       "I'm picking up starlight, all gathered in one spot. I don't know why.",
-      "Then let's investigate!",
+      "Like the sunny spot in Grandma's garden. Let's look!",
       "happy",
     ),
   ],

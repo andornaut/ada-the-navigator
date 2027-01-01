@@ -94,7 +94,7 @@ export const CONTENT: GameContent = {
       dialogue: {
         approach: {
           speaker: "Regular visitor",
-          text: "There's room for everyone here. Let them dock. We're staying right here.",
+          text: "There's room for everyone here. Let them dock. We'll stay right here till you're docked, Mica.",
           then: "approachDocking",
         },
         approachDocking: {
@@ -188,7 +188,7 @@ export const CONTENT: GameContent = {
           speaker: "Marlo",
           text: [
             "Thank you. The rocks closed in around me, and I couldn't swim out. ",
-            "I don't know where my family went. Would you look for them? ",
+            "The rocks are clear, but I can't hear my family. Would you look for them? ",
             "They'll be searching for me too.",
           ].join(""),
         },
@@ -206,7 +206,7 @@ export const CONTENT: GameContent = {
           speaker: "Marlo",
           text: [
             "I can! Thanks for getting me out. The rocks closed in and I was stuck. ",
-            "I don't know where my family went. Would you look for them? ",
+            "The rocks are clear, but I can't hear my family. Would you look for them? ",
             "They'll be searching for me too.",
           ].join(""),
         },
