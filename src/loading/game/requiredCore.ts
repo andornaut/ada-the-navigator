@@ -2,6 +2,7 @@ import {
   hasPlayerHeadingPackage,
   readEnemyWeaponsArt,
   readEngineJets,
+  readQuantumJump,
   readShipMaterialPalettes,
   readShipMaterials,
 } from "../../art/index.ts";
@@ -45,6 +46,9 @@ export function validateBootCore(
   }
   if (!readEnemyWeaponsArt(cache.get("enemy-weapons"))) {
     throw new Error("Required enemy weapon art is invalid");
+  }
+  if (!readQuantumJump(cache.get("quantum-jump"))) {
+    throw new Error("Required jump art is invalid");
   }
   const geometry = readShipMaterials(cache.get("ship-materials"));
   const palettes = readShipMaterialPalettes(

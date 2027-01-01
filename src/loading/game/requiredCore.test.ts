@@ -41,14 +41,15 @@ it("rejects missing logical headings even when a native texture exists", () => {
   f.data.set("art-manifest", { assets: [], version: 1 });
   expect(() => validateBootCore(f.cache, () => true)).toThrow("heading");
 });
-it.each(["ship-materials", "ship-material-palettes", "quantum-jump"])(
-  "rejects malformed cached %s rather than accepting a fallback ship",
-  (key) => {
-    const f = fixture();
-    f.data.set(key, { version: 1 });
-    expect(() => validateBootCore(f.cache, () => true)).toThrow("materials");
-  },
-);
+it.each([
+  ["ship-materials", "materials"],
+  ["ship-material-palettes", "materials"],
+  ["quantum-jump", "jump art"],
+])("rejects malformed cached %s rather than accepting a fallback", (key, message) => {
+  const f = fixture();
+  f.data.set(key, { version: 1 });
+  expect(() => validateBootCore(f.cache, () => true)).toThrow(message);
+});
 it.each([undefined, { version: 1 }])("rejects missing or malformed enemy weapon art", (value) => {
   const f = fixture();
   f.data.set("enemy-weapons", value);
