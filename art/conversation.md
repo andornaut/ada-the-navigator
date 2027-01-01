@@ -35,18 +35,19 @@ from one generator per galaxy. Reused sources and checksums are in
 Manifest `frames` names every frame. `loops` lists each speaking loop as
 `{ frame, name, ms }`. The sheet JSON carries the same tags and durations.
 
-| Manifest id                                                                                                | Frames                                                                                                   |
-| ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `ada-portrait`, `ada-portrait-compact`                                                                     | `happy` 0, `neutral` 1                                                                                   |
-| `astra-portrait`, `astra-portrait-compact`                                                                 | `idle` 0, `speaking-1` to `speaking-4` 1 to 4                                                            |
-| `archie-portrait`, `archie-portrait-compact`                                                               | `unknown-idle` 0, `unknown-speaking-1` to `-4` 1 to 4, `named-idle` 5, `named-speaking-1` to `-4` 6 to 9 |
-| `grandma-portrait`, `grandma-portrait-compact`                                                             | `neutral` 0                                                                                              |
-| `penny-portrait`, `penny-portrait-compact`                                                                 | `happy` 0, `neutral` 1, `upset` 2                                                                        |
-| `pip-portrait`, `pip-portrait-compact`                                                                     | `happy` 0, `neutral` 1, `worried` 2                                                                      |
-| `settler-portrait`, `settler-portrait-compact`                                                             | `happy` 0, `neutral` 1, `worried` 2                                                                      |
-| Needle's cast: `{key}-portrait`, `{key}-portrait-compact` for `reed`, `sedge`, `willow`, `marsh`           | `neutral` 0                                                                                              |
-| Andromeda's cast: `{key}-portrait`, `{key}-portrait-compact` for `settler-greeter`, `lumen`, `dial`, `cog` | `neutral` 0                                                                                              |
-| Phantom's Blurbs: `dollop-portrait`, `blurb-settler-portrait` and their `-compact` sheets                  | `neutral` 0                                                                                              |
+| Manifest id                                                                                                        | Frames                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `ada-portrait`, `ada-portrait-compact`                                                                             | `happy` 0, `neutral` 1                                                                                   |
+| `astra-portrait`, `astra-portrait-compact`                                                                         | `idle` 0, `speaking-1` to `speaking-4` 1 to 4                                                            |
+| `archie-portrait`, `archie-portrait-compact`                                                                       | `unknown-idle` 0, `unknown-speaking-1` to `-4` 1 to 4, `named-idle` 5, `named-speaking-1` to `-4` 6 to 9 |
+| `grandma-portrait`, `grandma-portrait-compact`                                                                     | `neutral` 0                                                                                              |
+| `penny-portrait`, `penny-portrait-compact`                                                                         | `happy` 0, `neutral` 1, `upset` 2                                                                        |
+| `pip-portrait`, `pip-portrait-compact`                                                                             | `happy` 0, `neutral` 1, `worried` 2                                                                      |
+| `settler-portrait`, `settler-portrait-compact`                                                                     | `happy` 0, `neutral` 1, `worried` 2                                                                      |
+| `loom-portrait`, `loom-portrait-compact`                                                                           | `happy` 0, `neutral` 1                                                                                   |
+| Needle's cast: `{key}-portrait`, `{key}-portrait-compact` for `reed`, `sedge`, `willow`, `marsh`                   | `neutral` 0                                                                                              |
+| Andromeda's cast: `{key}-portrait`, `{key}-portrait-compact` for `settler-greeter`, `lumen`, `dial`, `cog`, `glim` | `neutral` 0                                                                                              |
+| Phantom's Blurbs: `dollop-portrait`, `blurb-settler-portrait` and their `-compact` sheets                          | `neutral` 0                                                                                              |
 
 - Speaking loops run 120 ms per frame (480 ms per loop) while that speaker's
   line shows; when the line ends the portrait shows its idle frame. Reduced
@@ -59,23 +60,22 @@ Manifest `frames` names every frame. `loops` lists each speaking loop as
   `node art/tools/andromeda-portraits.ts` ([Andromeda](andromeda.md#portraits)):
   Pip, Wick on the `settler` sheet, every other settlement greeter on
   `settler-greeter`, and the keepers Lumen, Dial and Cog. They have no speaking
-  loop; every speaker but Ada and Penny shows `neutral` (Gameplay's rule).
+  loop.
 - Elder Loom's and Needle's cast sheets are in Needle's manifest, drawn as Avi
   herons by `node art/tools/needle-portraits.ts`
   ([Elder Loom's portrait](needle.md#elder-looms-portrait),
-  [Avi portraits](needle.md#avi-portraits)). Every speaker but Ada and Penny
-  shows `neutral` (Gameplay's rule).
+  [Avi portraits](needle.md#avi-portraits)).
 - Ada and Penny have no speaking loop. Each line takes the mood Gameplay marks
   after it in [player-copy.md](../gameplay/player-copy.md): a line
-  marked `(happy)` shows `happy`, an unmarked line `neutral`. Penny's `upset`
-  frame is unused for now.
+  marked `(happy)` shows `happy`, a line marked
+  `(upset)` Penny's `upset`, and an unmarked line `neutral`.
 - Admiral Archie uses the `unknown-*` frames while his tab reads "Unknown
   voice" and the `named-*` frames once it reads "Admiral Archie", also as
   Phantom's station keeper. His
   compact crop is at (5, 1); Grandma's at (5, 2).
 - Dollop and the Blurb settler are in Phantom's manifest
   ([Phantom](phantom.md#portraits)).
-- Every speaker but Ada and Penny has one `neutral` frame (Gameplay's rule).
+- Every cast speaker shows `neutral`, whatever other frames the sheet has (Gameplay's rule).
 
 ## Art
 
@@ -95,14 +95,14 @@ Manifest `frames` names every frame. `loops` lists each speaking loop as
   catch-light and no glow.
 - Every Astra pixel sits on the navy slot face: white is 13.89:1 against it,
   `#8fe0f2` 9.34:1 and the ring 5.63:1; the glow (1.46:1 and 2.89:1) stays
-  soft. Galaxy fields never touch the portrait, so it reads the same on the
-  dark galaxies and on Sunflower.
+  soft. Galaxy fields never touch the portrait, so it reads the same in
+  every galaxy.
 - Admiral Archie named (`named-*`): the brown-and-white Aussie dog in
   `art/sources/admiral-archie-neutral.png`, with a broad white blaze, white
   muzzle and ruff, folded brown ears, black nose, viewer-left blue eye and
   viewer-right amber eye. His head-and-shoulder bust wears a red officer's
   uniform and cap (`#e43b44`, light `#f6757a`, shade `#a22633`), amber buttons
-  and claw insignia. The named idle frame copies the approved neutral source
+  and claw insignia. The named idle frame copies the neutral source
   exactly; speaking varies only the mouth through open, half, open, closed.
   The `archie` files and ids keep the reveal frame ordering.
 - Admiral Archie unnamed (`unknown-*`): the same bust and cap as a faceless
@@ -118,10 +118,14 @@ Manifest `frames` names every frame. `loops` lists each speaking loop as
 ## Cast portraits
 
 Every galaxy's speakers are its people, drawn as chibi busts with the shared
-parts in `art/tools/bust.ts` and written by `art/tools/bust-sheets.ts`: a 32
-sheet `{key}.png` and a 22 compact sheet `{key}-compact.png` (displayed at 44) in `public/art/{galaxy}/portraits/`, frame `neutral` 0, 1000 ms. The
-manifest ids are `{key}-portrait` and `{key}-portrait-compact`, last in the
-galaxy's manifest. Station keepers wear the same headset with a mic; keepers
+parts in `art/tools/bust.ts` and written by `art/tools/bust-sheets.ts`: a 32 frame and a 22 compact frame
+(displayed at 44), 1000 ms, with `neutral` at 0 unless the frames table above says
+otherwise. Each galaxy's strips are packed on
+`{galaxy}-full.png` and `{galaxy}-compact.png` in
+`public/art/{galaxy}/portraits/`, and each manifest row's `portraitCrop` gives its
+strip. `settler-greeter`, `glim` and `blocking-pilot` have sheets of their own,
+`{key}.png` and `{key}-compact.png`. The manifest ids are `{key}-portrait` and
+`{key}-portrait-compact`. Station keepers wear the same headset with a mic; keepers
 of one people differ in silhouette, colour and accessory. Tab colours are in
 [Controls](controls.md#conversation-box).
 

@@ -42,7 +42,7 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 | Label        | `TEXT_BUTTON.label`, 18 bold on 22, centred by visible ink in each state's face                                                                                                                                                                      |
 | Leading icon | Centred with the label as one group, `SPACING.markGap` apart                                                                                                                                                                                         |
 | Focus        | The [focus ring](#focus-ring) around the frame box; face, label and icon keep their state colours                                                                                                                                                    |
-| Primary      | Keep the existing primary last in its own group, rightmost in a horizontal layout and at the bottom of a vertical layout. Preserve secondary order, safety roles and separate command groups.                                                        |
+| Primary      | Last in its own group: rightmost in a horizontal layout and at the bottom of a vertical layout. Secondary order, safety roles and separate command groups stay as they are.                                                                          |
 | Hover        | No hover-only styling; hover never changes size or role colour                                                                                                                                                                                       |
 | Sheets       | `ui-button` (secondary), `ui-button-primary`, `ui-button-story`, `ui-button-project`; tags normal, pressed, disabled                                                                                                                                 |
 | Nine-slice   | 16x28 frames, margins left/top/right/bottom 2/4/2/4                                                                                                                                                                                                  |
@@ -69,9 +69,9 @@ Action rows, wrapped rows and the Start row size each button to its content;
 see the [sizing implementation notes](layout.md#groups) and the
 [Start screen](layout.md#start-screen).
 
-The primary, secondary, story and tile sprites keep their centre fill in the
-pressed frame (`#bfa06f`, `#9690b4`, `#65c9bf` and `#46425e` respectively);
-their press cue is the press dip. A focusable unavailable action keeps its flat disabled face and
+Every button and tile sprite keeps its face colour in the pressed frame; the press
+cue is the press dip. A focusable unavailable action keeps its flat disabled face
+and
 Disabled label colour under the focus ring.
 
 | Forced-colors state   | Face                | Label, icon and glyph                                                                  |
@@ -81,10 +81,6 @@ Disabled label colour under the focus ring.
 | Selected              | `SelectedItem`      | `SelectedItemText`                                                                     |
 | Disabled, unavailable | `ButtonFace`        | `GrayText`                                                                             |
 | Focused               | The current state's | The current state's; the [focus ring](#focus-ring) as a full-depth `Highlight` outline |
-
-Game Kit owns shared button rendering and states. Tech owns Ada's skin and
-local overrides. Verify the shared defaults and Ada's buttons in source
-and rendered states, including forced colors and keyboard navigation.
 
 ### Story face
 
@@ -108,28 +104,27 @@ chromatic emphasis face of similar lightness (Oklab L 0.773 against 0.722).
 
 | Pair                                   | Contrast |
 | -------------------------------------- | -------- |
-| Ink label on the story face            | 9.14:1   |
-| Story face against the card `#3b3850`  | 5.70:1   |
+| Ink label on the story face            | 9.15:1   |
+| Story face against the card `#3b3850`  | 5.71:1   |
 | Story face against the page `#292734`  | 7.43:1   |
-| Focus ring inner ink against the face  | 9.14:1   |
-| Focus ring cream band against the face | 1.35:1   |
-| Lip against the card                   | 3.15:1   |
-| Lip against the face                   | 1.80:1   |
-| Rim against the face                   | 1.27:1   |
-| Refusal red `#e4574e` on the face      | 1.84:1   |
+| Focus ring inner ink against the face  | 9.15:1   |
+| Focus ring cream band against the face | 1.36:1   |
+| Lip against the card                   | 3.16:1   |
+| Lip against the face                   | 1.81:1   |
+| Rim against the face                   | 1.28:1   |
+| Refusal red `#e4574e` on the face      | 1.85:1   |
 
 The focus ring's ink fringe separates its cream band from the face; the band
 reads against the card at 7.76:1. Over the translucent conversation card the
-ground under the choices draws `#3b4f5c`; the story face is 4.33:1 against it
-(primary 3.44:1, secondary 2.82:1). The button's own background under the
-sprite is the story face, as each role's is its face, so the pressed frame's
-two top rows show teal. Figures are WCAG ratios truncated to two
-decimals.
+ground under the choices draws `#3b4f5c`; the story face is 4.34:1 against it
+(primary 3.45:1, secondary 2.82:1). The button's own background under the
+sprite is the story face, as each role's is its face, so the pressed frame's two top
+rows show teal.
 
 | State                 | Story button                                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | Normal                | `ui-button-story` frame 0: rim, face, lip                                                                                  |
-| Pressed               | Frame 1: the press dip, face `#65c9bf` kept, ink label                                                                     |
+| Pressed               | Frame 1: the press dip, the same face, ink label                                                                           |
 | Focused               | The current state's colours under the [focus ring](#focus-ring)                                                            |
 | Disabled, unavailable | Frame 2: the flat Disabled face `#2f2d3d` with the Disabled label `#9a96ad` ([Disabled states](#disabled-states)); no teal |
 | Refusal               | The [refusal cue](#refusal-cue) on the label over the current face                                                         |
@@ -139,7 +134,7 @@ decimals.
 
 The Station footer's Projects tab takes the soft pink `ui-button-project` sheet
 while the galaxy has an unfunded project, and the secondary face once all are
-funded. The current tab's look replaces either. No other control is pink.
+funded. The current tab's look replaces either. No other button is pink.
 
 | Part  | Colour    | Derivation                                           |
 | ----- | --------- | ---------------------------------------------------- |
@@ -161,10 +156,11 @@ is the flat Disabled face, and forced colors draw `ButtonFace` and `ButtonText`.
 
 ### Heart icon
 
-The Projects tab, pink or not, and Donate in the project details lead with
+The Projects tab, pink or not, and the project details' action (Donate) lead with
 `icon-heart`, drawn as a mask in the label's colour, 16 square and
-`SPACING.markGap` (6) before the label. It is decorative. A disabled Donate
-draws it in the Disabled label colour.
+`SPACING.markGap` (6) before the label. It is decorative. A disabled Donate draws it
+in the Disabled label colour. The Quests
+list and the Map's badge use the same glyph for a friend's story.
 
 ### Exit icon
 
@@ -205,7 +201,7 @@ is its full width.
 | Any other rectangular control, focusable reading region             | Rectangle      | Its frame or face box                                      | Width + 8 by height + 8 | 0, 0                          |
 | Close X                                                             | Rounded square | The 24x24 face box                                         | 32x32                   | 2, 6                          |
 | Pause, Menu and Exit discs                                          | Circle         | The rest pose's ink edge, r16.5 about the 35 face's centre | r20.5, 41 across        | None                          |
-| Weapon disc, Map tool disc, retained nav discs                      | Circle         | The 33 disc's edge, r16.5                                  | r20.5, 41 across        | None                          |
+| Weapon disc, Map tool disc, nav discs kept for reuse                | Circle         | The 33 disc's edge, r16.5                                  | r20.5, 41 across        | None                          |
 | Use disc                                                            | Circle         | The ring's ink edge, r36.5 about the 75 frame's centre     | r40.5, 81 across        | None                          |
 | Map place chip                                                      | Circle         | The chip's outer edge, r14 in every state                  | r18                     | None                          |
 | Galaxy and Earth markers                                            | Circle         | The ink backing, r15 in every state                        | r19                     | None                          |
@@ -239,8 +235,8 @@ row's compact action is the same part). Job rows use it for Accept and Drop.
 | Disabled  | In a busy row: the disabled frame, flat over the full 28, the label in row disabled `#a6a2b8`, centred at 3                                       |
 | Placement | `SPACING.gap` right of the reward pill, at the row's right inset, centred on the row's face                                                       |
 
-Accept ink is 7.26:1 on the primary face and Drop ink 5.95:1 on the secondary
-face; the faces are 3.84:1 and 3.15:1 against the `#46425e` tile.
+Accept ink is 7.27:1 on the primary face and Drop ink 5.96:1 on the secondary
+face; the faces are 3.85:1 and 3.16:1 against the `#46425e` tile.
 
 ## Cards and modals
 
@@ -301,17 +297,18 @@ pressed face is drawn behind it, not in the file.
 
 ## Pause
 
-The rim is part of each authored pose. The press changes the face and glyph
-colour and keeps the existing swell and held geometry.
+The rim is part of each authored pose. A press swells the disc, then holds it,
+and changes the face and glyph colours.
 
 - Pause button: a Game Kit navigation disc (`createNavigationDisc` with
   `pressedStrip`, its mode in `data-ui-navigation`, its faces shown through
   `setHudDiscFaces`) whose box is its press area, with a 35x35 logical vector face centred in it,
   drawn with smooth sampling (never `image-rendering: pixelated`), so it stays
   sharp at every view scale. Its placement and press area are `PAUSE_BUTTON`
-  in [Layout](layout.md#hud-and-overlays). It is a touch control, hidden on
-  desktop (Escape pauses) and while a modal card or storybook page is open. It
-  stays visible and live while the conversation box shows.
+  in [Layout](layout.md#hud-and-overlays). It shows during
+  pausable flight on touch screens and desktop, where Escape also pauses. An open
+  modal card covers it and makes it inert. It stays live while the conversation box
+  shows.
 - Geometry is Chibi's `pauseChromeLayers` (`chibis-way-home`
   `src/ui/chrome/pauseChrome.ts` at
   `d134cf9033d9311680cacc27e4661786c71e3709`): circles centred at 17.5,17.5 and two 4x13
@@ -335,8 +332,9 @@ colour and keeps the existing swell and held geometry.
   `menu.svg`, `menu-press.svg`, `menu-held.svg` and `menu-disabled.svg` beside
   the pause files, drawn as `menu-rest.svg`, `menu-pressed-strip.svg` and
   `menu-disabled.svg`; the disabled frames are the rest pose with the ring and
-  bars in `#75748c`. It shows on the Start screen and in Ada's room, where it
-  opens the Menu card.
+  bars in `#75748c`. It takes the Pause button's place wherever flight is not
+  pausable, such as the Start screen, maps and Earth story pages, and opens the
+  Menu card.
 - Timing: a press plays the strip once over 180 ms, 60 ms per frame, so the
   swell shows for 60 ms and the held pose follows; the last frame holds until
   release, and the next press restarts the strip. Reduced motion shows the
@@ -357,9 +355,9 @@ colour and keeps the existing swell and held geometry.
   [map](map.md), which holds Galaxies; in danger Travel here and Galaxies are
   unavailable there. Settings opens over the same dim; one card or the map
   shows at a time.
-- Ada's room page shows the Menu button at the top left, also touch only (on
-  desktop Escape opens the Menu card): Achievements, Cheats, Settings, Back to title,
-  then Close (primary).
+- The Menu card lists Achievements, Cheats, Settings, Back to title, then Close
+  (primary). On the Start screen it has no Back to title. Escape opens it on
+  desktop.
 - The space screen shows no navigation or destination panel; navigation lives in
   the pause card.
 
@@ -373,7 +371,7 @@ button. A press gives the enabled row a cream face (`#ead4aa`) with dark
 text and a dark leading icon. Keyboard focus draws the
 [focus ring](#focus-ring) around the row and changes no colour. The switch
 track and knob keep their on or off art. In forced colors a pressed row uses
-`ButtonText` with `ButtonFace` text and retains the authored icon colours.
+`Highlight` with `HighlightText` text and keeps the authored icon colours.
 
 Settings draws the switch and visible status together when the row has a
 verified opaque backdrop. Target an 8 logical pixel gap from the painted
@@ -404,16 +402,16 @@ accessible name and checked state in either rendering mode.
 A choice shows every value of a setting at once, in one track, with the chosen value filled.
 The Difficulty row uses it.
 
-| Part    | Geometry                                                                   | Colour                                                      |
-| ------- | -------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Track   | 244x30, radius 3, a 1 px edge, centred on the row's 48                     | Card shade `#2f2d3d`, edge ink `#181425`                    |
-| Segment | Three of 80x26, radius 2, side by side, 1 inside the edge                  | Clear over the track                                        |
-| Label   | `TYPE.body`, centred in its segment                                        | Cream `#ead4aa`, 9.27:1                                     |
-| Chosen  | The segment filled                                                         | Cream `#ead4aa` face, ink `#181425` label                   |
-| Pressed | The segment filled while held                                              | Pressed face `#3a4466`, white label                         |
-| Target  | 80 wide by the row's full 48                                               | None                                                        |
-| Focus   | The [focus ring](#focus-ring) around the segment, corner radius 2, outer 6 | The ring's own colours                                      |
-| Forced  | The chosen segment filled, the track edge in `ButtonText`                  | `SelectedItem` with `SelectedItemText`; others `ButtonText` |
+| Part    | Geometry                                                                          | Colour                                                      |
+| ------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Track   | 244x30, radius 3, a 1 px edge, centred on the row's 48                            | Card shade `#2f2d3d`, edge ink `#181425`                    |
+| Segment | Three of 80x26, radius 2, side by side, 1 inside the edge                         | Clear over the track                                        |
+| Label   | `TYPE.body`, centred in its segment                                               | Cream `#ead4aa`, 9.27:1                                     |
+| Chosen  | The segment filled                                                                | Cream `#ead4aa` face, ink `#181425` label                   |
+| Pressed | The segment filled while held                                                     | Pressed face `#3a4466`, white label                         |
+| Target  | 80 wide by the row's full 48                                                      | None                                                        |
+| Focus   | The [focus ring](#focus-ring) around the segment, corner radius 2, outer 6        | The ring's own colours                                      |
+| Forced  | The chosen or pressed segment filled, the track `Canvas` with a `ButtonText` edge | `SelectedItem` with `SelectedItemText`; others `ButtonText` |
 
 - The track is a `radiogroup` named by the row's label and described by its note. Each
   segment is a `radio`. Tab reaches the chosen one, and the arrow keys move and choose.
@@ -536,7 +534,7 @@ Runtime text is drawn by the game, never baked into sprites.
 | Supporting text | `#b8b3c9` | `TYPE.body`         | `#3b3850` | 5.53:1   |
 | Primary label   | `#181425` | `TEXT_BUTTON.label` | `#bfa06f` | 7.27:1   |
 | Secondary label | `#181425` | `TEXT_BUTTON.label` | `#9690b4` | 5.96:1   |
-| Story label     | `#181425` | `TEXT_BUTTON.label` | `#65c9bf` | 9.14:1   |
+| Story label     | `#181425` | `TEXT_BUTTON.label` | `#65c9bf` | 9.15:1   |
 | Disabled label  | `#9a96ad` | `TEXT_BUTTON.label` | `#2f2d3d` | 4.69:1   |
 | Row supporting  | `#c0bbd0` | `TYPE.body`         | `#46425e` | 5.11:1   |
 | Row disabled    | `#a6a2b8` | Any                 | `#2f2d3d` | 5.42:1   |
@@ -583,20 +581,20 @@ the label and glyph red `#e4574e` for its 320ms and then returns them to the
 disabled colours. An unaffordable, busy or locked tile row is the exception: it
 opens its details, where the unavailable Buy or Accept plays the cue.
 
-| Family                                                                | Face                                                             | Frame or border                                                                                                                 | Text                                                                    | Icon or mark                                                          | Text and icon on face                                   | Enabled, for comparison      |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- |
-| Standard text button, primary                                         | Disabled face `#2f2d3d`                                          | `ui-button-primary` frame 2 (`disabled`), flat over the full 48                                                                 | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#bfa06f`, 7.27:1     |
-| Standard text button, secondary                                       | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`), flat over the full 48                                                                         | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
-| Standard text button, story                                           | Disabled face `#2f2d3d`                                          | `ui-button-story` frame 2 (`disabled`), flat over the full 48                                                                   | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#65c9bf`, 9.14:1     |
-| Compact or small button                                               | Disabled face `#2f2d3d`                                          | The same sheets' frame 2, flat over the full 28                                                                                 | Disabled label `#9a96ad`; Row disabled `#a6a2b8` inside a busy tile row | Disabled mark `#9a96ad`                                               | 4.69:1; 5.42:1 in a row                                 | Ink, 7.27:1 or 5.96:1        |
-| Shop, ammunition, job and project rows (unaffordable, busy or locked) | Disabled face `#2f2d3d`, the well included                       | `ui-button-tile` frame 2 (`disabled`), flat over the full height                                                                | Row disabled `#a6a2b8`, every line and the price                        | Disabled mark `#9a96ad`: mask ink, or the glyph's `-disabled.svg`     | Text 5.42:1, glyph 4.69:1, price 7.27:1 on its ink pill | Cream on `#46425e`, 6.58:1   |
-| Trade quantity                                                        | Quantity unavailable `#514b68`, 1.60:1 against its row `#302e42` | None: a flat face with no frame                                                                                                 | Cream `#ead4aa`                                                         | The resource icon, unchanged                                          | 5.67:1                                                  | Ink on `#9690b4`, 5.96:1     |
-| Ship card row                                                         | None: the card `#3b3850`                                         | None                                                                                                                            | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`: mask ink, or the icon's disabled counterpart | 3.93:1                                                  | Cream, 7.76:1                |
-| Station page buttons (tabs)                                           | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`)                                                                                                | Disabled label `#9a96ad`, no underline                                  | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
-| Switch row                                                            | None: the card `#3b3850`                                         | The switch's `on-disabled` or `off-disabled` frame: Disabled face track, Disabled mark knob with its tick or cross in `#2f2d3d` | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`, the leading icon                             | Label and icon 3.93:1; knob 4.69:1 on its track         | Cream, 7.76:1                |
-| Close X                                                               | None: the card `#3b3850`                                         | `ui-close.svg` in Disabled mark: the X alone, no face                                                                           | None                                                                    | Disabled mark `#9a96ad`                                               | 3.93:1                                                  | Cream, 7.76:1                |
-| Pause and Menu discs                                                  | Navy `#262b44`, as at rest                                       | The rest pose's ink edge; ring in Disc disabled `#75748c`                                                                       | None                                                                    | Disc disabled `#75748c`, the bars                                     | 3.07:1; ring 3.23:1 on the page background              | Cream, 9.59:1                |
-| Weapon disc                                                           | The weapon's solid face, cream `#ead4aa` when selected           | The annulus with both ink fringes, band in Disc disabled `#75748c`, selected or not                                             | Count pill unchanged                                                    | Disc disabled `#75748c`, the glyph                                    | 3.07:1 or more on every weapon face                     | Idle 6.83:1, selected 9.59:1 |
+| Family                                                                | Face                                                             | Frame or border                                                                                                                 | Text                                                                    | Icon or mark                                                           | Text and icon on face                                            | Enabled, for comparison                        |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------- |
+| Standard text button, primary                                         | Disabled face `#2f2d3d`                                          | `ui-button-primary` frame 2 (`disabled`), flat over the full 48                                                                 | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                                | 4.69:1                                                           | Ink on `#bfa06f`, 7.27:1                       |
+| Standard text button, secondary                                       | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`), flat over the full 48                                                                         | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                                | 4.69:1                                                           | Ink on `#9690b4`, 5.96:1                       |
+| Standard text button, story                                           | Disabled face `#2f2d3d`                                          | `ui-button-story` frame 2 (`disabled`), flat over the full 48                                                                   | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                                | 4.69:1                                                           | Ink on `#65c9bf`, 9.15:1                       |
+| Compact or small button                                               | Disabled face `#2f2d3d`                                          | The same sheets' frame 2, flat over the full 28                                                                                 | Disabled label `#9a96ad`; Row disabled `#a6a2b8` inside a busy tile row | Disabled mark `#9a96ad`                                                | 4.69:1; 5.42:1 in a row                                          | Ink, 7.27:1 or 5.96:1                          |
+| Shop, ammunition, job and project rows (unaffordable, busy or locked) | Disabled face `#2f2d3d`, the well included                       | `ui-button-tile` frame 2 (`disabled`), flat over the full height                                                                | Row disabled `#a6a2b8`, every line and the price                        | Disabled mark `#9a96ad`: mask ink, or the glyph's `-disabled.svg`      | Text 5.42:1, glyph 4.69:1, price 7.27:1 on its ink pill          | Cream on `#46425e`, 6.58:1                     |
+| Trade quantity                                                        | Quantity unavailable `#514b68`, 1.60:1 against its row `#302e42` | None: a flat face with no frame                                                                                                 | Cream `#ead4aa`                                                         | The resource icon, unchanged                                           | 5.67:1                                                           | Ink on `#9690b4`, 5.96:1                       |
+| Ship card row                                                         | None: the card `#3b3850`                                         | None                                                                                                                            | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`: mask ink, or the icon's disabled counterpart  | 3.93:1                                                           | Cream, 7.76:1                                  |
+| Station page buttons (tabs)                                           | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`)                                                                                                | Disabled label `#9a96ad`, no underline                                  | Disabled mark `#9a96ad`                                                | 4.69:1                                                           | Ink on `#9690b4`, 5.96:1                       |
+| Switch row                                                            | None: the card `#3b3850`                                         | The switch's `on-disabled` or `off-disabled` frame: Disabled face track, Disabled mark knob with its tick or cross in `#2f2d3d` | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`, the leading icon                              | Label and icon 3.93:1; knob 4.69:1 on its track                  | Cream, 7.76:1                                  |
+| Close X                                                               | None: the card `#3b3850`                                         | `ui-close.svg` in Disabled mark: the X alone, no face                                                                           | None                                                                    | Disabled mark `#9a96ad`                                                | 3.93:1                                                           | Cream, 7.76:1                                  |
+| Pause and Menu discs                                                  | Navy `#262b44`, as at rest                                       | The rest pose's ink edge; ring in Disc disabled `#75748c`                                                                       | None                                                                    | Disc disabled `#75748c`, the bars                                      | 3.07:1; ring 3.23:1 on the page background                       | Cream, 9.59:1                                  |
+| Weapon disc                                                           | The ink panel, cream `#ead4aa` when selected                     | The annulus with both ink fringes, band in Disc disabled `#75748c`; Row disabled `#a6a2b8` on a light field unless selected     | Count pill unchanged                                                    | The band's colour, the glyph, with a 1 px ink outline on a light field | 3.13:1 on cream; [on the ink panel](#top-right-hud-icon-buttons) | Idle 8.29:1 on the base field, selected 9.59:1 |
 
 - The current Station page button is a selection, not a disabled state: it
   takes the card face `#3b3850` with a cream label (7.76:1) and the primary
@@ -610,13 +608,10 @@ opens its details, where the unavailable Buy or Accept plays the cue.
 - Owned rows that cannot activate are status rows. They keep the enabled tile
   face and text, without press displacement. Funded project rows look the same
   and open their details on press.
-- A disabled weapon disc draws its glyph and band in Disc disabled `#75748c`
-  at every level and selection. Disc disabled is 3.13:1
-  on the selected cream face, 3.07:1 on navy, 3.23:1 on the base field, 3.75:1 on dark plum, 3.22:1 on
-  sunflower, 3.19:1 on dark teal and 3.97:1 on ink.
-- A disabled weapon that is the selected weapon keeps its cream face, with
-  the glyph in Disc disabled (3.13:1 on cream); in forced colors its face
-  fills `GrayText` with a `ButtonFace` glyph.
+- A disabled weapon disc takes these colours at every level. When it is the
+  selected weapon it keeps its cream face, with the glyph and band in Disc
+  disabled `#75748c` on every field. In forced colors the glyph and band draw
+  `GrayText`.
 - Map place chips and quest markers are never disabled. A quest route endpoint
   that refuses follows the faceless rule: its place text in Disabled label
   `#9a96ad` on the card, 3.93:1.
@@ -634,15 +629,15 @@ such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 
-| Sprite                                                                                     | Disabled frame                                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-project`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
-| Shop, job and project glyphs                                                               | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
-| Weapon discs                                                                               | Drawn from colour tokens; no sprite                                                                                                                                                                      |
-| `ui-close.svg`                                                                             | A mask filled in `#9a96ad`                                                                                                                                                                               |
-| `ui-switch-on.svg`, `ui-switch-off.svg`                                                    | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
-| Pause and Menu                                                                             | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
-| Ship card colour icons                                                                     | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
+| Sprite                                                                                     | Disabled frame                                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-project`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                  |
+| Shop, job and project glyphs                                                               | The `-disabled.svg` counterparts cover them                                                                                                                                                     |
+| Weapon discs                                                                               | Drawn from colour tokens; no sprite                                                                                                                                                             |
+| `ui-close.svg`                                                                             | A mask filled in `#9a96ad`                                                                                                                                                                      |
+| `ui-switch-on.svg`, `ui-switch-off.svg`                                                    | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                    |
+| Pause and Menu                                                                             | `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
+| Ship card colour icons                                                                     | `icon-cargo-20-disabled` and `icon-tow-20-disabled` ([Cargo icons](#cargo-icons))                                                                                                               |
 
 ## Conversation box
 
@@ -650,50 +645,53 @@ The in-flight conversation box is not modal: it draws no dim and leaves the
 HUD visible and live. Geometry is `CONVERSATION_BOX` in
 [Layout](layout.md#conversation-box).
 
-| Token              | Colour    | Use                                          |
-| ------------------ | --------- | -------------------------------------------- |
-| Conversation panel | `#181425` | Ink panel at alpha 0.65 in every galaxy      |
-| Portrait edge      | `#181425` | 2 px frame edge, opaque                      |
-| Portrait face      | `#262b44` | Slot face behind the portrait's clear pixels |
-| Tab edge           | `#181425` | 1 px name tab edge, opaque                   |
-| Ada tab            | `#70ace8` | Her ship's blue accent                       |
-| Astra tab          | `#8fe0f2` | Her teal light                               |
-| Penny tab          | `#feae34` | Her golden coat                              |
-| Unknown voice tab  | `#b8b3c9` | Admiral Archie before he is named            |
-| Admiral Archie tab | `#d68b72` | The drones' coral hull                       |
-| Mom tab            | `#a4dc90` | Her green cardigan                           |
-| Dad tab            | `#d0a0fc` | His purple T-shirt                           |
-| Pip tab            | `#acbcff` | The courier cap                              |
-| Wick tab           | `#e0b48e` | The settler's brown coat                     |
-| Settler tab        | `#e9e3da` | The greeter's pearl collar                   |
-| Lumen tab          | `#fff484` | The lantern's yellow light                   |
-| Dial tab           | `#d0d8ff` | The periwinkle shell                         |
-| Cog tab            | `#a8f0c0` | The green LEDs                               |
-| Clover tab         | `#8fd16a` | The clover leaf cap                          |
-| Rivet tab          | `#ff9f6b` | The workshop apron                           |
-| Patch tab          | `#d0c0a0` | The scrap backpack                           |
-| Saffron tab        | `#ffc890` | The saffron fur                              |
-| Bramble tab        | `#d6e88a` | The berry beret's leaves                     |
-| Nectar tab         | `#ffc2d6` | The pink bow                                 |
-| Marlo tab          | `#bca4e8` | The lavender hull                            |
-| Whale family tab   | `#eadcff` | The family's pale hull                       |
-| Ripple tab         | `#a8f0c8` | The seafoam mantle                           |
-| Coral tab          | `#f7b0c4` | The pink mantle                              |
-| Brine tab          | `#84ccf8` | The deep blue mantle                         |
-| Quartz tab         | `#d8ccf8` | The quartz crown                             |
-| Slate tab          | `#a8c8b8` | The slate seams                              |
-| Garnet tab         | `#c098cc` | The garnet crystals' violet                  |
-| Mica tab           | `#fcd068` | The hard hat                                 |
-| Opal tab           | `#f5a8d8` | The rose scarf                               |
-| Jasper tab         | `#f0b080` | The ochre bands                              |
-| Grandma tab        | `#c498b0` | The dusty rose cardigan                      |
-| Elder Loom tab     | `#e9e3da` | The pearl collar                             |
-| Reed tab           | `#e8c8ec` | The rose thread scarf                        |
-| Sedge tab          | `#9fcf9f` | The sedge tunic                              |
-| Willow tab         | `#d0a8e8` | The lavender shawl                           |
-| Marsh tab          | `#e0c79a` | The tan feathers                             |
-| Dollop tab         | `#f2a6e6` | The orchid goo                               |
-| Blurb settler tab  | `#b0c4ff` | The Blurb greeter's violet-blue goo          |
+| Token              | Colour    | Use                                                                                                                                                             |
+| ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Conversation panel | `#181425` | Ink panel at alpha 0.65 in every galaxy                                                                                                                         |
+| Quest panel        | Mixed     | A quest line's opaque panel: 21% of its task colour (`TASK_COLORS`) over `#302e42`, with a 1 px outline in the task colour and the task's glyph in the name tab |
+| Portrait edge      | `#181425` | 2 px frame edge, opaque                                                                                                                                         |
+| Portrait face      | `#262b44` | Slot face behind the portrait's clear pixels                                                                                                                    |
+| Tab edge           | `#181425` | 1 px name tab edge, opaque                                                                                                                                      |
+| Ada tab            | `#70ace8` | Her ship's blue accent                                                                                                                                          |
+| Astra tab          | `#8fe0f2` | Her teal light                                                                                                                                                  |
+| Penny tab          | `#feae34` | Her golden coat                                                                                                                                                 |
+| Unknown voice tab  | `#b8b3c9` | Admiral Archie before he is named, and the capital ships' captains                                                                                              |
+| Admiral Archie tab | `#d68b72` | The drones' coral hull                                                                                                                                          |
+| Mom tab            | `#a4dc90` | Her green cardigan                                                                                                                                              |
+| Dad tab            | `#d0a0fc` | His purple T-shirt                                                                                                                                              |
+| Pip tab            | `#acbcff` | The courier cap                                                                                                                                                 |
+| Wick tab           | `#e0b48e` | The settler's brown coat                                                                                                                                        |
+| Settler tab        | `#e9e3da` | The greeter's pearl collar                                                                                                                                      |
+| Lumen tab          | `#fff484` | The lantern's yellow light                                                                                                                                      |
+| Dial tab           | `#d0d8ff` | The periwinkle shell                                                                                                                                            |
+| Cog tab            | `#a8f0c0` | The green LEDs                                                                                                                                                  |
+| Glim tab           | `#d898d0` | The plum shawl                                                                                                                                                  |
+| Clover tab         | `#8fd16a` | The clover leaf cap                                                                                                                                             |
+| Rivet tab          | `#ff9f6b` | The workshop apron                                                                                                                                              |
+| Patch tab          | `#d0c0a0` | The scrap backpack                                                                                                                                              |
+| Saffron tab        | `#ffc890` | The saffron fur                                                                                                                                                 |
+| Bramble tab        | `#d6e88a` | The berry beret's leaves                                                                                                                                        |
+| Nectar tab         | `#ffc2d6` | The pink bow                                                                                                                                                    |
+| Marlo tab          | `#bca4e8` | The lavender hull                                                                                                                                               |
+| Whale family tab   | `#eadcff` | The family's pale hull                                                                                                                                          |
+| Ripple tab         | `#a8f0c8` | The seafoam mantle                                                                                                                                              |
+| Coral tab          | `#f7b0c4` | The pink mantle                                                                                                                                                 |
+| Brine tab          | `#84ccf8` | The deep blue mantle                                                                                                                                            |
+| Quartz tab         | `#d8ccf8` | The quartz crown                                                                                                                                                |
+| Slate tab          | `#a8c8b8` | The slate seams                                                                                                                                                 |
+| Garnet tab         | `#c098cc` | The garnet crystals' violet                                                                                                                                     |
+| Mica tab           | `#fcd068` | The hard hat                                                                                                                                                    |
+| Opal tab           | `#f5a8d8` | The rose scarf                                                                                                                                                  |
+| Jasper tab         | `#f0b080` | The ochre bands                                                                                                                                                 |
+| Pilot tab          | `#c7d63a` | The chartreuse flying cap                                                                                                                                       |
+| Grandma tab        | `#c498b0` | The dusty rose cardigan                                                                                                                                         |
+| Elder Loom tab     | `#e9e3da` | The pearl collar                                                                                                                                                |
+| Reed tab           | `#e8c8ec` | The rose thread scarf                                                                                                                                           |
+| Sedge tab          | `#9fcf9f` | The sedge tunic                                                                                                                                                 |
+| Willow tab         | `#d0a8e8` | The lavender shawl                                                                                                                                              |
+| Marsh tab          | `#e0c79a` | The tan feathers                                                                                                                                                |
+| Dollop tab         | `#f2a6e6` | The orchid goo                                                                                                                                                  |
+| Blurbs tab         | `#b0c4ff` | The Blurb greeter's violet-blue goo                                                                                                                             |
 
 Tab fills follow the [name-tab rule](ui-theme.md#name-tabs). A refusal line
 adds the [refusal notice](#refusal-notice)'s border and glyph.
@@ -730,6 +728,7 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
 | Lumen          | `#181425` | `#fff484`                                  | 15.89:1  |
 | Dial           | `#181425` | `#d0d8ff`                                  | 12.82:1  |
 | Cog            | `#181425` | `#a8f0c0`                                  | 13.63:1  |
+| Glim           | `#181425` | `#d898d0`                                  | 8.00:1   |
 | Clover         | `#181425` | `#8fd16a`                                  | 9.86:1   |
 | Rivet          | `#181425` | `#ff9f6b`                                  | 8.94:1   |
 | Patch          | `#181425` | `#d0c0a0`                                  | 10.06:1  |
@@ -747,6 +746,7 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
 | Mica           | `#181425` | `#fcd068`                                  | 12.32:1  |
 | Opal           | `#181425` | `#f5a8d8`                                  | 9.84:1   |
 | Jasper         | `#181425` | `#f0b080`                                  | 9.63:1   |
+| Pilot          | `#181425` | `#c7d63a`                                  | 11.25:1  |
 | Grandma        | `#181425` | `#c498b0`                                  | 7.26:1   |
 | Elder Loom     | `#181425` | `#e9e3da`                                  | 14.13:1  |
 | Reed           | `#181425` | `#e8c8ec`                                  | 11.92:1  |
@@ -754,7 +754,7 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
 | Willow         | `#181425` | `#d0a8e8`                                  | 8.96:1   |
 | Marsh          | `#181425` | `#e0c79a`                                  | 10.99:1  |
 | Dollop         | `#181425` | `#f2a6e6`                                  | 9.76:1   |
-| Blurb settler  | `#181425` | `#b0c4ff`                                  | 10.45:1  |
+| Blurbs         | `#181425` | `#b0c4ff`                                  | 10.45:1  |
 
 The calculated panel composites are `#1e1b2a` over the base field, `#5b534c`
 over Sunflower, `#51444a` over Cartwheel, `#50555c` over Whirlpool, `#554e52`
@@ -784,12 +784,9 @@ Geometry, states and timing are `STATUS_PILL` and `SHIELD_PILL` in
 [Layout](layout.md#status-pill). The normal panels and the bar's track use
 translucent ink. Low and depleted shields use the opaque low panel
 `STATUS_COLOURS.lowPanel` `#552831`, refusal red mixed 30% over ink; the remaining
-fill, icon and rim retain refusal red `#e4574e` (the existing low pulse and
-reduced-motion behavior remain). At zero the fill is empty, with the red
-icon and rim visible. The inner track retains its current dark gray
-appearance: exclude the bar from the burgundy layer and composite the
-original track and normal-panel ink layers over the field, using the
-canonical colours rather than a copied flattened colour. Every mark and
+fill, icon and rim stay refusal red `#e4574e`. At zero the fill is empty, with
+the red icon and rim visible. The low panel excludes the bar: the track keeps its
+dark gray, the same track and normal-panel ink layers over the field. Every mark and
 the count draw fully opaque. The contrast tables describe the normal ink
 panel. The light-field outline applies to the shield pill wherever it sits.
 
@@ -817,30 +814,29 @@ field, so it composites to `#1a1627` over the base field and
 
 | Mark or text     | Colour    |    Base | Sunflower | Cartwheel | Whirlpool | Andromeda | Needle | Phantom | `#ffffff` |
 | ---------------- | --------- | ------: | --------: | --------: | --------: | --------: | -----: | ------: | --------: |
-| Count            | `#ead4aa` | 11.64:1 |    5.20:1 |    6.37:1 |    5.18:1 |    6.73:1 | 5.58:1 |  9.99:1 |    3.88:1 |
-| Shield icon      | `#70ace8` |  7.03:1 |    3.14:1 |    3.85:1 |    3.13:1 |    4.06:1 | 3.37:1 |  6.04:1 |    2.34:1 |
-| Low icon and rim | `#e4574e` |  4.63:1 |    2.07:1 |    2.54:1 |    2.06:1 |    2.68:1 | 2.22:1 |  3.98:1 |    1.54:1 |
+| Count            | `#ead4aa` | 11.64:1 |    5.20:1 |    6.37:1 |    5.19:1 |    6.73:1 | 5.58:1 | 10.08:1 |    3.88:1 |
+| Shield icon      | `#70ace8` |  7.03:1 |    3.14:1 |    3.85:1 |    3.13:1 |    4.06:1 | 3.37:1 |  6.09:1 |    2.34:1 |
+| Low icon and rim | `#e4574e` |  4.63:1 |    2.07:1 |    2.54:1 |    2.07:1 |    2.68:1 | 2.22:1 |  4.02:1 |    1.54:1 |
 | Low pulse peak   | `#f2aba6` |  8.95:1 |    4.00:1 |    4.90:1 |    3.99:1 |    5.17:1 | 4.29:1 |  7.76:1 |    2.98:1 |
-| Rim              | `#9a96ad` |  5.89:1 |    2.63:1 |    3.23:1 |    2.62:1 |    3.41:1 | 2.83:1 |  5.06:1 |    1.96:1 |
-| Divider          | `#57536e` |  2.30:1 |    1.03:1 |    1.26:1 |    1.02:1 |    1.33:1 | 1.10:1 |  1.98:1 |    1.30:1 |
-| Panel itself     | `#181425` |  1.15:1 |    4.56:1 |    3.68:1 |    4.53:1 |    3.42:1 | 4.26:1 |  1.68:1 |    5.62:1 |
+| Rim              | `#9a96ad` |  5.89:1 |    2.63:1 |    3.23:1 |    2.62:1 |    3.41:1 | 2.83:1 |  5.11:1 |    1.96:1 |
+| Divider          | `#57536e` |  2.30:1 |    1.03:1 |    1.26:1 |    1.02:1 |    1.33:1 | 1.10:1 |  2.00:1 |    1.30:1 |
+| Panel itself     | `#181425` |  1.15:1 |    4.56:1 |    3.68:1 |    4.53:1 |    3.42:1 | 4.26:1 |  1.69:1 |    5.62:1 |
 
 Marks on the panel, against the field under it.
 
 | Bar part        | Colour    |    Base | Sunflower | Cartwheel | Whirlpool | Andromeda |  Needle | Phantom | `#ffffff` |
 | --------------- | --------- | ------: | --------: | --------: | --------: | --------: | ------: | ------: | --------: |
-| Fill            | `#70ace8` |  7.37:1 |    5.84:1 |    6.18:1 |    5.79:1 |    6.29:1 |  5.97:1 |  7.00:1 |    5.28:1 |
-| Delay part      | `#4f7aa6` |  3.93:1 |    3.11:1 |    3.29:1 |    3.09:1 |    3.35:1 |  3.18:1 |  3.73:1 |    2.81:1 |
-| Low fill        | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.62:1 |    3.48:1 |
-| Flash, edge     | `#ffffff` | 17.68:1 |   14.00:1 |   14.81:1 |   13.89:1 |   15.09:1 | 14.32:1 | 16.80:1 |   12.66:1 |
-| Rim, inner edge | `#9a96ad` |  6.18:1 |    4.89:1 |    5.18:1 |    4.86:1 |    5.27:1 |  5.01:1 |  5.87:1 |    4.42:1 |
-| Low rim, inner  | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.62:1 |    3.48:1 |
+| Fill            | `#70ace8` |  7.37:1 |    5.84:1 |    6.18:1 |    5.79:1 |    6.29:1 |  5.97:1 |  7.06:1 |    5.28:1 |
+| Delay part      | `#4f7aa6` |  3.93:1 |    3.11:1 |    3.29:1 |    3.09:1 |    3.35:1 |  3.18:1 |  3.76:1 |    2.81:1 |
+| Low fill        | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.65:1 |    3.48:1 |
+| Flash, edge     | `#ffffff` | 17.68:1 |   14.00:1 |   14.81:1 |   13.89:1 |   15.09:1 | 14.32:1 | 16.92:1 |   12.66:1 |
+| Rim, inner edge | `#9a96ad` |  6.18:1 |    4.89:1 |    5.18:1 |    4.86:1 |    5.27:1 |  5.01:1 |  5.92:1 |    4.42:1 |
+| Low rim, inner  | `#e4574e` |  4.86:1 |    3.85:1 |    4.07:1 |    3.82:1 |    4.15:1 |  3.94:1 |  4.65:1 |    3.48:1 |
 
 Bar palette colours against the track and field. Delay and hit-flash ranges
 are clipped to the remaining fill: the emptied portion always exposes the
-usual dark gray track, including while low health pulses. Blue is restricted
-to filled shield; the low fill remains red. The icon and rim retain their
-existing pulse. The flash is 2.40:1 against the filled shield.
+usual dark gray track, including while low health pulses. Blue marks only the filled
+shield; the low fill is red. The flash is 2.40:1 against the filled shield.
 
 - The count meets 4.5:1 over every galaxy field; over a white object under the
   pill it is 3.88:1, accepted as for the conversation line.
@@ -852,7 +848,7 @@ existing pulse. The flash is 2.40:1 against the filled shield.
   icon's mask grown by 1 px in ink behind it, and a 1 px ink line outside the
   bar's rim. Against that ink the low icon and rim are 4.95:1, the normal rim
   6.30:1, the shield icon 7.51:1 and the low pulse peak 9.57:1, where the
-  panel alone gives 2.06:1, 2.62:1, 3.13:1 and 3.99:1 on Whirlpool, the
+  panel alone gives 2.07:1, 2.62:1, 3.13:1 and 3.99:1 on Whirlpool, the
   lightest composite.
 - In the low and empty tones the marks sit on the opaque low panel: the low
   icon and rim are 3.33:1 and the pulse peak 6.43:1 there, on every field.
@@ -860,22 +856,18 @@ existing pulse. The flash is 2.40:1 against the filled shield.
   under 3:1 on the low panel, so the peak is the family's one light tint.
   The pulse spans 41.3 in Lab dE76. The rim's inner edge holds 3:1 against the track (4.86:1
   or more).
-- The delay and hit-flash layers never paint the emptied portion of the
-  track. Their state and timing remain independent of their clipped bounds.
 - The `+N` labels sit on the field, not the panel: Stardust gold is 10.56:1
-  on `#292734` and 1.19:1 on Sunflower's `#D8C994`, ore rust 7.12:1 and
-  1.24:1, where the ink outline (10.90:1 on Sunflower, 6.33:1 or more on every
-  light field) carries them; the outline (12.99:1 against gold, 8.76:1 against
-  rust) keeps them legible over bright objects. On Phantom the gold tick is
-  6.22:1 and the rust tick 4.20:1.
-- The recharge timer sits inside the existing pill, separate from the main
+  on `#292734` and 1.19:1 on Sunflower's `#D8C994`, ore purple 6.81:1 and
+  1.30:1, where the ink outline (10.90:1 on Sunflower, 6.33:1 or more on every
+  light field) carries them; the outline (12.99:1 against gold, 8.38:1 against
+  purple) keeps them legible over bright objects. On Phantom the gold tick is
+  6.22:1 and the ore tick 4.01:1.
+- The recharge timer sits inside the pill, separate from the main
   shield bar: a 1 px cream fill inside a complete 1 px ink rectangle, including
   both end caps, with a 1 px gap below the main bar. Its dark empty track
-  remains visible at zero progress, with no cream fill. The cream and ink
-  colours do not change with low or empty shield states. The main bar retains
-  its existing low-shield red and empty grey appearance. The main fill is
-  centred with equal inner track padding above, below and at the fill
-  origin. The timer occupies the existing space below it.
+  stays visible at zero progress, with no cream fill. Its colours do not change
+  with low or empty shield states. The main fill is centred with equal inner track
+  padding above, below and at the fill origin.
 - The low pulse changes colour, not brightness alone, at 1 Hz; the hit flash
   is one 100 ms flash per hit, at most three per second. Nothing flickers.
 
@@ -905,11 +897,11 @@ through 18 of its 20 px frame, zero-indexed. Its left and right bearings are
 
 | Mark          | Colour    | Base, on the panel | Phantom, on the panel | Sunflower, on the panel | On its ink edge |
 | ------------- | --------- | -----------------: | --------------------: | ----------------------: | --------------: |
-| Stardust body | `#f4d98a` |            12.16:1 |               10.44:1 |                  5.43:1 |         12.99:1 |
-| Ore rim shade | `#d481b9` |             6.15:1 |                5.27:1 |                  2.73:1 |          6.55:1 |
-| Cargo orange  | `#feae34` |             9.09:1 |                7.80:1 |                  4.06:1 |          9.71:1 |
-| Chart teal    | `#4fd0c0` |             8.93:1 |                7.66:1 |                  3.99:1 |          9.54:1 |
-| Tow steel     | `#b8bfc9` |             9.10:1 |                7.81:1 |                  4.07:1 |          9.72:1 |
+| Stardust body | `#f4d98a` |            12.16:1 |               10.53:1 |                  5.43:1 |         12.99:1 |
+| Ore rim shade | `#d481b9` |             6.14:1 |                5.31:1 |                  2.74:1 |          6.55:1 |
+| Cargo orange  | `#feae34` |             9.09:1 |                7.87:1 |                  4.06:1 |          9.71:1 |
+| Chart teal    | `#4fd0c0` |             8.93:1 |                7.73:1 |                  3.99:1 |          9.54:1 |
+| Tow steel     | `#b8bfc9` |             9.10:1 |                7.88:1 |                  4.07:1 |          9.72:1 |
 
 On the light fields the ore, cargo, chart and tow icons read against their own ink edges,
 as the shield icon does against its outline.
@@ -922,42 +914,41 @@ heater shield with its left half filled, drawn as a smooth CSS mask like the
 
 ## Item notice
 
-A small chip under the status pill that names a gain other than Stardust or
-ore (Gameplay's item notices), then flies its icon to where the gain shows
-and vanishes. Geometry, motion and timing are `ITEM_NOTICE` in
-[Layout](layout.md#item-notice).
+A small chip centred across the HUD, below the status pill, that names a gain
+other than Stardust, ore or ammunition (Gameplay's item notices), then fades in
+place. An ammunition gain shows at its weapon's pill instead
+([Ammunition count](#ammunition-count)). Geometry, motion and timing are
+`ITEM_NOTICE` in [Layout](layout.md#item-notice).
 
 The chip is opaque ink with a 1 px rim in the gain's accent colour, its icon
-and Gameplay's label: "+ {item}", "+ {weapon}", "+ {weapon} ammo",
+and Gameplay's label: "+ {item}", "+ {weapon}",
 "+ {weapon} level {n}", "+ Shield level {n}", "+ Engine level {n}",
 "+ Tractor beam level {n}", "+ Radar level {n}", "+ {paint}" (the paint label carries the word paint) or "+ Holodisk", with "×N"
-after a merged label. The label is `TYPE.label`,
-cream, with the "+" in the rim's accent colour.
+after a merged label. The label is `TYPE.label`, or `TYPE.body` when it is wider
+than its room, in cream with the "+" in the rim's accent colour.
 
-| Gain                           | Icon                                      | Rim and "+"                                                            | Lands on                      |
-| ------------------------------ | ----------------------------------------- | ---------------------------------------------------------------------- | ----------------------------- |
-| Job, story or lost item        | `icon-cargo-20`                           | `#feae34`                                                              | The pill's cargo segment      |
-| Towed craft                    | `icon-tow-20`                             | `#b8bfc9`                                                              | The pill's cargo segment      |
-| New weapon, or a weapon's ammo | `weapon-<id>.svg`, a cream `#ead4aa` mask | `#bfa06f`                                                              | That weapon's disc            |
-| Holodisk                       | `icon-holodisk-20`                        | `#e868c8`                                                              | Nothing: it fades in place    |
-| Weapon level                   | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#4c8cff` at 2, `#a66bff` at 3 and 4, `#ffd700` at 5 | That weapon's disc            |
-| Shield level                   | `icon-shop-shield.svg`                    | The level's tier                                                       | The shield pill's shield icon |
-| Engine level                   | `icon-shop-engine-tuning.svg`             | The level's tier                                                       | Nothing: it fades in place    |
-| Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                                       | Nothing: it fades in place    |
-| Radar level                    | `icon-shop-radar.svg`                     | The level's tier                                                       | Nothing: it fades in place    |
-| Paint scheme                   | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)                                 | Nothing: it fades in place    |
+| Gain                    | Icon                                      | Rim and "+"                                                            |
+| ----------------------- | ----------------------------------------- | ---------------------------------------------------------------------- |
+| Job, story or lost item | `icon-cargo-20`                           | `#feae34`                                                              |
+| Towed craft             | `icon-tow-20`                             | `#b8bfc9`                                                              |
+| New weapon              | `weapon-<id>.svg`, a cream `#ead4aa` mask | `#bfa06f`                                                              |
+| Holodisk                | `icon-holodisk-20`                        | `#e868c8`                                                              |
+| Weapon level            | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#4c8cff` at 2, `#a66bff` at 3 and 4, `#ffd700` at 5 |
+| Shield level            | `icon-shop-shield.svg`                    | The level's tier                                                       |
+| Engine level            | `icon-shop-engine-tuning.svg`             | The level's tier                                                       |
+| Tractor beam level      | `icon-shop-tractor-beam.svg`              | The level's tier                                                       |
+| Radar level             | `icon-shop-radar.svg`                     | The level's tier                                                       |
+| Paint scheme            | The scheme's shop ship swatch at 20 by 20 | The scheme's `top` (`ship-paint.json`)                                 |
 
 The accents are the job orange and tow steel of the cargo icons, the primary
 face gold and the holodisk's pink. A level reached by an upgrade drop
 takes its upgrade tier's colour, the one the level pips show at that level
-(Ada's jets have [their own colours](ship.md#speed-jets)): blue `#4c8cff` at level 2,
-purple `#a66bff` at levels 3 and 4 and gold `#ffd700` at level 5, for a weapon, the Shield, the Engine, the
-Tractor beam or the Radar alike, so a level always reads in one colour. A newly gained
-weapon keeps the gold; its ammunition is unchanged. A paint scheme takes its
+(Ada's jets have [their own colours](ship.md#speed-jets)), so a level always
+reads in one colour. A newly gained weapon takes the gold. A paint scheme takes its
 own top colour, and its icon is the ship in that scheme, the same heading-48
-swatch the shop row shows, so the wing-tip accent appears on the ship itself. Equipment notices draw their normal 20 by 20 SVGs with
-smooth sampling. A weapon level uses the plain 20 by 20 HUD mask, and the
-rim shows the tier. Shop rows use the 24 by 24 badge composite.
+swatch the shop row shows, so the wing-tip accent appears on the ship itself. The
+equipment and paint icons draw with smooth sampling. A level notice draws its icon at
+16 in the 20 slot, with the compact [level marks](#weapon-level) below it.
 
 | Part         | Colour    |    Base | Sunflower | Cartwheel | Whirlpool | Andromeda | Needle | Phantom | `#ffffff` |
 | ------------ | --------- | ------: | --------: | --------: | --------: | --------: | -----: | ------: | --------: |
@@ -968,10 +959,12 @@ rim shows the tier. Shop rows use the 24 by 24 badge composite.
 | Holodisk rim | `#e868c8` |  5.05:1 |    1.75:1 |    1.15:1 |    1.75:1 |    1.02:1 | 1.53:1 |  2.98:1 |    2.90:1 |
 | Level 2 rim  | `#4c8cff` |  4.53:1 |    1.95:1 |    1.29:1 |    1.95:1 |    1.14:1 | 1.70:1 |  2.67:1 |    3.23:1 |
 | Level 3 rim  | `#a66bff` |  4.30:1 |    2.06:1 |    1.36:1 |    2.05:1 |    1.20:1 | 1.79:1 |  2.53:1 |    3.40:1 |
+| Level 5 rim  | `#ffd700` | 10.44:1 |    1.18:1 |    1.79:1 |    1.18:1 |    2.03:1 | 1.35:1 |  6.15:1 |    1.40:1 |
 | Cobalt rim   | `#6f9ff0` |  5.50:1 |    1.61:1 |    1.06:1 |    1.60:1 |    1.07:1 | 1.40:1 |  3.24:1 |    2.66:1 |
-| Seafoam rim  | `#d4f6ea` | 12.67:1 |    1.43:1 |    2.17:1 |    1.43:1 |    2.46:1 | 1.64:1 |  7.46:1 |    1.16:1 |
-| Graphite rim | `#aab2c4` |  6.89:1 |    1.29:1 |    1.18:1 |    1.28:1 |    1.34:1 | 1.12:1 |  4.06:1 |    2.13:1 |
-| Iris rim     | `#d9ccff` |  9.78:1 |    1.10:1 |    1.68:1 |    1.11:1 |    1.90:1 | 1.27:1 |  5.76:1 |    1.50:1 |
+| Obsidian rim | `#282d36` |  1.06:1 |    8.36:1 |    5.51:1 |    8.34:1 |    4.86:1 | 7.28:1 |  1.60:1 |   13.83:1 |
+| Crimson rim  | `#ed3046` |  3.56:1 |    2.48:1 |    1.64:1 |    2.48:1 |    1.44:1 | 2.16:1 |  2.10:1 |    4.11:1 |
+| Iris rim     | `#8455bf` |  2.81:1 |    3.15:1 |    2.07:1 |    3.14:1 |    1.83:1 | 2.74:1 |  1.66:1 |    5.21:1 |
+| Amber rim    | `#f4b665` |  8.18:1 |    1.08:1 |    1.40:1 |    1.08:1 |    1.59:1 | 1.06:1 |  4.82:1 |    1.79:1 |
 | Classic rim  | `#ffffff` | 14.64:1 |    1.65:1 |    2.51:1 |    1.66:1 |    2.85:1 | 1.90:1 |  8.63:1 |    1.00:1 |
 
 Parts against the field under the chip.
@@ -985,20 +978,20 @@ Parts against the field under the chip.
 | Holodisk "+"      | `#e868c8` |   6.22:1 |
 | Level 2 "+"       | `#4c8cff` |   5.58:1 |
 | Level 3 "+"       | `#a66bff` |   5.29:1 |
+| Level 5 "+"       | `#ffd700` |  12.84:1 |
 | Cobalt "+"        | `#6f9ff0` |   6.77:1 |
-| Seafoam "+"       | `#d4f6ea` |  15.59:1 |
-| Graphite "+"      | `#aab2c4` |   8.47:1 |
-| Iris "+"          | `#d9ccff` |  12.04:1 |
+| Obsidian "+"      | `#282d36` |   1.30:1 |
+| Crimson "+"       | `#ed3046` |   4.39:1 |
+| Iris "+"          | `#8455bf` |   3.46:1 |
+| Amber "+"         | `#f4b665` |  10.06:1 |
 | Classic "+"       | `#ffffff` |  18.02:1 |
 
 - The panel is opaque, so the label reads the same on every field and over
-  bright objects. On the base field the rim outlines the chip (4.30:1 or more,
-  the level 3 purple, above the 3:1 a graphic needs; every "+" holds 4.5:1 on
-  the ink). On Phantom the rim outlines it at 3.24:1 or more, except the
-  holodisk rim (2.98:1), the level 2 blue (2.67:1) and the level 3 purple
-  (2.53:1). On the light fields
-  the ink panel outlines it (6.33:1 or more, Andromeda; 10.90:1 on Sunflower)
-  and the rim is an accent only.
+  bright objects. On the light fields the ink panel outlines the chip (6.33:1 or
+  more, Andromeda). On the base field and Phantom the rim does, except where the
+  tables give it less than 3:1: the Obsidian and Iris rims on the base field, and
+  those two, the Crimson, holodisk, level 2 and level 3 rims on Phantom.
+- Every "+" holds 4.5:1 on the ink except the Obsidian, Crimson and Iris ones.
 - The "+" colour repeats the rim's; the label and icon carry the meaning, so
   the accent never stands alone.
 - The chip takes no input (`pointer-events: none`) and draws under the HUD
@@ -1015,8 +1008,8 @@ a smooth 33px disc centred in the 48 target, with the 20px `weapon-<id>.svg`
 glyph centred on it. Sizes and placement are `HUD_BUTTON` and `HUD_ROW` in
 [Layout](layout.md#hud-and-overlays): the rightmost base disc's edge and
 every base disc's top sit `HUD_EDGE` (12) in from the game area, mirroring
-the pause disc on the left. Every state shares the 33 disc. Settings opens from the Pause or Menu card.
-The retained trophy and gear nav-disc art is documented in [Achievements](achievements-icon.md#states).
+the pause disc on the left. Every state shares the 33 disc. Settings and
+Achievements open from the Pause or Menu card.
 
 On the Start screen in an installed app window that can close the app, Exit
 takes the rightmost target, `hudButtonTarget(0)`: a Game Kit navigation disc
@@ -1027,13 +1020,13 @@ Archie's door and arrow on the Pause rest pose) centred in it, so its drawn
 `exit-pressed-strip.svg` with the [Pause](#pause) timing; focus is the
 Pause disc's ring.
 
-Every selected weapon has an opaque cream `#ead4aa` face on every field.
-Inactive weapons use these distinct opaque dark faces. Selection changes
-the face to cream and the glyph to navy `#262b44`. In ordinary colors an
-enabled selected weapon uses the map's lime `#dafb66` annulus band. In
-forced colors the selected face fills `SelectedItem`
-with a `SelectedItemText` glyph. Selection follows the selected weapon,
+A selected weapon has an opaque cream `#ead4aa` face on every field, a navy
+`#262b44` glyph and the map's lime `#dafb66` annulus band. Every other weapon's
+face is the status panel: ink `#181425` at alpha 0.65 over the field
+([Status pill](#status-pill)). Selection follows the selected weapon,
 including the automatic fallback to Laser.
+
+The weapon's own solid face shows on the Weapon Details icon:
 
 | Weapon        | Face                 |
 | ------------- | -------------------- |
@@ -1044,41 +1037,43 @@ including the automatic fallback to Laser.
 | Scattershot   | Dark teal `#132d33`  |
 | Phaser        | Ink `#181425`        |
 
-| Weapon state | Annulus                                                                    | Glyph, all fields                  | Minimum glyph contrast on its face |
-| ------------ | -------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------- |
-| Idle         | Annulus r12.5 to 16.5: ink 1, `#b8b3c9` 2, ink 1                           | `#b8b3c9`, full opacity            | 6.83:1                             |
-| Selected     | The same annulus geometry with a lime `#dafb66` band                       | Navy `#262b44`, full opacity       | 9.59:1                             |
-| Refused      | The current state's annulus                                                | `#e4574e`, full opacity during cue | 3.82:1                             |
-| Empty        | The idle annulus with a `#75748c` band                                     | `#75748c`, full opacity            | 3.07:1                             |
-| Pressed      | The current state's annulus, on a `#3a4466` face                           | White `#ffffff`, full opacity      | 9.55:1                             |
-| Disabled     | The idle annulus with a `#75748c` band                                     | `#75748c`, full opacity            | 3.07:1                             |
-| Focused      | The current state's annulus and face, inside the [focus ring](#focus-ring) | The current state's                | The current state's                |
+| Weapon state | Annulus                                                                    | Glyph, full opacity                                  |
+| ------------ | -------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Idle         | Annulus r12.5 to 16.5: ink 1, `#b8b3c9` 2, ink 1                           | `#b8b3c9`                                            |
+| Selected     | The same annulus geometry with a lime `#dafb66` band                       | Navy `#262b44`, 9.59:1 on cream                      |
+| Refused      | The current state's annulus                                                | `#e4574e` during the cue                             |
+| Empty        | The idle annulus with a `#75748c` band; `#a6a2b8` on a light field         | `#75748c`; `#b8b3c9`, ink-outlined, on a light field |
+| Pressed      | The current state's annulus, on a `#3a4466` face                           | White `#ffffff`, 9.55:1 on the face                  |
+| Disabled     | The Empty annulus                                                          | `#75748c`; `#a6a2b8`, ink-outlined, on a light field |
+| Focused      | The current state's annulus and face, inside the [focus ring](#focus-ring) | The current state's                                  |
 
 - Every disc is 33 logical px across, including ink: a 4 px annulus from
   r12.5 to 16.5 (an outer 1 px ink fringe, a 2 px band and an inner
-  1 px ink fringe) around the weapon's solid face, cream when selected. The
-  glyph keeps its 20 px size, 2.5 inside the inner ink fringe.
-- The navy glyph is 9.59:1 on the cream face, and the inner ink fringe is
-  12.44:1 against it. The outer ink fringe carries the disc's edge on light
-  fields, 10.90:1 on the Sunflower background and 4.08:1 on Phantom's
-  environment detail. Idle and
-  empty glyphs are muted by their palette colours, without extra opacity that
-  would reduce contrast on the solid faces. The same colours apply on dark
-  and light fields. Every glyph has at least 3:1 contrast against its face.
-  The band sits between the two ink fringes: `#b8b3c9` is 8.86:1 against
-  them and `#75748c` 3.97:1.
+  1 px ink fringe) around the face. The glyph keeps its 20 px size, 2.5 inside
+  the inner ink fringe.
+- The inner ink fringe is 12.44:1 against the cream face. The outer ink fringe
+  carries the disc's edge on light fields, 10.90:1 on the Sunflower background
+  and 3.42:1 on Phantom's environment detail. Glyphs are muted by their palette
+  colours, without extra opacity.
+- On a light field (Sunflower, Cartwheel, Whirlpool, Andromeda and Needle) the
+  panel lets more of the field through, so an empty or disabled weapon takes
+  lighter marks and its glyph a 1 px ink outline.
 
-| Band      | Ink fringes | Navy face | Base field face | Dark plum face | Sunflower face | Dark teal face |
-| --------- | ----------: | --------: | --------------: | -------------: | -------------: | -------------: |
-| `#b8b3c9` |      8.86:1 |    6.83:1 |          7.20:1 |         8.36:1 |         7.17:1 |         7.12:1 |
-| `#75748c` |      3.97:1 |    3.07:1 |          3.23:1 |         3.75:1 |         3.22:1 |         3.19:1 |
+| Mark                                   | Colour    |   Base | Sunflower | Cartwheel | Whirlpool | Andromeda | Needle | Phantom | Ink fringe or outline |
+| -------------------------------------- | --------- | -----: | --------: | --------: | --------: | --------: | -----: | ------: | --------------------: |
+| Idle, and empty glyph on a light field | `#b8b3c9` | 8.29:1 |    3.71:1 |    4.54:1 |    3.70:1 |    4.79:1 | 3.98:1 |  7.19:1 |                8.86:1 |
+| Empty, disabled, dark field            | `#75748c` | 3.72:1 |           |           |           |           |        |  3.22:1 |                3.97:1 |
+| Disabled, and empty band, light field  | `#a6a2b8` |        |    3.04:1 |    3.73:1 |    3.03:1 |    3.93:1 | 3.26:1 |         |                7.28:1 |
+| Refused glyph                          | `#e4574e` | 4.63:1 |    2.07:1 |    2.54:1 |    2.07:1 |    2.68:1 | 2.22:1 |  4.02:1 |                4.95:1 |
+
+Marks on the ink panel over each field.
 
 - Weapons switch at any time, with no wait between switches
   ([Weapon switching](../gameplay/economy.md#weapon-switching)).
 - Keyboard focus within the weapon group draws the circular
   [focus ring](#focus-ring) around the disc, r16.5 to 20.5, and changes no
   face, annulus or glyph colour. A press, selected or not, fills the face
-  `#3a4466` with a white glyph (9.55:1) inside the same annulus. A refusal
+  `#3a4466` with a white glyph inside the same annulus. A refusal
   keeps the current face and tints the glyph.
 - Forced colors: an idle or empty disc uses `ButtonFace` with a `ButtonText`
   glyph, the annulus band in the system colour and `GrayText` when disabled, a selected disc `SelectedItem` with a `SelectedItemText`
@@ -1086,10 +1081,9 @@ including the automatic fallback to Laser.
   the ring as a full-depth `Highlight` outline.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
-  the same frame, and the empty disc takes the Empty
-  look. A tap on an empty weapon plays the
-  [refusal cue](#refusal-cue) with the glyph as its label (the Refused state) until ammunition is bought. The empty glyph stays more muted than
-  an idle glyph.
+  the same frame. A tap on an empty weapon plays the
+  [refusal cue](#refusal-cue) with the glyph as its label (the Refused state)
+  until ammunition is bought.
 
 ### Weapon level
 
@@ -1109,8 +1103,7 @@ and other unlevelled items have no marks.
 |     5 | One star, gold `#ffd700` |
 
 - The level changes only the marks. The annulus band is the same at every
-  level: `#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled. There is
-  no exterior level halo or light-field outline.
+  level. There is no exterior level halo.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
   outline (6 across), centres 7 apart on the weapon disc. Centre the pips
   under the icon on the bottom ring stroke's centre line,
@@ -1142,24 +1135,30 @@ and other unlevelled items have no marks.
 
 ### Ammunition count
 
-Each owned non-Laser weapon shows its ammunition count in an opaque navy pill
+Each owned non-Laser weapon shows its ammunition count in a pill
 on the disc's lower edge; Laser shows none. Geometry is `HUD_AMMO_COUNT` in
 [Layout](layout.md#weapon-count-pill).
 
-| State       | Pill                          | Count text                       | Contrast        |
-| ----------- | ----------------------------- | -------------------------------- | --------------- |
-| Selected    | Navy `#262b44`, inset ink rim | Cream `#ead4aa`                  | 10.11:1         |
-| Idle, empty | Navy `#262b44`, inset ink rim | Grey `#b8b8b8`, including "0"    | 7.00:1          |
-| Refused     | Navy `#262b44`, inset ink rim | Unchanged from the current state | At least 7.00:1 |
+| State       | Pill                                       | Count text                       |
+| ----------- | ------------------------------------------ | -------------------------------- |
+| Selected    | Cream `#ead4aa`, inset ink rim             | Navy `#262b44`, 9.59:1           |
+| Idle, empty | Ink `#181425` at alpha 0.65, inset ink rim | Grey `#b8b8b8`, including "0"    |
+| Refused     | Unchanged from the current state           | Unchanged from the current state |
+
+| Count text | Colour    |   Base | Sunflower | Cartwheel | Whirlpool | Andromeda | Needle | Phantom |
+| ---------- | --------- | -----: | --------: | --------: | --------: | --------: | -----: | ------: |
+| Grey       | `#b8b8b8` | 8.50:1 |    3.80:1 |    4.65:1 |    3.79:1 |    4.91:1 | 4.08:1 |  7.36:1 |
+
+Grey on the ink panel over each field.
 
 - The count is Gameplay's count string in at most four characters: the exact
   number up to 9999 with no separator, then whole thousands "10k" to "999k",
   then whole millions "1m" to "999m".
-- The pill is opaque navy with a 1 px inset ink rim, so its text reads against
-  the same fill on dark and light fields. It keeps the existing 14 px height,
-  4 px radius and 4 px side padding without changing the count's geometry.
-- The pill geometry and fill are the same in every disc state. Only the number
-  follows selection: cream when active, grey otherwise.
+- The pill has a 1 px inset ink rim, a 4 px radius and 4 px side padding, and is
+  14 high in every disc state. The fill and the number follow selection.
+- An ammunition gain shows "+{n}" in a small ink `#181425` chip 4 below the
+  pill, in cream `TYPE.count`, and is announced politely. Gains that arrive while it
+  shows add up. Holds and fades are `HUD_GAIN_TICK_TIMING`.
 - The refusal cue tints only the glyph; the count never tints, and the pill
   shakes with the button.
 - The count updates on every shot with no animation. The pill is decorative
@@ -1174,14 +1173,14 @@ on the disc's lower edge; Laser shows none. Geometry is `HUD_AMMO_COUNT` in
 Draw the chrome in CSS at logical units so it stays sharp at any scale
 (`u` is `var(--ada-unit)`):
 
-| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                                                                                                                                                                                            |
-| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled                                                                                                                                                                        |
-| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                                                                                                                                                                                               |
-| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`. The row is laid out in whole px at 8 times its size and scaled by `u / 8`, so every pip stays round at a fractional scale. At level 5 one child clipped to the star (`starClip`) lies over a `::before` ink star (`starInkClip`), and the row's `margin-top` is `calc(u * -1.1)` |
-| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                                                                                                                                                                                              |
+| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the ink panel, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                                                                                                                                                                                                                |
+| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the state's band colour, a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled                                                                                                                                                                                                                                                             |
+| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                                                                                                                                                                                                         |
+| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 31)` of the 33 disc (14.5 below its centre at 16.5), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`. The row is laid out in whole px at 8 times its size and scaled by `u / 8`, so every pip stays round at a fractional scale. At level 5 one child clipped to the star (`starClip`) lies over a `::before` ink star (`starInkClip`), and the row's `margin-top` is `calc(u * -1.1)` |
+| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Count pill | A child of the button: `position: absolute`, `top: 0`, `left: 50%`, `transform: translate(-50%, calc(u * 36.5))`, so its top is 44 below the 48 target's top, `height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, the ink panel, cream when selected, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                                                                                                                                                                   |
 
 Weapon glyphs and the Settings gear are single-colour SVGs
 (`weapon-<id>.svg`, `settings.svg`), so the mask takes each state's colour and
@@ -1197,9 +1196,8 @@ cream, ink and white. `TOUCH_CHROME_FRAME` is an alias of the Kit
 Placement is `TOUCH_STICK` in [Layout](layout.md#hud-and-overlays): each ring's
 outer painted edge sits 80 logical px from its screen side and 50 above
 the screen bottom. The resolver ignores safe insets and clamps each ring
-at least `STICK_AREA_MARGIN` (8) inside the game area. The sticks and the
-[Use disc](#use-disc) show only on a touch screen (a coarse primary pointer)
-and outside modals, as in Chibi; desktop hides them.
+at least `STICK_AREA_MARGIN` (8) inside the game area. The sticks show only with
+a coarse primary pointer and outside modals, as in Chibi; desktop hides them.
 
 Only the move stick draws a speed line, from the stick's origin toward the
 thumb: 2px cream `#ead4aa` with a 1px ink `#181425` fringe on each side, at the
@@ -1211,8 +1209,7 @@ at rest. The aim stick draws no line. See
 
 At icon size and inline in text the sticks draw as `icon-move-controls` and
 `icon-aim-controls`, whole-pixel 16x16 versions of the ring, knob and move
-chevrons; see [inline controls](settings-icons.md#inline-controls). The live
-sticks are unchanged.
+chevrons; see [inline controls](settings-icons.md#inline-controls).
 
 ## Use disc
 
@@ -1229,8 +1226,9 @@ and Quest details on `use-use` included (see
 [Use callout symbols](destinations.md#use-callout-symbols)). Placement and
 press shape are `USE_DISC` in
 [Layout](layout.md#hud-and-overlays). It shows only while an interaction is
-available, on a touch screen, outside modals; desktop hides it with no hint,
-and Space activates the action. Its accessible name is the action's Gameplay
+available, on a device with touch (any coarse pointer or touch points, even while a
+keyboard or mouse is in use), outside modals. A desktop without touch hides it with no
+hint, and Space activates the action. Its accessible name is the action's Gameplay
 string. The disc is a native button that takes no pointer input itself: the
 press circle routes a touch to it, and assistive technology activates it.
 Keyboard focus draws the circular [focus ring](#focus-ring) around the
@@ -1260,15 +1258,15 @@ In the Use disc, Dock's arch and ship sit 2 frame px above their geometric
 placement for optical balance. The table lists final coordinates. A press
 grows the ring by 1 px while the symbol stays in place.
 
-| Action  | Layers (cores; frame px)                                                                                                                                                                                                                                                        | Shift  | Bounds after the shift   | Offset       |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ | ------------ |
-| Talk    | Chibi's three dots: discs of radius 4 at (28.5, 37.5), (37.5, 37.5) and (46.5, 37.5)                                                                                                                                                                                            | 0, 0   | 23.5, 32.5 to 51.5, 42.5 | 0, 0         |
-| Deliver | Strokes 3: the parcel (22, 30), (39, 30), (39, 45), (22, 45), (22, 30); its strap (30.5, 30) to (30.5, 45); the arrow (43, 37.5) to (52, 37.5) and its head (48, 33), (52.5, 37.5), (48, 42)                                                                                    | -1, -1 | 19.5, 27.5 to 55, 47.5   | -0.25, 0     |
-| Tow     | The eye: a ring from radius 2.5 to 4 at (42.5, 24). Stroke 3: the shank (42.5, 28.5) to (42.5, 48), the hook's arc about (36.5, 48), radius 6, from 0 to 180 degrees through (36.5, 54), then up to (30.5, 43)                                                                  | +5, +7 | 28, 19 to 47.5, 56.5     | +0.25, +0.25 |
-| Salvage | Stroke 4: the magnet (29, 27) to (29, 40), the arc about (37.5, 40), radius 8.5, from 180 to 0 degrees through (37.5, 48.5), then up to (46, 27); the pole gaps: ink rects 25 to 33 and 42 to 50 across, 31.5 to 33 down                                                        | 0, +4  | 25, 24 to 50, 51.5       | 0, +0.25     |
-| Light   | Stroke 3: the bulb from (33.5, 47.5), the arc about (37.5, 33), radius 11, from 125 to 415 degrees over the top, then (41.5, 47.5) and back to (33.5, 47.5); its cap (34.5, 52.5) to (40.5, 52.5)                                                                               | 0, 0   | 24, 19.5 to 51, 55       | 0, -0.25     |
-| Use     | A ring from radius 6 to 10 and a disc of radius 3, both at (37.5, 37.5)                                                                                                                                                                                                         | 0, 0   | 26.5, 26.5 to 48.5, 48.5 | 0, 0         |
-| Dock    | Stroke 3: the hangar arch (24, 51) up to (24, 34), the arc about (37.5, 34), radius 13.5, from 180 to 360 degrees through (37.5, 20.5), then down to (51, 51). The ship: a filled polygon (37.5, 29), (45, 47), (37.5, 42.5), (30, 47), its ink the polygon's outline stroked 2 | 0, -4  | 21.5, 18 to 53.5, 53.5   | 0, -1.75     |
+| Action    | Layers (cores; frame px)                                                                                                                                                                                                                                                        | Shift  | Bounds after the shift   | Offset       |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------ | ------------ |
+| Talk      | Chibi's three dots: discs of radius 4 at (28.5, 37.5), (37.5, 37.5) and (46.5, 37.5)                                                                                                                                                                                            | 0, 0   | 23.5, 32.5 to 51.5, 42.5 | 0, 0         |
+| Deliver   | Strokes 3: the parcel (22, 30), (39, 30), (39, 45), (22, 45), (22, 30); its strap (30.5, 30) to (30.5, 45); the arrow (43, 37.5) to (52, 37.5) and its head (48, 33), (52.5, 37.5), (48, 42)                                                                                    | -1, -1 | 19.5, 27.5 to 55, 47.5   | -0.25, 0     |
+| Tow       | The eye: a ring from radius 2.5 to 4 at (42.5, 24). Stroke 3: the shank (42.5, 28.5) to (42.5, 48), the hook's arc about (36.5, 48), radius 6, from 0 to 180 degrees through (36.5, 54), then up to (30.5, 43)                                                                  | +5, +7 | 28, 19 to 47.5, 56.5     | +0.25, +0.25 |
+| Salvage   | Stroke 4: the magnet (29, 27) to (29, 40), the arc about (37.5, 40), radius 8.5, from 180 to 0 degrees through (37.5, 48.5), then up to (46, 27); the pole gaps: ink rects 25 to 33 and 42 to 50 across, 31.5 to 33 down                                                        | 0, +4  | 25, 24 to 50, 51.5       | 0, +0.25     |
+| Light     | Stroke 3: the bulb from (33.5, 47.5), the arc about (37.5, 33), radius 11, from 125 to 415 degrees over the top, then (41.5, 47.5) and back to (33.5, 47.5); its cap (34.5, 52.5) to (40.5, 52.5)                                                                               | 0, 0   | 24, 19.5 to 51, 55       | 0, -0.25     |
+| Use, Scan | A ring from radius 6 to 10 and a disc of radius 3, both at (37.5, 37.5)                                                                                                                                                                                                         | 0, 0   | 26.5, 26.5 to 48.5, 48.5 | 0, 0         |
+| Dock      | Stroke 3: the hangar arch (24, 51) up to (24, 34), the arc about (37.5, 34), radius 13.5, from 180 to 360 degrees through (37.5, 20.5), then down to (51, 51). The ship: a filled polygon (37.5, 29), (45, 47), (37.5, 42.5), (30, 47), its ink the polygon's outline stroked 2 | 0, -4  | 21.5, 18 to 53.5, 53.5   | 0, -1.75     |
 
 Go home has its own coloured symbol, Earth (`use-home`, drawn by
 `art/tools/earth-disc.ts`): a globe of radius 18 at (37.5, 37.5) with a 1 px
@@ -1296,8 +1294,8 @@ shown through the Kit's `setHudDiscFaces`: a rest SVG for
 with `--ui-hud-disc-pressed-frames` and `--ui-hud-disc-pressed-duration` from
 the index. `node art/tools/hud-discs.ts` writes them under
 `public/art/ui/hud-discs/` with the index
-[`public/art/ui/hud-discs.json`](../public/art/ui/hud-discs.json), from the
-same sources as today: the Pause and Menu pose SVGs, the Exit disc from each
+[`public/art/ui/hud-discs.json`](../public/art/ui/hud-discs.json), from the Pause
+and Menu pose SVGs, the Exit disc from each
 Pause pose (`art/tools/exit-disc.ts`), and the Use disc's own layers
 (`useDiscLayers` in `src/ui/touchChrome.ts`) drawn as vector circles,
 round-capped strokes and polygons. Each Use action has its own disc,
@@ -1309,8 +1307,7 @@ round-capped strokes and polygons. Each Use action has its own disc,
   Exit and 75x75 for Use.
 - Timing is the sheet's: frames 1 and 2 are 60ms each, and frame 3 is the held
   pose the Kit holds until release, so its 100ms loop period becomes the hold.
-  The three frames share the Kit's single duration equally: 180ms, 60ms each,
-  which shows the press pose for 60ms and then the held pose, as today. The
+  The three frames share the Kit's single duration equally: 180ms, 60ms each. The
   Use disc's press frame (`USE_PRESS_MS`) is the same 60ms; the producer stops
   if either source changes.
 - Pause and Menu add `-disabled.svg` for `--ui-hud-disc-disabled-image`. Exit
@@ -1320,10 +1317,8 @@ round-capped strokes and polygons. Each Use action has its own disc,
   disc's display opacity, 0.85 for Use and 1 for the others.
 - No disc has a focus face: focus is the [focus ring](#focus-ring), drawn
   outside the faces.
-- The Pause, Menu and Exit faces are pixel-identical to the current pose SVGs
-  at 1x, 2x and 4x. The Use faces match the canvas drawing's geometry; only
-  edge antialiasing differs, because the browser rasterises the SVG by area
-  where the canvas paints a one-texel ramp.
+- The Pause, Menu and Exit faces are pixel-identical to the pose SVGs
+  at 1x, 2x and 4x.
 
 Each entry in `discs`, keyed by disc id:
 
@@ -1342,6 +1337,7 @@ Each entry in `discs`, keyed by disc id:
 ## Landing page
 
 `pages/index.html` and `public/site.css` apply these rules to HTML, with the
-[Layout](layout.md) token numbers in CSS px: Install (secondary) on the left,
-Play (primary) on the right, as one action row. The install steps dialog's
-Close is secondary. These site controls use the site's visible focus ring.
+[Layout](layout.md) token numbers in CSS px: Play (primary) on the left,
+Install (secondary) on the right, as one action row. The install steps dialog's
+Close is secondary. Play, Install and Close show the game's cream and ink focus ring; other
+site links use the site's blue one.

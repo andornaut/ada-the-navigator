@@ -10,24 +10,21 @@
 - `node art/tools/pixel-scenes.ts <directory>`, inside the isolated art
   container, writes each [pixel scene](#pixel-scenes)'s native PNG and its 6x
   base for inspection.
-- Story backgrounds are environment plates. The
+- Story backgrounds are environment plates. Only the
   [Garden Party figure layers](#garden-party-figure-layers) and the
-  [story figures](#story-figures) are explicit scene compositions. The galaxy
-  map retains Ada and Penny on the route ground
-  at their established placement and scale. Established
-  portraits appear in the story panel for the existing speakers; narration
-  has no added portrait. Story copy, speaker identities and props remain
-  unchanged. Astra and the rock's glow retain their existing effects.
+  [story figures](#story-figures) add figures to them. The galaxy map draws Ada
+  and Penny on the route ground ([Ada's sprites](#adas-sprites)). Speakers appear
+  as portraits in the story panel; narration has no portrait.
 - Output is deterministic: the same source writes byte-identical files.
 
 ## Shared scene package
 
-`node art/tools/story-compositions.ts <candidate-directory>` builds the additive
-WebP package from the pixel-scene producers and the Garden Party figure PNGs.
+`node art/tools/story-compositions.ts <candidate-directory>` builds the WebP
+package from the pixel-scene producers and the Garden Party figure PNGs.
 The two garden-state patches are lossy at quality 80 (method 6, alpha quality
 100, so the patches' binary alpha stays exact); the pixel-scene bases, the
 Ada's-room patches, sheets and sleep overlay and the figures are lossless. It
-does not activate the root manifest. The package contains
+does not change the root manifest. The package contains
 the full bases, an unpolished-rock patch, recorder, invitation and party-card
 four-state sheets, three shared glow patches, two garden-state patches and the
 sleep-glow overlay, with lossless figures, and reuses the two
@@ -45,7 +42,7 @@ The Garden Party closing places the Ada-in-bed sprite at its shipped size over
 the night base and rock-glow layer at logical (543, 99), in the bed by the
 pillow. The unoccupied overnight scenes have no figure.
 
-`story-compositions.json` uses version 1 and the existing 960 by 540 logical
+`story-compositions.json` uses version 1 and a 960 by 540 logical
 canvas at pixel ratio 2. Stable scene IDs select a physical base and ordered
 source-over layers. `atLogical` and subject bands use logical pixels; optional
 `sourceRect` values use bounded integer encoded pixels, with layer display size
@@ -60,18 +57,15 @@ subject box; aliases share their scene's. `story-compositions-report.json`
 records both checks: `nativeRgbaExact` for the source and `decoded` for each
 scene's figures.
 
-Activate a candidate by copying its `story-composed/*.webp` over
-`public/art/story-composed/`, and its `story-compositions.json` and
-`story-overnight.json` (the sequence with the sleep overlay's `at`) over
-their `public/art/` namesakes; the report stays with the candidate.
+`node art/build.ts story-compositions` installs the package: it builds a
+candidate in scratch, writes the manifest rows with
+`art/tools/story-composition-rows.ts`, and copies `story-composed/*.webp`,
+`story-compositions.json` and `story-overnight.json` (the sequence with the sleep
+overlay's `at`) to `public/art/`. The report is not installed.
 
-The paired consumer retains every logical scene row in the root manifest and
-points its path to the physical base. It links the composition document through
-`storyCompositions`. The sleep overlay's root manifest row takes the `at` the
-package gives it. Existing transition IDs, fade timing, overnight steps, story copy, portraits
-and the galaxy-map exception remain unchanged. Reference PNG retirement and
-offline cache closure are paired with the consumer, not performed by this
-generator. The [story camera](#canvas) frames each scene by its subject box.
+The root manifest keeps a row for every logical scene, with its path at the
+physical base and its `subject`, and links the composition document through
+`storyCompositions`. The sleep overlay's row takes the `at` the package gives it.
 
 ## Pixel scenes
 
@@ -80,7 +74,7 @@ alias `story-front-door-mom`), `story-grandma-garden` and its spilled and
 replanted states, `story-community-garden`, `story-community-garden-rain`,
 `story-schoolyard`, `story-schoolyard-friends`, `story-school-hallway`,
 `story-concert-hall` and every Ada's-room background, alias, glow frame and
-overlay are pixel-art scenes; no isometric story scene remains.
+overlay are pixel-art scenes.
 
 Pixel scenes are drawn at 180 native rows by 320 columns (960 by 540 logical)
 or, for the house, 480 columns (1440 by 540 logical), and scaled 6x by nearest
@@ -122,8 +116,7 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
   brick chimney, blue door, two windows with flower boxes symmetric about the
   door) at the left, a white picket fence across the back with a tree behind
   it, two raised beds in bloom (columns 164..194 and 200..230), stepping stones
-  down the lawn and a flower border in front. The garden sits 9 rows above its first layout and the roof's
-  eave at row 40, so the roof stays above every view top.
+  down the lawn and a flower border in front. The roof's eave is at row 40, so the roof stays above every view top.
   `grandmaGarden(state)` draws `plain`, `spilled` and `replanted`: the states
   add the potting table between the cottage and the beds, its green tray of
   eight terracotta pots in two rows and the state's props (see Andromeda under
@@ -133,7 +126,7 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
   daytime (the dusk bands become a pale blue horizon, the skyline hazy blue, the
   moon and stars sky, lit windows and lamps unlit glass) behind a line of street
   trees, a hedge and the lot's rail fence; the street shows above the trees. The
-  lot of packed earth, 13 rows above its first layout, has grass patches, the
+  lot of packed earth has grass patches, the
   tall lilac shed (eave at row 44) with a rake, one sprouting and two empty
   raised beds, a watering can, a green bin, a leaf sign on the fence and a low
   front fence.
@@ -143,7 +136,7 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
   clock pediment and the double door, the asphalt yard with chalk hopscotch and
   a four-square court, the junior play structure (climbing bars, tower, a deck
   12 rows up and a low roof 24 rows up) with its slide, and a chain-link fence
-  with a tree behind it, 12 rows above its first layout. The facade's upper
+  with a tree behind it. The facade's upper
   windows end above row 45 and its lower windows and door frame start below row
   60, with the door canopy between. `story-schoolyard-friends` shares
   `base-schoolyard`.
@@ -152,7 +145,8 @@ crowns, Archie-style trees of stepped lumps and seeded grass scatter.
 
 `art/tools/pixel-house.ts` draws one section of Ada's house under a
 Cabbagetown bay-and-gable roof, over Archie's Cabbagetown sky and neighbours.
-Each storey is 30 rows: a 25-row back wall, a 5-row floor and a 4-row slab.
+Each storey is 30 rows, a 25-row back wall and a 5-row floor, with a 4-row slab
+between storeys.
 The house and Archie's backdrop sit 16 rows above his layout (`LIFT`): the
 attic slab starts at row 21, the slate roof rises 24 rows per 66 across from the eave
 up to row 8, the brick gable rises to row 1 with a six-row attic window, the
@@ -235,7 +229,7 @@ above. Lockers are 24 rows, doors 26 and the wall 53 (rows 35 to 88). The door
 frames, lockers, board and trophy case start at row 60; the picture rail, exit
 sign, paintings, clock, speaker and windows sit wholly in rows 39 to 50
 (canvas rows 117 to 152), above the run's view tops at canvas rows 156
-(720x360) and 176.4 (874x402). A basketball lies in front of the bench.
+(720x360) and 165.38 (874x402). A basketball lies in front of the bench.
 
 ### Concert hall
 
@@ -260,8 +254,8 @@ The camera centres the box in the strip above the tallest panel of the story
 run, clamped to keep cover, so a box low on its canvas holds the canvas at its
 bottom: the view then starts at canvas row 180 (native row 60) at both
 views, 720x360 and 874x402.
-Each box fits the strips of its runs in both views with at least 2 logical px
-to spare. At every view's top edge only plain wall, ceiling, sky or trees
+At a 360-high view the canvas can rise at most 180, 90 past centred, so a box's
+bottom shows only while it is at most the panel top + 180. At every view's top edge only plain wall, ceiling, sky or trees
 cross: roofs, clocks, crests and finials sit wholly inside a view or wholly
 above it. The house cutaway scenes (Ada's room and its variants, the front
 hall and the kitchen) are exempt: their view's top edge may cross the storey
@@ -329,18 +323,24 @@ steps and overnight cross-fades frame identically.
 | `story-school-hallway`                       |    960 | 180..300 | 114..825  | Lockers, doors, notice board, bench, ball and floor    |
 | `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                            |
 
+The manifest rows carry these boxes as `subject`. The aboard canvas's band,
+172..261 in [aboard.json](../public/art/aboard.json) (`art/tools/aboard.ts`), has
+no columns and covers the ship, its jets and every holodisk frame; its 89 rows fit
+the 93.23 strip under Astra's questions ([aboard](aboard.md#canvas-and-subject-band)).
+An [environment alias](#environment-aliases) shares its base's strip and frames its
+own box, or its base's without one.
+
 ## Garden Party environments
 
-| Scene ID                       | Composition                                          | Subject  |
-| ------------------------------ | ---------------------------------------------------- | -------- |
-| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    | 78..162  |
-| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 78..162  |
-| `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures | 185..285 |
-| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 78..162  |
-| `story-schoolyard-friends`     | Schoolyard with four children                        | 189..282 |
+| Scene ID                       | Composition                                          |
+| ------------------------------ | ---------------------------------------------------- |
+| `story-ada-room-party`         | Shared bedroom and four coloured invitation cards    |
+| `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  |
+| `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures |
+| `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             |
+| `story-schoolyard-friends`     | Schoolyard with four children                        |
 
-The party room has its own three boarding glow steps and shares Ada's room's
-subject box (columns 507..905).
+The party room has its own three boarding glow steps.
 The rain base is the [community garden](#outdoor-scenes) graded overcast under rain.
 The night scene reuses the overnight glow layer at its placement.
 
@@ -429,10 +429,8 @@ the story run on that background, or in the whole view while no panel shows
 full cover. A subject without columns centres the canvas across; a backdrop
 without a subject centres both ways. Base and overlays share the placement.
 
-All Ada's-room backgrounds, aliases and glow frames share Ada's room's
-[subject box](#subject-boxes) and one strip per run, so the story camera frames
-them identically across story runs, Previous navigation, boarding glow steps
-and overnight cross-fades.
+Every Ada's-room background keeps one strip per run, so the camera frames the
+room identically through Previous navigation, glow steps and cross-fades.
 
 Scenes are composed for the 720 by 360 base view and the 782.69 by 360
 logical view of an 874 by 402 phone: each subject box fits the strips of its
@@ -459,16 +457,16 @@ schoolyard rows are [outdoor pixel scenes](#outdoor-scenes), and
 `story-school-hallway` and `story-concert-hall` are the
 [school hallway](#school-hallway) and [concert hall](#concert-hall).
 
-- Phantom's opening and its room boarding narration use
-  `story-ada-room-invitations`: the ordinary room with two blank cream cards
-  on the free left side of the desk. The cards use the existing paper colour
-  `#fbf7ee`, with no text, names or extra figures. This variant and its three
-  glow frames share the ordinary room's drawing, canvas and subject box.
+- Phantom opens in `story-ada-room-party-ada` and boards from
+  `story-ada-room-party`; it resolves in `story-community-garden-rain` and closes
+  in `story-ada-room-night-glowing`.
+- `story-ada-room-invitations` is the ordinary room with two blank cream cards on
+  the free left side of the desk, with no text, names or figures. No page opens
+  in it; a saved room visit can still hold it.
 - Needle opens and resolves in `story-ada-room-recorder`: the recorder lies on
   its song sheet at the desk's free left end, left of the rock, so the rock
   stays the brightest point. It closes in `story-concert-hall`, the stage seen
-  from the hall, with Ada playing her recorder in the spotlight. The recorder
-  room shares the ordinary room's drawing and subject box.
+  from the hall, with Ada playing her recorder in the spotlight.
 - Andromeda opens, resolves and closes in Grandma's garden with a potting table
   on the lawn by the house and a green tray of eight terracotta pots on it.
   `story-grandma-garden-spilled` (the opening, its branch pages and the
@@ -477,9 +475,7 @@ schoolyard rows are [outdoor pixel scenes](#outdoor-scenes), and
   table-side grass; `story-grandma-garden-replanted` (the closing) has every pot upright
   with its seedling, the soil swept up, a trowel on the table and a potting-soil
   sack beside it.
-- The new backgrounds add their props to the scenes of `story-ada-room` and
-  `story-grandma-garden`, which draw without them; the garden's table stands
-  clear of its beds.
+- The garden's potting table stands clear of its beds.
 - Cartwheel's dinner is in `story-kitchen`, the house cutaway's kitchen with
   supper on the cloth-covered round table. The chairs remain unoccupied.
 
@@ -491,7 +487,7 @@ The game names each page's location by a background key
 | `grandmaGarden`          | `story-grandma-garden`                              |
 | `gardenLot`              | `story-community-garden`                            |
 | `schoolHallway`          | `story-school-hallway`                              |
-| `kitchen`                | `story-kitchen` (key to add)                        |
+| `kitchen`                | `story-kitchen`                                     |
 | `schoolyard`             | `story-schoolyard`                                  |
 | `frontDoor`              | `story-front-door`                                  |
 | `park`                   | `story-park`                                        |
@@ -500,14 +496,20 @@ The game names each page's location by a background key
 | `adaRoomNight`           | `story-ada-room-night`                              |
 | `adaRoomSleep`           | `story-ada-room-sleep` (the unoccupied night room)  |
 | `adaRoomMorning`         | `story-ada-room-morning`                            |
-| `adaRoomRecorder`        | `story-ada-room-recorder` (key to add)              |
-| `concertHall`            | `story-concert-hall` (key to add)                   |
-| `grandmaGardenSpilled`   | `story-grandma-garden-spilled` (key to add)         |
-| `grandmaGardenReplanted` | `story-grandma-garden-replanted` (key to add)       |
-| `frontDoorMom`           | `story-front-door-mom` (key to add)                 |
-| `adaRoomRecorderDad`     | `story-ada-room-recorder-dad` (key to add)          |
-| `adaRoomUnpolishedCats`  | `story-ada-room-unpolished-cats` (key to add)       |
-| `adaRoomMorningCats`     | `story-ada-room-morning-cats` (key to add)          |
+| `adaRoomRecorder`        | `story-ada-room-recorder`                           |
+| `concertHall`            | `story-concert-hall`                                |
+| `grandmaGardenSpilled`   | `story-grandma-garden-spilled`                      |
+| `grandmaGardenReplanted` | `story-grandma-garden-replanted`                    |
+| `frontDoorMom`           | `story-front-door-mom`                              |
+| `adaRoomRecorderDad`     | `story-ada-room-recorder-dad`                       |
+| `adaRoomUnpolishedCats`  | `story-ada-room-unpolished-cats`                    |
+| `adaRoomInvitations`     | `story-ada-room-invitations`                        |
+| `adaRoomNightGlowing`    | `story-ada-room-night-glowing`                      |
+| `adaRoomParty`           | `story-ada-room-party`                              |
+| `adaRoomPartyAda`        | `story-ada-room-party-ada`                          |
+| `gardenLotRain`          | `story-community-garden-rain`                       |
+| `schoolyardFriends`      | `story-schoolyard-friends`                          |
+| `adaRoomMorningCats`     | `story-ada-room-morning-cats`                       |
 | `aboard`                 | None: the live field and ship ([aboard](aboard.md)) |
 | `aboardEmergency`        | None: the live field and ship ([aboard](aboard.md)) |
 
@@ -527,51 +529,14 @@ portrait; the background stays still. See
 Gameplay owns the page sequence and copy. Each page names one background; the
 [storybook page layout](layout.md#storybook-page) places the panel over it:
 bottom-anchored on the available rect, only as tall as the page needs, no dim.
-The strip above it shows the scene's subject band. The
+The strip above it shows the scene's [subject box](#subject-boxes). The
 background never moves or scales between pages of a scene. Choice pages reuse
 their scene's background (Grandma's choice uses `story-grandma-garden`).
 
-## Subject bands
-
-Each background's manifest entry carries `subject: { top, bottom }`, the canvas
-rows (logical px) its key objects span (pixel scenes add `left` and `right`; see
-[subject boxes](#subject-boxes)), written by its generator
-(`art/tools/pixel-scenes.ts`); the aboard canvas's is `aboard.json` `subject`
-(`art/tools/aboard.ts`). The
-[story camera](#canvas) centres the band in the strip above the tallest panel in
-the story run ([run anchor](layout.md#storybook-page)). At a 360-high view the
-canvas can rise at most 180 (90 past centred), so a band's bottom shows only
-while it is at most the panel top + 180.
-
-| Id                               | Band     | Key objects                                         |
-| -------------------------------- | -------- | --------------------------------------------------- |
-| `story-park`                     | 237..306 | The bench and the dig spot with its spade and rock  |
-| `story-ada-room` and variants    | 78..162  | Ada's room in the house cutaway                     |
-| `story-grandma-garden`           | 183..267 | The cottage door and the raised beds in bloom       |
-| `story-community-garden`         | 183..267 | The sprouting bed, the empty beds, the shed's doors |
-| `story-schoolyard`               | 183..288 | The play structure beside the school's door         |
-| `story-school-hallway`           | 180..300 | The lockers, doors, notice board and bench          |
-| `story-kitchen`                  | 180..264 | The kitchen in the house cutaway                    |
-| `story-front-door`               | 180..264 | The front hall in the house cutaway                 |
-| `aboard` canvas (`aboard.json`)  | 172..261 | The ship, its jets and every holodisk frame         |
-| `story-concert-hall`             | 132..267 | The stage, piano and spotlight in the proscenium    |
-| `story-grandma-garden-spilled`   | 183..267 | The seedling tray on the potting table and the beds |
-| `story-grandma-garden-replanted` | 183..267 | The seedling tray on the potting table and the beds |
-
-The pixel scenes centre their subject box in the strip above the panel with
-the paired story camera. The aboard band's fit in every aboard run's strip is
-in [aboard](aboard.md#canvas-and-subject-band).
-
-An [environment alias](#environment-aliases) shares its base's strip and
-frames its own subject box, or its base's without one. Ada's-room variants share the house drawing; the
-desk-prop variants add their props without shifting the room.
-
-The aboard band under Astra's three questions spans 89 rows in a 93-row strip.
-
 ## Environment aliases
 
-These existing asset IDs preserve the page keys and run anchors. Each entry
-shares its base's PNG, subject band and `base`, with no figure overlays.
+These asset IDs keep their own page keys and run anchors. Each entry
+shares its base's WebP, subject box and `base`, with no figure overlays.
 Character names in the IDs are compatibility keys, not rendered contents.
 
 | Alias                         | Environment base          |
@@ -584,19 +549,14 @@ Character names in the IDs are compatibility keys, not rendered contents.
 `story-front-door`, `story-ada-room-unpolished` and `story-ada-room-morning`
 and add their [story figures](#story-figures).
 
-Only the galaxy map emits character sprites: `story-ada-skywatch` and
-`story-penny-sitting`, drawn over `route-ground` at their established
-`FIGURES` foot points and scale 1. Story backgrounds and sequences never
-reference them. Other unused character PNGs remain on disk but are absent
-from the manifest and all background and sequence references. The map's
-grass, afterglow, sky and stellar phenomena remain unchanged. The established
-portrait sheets and their generators are unchanged.
+Story backgrounds and sequences never use the galaxy map's sprites,
+`story-ada-skywatch` and `story-penny-sitting` ([Ada's sprites](#adas-sprites)).
 
 ## Rock glow transition
 
 The glow plays on the press that leaves Ada's room for the ship: the page
 change from an `adaRoom` page to the first aboard page (in the prologue,
-"Touch the glow."; at boarding, the room narration's press). Data:
+"Pick up the rock."; at boarding, the room narration's press). Data:
 [story-transition.json](../public/art/story-transition.json), linked from the
 root manifest as `storyTransition`. Key `rockGlow` ends on
 [`aboard`](aboard.md), in the prologue and at every boarding alike.
@@ -617,23 +577,22 @@ to `-3` into `aboard`, with the same timing and reduced motion. Its
 frames use the same glow and keep the recorder in place on its song sheet,
 with the room's subject box.
 
-Phantom's `rockGlowInvitations` starts at `story-ada-room-invitations` and
-uses `story-ada-room-invitations-glow-1` through `-3`, then `aboard`.
-The timings, reduced-motion replacement and glow parameters match `rockGlow`;
-the same two cards remain on the desk throughout the room frames.
+Phantom's `rockGlowParty` starts at `story-ada-room-party`, with the four cards on
+the desk, and `rockGlowInvitations` at `story-ada-room-invitations`, with the two
+cards. Each uses its room's `-glow-1` through `-3`, then `aboard`, with the
+timings, reduced motion and glow of `rockGlow`.
 
 The glow frames are `story-ada-room` with the rock's
 [halo](#house-cutaway) grown to a third, two thirds and all of the room
 (radius 20, 48 and 130 px; peak mix 0.6, 0.65 and 0.7), the pattern brightening
 toward `#96ecde` lightened 60% to white and the stone tinted toward the glow by
-0.4 of the frame's amount. `rockGlowParty` does the same from
-`story-ada-room-party` with the four cards on the desk.
+0.4 of the frame's amount.
 
 ## Overnight recharge
 
-The emergency jump home lands at night. Three pages share Ada's room: the night
-page (`adaRoomNight`, with the jump-home line), the sleep scene (`adaRoomSleep`,
-no panel and no Skip) and the morning page (`adaRoomMorning`).
+The emergency jump home lands at night. The jump-home page is aboard
+(`aboardEmergency`). The sleep page (`adaRoomSleep`, no panel and no Skip) and the
+morning page (`adaRoomMorningCats`) follow in Ada's room.
 
 ### Night and morning
 
@@ -670,13 +629,12 @@ the root manifest as `storyOvernight`. Key `overnight`:
 
 - `from` (`story-ada-room-night`), `sleep` (`story-ada-room-sleep`) and `to`
   (`story-ada-room-morning-cats`, the morning room with the curled cats) name
-  the three pages' backgrounds.
+  the starting picture and the two pages' backgrounds.
 - `overlays` contains only the rock-glow overlay and its `at`, as in its
-  manifest entry. The opening hold uses the existing background-step schema
+  manifest entry. The opening hold is a background step
   with the night background, `fadeMs: 0` and `holdMs: 400` (2000 for reduced
-  motion); it introduces no new cross-fade or sequence schema.
-- `steps` play in order when the sleep page starts (the night page's panel
-  has hidden); `durationMs` is their total:
+  motion).
+- `steps` play in order when the sleep page starts; `durationMs` is their total:
   - `{ overlay, fadeMs, holdMs }`: fade that overlay in from alpha 0 to 1,
     linearly over `fadeMs` (0 shows it at once), then hold for `holdMs`.
   - `{ breath, ms }`: that overlay's alpha follows
@@ -700,7 +658,7 @@ breath only the glow patch changes, once per 1.5 s.
 `art/tools/storybook.ts` draws the galaxy map's `story-ada-skywatch` and
 `story-penny-sitting` from the pixel sprite parts in `art/tools/ada-sprites.ts`,
 whose head is the neutral frame of Ada's portrait. They stand on the route
-ground at their established placement and scale. Its `playing` pose, Ada
+ground at their `FIGURES` foot points and scale 1. Its `playing` pose, Ada
 holding her recorder to her lips with her elbows out, is the concert hall's
 [story figure](#story-figures).
 
@@ -723,5 +681,5 @@ slate-to-grey ramp, all in `KIWI` in `art/tools/family-sprites.ts`. White is lim
 The curled sprites, under the morning grade, are the morning cats of
 `story-ada-room-morning-cats`; the bed cats of `story-ada-room-unpolished-cats`
 lie in `catLying`'s loaf pose, which has no standalone asset
-([story figures](#story-figures)). The sitting sprites add no figures to story
-backgrounds. The galaxy map's Ada and Penny exception remains unchanged.
+([story figures](#story-figures)). The sitting sprites appear in no story
+background.

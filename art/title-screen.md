@@ -10,8 +10,8 @@ portraits. Placement and press areas are in [Layout](layout.md#start-screen).
   `title-wordmark` entries and its `titleScreen` link. Reruns are
   byte-identical.
 - Source: `andornaut/chibis-way-home` `art/tools/logo.ts` (`GLYPHS`, `word()`
-  and the stacked lockup). Source files remain untouched. Reuse is explicitly
-  authorized by the project owner.
+  and the stacked lockup). Reuse is authorized by the
+  project owner.
 - Nothing animates, as in Chibi. Reduced motion changes nothing.
 
 ## Wordmark
@@ -101,20 +101,21 @@ margin.
 
 ## Contrast
 
-| Text or mark                | Ground                     | Contrast               |
-| --------------------------- | -------------------------- | ---------------------- |
-| Wordmark face `#d4dfe9`     | Field under the wordmark   | 10.83:1 (plain ground) |
-| Wordmark face               | Its ink outline            | 13.32:1                |
-| Wordmark rim `#ffffff`      | Its ink outline            | 18.02:1                |
-| Note `#ead4aa`, `TYPE.body` | Field under the note       | 10.11:1 (plain ground) |
-| Primary label `#181425`     | `#bfa06f`                  | 7.27:1                 |
-| Secondary label `#181425`   | `#9690b4`                  | 5.96:1                 |
-| Nav glyph `#b8b3c9`         | Disc `#262b44`             | 6.83:1                 |
-| Primary face `#bfa06f`      | Field under the action row | 5.91:1 median          |
-| Secondary face `#9690b4`    | Field under the action row | 4.84:1 median          |
+| Text or mark                        | Ground                     | Contrast               |
+| ----------------------------------- | -------------------------- | ---------------------- |
+| Wordmark face `#d4dfe9`             | Field under the wordmark   | 10.83:1 (plain ground) |
+| Wordmark face                       | Its ink outline            | 13.32:1                |
+| Wordmark rim `#ffffff`              | Its ink outline            | 18.02:1                |
+| Note `#ead4aa`, `TYPE.body`         | Field under the note       | 10.11:1 (plain ground) |
+| Primary label `#181425`             | `#bfa06f`                  | 7.27:1                 |
+| Secondary label `#181425`           | `#9690b4`                  | 5.96:1                 |
+| Menu and Exit glyph, ring `#ead4aa` | Disc `#262b44`             | 9.59:1                 |
+| Primary face `#bfa06f`              | Field under the action row | 5.91:1 median          |
+| Secondary face `#9690b4`            | Field under the action row | 4.84:1 median          |
 
-The nav discs' navy face sits close to the field (1.05:1 on the ground under
-Menu, 1.23:1 on Bank 2's face under Exit), as it does on the plain space
-background; the glyph identifies each control.
+The Menu and Exit discs' navy face sits close to the field (1.05:1 on the ground under
+Menu, 1.23:1 on Bank 2's face under Exit); the cream ring and glyph identify each
+control.
 
-The version 1 data requires `shipHeadings: { count: 64, version: 2 }`. Its fixed ship frame is 52, at world 292.5 degrees.
+`title-screen.json` version 1 requires `shipHeadings: { count: 64, version: 2 }`. Its fixed
+ship frame is 52, at world 292.5 degrees.

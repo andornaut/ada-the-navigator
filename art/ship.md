@@ -7,8 +7,7 @@
   runs along the hull edge or round any part. Size, hit circle, nose point and
   jet behaviour stay with Gameplay.
 - One light from the upper left, fixed in the view, picks every flat tone
-  ([Light and tones](#light-and-tones)). This supersedes materials fixed by
-  facet role independent of the view: a facet's tone now follows the light, so
+  ([Light and tones](#light-and-tones)). A facet's tone follows the light, so
   the two wing tops differ by one soft step and no hard line runs down the ridge.
 - The canopy is a clean bubble with a highlight and a soft shade step, with no
   dark dot, line, notch or seam at any of the 64 headings.
@@ -54,12 +53,8 @@ A model or paint change regenerates all of these, in this order:
   the published data: all 64 headings idle and at full thrust, the six paints,
   the jets by Engine level and the canopy at every heading, on Sunflower and
   on Phantom, each with the one keyline round hull and plumes.
-- Runtime tests that read the ship art: `shipMaterials`, `shipArt`,
-  `shipHeading64`, `shipJets`, `staticShipJets`, `reverseJets`, `retroClip`,
-  `retroProfile`, `normalAperture`, `normalMaterialPolicy`, `normalJetDepth`,
-  `smallShipJetCore`, `engineGroup`, `shipJetKeyline`, `lightFieldKeylines`,
-  `lightField`, `quantumJump`, `decorationAssets`, `conversationBox`,
-  `collisionData`, `nose` and `shipBody` under `src/`.
+- The runtime tests that read the ship art are the ones that name its data files:
+  `git grep -lE 'ship-(materials|paint|jets|retro-jets|nose|forward-flight)' -- 'src/**/*.test.ts'`.
 
 ## Canonical exports and geometry
 
@@ -133,11 +128,11 @@ A model or paint change regenerates all of these, in this order:
 - The hull is a pyramid on the swept delta plan: triangular in rear view, with
   a low ridge under the canopy that climbs steeply behind it to a rear-centre
   apex. The climb starts 2 units behind the canopy's rear edge, so no tail face
-  covers the canopy in any view, so the top of the rear triangle reads as a small white tail. No fin.
+  covers the canopy in any view, and the top of the rear triangle reads as a small
+  white tail. No fin.
   The six-point plan matches the selected plan coordinates at scale 0.32:
-  `localX = planY * 0.32`, `localY = planX * 0.32`. Reversing mapped vertex
-  order preserves counterclockwise top winding. No interior, seams or panel
-  detail.
+  `localX = planY * 0.32`, `localY = planX * 0.32`, with the vertex order reversed
+  to keep the top's counterclockwise winding. No interior, seams or panel detail.
 - A vertical 1.2-unit skirt runs round the plan; every upper face starts at its
   top (z 1.2).
 
@@ -156,7 +151,6 @@ A model or paint change regenerates all of these, in this order:
   their plane and no steep face, tail side or rear wall covers any canopy
   pixel at the 64 headings or in the nine jump poses (`ship-check.ts` counts
   them at 8 samples per frame px).
-
 - The notches lie ahead of the apex, so no single rear face can rise from the
   notched outline to the apex without overhanging. The rear splits into planar
   faces instead: per side a wall from the trailing edge (wing tip to notch) at
@@ -238,12 +232,12 @@ between.
 
 | Paint    | Accent lit | Accent turned | Accent left | Accent right | Canopy highlight | Canopy roof | Canopy shade | Glazing reference |
 | -------- | ---------- | ------------- | ----------- | ------------ | ---------------- | ----------- | ------------ | ----------------- |
-| Classic  | `#2456b8`  | `#2251af`     | `#1a418f`   | `#123271`    | `#6d829d`        | `#445a76`   | `#1f78c3`    | `#1767b3`         |
+| Classic  | `#2456b8`  | `#2251af`     | `#1a418f`   | `#123271`    | `#87bce5`        | `#2585d0`   | `#1f78c3`    | `#1767b3`         |
 | Cobalt   | `#16245c`  | `#142257`     | `#0e1a46`   | `#091236`    | `#ffcde7`        | `#ffa4d4`   | `#ddb4dc`    | `#b4c8e6`         |
 | Obsidian | `#aebbc7`  | `#a5b1bd`     | `#87919b`   | `#6a737a`    | `#f3d89d`        | `#eab84d`   | `#d3a042`    | `#b68334`         |
-| Crimson  | `#f6efe6`  | `#eae3da`     | `#c0bab3`   | `#98948e`    | `#672f33`        | `#461e21`   | `#2f242c`    | `#251d24`         |
+| Crimson  | `#f6efe6`  | `#eae3da`     | `#c0bab3`   | `#98948e`    | `#928a8e`        | `#382a32`   | `#2f242c`    | `#251d24`         |
 | Iris     | `#58d4e8`  | `#53c9dc`     | `#43a5b5`   | `#33838f`    | `#bceca3`        | `#86dc57`   | `#5b865e`    | `#271c66`         |
-| Amber    | `#12233a`  | `#102137`     | `#0b192b`   | `#071120`    | `#75552c`        | `#503a1c`   | `#1e4a6b`    | `#173a57`         |
+| Amber    | `#12233a`  | `#102137`     | `#0b192b`   | `#071120`    | `#87a3b6`        | `#24577b`   | `#1e4a6b`    | `#173a57`         |
 
 - Classic's hull and tail tones are authored. Every other tone is its top
   colour scaled in linear light by the linear luminance of a neutral grey at
@@ -257,7 +251,7 @@ between.
   opening hue turned by the paint glazing's hue difference from Classic's, and
   reduces chroma at fixed lightness and hue to reach sRGB. Engine surfaces do
   not recolour the plumes.
-- Obsidian and Crimson retain the stable `seafoam` and `graphite` ids and asset paths.
+- Obsidian's id is `seafoam` and Crimson's is `graphite`, in asset paths too.
 - Classic is free and uses the 64 logical `ship-N` entries. Other schemes use
   Gameplay's purchase-order prices; Gameplay owns names and prices.
 - Purchased paints use the same geometry and plumes as Classic. Their logical
@@ -286,8 +280,7 @@ missing index, duplicate index or wrong array count invalidates the player set.
 The six paint materials are independent of heading indices. Warp pose geometry
 keeps its single local heading 0 under the quantum data's player descriptor.
 
-The unused yellow retro archive is a version 1, 32-heading file, not an active
-player fallback. Enemy and other craft heading sets remain independent at 16.
+Enemy and other craft heading sets remain independent at 16.
 
 ## Shared material geometry
 
@@ -335,13 +328,12 @@ There are no animated jet frames.
 - `profile` is the plume outline as `[t, w]` pairs: `t` the fraction of a
   layer's length from the root, `w` the fraction of its half width. The
   teardrop is 0.85 at the root, full from 0.10 to 0.28, 0.70 at 0.5, 0.30 at
-  0.8 and a point at the tip, so its tail keeps the width the earlier
-  triangles had along their length. A layer's polygon runs down one side of the
+  0.8 and a point at the tip. A layer's polygon runs down one side of the
   profile to the tip and back up the other:
   `anchor + axis * t * length * layer.length +- half * w * layer.width`.
 - `engineLevels` holds two layers per Engine level, `outer` then `core`, drawn
   in order. Only the colours change with level; shape is the same on every
-  paint. Neither layer carries `underHull` or `maxDisplay`.
+  paint.
 
 | Layer   | `width`, half width | `length` |
 | ------- | ------------------: | -------: |
@@ -353,10 +345,6 @@ There are no animated jet frames.
 |      0.25 |        7.5 |         7.5 |       4.13 |
 |       0.6 |      14.64 |       14.64 |       8.05 |
 |         1 |         30 |          30 |       16.5 |
-
-- At game scale the plumes match the earlier triangles' reach, the reach at
-  which they are still 3 canvas px across, and their pixel area at speeds
-  0.25, 0.6 and 1, measured on Sunflower at headings 0, 16, 32 and 48.
 
 - Each colour pair is the value at `f = 0` and `f = 1`, interpolated linearly
   in sRGB. All layers are opaque. The core draws at every display size.
@@ -433,14 +421,14 @@ with all 64 headings in the same 96 px frame and pivot as the ship.
   (z 0) and the farther wing's at the skirt top (z 1.2); level wings both
   take the bottom.
 - The hull draws over the reverse plumes. There is no rear clip, corner
-  attachment or separate wing-edge ink: the [keyline](#keyline) runs round
+  attachment or wing-edge ink: the [keyline](#keyline) runs round
   hull and plumes as one shape.
 - Actual backward velocity relative to facing selects retro jets with the
   existing motion threshold; forward motion and reduced-motion behaviour retain
   their contracts.
 
-`art/sources/ship-retro-jets-yellow.json` is a static archive, not shipped and
-not rewritten by the active producer.
+`art/sources/ship-retro-jets-yellow.json` is a static 32-heading archive that
+nothing ships or rewrites.
 
 ### Flight forward plumes
 

@@ -13,12 +13,12 @@ stitched edges, harmless debris and the Eye's layout, the
 ([art/tools/solid.ts](tools/solid.ts)). Shared generator parts and the Weaver
 palette are in [art/tools/needle-common.ts](tools/needle-common.ts).
 
-- Every SVG keeps its `viewBox` in frame px and declares its display size
-  (frame times 0.4375, and times 1.5 for the station and its Loom hall, the
-  [destination scale](destinations.md#scale)) as `width` and `height`. Manifest `width` and `height`
-  are frame px; `displayWidth` and `displayHeight` are the drawn size. Frame-px
-  values (pivots, docks, berths, anchors) scale by `displayWidth / width` to
-  display px.
+- Manifest `width` and `height` are frame px; `displayWidth` and `displayHeight`
+  are the drawn size: frame times 0.4375, and times 1.5 for the station and its
+  Loom hall, the [destination scale](destinations.md#scale). Frame-px values
+  (pivots, berths, anchors) scale by `displayWidth / width` to display px. The
+  station's and the debris' sheet roots are at display size; the other roots are
+  at frame size.
 - Nothing is labelled: no text, signs or letters on or beside any asset.
 - Contrast is WCAG against Needle's background `#C6BBA6`, a light field. Every
   play object draws over the [light-field keyline](galaxies.md#light-fields)
@@ -37,36 +37,28 @@ Needle's station, the Whorl, entered by Use. `node art/tools/stations.ts`
 draws it and the Loom hall, the `needle-station-` and `needle-station-hall-`
 rows that open Needle's manifest ([Station redesign](station-redesign.md)).
 
-- A long faceted pearl habitat, with a lavender dorsal band, smoked glazing
-  and rose fittings. A slotted thermal blade sweeps out to the left above
-  the berth. An offset blue beacon rises from the upper deck.
-- A diagonal steel brace suspends an offset service spar below the habitat,
-  with open space between the spar and upper hull. The lower collars taper
-  into the spine behind the original mouth faces.
-- The two story-craft mouths sit flush with the tapered ends of the service
-  spine, facing outward on the world plane. Ada enters by Use. The station
-  has a fixed orientation.
+- One round indigo needle with blunt ends, threaded through an upright bone eye
+  ring, with thread-red lamps.
+- The two story-craft berths are the needle's blunt ends, facing outward on the
+  world plane. Ada enters by Use. The station has a fixed orientation.
 
-| Field               | Value                                                                        |
-| ------------------- | ---------------------------------------------------------------------------- |
-| Ids                 | `needle-station-a`, `-b`; Loom hall `needle-station-hall-a`, `-b`            |
-| Frame               | 480 by 160 frame px; display 315 by 105                                      |
-| Pivot               | `(0.5, 0.6875)`: the core base on the world plane                            |
-| `facing`            | `fixed`                                                                      |
-| `frameMs`           | 700                                                                          |
-| `destination`       | `station`; `variant` `base` or `loom-hall`                                   |
-| `berths`, base      | `(80.783, 110)` outward `[-1, 0]`; `(330.631, 110)` outward `[1, 0]`; 24.495 |
-| `berths`, Loom hall | `(80.783, 110)` outward `[-1, 0]`; `(379.621, 110)` outward `[1, 0]`; 24.495 |
+| Field               | Value                                                                           |
+| ------------------- | ------------------------------------------------------------------------------- |
+| Ids                 | `needle-station-a`, `-b`; Loom hall `needle-station-hall-a`, `-b`               |
+| Frame               | 528 by 120 frame px; display 346.5 by 78.75                                     |
+| Pivot               | `(0.5, 0.5)`: the needle's axis on the world plane                              |
+| `facing`            | `fixed`                                                                         |
+| `frameMs`           | 700                                                                             |
+| `destination`       | `station`; `variant` `base` or `loom-hall`                                      |
+| `berths`, base      | `(23.25, 60)` outward `[-1, 0]`; `(504.75, 60)` outward `[1, 0]`; width 24.495  |
+| `berths`, Loom hall | `(4.587, 60)` outward `[-1, 0]`; `(523.413, 60)` outward `[1, 0]`; width 24.495 |
 
 - `berths` use the outposts' dock schema: the mouth's centre on the world
   plane in frame px, the outward screen direction and the drawn mouth width. A
   craft at a berth holds just beyond its point along `outward`.
-- The berth faces sit 130 (left), 74 (right) and, with the Loom hall, 114
-  (right) model units from the core along the screen-horizontal axes, so the
-  berths keep their world offsets from the pivot at 1.5x: (-52.243, 52.243),
-  (29.738, -29.738) and the Loom hall's (45.813, -45.813). Read `berths` from
-  the frame in use.
-- Blink, 700 ms. A lights the beacon and berth corner lights. B dims them.
+- Each berth is 157.992 display px from the pivot, and 170.239 with the Loom hall,
+  where both ends move out. Read `berths` from the frame in use.
+- Blink, 700 ms. A lights the lamps. B dims them.
   Reduced motion shows A.
 - The station is pass-through and carries no `collision`. See
   [Destinations](destinations.md#collision-silhouette-dock-and-clearance) for
@@ -74,26 +66,16 @@ rows that open Needle's manifest ([Station redesign](station-redesign.md)).
 
 ### Palette
 
-| Role                 | Colour    |   Fill | Keyline |
-| -------------------- | --------- | -----: | ------: |
-| Pearl habitat        | `#e9e3da` | 1.49:1 |  9.49:1 |
-| Pearl side           | `#b3aba1` | 1.19:1 |  9.49:1 |
-| Lavender bands, ribs | `#c4afcc` | 1.07:1 |  9.49:1 |
-| Lavender side        | `#8f7c9c` | 2.00:1 |  9.49:1 |
-| Rose fittings        | `#e3b7c0` | 1.07:1 |  9.49:1 |
-| Steel spar, spine    | `#8d8a99` | 1.78:1 |  9.49:1 |
-| Steel side           | `#625f70` | 3.26:1 |  9.49:1 |
-| Smoked glazing       | `#6f6688` | 2.81:1 |  9.49:1 |
-| Glazing side         | `#4a4360` | 4.89:1 |  9.49:1 |
-| Warm panes           | `#ffe9b8` | 1.59:1 |  9.49:1 |
-| Blue lights          | `#70ace8` | 1.26:1 |  9.49:1 |
+| Role            | Colour    |   Fill | Keyline |
+| --------------- | --------- | -----: | ------: |
+| Indigo needle   | `#3a3f63` | 5.34:1 |  9.49:1 |
+| Bone eye ring   | `#f3ecdd` | 1.61:1 |  9.49:1 |
+| Thread-red lamp | `#d7263d` | 2.61:1 |  9.49:1 |
 
 ### Loom hall
 
-`loomHall` replaces the station's two frames. A ribbed, glazed chamber
-extends the service spine on the right. The habitat, spar, left berth,
-frame and pivot carry through to the replacement. The hall frame seats the
-right berth at the chamber's outer end, 114 units from the pivot.
+`loomHall` replaces the station's two frames with a longer needle through two
+smaller eyes. The frame and the pivot do not change.
 
 ## Ring gates
 
@@ -102,76 +84,75 @@ right berth at the chamber's outer end, 114 units from the pivot.
 [ring-gates.json](../public/art/needle/ring-gates.json), which Needle's manifest
 links as `needleGates` ([Friendly object redesign](friendly-redesign.md)).
 
-An upright hoop with its axis along the channel: rim radius 40 and depth 7
-model units, with a lamp band on each side collar. The opening is 66 across, Gameplay's pass
-opening: a pass counts when Ada's centre crosses inside it, and the rim bumps
-like scenery. Four detached violet-blue light bands frame the outside of the
-hoop. They mark the gate's field and have no collision.
+One slim eye ring on edge, its axis along the channel, with a navy band round its
+rim and, at each side, a blunt needle collar with one lamp band. The opening is
+66 world units across, Gameplay's pass opening: a pass counts when Ada's centre
+crosses inside it. The rim bumps like scenery. The collars have no collision.
 
 ### Frames and layers
 
 - Ids `needle-gate-{state}-{o}-{layer}`: `state` `dark` or `lit`, orientation
-  `o` 0 to 4, `layer` `back` or `front`. Frame 144 (display 63), pivot
+  `o` 0 to 4, `layer` `back` or `front`. Frame 288 (display 126), pivot
   `(0.5, 0.5)`: the hoop's centre on the world plane, the point a pass goes
   through. Entries carry `gate`, `orientation`, `layer` and `facing`
   `axis-{o}`.
-- Orientation `o` puts the hoop's axis at `o * 22.5` degrees in the art's
-  model plane. `orientations[o].axis` is that axis's screen direction. Pick the
-  orientation whose `axis` (or its reverse) is nearest the screen direction of
-  the channel tangent at the gate, the game's projection of the world tangent.
+- Orientation `o` puts the hoop's axis at `o * 22.5` degrees on the world plane.
+  `orientations[o]` gives that axis as `worldAxis`, its screen direction as the game
+  draws it as `gameAxis` and as the art draws it as `axis`. Pick the orientation
+  whose `gameAxis` (or its reverse) is nearest the game's projection of the channel
+  tangent at the gate.
 - The hoop is symmetric, so eight orientations cover every heading. Gameplay
   keeps each gate's tangent at least 30 degrees off screen horizontal
-  (`minScreenAngle`), so only 0 to 4 are drawn; 5 to 7 would be 13.5 and 0
-  degrees off and read thin or edge-on. `open` is how round the hoop reads
+  (`minScreenAngle`), so only 0 to 4 are drawn; 5 to 7 would read thin or edge-on. `open` is how round the hoop reads
   (`|axis . view|` for the unit view `(1, 1, 1)`): 0.577 at 0 and 4, 0.754 at 1
   and 3, 0.816 at 2.
-- A quad is in the front layer when its centre lies toward the viewer from the
-  hoop's centre: the front layer is the upper half on screen, the back layer the
+- The front layer is the half of the gate on the viewer's side of the plane through
+  its centre, closed over the cut: the front layer is the upper half on screen, the back layer the
   lower half. While Ada's drawn ship can overlap the gate's frame on screen, draw
   the back layer under her and the front layer over her, so she passes under the
   top of the hoop and over its bottom at every point of an approach, pass or
   exit. This is the one exception to Ada drawing above
   every play object ([draw order](asteroids.md#placement-and-draw-order)).
   Otherwise both layers sort together with the play objects at the gate's
-  pivot. The guide field draws only in the back layer.
-  Its dark and lit alpha values are 0.24 and 0.30, below the keyline threshold
-  even when both states overlap.
+  pivot.
 
 ### States
 
-| State | Rim ramp, lit to shadow | Lamps     | Veil                                | Rim edge median, orientation 2 | Keyline |
-| ----- | ----------------------- | --------- | ----------------------------------- | -----------------------------: | ------: |
-| Dark  | `#A0988F` to `#524C47`  | `#4a4358` | none                                |                         4.45:1 |  9.49:1 |
-| Lit   | `#F3EDE6` to `#8A8178`  | `#8b4fe0` | `#ffe9b8` at 0.16 alpha, back layer |                         1.63:1 |  9.49:1 |
+Both states share the rim `#f3ecdd`, `#c6bca5`, `#a0957c` and the navy band
+`#3a3f63`, `#282c49`, `#1b1d30`. Only the lamps differ. Each layer draws over its
+own keyline in its depth slot, 9.49:1 on the field.
 
-- The dark ramp is a dimmed silver, lifted in Oklab L by the least step that
-  puts the worst drawn orientation's floor edge at 3:1 at display size. On
-  Needle's light field the keyline is that edge (9.49:1), so the lift is 0;
-  the build fails if either state falls under 3:1. Each layer draws over its
-  own keyline in its depth slot.
+| State | Lamps     | On the field |
+| ----- | --------- | -----------: |
+| Dark  | `#4a4358` |       4.95:1 |
+| Lit   | `#8b4fe0` |       2.58:1 |
+
 - Cleared gates show the violet collar lamps in the untinted lit art. The next
   gate takes the current speed-band tint across both layers of its lit art.
   The tints are [meaning colours](ui-theme.md#meaning-colours):
 
-  | Speed band                       | Token               | Tint      |
-  | -------------------------------- | ------------------- | --------- |
-  | Under `NEEDLE.speedFraction`     | `needleGateGo`      | `#9fd98a` |
-  | Up to `NEEDLE.fastFraction`      | `needleGateCaution` | `#f2d15a` |
-  | At or over `NEEDLE.fastFraction` | `refusalRed`        | `#e4574e` |
+  | Speed band                                | Token               | Tint      |
+  | ----------------------------------------- | ------------------- | --------- |
+  | Under `NEEDLE.speedFraction` of top speed | `needleGateGo`      | `#9fd98a` |
+  | Up to `NEEDLE.fastFraction`               | `needleGateCaution` | `#f2d15a` |
+  | At or over `NEEDLE.fastFraction`          | `refusalRed`        | `#e4574e` |
 
 - The next gate also carries a speed sign, so the band does not depend on colour:
   an ink disc of radius 9 with a 1.5 px edge in the band's tint and a 2 px white
   mark, centred on the top of the gate's frame, on the field below play objects.
   Red shows two down chevrons, yellow one and green a check mark.
-- A too-fast pass leaves existing lit gates unchanged. Guidance returns to the last
+- A too-fast pass leaves lit gates lit. Guidance returns to the last
   lit gate, or the first when none is lit; the ship is never teleported or reset.
+- `light` is the fade of a gate's change of state, 240 ms `cubicOut` (`fadeMs`,
+  `easing`). The game swaps the frames and does not use it.
 - `rim` gives `inner` 33, `outer` 40 and `depth` 7 in world units: on the
   world plane the rim is two blocks across the channel, 33 to 40 from the
   centre on each side and 7 deep along the axis, for the bump.
 
 ## Channels
 
-Rebuild with `node art/tools/needle-channels.ts`. It writes the debris frames,
+Rebuild with `node art/tools/needle-channels.ts`. It writes the debris sheets
+(`debris-plate-sheet.svg`, `debris-girder-sheet.svg`),
 [channels.json](../public/art/needle/channels.json) and
 [eye.json](../public/art/needle/eye.json) and replaces its `needle-debris-`
 entries; Needle's manifest links the data as `needleChannels` and `needleEye`.
@@ -211,7 +192,7 @@ coral dashes (`cue` `asteroid`).
 - Models, in display px: the eye segment is a 110 degree arc 8 wide and 7
   deep at radius 19 with a socket block 9 wide, at scale 0.7; the tip is an
   eight-sided cone from radius 7 to 3.6 over 21 with a collar of radius 9, at
-  scale 0.95. Their widest drawn extents are 32.4 and 31.5 px.
+  scale 0.93. Their widest drawn extents are 32.4 and 31.5 px.
 - Body, lit to shadow: `#8A8279`, `#766F66`, `#645C54`, `#534C44`, `#443D35`
   (`body`; 1.99 to 5.63:1, over the 9.49:1 keyline). It is the play stone ramp
   lifted in Oklab L by the least step that puts each piece's floor edge at
@@ -223,18 +204,24 @@ coral dashes (`cue` `asteroid`).
   lowered by 0.06 Oklab L. Each frame is one path per tone, with no seam
   strokes.
 - `pieces[i]` lists `id`, `frame`, `display`, `pivot`, `radius` (frame px from
-  the pivot to the farthest drawn point over all frames) and `frames[k]` with
+  the pivot to the farthest drawn point over all frames: plate 38.619, girder
+  40.09) and `frames[k]` with
   `file` and `bounds` (`[minX, minY, maxX, maxY]` in frame px), as Whirlpool's
   debris does. Collision radius is Gameplay's.
 
 ### The Eye
 
-`eye.json` is Art's layout of the Eye, accepted by Gameplay. World units from
+`eye.json` is Art's layout of the Eye. World units from
 the Eye's entry; Gameplay places it in the galaxy.
 
+- The game lays the Eye out from this data in
+  [geometry.ts](../src/model/needle/geometry.ts): it scales the course by
+  `NEEDLE.longSpacing`, lengthens it by two gate intervals, turns the entry leg
+  (`NEEDLE.eyeBend`) and stands `NEEDLE.eyeGates` evenly spaced gates along it. The
+  other courses follow parts of the same path (`NEEDLE_SHORT_COURSES`).
 - `path`: the centre line, 61 points: an S-curve of amplitude 90 (`swing`)
   along a 2600-long axis at 20 degrees on the world plane. `width` 150.
-- `gates`: the eight gates at 312 to 2132 along the axis, 260 apart, each with
+- `gates`: eight authored gates at 312 to 2132 along the axis, 260 apart, each with
   its `point`, unit `tangent` and degrees off screen horizontal: 33.4 to 60.2,
   every one at least the 30 Gameplay requires (the build fails otherwise).
 - `holodisk`: 60 beyond the path's end on the axis; `pack`: Crossbow's
@@ -248,8 +235,7 @@ the Eye's entry; Gameplay places it in the galaxy.
 
 #### Ordered Eye
 
-The Eye's eyelid debris is ordered: 360 pieces, 60 places along the path by
-six rows.
+The eyelid debris is ordered:
 
 | Rule         | Ordered Eye                                                                              |
 | ------------ | ---------------------------------------------------------------------------------------- |
@@ -282,18 +268,14 @@ haze. Distances are logical px along the line from `through` and across it.
 
 - The line stays within the backdrop rocks' 1.8:1 cap: its peak (alpha 0.18)
   is `#C8BDAA`, 1.02:1, and the haze strip alone 1.01:1. The build fails over
-  1.8:1. That
-  peak is Needle's brightest backdrop tone, and the
-  [backdrop caps](backdrop.md#contrast-caps) hold every other layer at or
-  under it.
+  1.8:1.
 - In the [backdrop layers](backdrop.md) Needle's plates are long lenses
   along the band at -6 degrees on the shared motif lattice, moving at parallax
   0.15 and screening it lighter or multiplying it darker as they pass; its dust
   streaks run along it too. A graphite crescent is its one planet.
 - Specks and stars are point stars, not the line: specks are 1.07:1 and the
   pearl stars 1.62:1, as small and sparse as the field's dust specks.
-- Reduced motion: the band is static, so it is unchanged. The
-  [selector preview](galaxies.md#selector-preview) capture includes it.
+- Reduced motion: the band is static, so it is unchanged.
 
 ## Elder Loom's saucer
 
@@ -301,59 +283,49 @@ haze. Distances are logical px along the line from `through` and across it.
 `friendly-glider-sheet.svg`, with its jets in `friendly-glider-jets.json`
 ([Friendly object redesign](friendly-redesign.md)).
 
-A pearl saucer with a lavender thread band round its rim, a raised upper deck
-and a smoked lavender bridge dome with a warm pane; two short pearl nacelles
-slung low on struts from the rear flanks, with lavender tail bands and blue bow
-lamps; a small pearl stern pod between them and blue lamps at the rim's beam.
-No wings or tail. Modelled in design units and built at 1.2 times: length 50.7
-and span 43 model units (1.18 by 1.0 Ada widths). Not coral, amber or Ada's
-white and blue, and no Admiral Archie insignia.
+A cream disc in three tiers with a navy rim band, a centred blue dome, a navy stern
+block with two jet ports and a lilac bow lamp. No wings, tail or nacelles. It is
+not coral, amber or Ada's white and blue.
 
 - A non-hostile story craft in the [Cartwheel story craft](cartwheel.md#story-craft)
   contract: 16 headings in 22.5 degree steps (heading `k` faces world angle
   `k * 22.5`, local forward negative Y), no hit circle, no blink. Ids
   `craft-glider-{k}` with `craft` `glider`, `directionIndex` `k` and `facing`
-  `world-{k}`. Frame 96 (display 42), pivot `(0.5, 0.5)`; render the selected
+  `world-{k}`. Frame 112 (display 49), pivot `(0.5, 0.5)`; render the selected
   frame with rotation zero.
-- Groups draw far to near; a group resting on the saucer top (11.4) draws after
-  every group below it.
-- `glider-jets.json` uses the [enemy speed jets](enemies.md#speed-jets) schema
-  (version 1, outer and core layers, no halo, length
-  `(6 + 24 f²) * sqrt(frame / 96)`) in the story craft's civil palette: outer
-  `#c9a978` to `#ffe9b8`, core `#efe4cf` to `#ffffff`. Two mouths 3.6 wide at
-  the nacelle tails, `(u, v, z)` `(-25.92, ±15.6, 5.76)`.
-- The same file carries `nose`, 16 entries, as the story craft do, from
-  [art/tools/nose.ts](tools/nose.ts), shared with Pip's courier. `nose[k]`
-  gives `distance`, the world units from the pivot to the point under the nose
-  on the centre line (the rim band's bow, reach 25.5), and `tip`, the drawn tip
-  in frame px; the build fails unless each tip lies within 0.5 frame px of a
-  drawn edge. A docked or berthed saucer holds with its pivot on the berth
-  point moved along `outward` by `nose[k].distance`.
+- `friendly-glider-jets.json` uses the [enemy speed jets](enemies.md#speed-jets)
+  schema (version 1, outer and core layers, no halo, length
+  `(6 + 24 f²) * sqrt(frame / 96)`) in the friendly craft's blues, Ada's level-one
+  jets: outer `#5b93cc` to `#b9ecff`, core `#8cc4f0` to `#ffffff`. Two mouths.
+- The same file carries `nose`, 16 entries, as the
+  [story craft](cartwheel.md#nose) do: `distance`, the world units from the pivot to
+  the point under the nose on the centre line, and `tip`, the drawn tip in frame px.
+  A docked or berthed saucer holds with its pivot on the berth point moved along
+  `outward` by `nose[k].distance`.
 
 | Headings     | `distance` |
 | ------------ | ---------: |
-| 2, 10        |     11.157 |
-| 1, 3, 9, 11  |     10.951 |
-| 0, 4, 8, 12  |     10.436 |
-| 5, 7, 13, 15 |      9.895 |
-| 6, 14        |      9.662 |
+| 2, 10        |     17.947 |
+| 1, 3, 9, 11  |     17.615 |
+| 0, 4, 8, 12  |     16.788 |
+| 5, 7, 13, 15 |     15.917 |
+| 6, 14        |     15.542 |
 
 | Role           | Colour    |   Fill | Keyline |
 | -------------- | --------- | -----: | ------: |
-| Pearl hull     | `#e9e3da` | 1.49:1 |  9.49:1 |
-| Pearl side     | `#b3aba1` | 1.19:1 |  9.49:1 |
-| Lavender bands | `#c4afcc` | 1.07:1 |  9.49:1 |
-| Bridge dome    | `#6f6688` | 2.81:1 |  9.49:1 |
-| Lamps          | `#70ace8` | 1.26:1 |  9.49:1 |
+| Cream hull     | `#f3ecdd` | 1.61:1 |  9.49:1 |
+| Navy rim band  | `#3a3f63` | 5.34:1 |  9.49:1 |
+| Blue dome      | `#2585d0` | 2.07:1 |  9.49:1 |
+| Lilac bow lamp | `#b9a6dc` | 1.16:1 |  9.49:1 |
 
-The saucer and its jets draw over the 1 px keyline (`storyCraft`), 9.49:1;
-unkeylined, its edge median would be 1.24:1 to 1.39:1 over the headings.
+The saucer and its jets draw over the 1 px keyline (`storyCraft`).
 
 ## Elder Loom's portrait
 
-Rebuild with `node art/tools/needle-portraits.ts`. It writes `loom.png` and
-`loom-compact.png` to `public/art/needle/portraits/`
-and replaces the `loom-portrait` entries in Needle's manifest.
+Rebuild with `node art/tools/needle-portraits.ts`. It packs every Needle portrait
+into `needle-full.png` (65 by 98) and `needle-compact.png` (45 by 68) in
+`public/art/needle/portraits/`, where a row's `portraitCrop` is its strip, and
+replaces their entries in Needle's manifest.
 
 - An Avi heron, drawn in the chibi bust style of the set: silver feathers
   `#c9ccd8` (shade `#9097ab`, light `#ffffff`), two white crest plumes swept
@@ -372,11 +344,10 @@ and replaces the `loom-portrait` entries in Needle's manifest.
 
 ## Avi portraits
 
-`node art/tools/needle-portraits.ts` also writes Reed's and the station
-keepers' sheets: `{key}.png` and `{key}-compact.png` with ids `{key}-portrait`
-and `{key}-portrait-compact`, frame `neutral` 0, in the
-[conversation portrait](conversation.md) format. Each is a pearl-collared
-heron with a long yellow beak; compact crops at (5, 2).
+`node art/tools/needle-portraits.ts` also draws Reed and the station keepers, on the
+same sheets, with ids `{key}-portrait` and `{key}-portrait-compact`, frame `neutral` 0, in the
+[conversation portrait](conversation.md) format. Each is a
+heron with a pearl collar and a long yellow beak; compact crops at (5, 2).
 
 | Speaker | Key      | Look                                                                                  |
 | ------- | -------- | ------------------------------------------------------------------------------------- |
@@ -398,26 +369,19 @@ platform.
   colours. Their rows in Needle's manifest take the coral ids with
   `enemy-needle-` in place of `enemy-`, such as `enemy-needle-frigate-3`, with
   `family` `needle`. No Needle id matches `enemy-{archetype}-{index}`.
-- Archie's insignia (the ink claw on an amber disc) stays: these are Archie's
-  drones.
 
-| Role                   | Coral                           | Needle    |   Fill | Keyline |
-| ---------------------- | ------------------------------- | --------- | -----: | ------: |
-| Hull top               | `#d68b72`                       | `#d65b6c` | 1.98:1 |  9.49:1 |
-| Hull side              | `#a8654f`                       | `#a14350` | 3.22:1 |  9.49:1 |
-| Hull rear              | `#7f4b3d`                       | `#75313a` | 4.90:1 |  9.49:1 |
-| Plates                 | `#e6a890`                       | `#d7cfc9` | 1.23:1 |  9.49:1 |
-| Turret top             | `#c27a62`                       | `#b44858` | 2.76:1 |  9.49:1 |
-| Scorch top             | `#5c3a31`                       | `#452a2c` | 6.82:1 |  9.49:1 |
-| Scorch side            | `#42291f`                       | `#2e1d1e` | 8.44:1 |  9.49:1 |
-| Burn (deck paint)      | `#6e4436`                       | `#58302f` | 5.89:1 |  9.49:1 |
-| Guns, lights, disc     | `#f0bd68`                       | unchanged | 1.10:1 |  9.49:1 |
-| Gun side               | `#b98a40`                       | unchanged | 1.63:1 |  9.49:1 |
-| Visor, claw ink, ember | `#2a2433`, `#181425`, `#f0a07c` | unchanged |        |         |
+| Role                  | Coral     | Needle    |   Fill | Keyline |
+| --------------------- | --------- | --------- | -----: | ------: |
+| Hull top              | `#d68b72` | `#d65b6c` | 1.98:1 |  9.49:1 |
+| Hull side             | `#a8654f` | `#a14350` | 3.22:1 |  9.49:1 |
+| Hull rear             | `#7f4b3d` | `#75313a` | 4.90:1 |  9.49:1 |
+| Plates                | `#e6a890` | `#d7cfc9` | 1.23:1 |  9.49:1 |
+| Turret top            | `#c27a62` | `#b44858` | 2.76:1 |  9.49:1 |
+| Guns, lights          | `#f0bd68` | unchanged | 1.10:1 |  9.49:1 |
+| Gun side              | `#b98a40` | unchanged | 1.63:1 |  9.49:1 |
+| Visor, wrecked mounts | `#2a2433` | unchanged |        |         |
 
-Needle scorch is 3.44:1 on the crimson top and burn 2.97:1, so wrecks read on
-the hull; the wreck ember is 6.19:1 on scorch. Each craft draws over the 1 px
-keyline, 9.49:1; unkeylined, the fighter's edge median would be 1.96:1.
+Each craft draws over the 1 px keyline.
 
 | Layer | Archie                 | Needle                 | Fill, slow and fast | Keyline |
 | ----- | ---------------------- | ---------------------- | ------------------: | ------: |
@@ -431,10 +395,10 @@ silhouette.
 
 ## World changes
 
-`node art/tools/friendly.ts` draws the Channel lights lamp and writes the
-`channelLights` entry of [projects.json](../public/art/projects.json), and
-`node art/tools/stations.ts` draws the Loom hall and writes `loomHall`, both
-through `art/tools/projects.ts` ([World changes](projects.md#world-changes)). Both reveal with the shared
+`node art/tools/friendly.ts` draws the Channel lights lamp and the practice berth,
+and `node art/tools/stations.ts` the Loom hall. Both write their entries of
+[projects.json](../public/art/projects.json) through `art/tools/projects.ts`
+([World changes](projects.md#world-changes)). All three reveal with the shared
 600 ms `cubicOut` fade.
 
 ### Channel lights
@@ -443,7 +407,8 @@ through `art/tools/projects.ts` ([World changes](projects.md#world-changes)). Bo
 `practice`): soft lamps in pairs, one just inside each edge.
 
 - `needle-lamp-a` and `-b`: the [friendly object](friendly-redesign.md) lamp,
-  lit in A and dim in B, with no light pool. Frame 56 by 72 (display 24.5 by
+  a short needle on end through a small eye with one red lamp
+  band, lit `#d7263d` in A and dim `#7a4450` in B, with no light pool. Frame 56 by 72 (display 24.5 by
   31.5), pivot `(0.5, 0.4583)`: the float's centre on the world plane.
   `facing` `fixed`, `frameMs` 700, `project` `channelLights`.
 - `anchors`: the first pair 40 world units along the channel from its start,
@@ -462,23 +427,24 @@ through `art/tools/projects.ts` ([World changes](projects.md#world-changes)). Bo
 `destination` `station`): `needle-station-hall-a` and `-b` replace
 `needle-station-a` and `-b` ([Loom hall](#loom-hall)).
 
+### Practice berth
+
+`practiceBerth`, an overlay at the practice channel (`site` `needlePractice`,
+`offset` `[-106, 158]` world units): a bone eye ring laid flat on a short blunt
+needle, with a hub tower and one lamp. `needle-practice-berth-a` is lit and `-b` dim,
+`frameMs` 700. Frame 88 by 56 (display 38.5 by 24.5), pivot `(0.5, 0.5179)`.
+
 ## Stranded craft
 
-Two craft for Needle's rescue tows, in the Weavers' silver, pearl, lavender and rose, drawn by `node art/tools/friendly.ts`. Each craft follows
-Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
-4 px padding round a centred pivot and no jets. Files are
-`/art/needle/{craft}-{k}[-{a,b}].svg`;
+Two craft for Needle's rescue tows, drawn by `node art/tools/friendly.ts` to
+Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema. Their data is
 [needle/friendly-tow.json](../public/art/needle/friendly-tow.json), linked from
-[Needle's manifest](../public/art/needle/manifest.json) as `tow`, gives each craft's
-`frame`, `display`, `blink` and `frameMs`, and `headings[k]` with the `tow`
-point and `collision` parts in frame px. The game does not use the `collision`
-parts.
+[Needle's manifest](../public/art/needle/manifest.json) as `tow`.
 
 | Craft                 | Job subject    | Manifest ids                          | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | --------------------- | -------------- | ------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-glider`     | a stuck saucer | `craft-stranded-glider-{k}`           |   120 |    52.5 | one                      |  `#b0a2cc` 1.24:1 |  9.49:1 |
-| `stranded-needle-pod` | a pod          | `craft-stranded-needle-pod-{k}-{a,b}` |    88 |    38.5 | `a` lit, `b` dim, 700 ms |  `#e9e3da` 1.49:1 |  9.49:1 |
+| `stranded-glider`     | a stuck saucer | `craft-stranded-glider-{k}`           |   120 |    52.5 | one                      |  `#d9cdee` 1.26:1 |  9.49:1 |
+| `stranded-needle-pod` | a pod          | `craft-stranded-needle-pod-{k}-{a,b}` |    88 |    38.5 | `a` lit, `b` dim, 700 ms |  `#f3ecdd` 1.61:1 |  9.49:1 |
 
 Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
 9.49:1 on the field, which carries its silhouette.
@@ -488,6 +454,6 @@ Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
   the bow rim. No engines or wings; it reads apart from
   [Elder Loom's saucer](#elder-looms-saucer) by its lavender hull, larger dome
   and lights.
-- Spool pod: a tapered personnel sledge with contoured runners, a recessed
-  canopy and reel, and blinking blue markers. Its bow lug takes the tow line.
-- Each tow point is the bow lug's face.
+- Spool pod: a bone capsule with a blunt navy needle cone at each end, one window
+  band and one lilac lamp that blinks.
+- Each tow point is the top of the hull's forward-most points on the centre line.

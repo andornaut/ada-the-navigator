@@ -1,6 +1,6 @@
 # Portraits
 
-Approved portraits reused from the Archie repository (`andornaut/archies-dog-walks`) at exact commit `8124ae5a9281e67b51191d8a9a609fc7f76480af`.
+Portraits reused from the Archie repository (`andornaut/archies-dog-walks`) at exact commit `8124ae5a9281e67b51191d8a9a609fc7f76480af`.
 
 Copyright (c) 2026 andornaut. Source portraits are licensed under
 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
@@ -115,7 +115,7 @@ ramp of Archie's `chase-cat` (`art/tools/animals.ts`), `#262b44`, `#5a6988`,
 
 ## Admiral Archie source
 
-`art/sources/admiral-archie-neutral.png` is the approved 32 px red-uniform
+`art/sources/admiral-archie-neutral.png` is a 32 px red-uniform
 head-and-shoulder adaptation of Archie's dog, with the established officer
 pose and cap. Its SHA-256 is
 `cccdc6efeeeb954c57958eaf4856dc7c187ba0b0317abc0aa84f18275d6b70d1`.
@@ -132,7 +132,3 @@ for unknown frames. The full and compact contracts are in
 
 Andromeda's Munix portraits, Pip's and Wick's among them, are authored for Ada;
 see [Andromeda](andromeda.md#portraits).
-
-## Verification
-
-All ten tracked source files match their committed blobs at the pinned source commit by Git object hash and byte comparison. Destination PNG bytes match the sources, except Penny's adapted sheet.

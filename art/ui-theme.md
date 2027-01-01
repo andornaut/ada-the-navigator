@@ -3,8 +3,8 @@
 Ada's values for the Game Kit UI theme (`runtime/web/ui/dom/uiTheme`):
 `setUiColours` supplies the colour roles below, `setFocusRing` the focus
 ring's three bands, `setTextRoles` four text roles and
-`setGameTextRoles` Ada's own text roles. Every value below comes from an
-existing Ada token; this page adds no colour or type.
+`setGameTextRoles` Ada's own text roles. Every value below is an Ada token.
+`applyAdaUiTheme` in `src/ui/uiTheme.ts` sets them.
 
 The Kit ships no slot or role values. An unset colour slot falls back in each
 consumer (`currentColor`, `Highlight`, `transparent` or the consumer's own
@@ -91,7 +91,8 @@ from the slots: heading and body take `textPrimary`, supporting takes
   Supporting lines set in `TYPE.label` (Repeatable, Ship card section headings)
   keep the label role with a local colour.
 - `count` and `story` go through `setGameTextRoles`, with the values in
-  [Layout](layout.md#spacing-tokens).
+  [Layout](layout.md#spacing-tokens). `TYPE` stays as data because layout geometry
+  reads its line heights.
 - Kit form rows set their labels and headings in the label role. Ada's Settings
   row labels, notes and states are `TYPE.body` and keep that local rule.
 - The quest detail route endpoint text (14 on 18,
@@ -118,8 +119,8 @@ them. Cream body text shares the generic tint's token.
 | Story                | `TASK_COLORS.story`, space palette `active`   | `#65c9bf` | None                                                                                    | Story targets, boss waypoints, active elements                                                                                                                                                             |
 | Projects             | `TASK_COLORS.project`                         | `#8f9cf0` | None                                                                                    | Community project targets                                                                                                                                                                                  |
 | Generic target       | `TASK_COLORS.generic`, `cream`                | `#ead4aa` | None                                                                                    | Untasked chips and edge markers                                                                                                                                                                            |
-| Upgrade tier 2       | `UPGRADE_TIER_COLOURS[2]`                     | `#4c8cff` | None                                                                                    | Level 2 pips, item notice rim and "+", Ada's jets                                                                                                                                                          |
-| Upgrade tier 3       | `UPGRADE_TIER_COLOURS[3]`                     | `#a66bff` | None                                                                                    | Level 3 and 4 pips, item notice rim and "+", Ada's jets                                                                                                                                                    |
+| Upgrade tier 2       | `UPGRADE_TIER_COLOURS[2]`                     | `#4c8cff` | None                                                                                    | Level 2 pips, item notice rim and "+"                                                                                                                                                                      |
+| Upgrade tier 3       | `UPGRADE_TIER_COLOURS[3]`                     | `#a66bff` | None                                                                                    | Level 3 and 4 pips, item notice rim and "+"                                                                                                                                                                |
 | Upgrade tier 5       | `UPGRADE_TIER_COLOURS[5]`                     | `#ffd700` | None                                                                                    | Level 5 star, item notice rim and "+"                                                                                                                                                                      |
 | Map selection        | `mapSelection`                                | `#dafb66` | None                                                                                    | Selected map faces and the selected tracked indicator                                                                                                                                                      |
 | Point of interest    | `mapPointOfInterest`, space `pointOfInterest` | `#c4afcc` | None                                                                                    | Objective stroke, station chips, tracked rim, space points of interest                                                                                                                                     |
@@ -133,14 +134,13 @@ them. Cream body text shares the generic tint's token.
 | Needle gate, go      | `needleGateGo`                                | `#9fd98a` | None                                                                                    | The next ring gate's speed-band tint at a passing speed                                                                                                                                                    |
 | Needle gate, caution | `needleGateCaution`                           | `#f2d15a` | None                                                                                    | The next ring gate's speed-band tint near the limit                                                                                                                                                        |
 
-Exempt pairs, each under 15 for a stated reason. The first is a user
-decision; the weapon and tow exemptions are Art decisions.
+Exempt pairs, each under 15 for a stated reason:
 
-| Pair                              | dE76 | Decided by | Reason                                                                                                           |
-| --------------------------------- | ---: | ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| `achievementAccent` and `oreTick` | 12.7 | User       | Never shown together                                                                                             |
-| Space `weapon` and `stardustTick` | 14.5 | Art        | Told apart by shape: the weapon pickup is a square with a glyph, Stardust a small star ([Stardust](stardust.md)) |
-| `towSteel` and `pointOfInterest`  | 14.9 | Art        | Both near neutral; tow always draws as the tow icon or line, a point of interest as a chip glyph or stroke       |
+| Pair                              | dE76 | Reason                                                                                                           |
+| --------------------------------- | ---: | ---------------------------------------------------------------------------------------------------------------- |
+| `achievementAccent` and `oreTick` | 12.7 | Never shown together                                                                                             |
+| Space `weapon` and `stardustTick` | 14.5 | Told apart by shape: the weapon pickup is a square with a glyph, Stardust a small star ([Stardust](stardust.md)) |
+| `towSteel` and `pointOfInterest`  | 14.9 | Both near neutral; tow always draws as the tow icon or line, a point of interest as a chip glyph or stroke       |
 
 Ship paint schemes are player cosmetics and outside the set.
 
@@ -169,7 +169,8 @@ Speaker tab fills (`CAST[key].tab` in `src/data/cast.ts` and the tabs in
   apart. A cast member shows in its `home` galaxy; Ada, Astra, Penny, the
   unknown voice, Admiral Archie, Mom, Dad and Grandma (`core`) show in every
   galaxy. Tabs of two different galaxies may sit closer.
-- The ink label is 7:1 or more on the fill ([Conversation box](controls.md#conversation-box)).
+- The ink label is 7:1 or more on the fill, except Admiral Archie's 6.69:1
+  ([Conversation box](controls.md#conversation-box)).
 
 | Galaxy    | Tabs                                                                                                                                                |
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -215,20 +216,3 @@ These stay local in `COLOURS`, `UNLISTED_COLOURS` and `WARP_COLOURS`.
 | Story teal `#65c9bf` (story face), story lip `#1d9793`, story rim `#75e2d7`                                                                                       | Story quest only, and no slot carries it: the Map tint and the [story face](controls.md#story-face) of a route choice. The Kit has primary and secondary roles only. The button keeps the Kit role its layout gives it (secondary for a route choice, primary for a sole choice or the named action that resumes the dialogue), so Kit ordering and focus are unchanged. Ada marks it story locally and draws `ui-button-story` in place of that role's sheet; its face layer stays clear, so no Kit face slot shows on it. Its label is `buttonText` ink and its disabled state the `buttonDisabledFace` and `buttonDisabledText` slots, as for the other roles |
 | Project pink `#fa90a6`, lip `#c1617c`, rim `#ffa9be`                                                                                                              | The Projects tab while a project is unfunded ([Project face](controls.md#project-face)); the Kit has no such role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `UNLISTED_COLOURS`, `WARP_COLOURS`                                                                                                                                | Map, page, achievement and warp colours; no Kit role                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-
-## Verdict
-
-The mapping fits. Tech can rewrite `TYPE`'s declarations in
-`src/ui/modal/style.ts` as `setTextRoles` and `setGameTextRoles`, and the
-role-named colour declarations the slots cover (card face, button faces and
-labels by state, primary and secondary text, close X pressed and disabled) as
-`setUiColours`, with the values above. Conditions:
-
-- The theme root is Ada's UI roots, not the document root.
-- The local rules named above stay: the sprite pressed faces, the selected
-  underline, the card frame skin, the title colour, the Settings row type and
-  every token in the last table.
-- `TYPE` stays as data: layout geometry reads its line heights.
-
-With those conditions no row changes a drawn colour or size from the rules in
-[Controls](controls.md). `COLOURS` keeps every token in the last table.

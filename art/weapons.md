@@ -2,10 +2,10 @@
 
 Projectiles, missile blasts, the Multi-Laser fan, the Phaser beam, the
 [enemy shots](#enemy-shots), the enemy Phaser, the
-[enemy-only weapons](#enemy-only-weapons) and the upgrade pickup. Tech draws
-every effect in code (Phaser Graphics) except the missiles and the mine, which
-are [solid-model frames](#missile-and-mine-frames); the pickup's only image is
-its chevron mask. The HUD and shop glyphs are in [weapon icons](weapon-icons.md) and [shop icons](shop-icons.md).
+[enemy-only weapons](#enemy-only-weapons), the [upgrade pickup](#pickups) and the
+[ammo pack](#ammo-pack). Tech draws every effect in code (Phaser Graphics) except the
+missiles and the mine, which are [solid-model frames](#missile-and-mine-frames), and the
+upgrade chevrons and the ammo pack, which are sheet frames. The HUD and shop glyphs are in [weapon icons](weapon-icons.md) and [shop icons](shop-icons.md).
 
 ## Gameplay values
 
@@ -37,7 +37,8 @@ effects' strokes and timings do not change by level.
 - Held fade: a fade whose linear value `x` runs from 1 to 0 draws at alpha 1
   while `x` is over 0.6, 0.6 while it is over 0.3, then 0.3. Every linear fade,
   Ada's and the enemies', uses it: beams, ripples, contact rings and the mine
-  fizzle. A Scattershot pellet takes it as its [size](#pebbles).
+  fizzle. A Scattershot pellet takes it as its [size](#pebbles). The rings of Ada's
+  [Phaser contact](#phaser-contact) are the one exception: they fade smoothly.
 - Colours: amber `#f0bd68` (space palette `weapon`), cream `#ead4aa`, white
   `#ffffff`, ink `#181425`.
 - Every player shot, bolt, missile and beam starts at the same origin, the
@@ -45,32 +46,29 @@ effects' strokes and timings do not change by level.
 
 ## Hit animation families
 
-Contacts carry explicit firing-weapon provenance, their actual world contact point and
-elapsed age. Directional contacts retain the incoming world vector; missile effects use
-that event's actual world blast radius. The current loadout, damage and radius do not
-select a family. Rendering projects the contact and direction once.
+Each contact carries its firing weapon, its world contact point and its age. A directional
+contact also carries the incoming world vector, and a missile contact its world blast
+radius. The firing weapon alone selects the family, never the current loadout, damage or
+radius.
 
-| Source weapon                | Family          | Contact appearance                                         |
-| ---------------------------- | --------------- | ---------------------------------------------------------- |
-| Rapid Missile, Heavy Missile | `missile`       | One explosion recipe, scaled to the actual blast radius    |
-| Laser, Multi-Laser           | `compact`       | The same compact flash, rays and flecks                    |
-| Phaser                       | `compactBright` | The compact grammar, brighter and longer                   |
-| Scattershot                  | `pellet`        | A tiny, short-lived spark per actual pellet contact        |
-| Charged lance                | `lance`         | Concentrated flash and streak along the incoming direction |
-| Ring burst                   | `ripple`        | One amber ground-plane ripple                              |
-| Mine                         | `shockwave`     | An amber ground-plane ring over a cream ellipse            |
+| Source weapon                | Family          | Contact appearance                                          |
+| ---------------------------- | --------------- | ----------------------------------------------------------- |
+| Rapid Missile, Heavy Missile | `missile`       | One explosion recipe, scaled to the actual blast radius     |
+| Laser, Multi-Laser           | `compact`       | The same compact flash, rays and flecks                     |
+| Ada's Phaser                 | `phaserRings`   | Three thin [rings](#phaser-contact), cream, amber and cream |
+| Enemy Phaser                 | `compactBright` | The compact shapes, brighter and longer                     |
+| Scattershot                  | `pellet`        | A tiny, short-lived spark per actual pellet contact         |
+| Charged lance                | `lance`         | Concentrated flash and streak along the incoming direction  |
+| Ring burst                   | `ripple`        | One amber ground-plane ripple                               |
+| Mine                         | `shockwave`     | An amber ground-plane ring over a cream ellipse             |
 
 `impactEffect`, `IMPACT_STYLE` and the shared spark/blast constants in
-[`weaponEffects.ts`](../src/art/weaponEffects.ts) are the canonical presentation
-coefficients. The existing renderer consumes their `EffectShape` records and light-field
-edges. The ripple and every enemy fade take their values from
-[enemy-weapons.json](../public/art/enemy-weapons.json); there is no duplicated weapon
-tuning.
+[`weaponEffects.ts`](../src/art/weaponEffects.ts) hold the values. The ripple and every enemy fade take theirs from
+[enemy-weapons.json](../public/art/enemy-weapons.json).
 
-Enemy Lance hooks use the actual drawn beam endpoint and its incoming vector;
-enemy Phaser hooks use the contact point, the beam's direction and the time since contact. That age is normalized into the shared effect phase; the
-mine pop uses its existing normal or reduced-motion duration. Firing tells, damage,
-collision, arming, radius and expiry remain unchanged. Reduced motion removes expansion
+An enemy lance contact sits at the drawn beam's end, along its incoming vector. An enemy
+Phaser contact uses the contact point, the beam's direction and the time since contact.
+Contact effects are presentation only and change no damage, collision or timing. Reduced motion removes expansion
 and moving sparks while retaining the family silhouette and fade; the Mine keeps its ring
 and cream ellipse, and the ellipse takes no field edge.
 
@@ -197,7 +195,7 @@ independent destruction.
 
 Ada's Phaser and the [enemy Phaser](#enemy-phaser) share one shape, each in its
 own colours. The full collision width is 10 world units, and the outer band is
-drawn that wide at every heading. Impact sparks use the contact edge; whole-object destruction effects remain at the object pivot.
+drawn that wide at every heading. Contact effects sit at the contact edge; destruction effects sit at the object's pivot.
 
 The beam runs from the nose through every object to the Phaser's full
 [reach](../gameplay/rules.md#flight-and-combat), whether or not it hits, and
@@ -219,8 +217,7 @@ The beam ends at 300 ms, Tech's `BEAM.flashSeconds`.
   width along the whole beam: amber 10, cream 5.8, white 2.8, each times `w b`.
 - Alpha: one alpha for all bands and bloom, `a` by the
   [held fade](#conventions).
-- Miss end: each band tapers to a point over the last 28 px; a hit ends hard at
-  the contact.
+- End: each band tapers to a point over the last 28 px, whether or not the beam hits.
 - Muzzle bloom: opaque discs of radius 6.2, 3.9 and 2, each times `w b`, in the
   three band colours.
 - Light field and Phantom: the amber band and the amber bloom disc draw over
@@ -228,36 +225,54 @@ The beam ends at 300 ms, Tech's `BEAM.flashSeconds`.
   [Light fields](galaxies.md#light-fields)); the inner bands and discs take
   none.
 - Reduced motion: the beam's own bands at `w` 1 without bloom, alpha 1 to 240 ms,
-  then the held fade of `1 - (t - 240) / 60`, with the same 1 px field edge. A
-  miss keeps the 28 px end taper.
+  then the held fade of `1 - (t - 240) / 60`, with the same 1 px field edge and 28 px
+  end taper.
+
+### Phaser contact
+
+Ada's Phaser contact (`phaserRings`) draws three circles on the contact point. Each is
+1.5 px wide, grows evenly from radius 2.75 to 17 over 108 ms, and has alpha
+`peak min(1, (108 - t) / 92)` at `t` ms from its own start.
+
+| Ring | Starts at | Colour | Peak alpha |
+| ---: | --------: | ------ | ---------: |
+|    1 |      0 ms | Cream  |          1 |
+|    2 |     26 ms | Amber  |       0.85 |
+|    3 |     52 ms | Cream  |       0.72 |
+
+Reduced motion draws one still cream ring of radius 5.5 and width 1.75, at alpha
+`0.95 min(1, (136 - t) / 88)`, to 136 ms.
+
+A miss has no contact effect. A Phaser contact, Ada's or an enemy's, can come at any time
+while the beam shows: its effect starts then, stays at that contact point and plays in full
+even if the beam ends first.
 
 ### Hit spark
 
-A Phaser contact uses `compactBright`, the Laser and Multi-Laser contact
-`compact`: the same shapes, brighter and longer for the Phaser. A miss has no
-contact effect. A Phaser contact can come at any time while the beam shows:
-its spark starts then, stays at that contact point, aligned with the beam's
-direction at contact, and plays in full even if the beam ends first. Here `p` is
-its age over its life.
+The enemy Phaser, the Laser, the Multi-Laser and the Scattershot share one spark, aligned
+with the shot's direction at contact. The lengths below are in px before the family's
+scale; the alphas are multiplied by the family's alpha. `p` is the spark's age over its
+life.
+
+| Family          | Scale | Alpha |   Life |
+| --------------- | ----: | ----: | -----: |
+| `compactBright` |  0.75 |     1 | 160 ms |
+| `compact`       |  0.75 |   0.8 | 128 ms |
+| `pellet`        |  0.35 |   0.8 |  64 ms |
 
 - Rays: six wedges at 30 degrees and every 60 after about the incoming axis,
-  from `1.5 + 5 k` to `8.5 + 3 k` times the scale for `k = p / 0.6`, 2.6 wide
+  from `1.5 + 5 k` to `8.5 + 3 k` for `k = p / 0.6`, 2.6 wide
   at the base, white to `p` 0.25 then cream, at alpha 1 to `k` 0.5 then 0.6,
   to `p` 0.6.
-- Core: a white disc of radius `3 (1 - p / 0.35) + 0.5` times the scale, to
-  `p` 0.35.
+- Core: a white disc of radius `3 (1 - p / 0.35) + 0.5`, to `p` 0.35.
 - Flecks: three amber diamonds 3 px across at 60, 180 and 300 degrees,
   `6 + 5 (1 - (1 - m)^2)` out for `m = (p - 0.2) / 0.8`, at alpha 1 to `m` 0.5
   then 0.5, from `p` 0.2.
-- Reduced motion: one still cream ring of radius 3 and width 2 as drawn, at the
-  held fade of `1 - p`; the lance contact uses the same ring.
+- Reduced motion: one still cream ring of radius 3 and width 2, at the held fade of
+  `1 - p`. The lance contact uses the same ring at scale 1.
 
-The Phaser's own contact ring (`phaserRings`): one cream ring of radius
-`3 + 13 (1 - (1 - k)^2)` and width `3 - 1.6 k` for `k = age / 160`, at alpha 1
-to `k` 0.5, 0.6 to 0.78, then 0.3, with a four-point amber burst `5.5 (1 - k)`
-with a 0.3 waist and a white core `2.2 (1 - k)` while `k` is under 0.45. A
-four-point burst has its notches at 0.3 of its point radius, as the
-[quantum jump](quantum-jump.md) star does.
+The four-point burst of the [lance contact](#charged-lance) has its notches at 0.3 of its
+point radius, as the [quantum jump](quantum-jump.md) star does.
 
 ## Enemy shots
 
@@ -313,7 +328,7 @@ It moves with the muzzle and keeps the heading it started with.
   white core of radius 0.5 to 1.1.
 
 Beam: Ada's [Phaser beam](#phaser-beam) geometry, keys (300 ms), held alpha,
-miss taper, field edge and reduced-motion rule. The beam fires along the aim line.
+end taper, field edge and reduced-motion rule. The beam fires along the aim line.
 While it shows it runs from the gun's current muzzle to its fire-time endpoint,
 as Ada's does. It never turns with the gun's aim.
 
@@ -326,7 +341,7 @@ as Ada's does. It never turns with the gun's aim.
   [edged line](#enemy-only-conventions) rule.
 - Reduced motion (`reducedMotion`): the aim line is unchanged. The beam is its
   own bands at `w` 1 without bloom, alpha 1 to 240 ms (`holdMs`), then the held
-  fade of `1 - (t - 240) / 60`, with the same 1 px field edge. A miss keeps the
+  fade of `1 - (t - 240) / 60`, with the same 1 px field edge and
   28 px end taper. The contact uses the shared reduced-motion ring.
 
 ## Enemy-only weapons
@@ -360,10 +375,10 @@ their damage, intervals, speeds, counts and lifetimes
 - Widths and radii are logical px scaled by `s`; the `u`, `v` heading frame and
   `f` are those of [Conventions](#conventions).
 - Tells, lines and beams draw in the effect layer with the Phaser beam. They
-  start at the firing turret's muzzle and stop at the first obstacle, like the
-  beams.
+  start at the firing turret's muzzle. The lance's line and beam stop at the first
+  obstacle; the Phaser's run to its full reach.
 - Contact effects use the shared [hit families](#hit-animation-families):
-  `compactBright` for Phaser and `lance` for the lance. Their warm contact
+  `compactBright` for the Phaser and `lance` for the lance. Their warm contact
   colours do not recolour the coral beam body or its tell.
 - Light field and Phantom (`lightField.edge` px): a stroke draws over an edge
   stroke 2 px wider on the same path. A solid line's edge runs 1 px past each
@@ -440,8 +455,8 @@ Pop, when a shot destroys the mine or it touches Ada, uses the shared
 `shockwave` family, normalised over the pop's 220 ms: an amber ground-plane
 ring `2.4 - 1.2 p` px wide at alpha 1 to `p` 0.5, 0.6 to 0.78, then 0.3, with
 a cream ellipse 0.55 of its size at alpha 1 to `p` 0.3 then 0.6, to `p` 0.6.
-This is presentation only, not a new blast or damage radius. Ring burst
-contacts remain one clean ripple.
+The pop deals no damage of its own. A ring burst contact is the
+ripple alone.
 
 Collision: contact is the drawn mine against Ada's drawn ship, and it covers
 the full stud sweep. `collision` holds the union of the eight
@@ -486,7 +501,7 @@ first obstacle on it.
   [band scale](#phaser-beam) `b`, at the held alpha of `a`.
 - Muzzle bloom: opaque discs of radius 12.4 red, 7.8 `lancePale` and 4 white,
   each times `w b`. A beam at full length tapers every band to a point over its
-  last 28 px, as a Phaser miss does; one stopped by an obstacle ends hard there
+  last 28 px, as the Phaser does; one stopped by an obstacle ends hard there
   with the shared `lance` contact: a white dart `(-20 a, 0) (0, -2.2 a)
 (4 a, 0) (0, 2.2 a)` and a cream four-point burst `4.5 a` with a 0.3 waist
   for `a = 1 - p`, at alpha 1 to `p` 0.5, then 0.6.
@@ -534,7 +549,7 @@ leave its amber signal unchanged.
   point. Each frame holds two flat chevrons facing the viewer, one above the
   other with a clear gap, each in one tone: `#f0bd68`, or `#fff2cc` while lit.
   Three 40 by 40 frame px frames, each displayed at 17.5 by 17.5 logical px with
-  the pivot at the centre; the pair draws 14 by 16 display px. `frames` names
+  the pivot at the centre; the pair draws 16 by 16 display px. `frames` names
   `rest` (0, both amber), `lower` (1) and `upper` (2), and `facing` is `fixed`.
 - Climb, looping from the still frame when the pickup appears: `climb` steps
   rest 900 ms, `lower` 120 ms and `upper` 120 ms; 1140 ms in all. A step's
@@ -583,20 +598,21 @@ markers.
 - Collision: `pickups.json` `frames["ammo-pack"]` holds four strictly convex
   parts in frame px from the frame's top left, the rest frame's outline, for
   every frame of the strip. Their farthest point is 8.76 display px from the
-  centre, inside the upgrade pickup's 10.75 square, so `pickupRadius`, the
-  pickup reach and the tractor rules are unchanged.
+  centre, inside the upgrade pickup's 10.75 square, so it uses the same
+  `pickupRadius`, pickup reach and tractor rules.
 
 ## Reduced motion summary
 
-| Effect   | Full                           | Reduced                                       |
-| -------- | ------------------------------ | --------------------------------------------- |
-| Missiles | Two-frame flame flicker        | Frame 0 held, no flicker                      |
-| Blasts   | Flash, growing ring, debris    | Still 3 px ring at `R`, held fade             |
-| Beams    | Width keys, taper, bloom       | Their own bands at `w` 1, no bloom, held fade |
-| Spark    | Rays, core, flecks             | Still cream ring of radius 3, held fade       |
-| Ripple   | Growing amber ripple, thinning | Still 2 px ripple at `R`, held fade           |
-| Tells    | Lance lock pulses white        | Wider lock line, no pulses                    |
-| Ring     | Emission ring and muzzle discs | Emission ring only                            |
-| Mine     | Spin, blink, fizzle, pop       | Still frame, no blink, held fade, still pop   |
-| Pickup   | Chevron climb                  | Still frame, both chevrons amber              |
-| Ammo     | Glint across the crate         | `rest` frame                                  |
+| Effect         | Full                           | Reduced                                       |
+| -------------- | ------------------------------ | --------------------------------------------- |
+| Missiles       | Two-frame flame flicker        | Frame 0 held, no flicker                      |
+| Blasts         | Flash, growing ring, debris    | Still 3 px ring at `R`, held fade             |
+| Beams          | Width keys, taper, bloom       | Their own bands at `w` 1, no bloom, held fade |
+| Spark          | Rays, core, flecks             | Still cream ring, held fade                   |
+| Phaser contact | Three growing rings            | One still cream ring, fading                  |
+| Ripple         | Growing amber ripple, thinning | Still 2 px ripple at `R`, held fade           |
+| Tells          | Lance lock pulses white        | Wider lock line, no pulses                    |
+| Ring           | Emission ring and muzzle discs | Emission ring only                            |
+| Mine           | Spin, blink, fizzle, pop       | Still frame, no blink, held fade, still pop   |
+| Pickup         | Chevron climb                  | Still frame, both chevrons amber              |
+| Ammo           | Glint across the crate         | `rest` frame                                  |

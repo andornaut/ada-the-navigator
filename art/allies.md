@@ -1,10 +1,10 @@
 # Finale allies
 
 The allies of the Phantom fleet battle and flagship fight
-([Finale allies](../gameplay/ships.md#finale-allies)): twelve new craft, the
-reused story craft and whales that draw the rest, and the whales' song. Mica and
-Pip also fly in one Cartwheel fight ([Cartwheel](#cartwheel)), and each project
-ally visits Ada in its own galaxy ([Project ally visits](#project-ally-visits)).
+([Finale allies](../gameplay/ships.md#finale-allies)): which craft or whale draws
+each, and the whales' song. Mica and Pip also fly in one Cartwheel fight
+([Cartwheel](#cartwheel)), and each project ally visits Ada in its own galaxy
+([Project ally visits](#project-ally-visits)).
 
 - `node art/tools/friendly.ts` draws the ally craft into
   [Phantom's manifest](../public/art/phantom/manifest.json) with their jets in
@@ -15,77 +15,69 @@ ally visits Ada in its own galaxy ([Project ally visits](#project-ally-visits)).
 - Nothing is labelled: no text, signs or letters are drawn on or beside any
   craft.
 - Phantom is a dark field, `#514955`, with the ink foreground edge
-  (`#181425`, [Light fields](galaxies.md#light-fields)): every ally, new craft,
-  reused story craft and whale alike, draws over its 1 px ink keyline.
+  (`#181425`, [Light fields](galaxies.md#light-fields)): every ally, craft and
+  whale alike, draws over its 1 px ink keyline.
 
 ## Craft
 
-Every new craft is a non-hostile story craft in the
-[Cartwheel story craft](cartwheel.md#story-craft) contract:
+The ally craft are [friendly craft](friendly-redesign.md#stage-3-output-friendly-craft):
+16 headings, frame `craft-{craft}-{k}`, pivot at the centre, no blink and no thrust
+frames. Shapes, frames and drawn sizes are listed there.
 
-- 16 headings in 22.5 degree world steps, as the [enemies](enemies.md): heading
-  `k` faces world angle `k * 22.5` degrees and local forward is negative Y.
-  Square transparent frames, a multiple of 16 px holding every heading with
-  4 px padding, with the pivot at the centre. Render the selected frame with
-  rotation zero. No blink and no thrust frames.
-- Each SVG's intrinsic `width` and `height` are its display size
-  (`frame * 0.4375`); its `viewBox` is the frame in frame px. The export keeps the approved
-  two-decimal coordinates.
-- Entries are `craft-{craft}-{k}` with `craft`, `directionIndex` `k`, `facing`
-  `world-{k}` and pivot `(0.5, 0.5)`.
-- No hit circle and no collision parts: drones never target allies, and Ada and
-  shots pass through them.
-- Groups draw far to near; a group resting on the hull or cab top draws after
-  every group below that level.
-- None is coral, threat red or Ada's white and blue, and none carries pincers,
-  a dark visor or Admiral Archie's insignia. Each takes its home galaxy's
-  family: Sunflower's outposts, Whirlpool's whale tones and buoys, Needle's
-  Weavers, Andromeda's settlers and Cartwheel's hub.
+- Drones never target allies, and Ada and shots pass through them.
+- None is coral or threat red, and none carries pincers, a dark visor or an
+  insignia. Each takes its home galaxy's family: Sunflower's outposts,
+  Whirlpool's whale tones and buoys, Needle's Weavers, Andromeda's settlers and
+  Cartwheel's hub.
 
-| Craft          | Ally                       |
-| -------------- | -------------------------- |
-| `grower`       | Greenhouse ring            |
-| `crane`        | Workshop crane             |
-| `salvager`     | Salvage beacons            |
-| `buoytender`   | Current-map buoys          |
-| `student`      | Channel lights             |
-| `loomship`     | Loom hall                  |
-| `trainee`      | Courier school             |
-| `beacontender` | Spare beacon               |
-| `driller`      | Second docking bay         |
-| `tug`          | Hub repairs                |
-| `barge`        | Clover's barge (Sunflower) |
-| `reed`         | Reed's glider (Needle)     |
-
-Shapes, frames and drawn sizes: [Friendly object redesign](friendly-redesign.md).
+| Craft               | Ally                       |
+| ------------------- | -------------------------- |
+| `grower`            | Greenhouse ring            |
+| `crane`             | Workshop crane             |
+| `salvager`          | Salvage beacons            |
+| `buoytender`        | Current-map buoys          |
+| `voronguide`        | Quiet crossing             |
+| `student`           | Channel lights             |
+| `loomship`          | Loom hall                  |
+| `avipracticeglider` | Practice berth             |
+| `trainee`           | Courier school             |
+| `beacontender`      | Spare beacon               |
+| `courierrunner`     | Route exchange             |
+| `driller`           | Second docking bay         |
+| `tug`               | Hub repairs                |
+| `barge`             | Clover's barge (Sunflower) |
+| `reed`              | Reed's glider (Needle)     |
+| `pip`               | Pip's courier (Andromeda)  |
+| `miner`             | Mica's ship (Cartwheel)    |
 
 ### Speed jets and nose
 
-`friendly-craft-jets.json` holds one complete record per craft name. Each record uses the
+`friendly-craft-jets.json` holds one record per Phantom craft, keyed by craft name;
+`pip` and `miner` have their own files. Each record uses the
 [enemy speed jets](enemies.md#speed-jets) schema (version 1, outer and core
-layers, no halo, length `(6 + 24 f²) * sqrt(frame / 96)`) in the story craft's
-civil palette: outer `#c9a978` to `#ffe9b8`, core `#efe4cf` to `#ffffff`. It
-also carries `nose`, 16 entries from [art/tools/nose.ts](tools/nose.ts), as for
-the story craft. Mouths sit at the
-engine faces, at the built size.
+layers, no halo, length `(6 + 24 f²) * sqrt(frame / 96)`) in these colours, slow to
+fast: outer `#5b93cc` to `#b9ecff`, core `#8cc4f0` to `#ffffff`. It also carries
+`nose`, 16 entries: the drawn tip and the world distance to the point under it.
+Mouths sit at the engine faces.
 
 ## Roster
 
 `allies.json` `roster` names the art for each ally: `craft` is a story craft
 name, drawn from its `craft-{craft}-{k}` frames and the jets sidecar in
-the manifest that lists them; `whale` is a [whale](friendly-redesign.md#stage-4-output-whales) kind, drawn from
-its `whale-{kind}-{k}-{f}` frames with its swim loop. The reused craft and
-whales are shared art, so the core manifest lists them. `projects` is
+the manifest that lists them; `whale` is a
+[whale](friendly-redesign.md#stage-4-output-whales) kind, drawn from its
+`whale-{kind}-{k}-{f}` frames with its swim loop. The core manifest lists `pip`,
+`miner` and both ally whales; Phantom's lists the other craft. `projects` is
 keyed by Gameplay's project id and `quests` by galaxy id.
 
-| Ally               | Key                | Art                                          |
-| ------------------ | ------------------ | -------------------------------------------- |
-| Project allies     | `projects.{id}`    | The new craft above; `nurseryBeacon` `adult` |
-| Clover's barge     | `quests.sunflower` | `barge`                                      |
-| Marlo              | `quests.whirlpool` | `whale`, the trapped whale                   |
-| Reed's glider      | `quests.needle`    | `reed`                                       |
-| Pip's courier ship | `quests.andromeda` | `pip`, Pip's courier                         |
-| Mica's mining ship | `quests.cartwheel` | `miner`, Cartwheel's miner                   |
+| Ally               | Key                | Art                                                          |
+| ------------------ | ------------------ | ------------------------------------------------------------ |
+| Project allies     | `projects.{id}`    | The craft above; `nurseryBeacon` is the `whale` kind `adult` |
+| Clover's barge     | `quests.sunflower` | `barge`                                                      |
+| Marlo              | `quests.whirlpool` | `whale`, the trapped whale                                   |
+| Reed's glider      | `quests.needle`    | `reed`                                                       |
+| Pip's courier ship | `quests.andromeda` | `pip`, Pip's courier                                         |
+| Mica's mining ship | `quests.cartwheel` | `miner`, Cartwheel's miner                                   |
 
 The nursery whale is the family's smaller adult: its centre row of single and
 paired spots tells it from Marlo when the two swim together.
@@ -103,7 +95,7 @@ wander round Ada, each on its own path, and whales circle her.
 whale sings alone, with the same parts round her pivot at the `base` reach. On
 a dark field the song draws in the whale glow `color` `#cbb8ee` (4.78:1 on
 `#514955`). On a light field it draws in the whale's fin shade `lightColor`
-`#4c4585`, since the glow is 1.08:1 on Whirlpool. Alphas and widths are the
+`#4c4585`, since the glow is 1.09:1 on Whirlpool. Alphas and widths are the
 same on both.
 `reach` holds Gameplay's reach in world units: `base` 300, and `nurseryBeacon`
 450 while the nursery whale flies. Widths are logical px, scaled by `s`. Every
@@ -121,14 +113,13 @@ view.
 
 - A drone's drawn reach is the farthest point of its drawn silhouette
   ([Collision](enemies.md#collision)) on the world plane, the largest over its
-  16 headings, so the ring keeps one size as the drone turns: about 10.8 for
-  a swarm, 15.4 for an interceptor and 20.0 for a fighter.
+  16 headings, so the ring keeps one size as the drone turns: about 16.6 for
+  a swarm, 21.8 for an interceptor and 22.5 for a fighter.
 - Reduced motion hides the ripples; the field, rim and drone rings hold
   steady. None of them blinks or pulses.
 - On `#514955` the field tint `#5b5261` is 1.16:1, a tint rather than a signal.
   Over the tint, the rim `#b2a2cf` is 3.17:1, a ripple at its strongest
-  `#7d718b` 1.63:1 and the drone ring `#cbb8ee` 4.12:1. Rendered at 1280x720
-  and 720x360, the rim samples 3.22:1 and 3.18:1 and the drone ring 4.18:1.
+  `#7d718b` 1.63:1 and the drone ring `#cbb8ee` 4.12:1.
 - On Whirlpool's `#B8CEC4` the field tint `#afc3bf` is 1.11:1. Over the tint, the
   rim is 3.12:1, a ripple at its strongest 1.49:1 and the drone ring 4.56:1. The
   violet stays apart from the green current darts.
@@ -139,8 +130,7 @@ view.
 
 Mica and Pip fly with Ada in the Captain Claim fight
 ([Cartwheel allies](../gameplay/ships.md#cartwheel-allies)) in the art they have
-in Phantom: `miner` and `pip` with their jets, both in the core manifest. No whale or song is drawn
-there.
+in Phantom: `miner` and `pip` with their jets. No whale or song is drawn there.
 
 - Cartwheel's field `#BC9D90` is light, so both craft take the 1 px `storyCraft`
   ink keyline, jets included ([Light fields](galaxies.md#light-fields)). It is

@@ -7,7 +7,7 @@ crystal rocks are in [Asteroids](asteroids.md#crystal-rocks). Cartwheel has
 no damaging hazards.
 
 - Rebuild the debris with `node art/tools/cartwheel-props.ts`. It writes the
-  debris sheet and [debris.json](../public/art/cartwheel/debris.json) to
+  debris sheet `cartwheel-debris-sheet.svg` and [debris.json](../public/art/cartwheel/debris.json) to
   `public/art/cartwheel/` and the debris entries and `cartwheelDebris` link in
   [Cartwheel's manifest](../public/art/cartwheel/manifest.json), each row in
   its place. Reruns are byte-identical. The debris models, tumble and frame
@@ -18,9 +18,9 @@ no damaging hazards.
   core manifest, since any rescue draws the tow line; the stranded craft and a
   `tow` link to the same `friendly-tow.json` are in Cartwheel's.
 - `node art/tools/resource-pickups.ts` draws the [ore nugget](#ore-nugget).
-- Every SVG keeps its `viewBox` in frame px and declares its display size
-  (frame times 0.4375) as `width` and `height`, so it rasterizes at the size it
-  is drawn. Manifest `width` and `height` are frame px; `displayWidth` and
+- The debris roots declare their display size (frame times 0.4375) as `width`
+  and `height`, with the `viewBox` in frame px. The stranded craft roots are in
+  frame px throughout. Manifest `width` and `height` are frame px; `displayWidth` and
   `displayHeight` are the drawn size. Frame-px values (anchors, bounds, radius)
   scale by 0.4375 to display px.
 
@@ -137,20 +137,19 @@ lightness, in greyscale too.
 | Shade      | `#58324c` |
 | Deep       | `#3d2334` |
 
-The rim carries the nugget's contrast; the body inside it is 1.97:1 to 2.31:1
-on the dark fields, so the nugget reads as a dark burgundy-purple nugget with a light edge.
+On the base and Phantom fields the light rim carries the nugget's contrast. On
+the light fields the ink [keyline](galaxies.md#light-fields) and the dark body
+carry it, and the pickup keeps its authored rim.
 
-| Field     | Lit rim | Rim shade |
-| --------- | ------- | --------- |
-| Base      | 6.81:1  | 5.33:1    |
-| Cartwheel | 6.87:1  | 5.37:1    |
-| Whirlpool | 6.73:1  | 5.27:1    |
-| Needle    | 7.34:1  | 5.74:1    |
-| Andromeda | 6.86:1  | 5.36:1    |
-| Phantom   | 7.91:1  | 6.19:1    |
-
-On Sunflower's light field the burgundy-purple body carries the nugget's
-contrast against the light background; the pickup keeps its authored rim.
+| Field     | Lit rim | Rim shade |   Body |
+| --------- | ------: | --------: | -----: |
+| Base      |  6.81:1 |    5.33:1 | 1.99:1 |
+| Sunflower |  1.30:1 |    1.66:1 | 4.45:1 |
+| Whirlpool |  1.30:1 |    1.66:1 | 4.43:1 |
+| Needle    |  1.13:1 |    1.45:1 | 3.87:1 |
+| Andromeda |  1.32:1 |    1.04:1 | 2.58:1 |
+| Cartwheel |  1.17:1 |    1.09:1 | 2.93:1 |
+| Phantom   |  4.01:1 |    3.14:1 | 1.17:1 |
 
 ## Stranded craft
 
@@ -158,20 +157,21 @@ Two craft for Cartwheel's rescue and tow jobs. Both are drawn at the sixteen
 enemy headings (heading `k` faces world angle `22.5k` degrees) so a towed craft
 turns to face the line: show the heading nearest the direction from the craft
 to Ada. As for the story craft, the smallest square frame, a multiple of 8 px,
-holds every heading with 4 px padding around a centred pivot on the world
-plane. Neither has jets. Files are `/art/cartwheel/{craft}-{k}[-{a,b}].svg`.
+holds every heading with a 1 px margin. The pivot is the frame's centre: the
+middle of the hull's length and height. Neither has jets. Each craft's frames
+are the nested roots of `/art/cartwheel/friendly-{craft}-sheet.svg`, each root
+named by its manifest id.
 
 | Craft              | Manifest ids                       | Frame | Display | Frames per heading       |
 | ------------------ | ---------------------------------- | ----: | ------: | ------------------------ |
 | `stranded-ore-pod` | `craft-stranded-ore-pod-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |
-| `stranded-hauler`  | `craft-stranded-hauler-{k}`        |   128 |      56 | one                      |
+| `stranded-hauler`  | `craft-stranded-hauler-{k}`        |   136 |    59.5 | one                      |
 
-- Ore pod: a sealed cream cargo capsule with an ore band, a steel tow lug
-  forward and a mast light that blinks while it waits (`blink`, `frameMs`).
-  Reduced motion shows `a`.
-- Stuck hauler: the story miner's tri-hull geometry with its power off: dark
-  cab glass, dim running and mast lights, no jets, listing 12 degrees to port
-  and 5 degrees nose down. Its tow point is the drill tip.
+- Ore pod: a rounded bone capsule with one blue window band, a white wheel rim
+  round its waist, one stern port and one lamp that blinks while it waits
+  (`blink`, `frameMs`). Reduced motion shows `a`.
+- Stuck hauler: the story miner's hull without its drills: a bone cab hull with
+  a blue canopy, an ore bin on each side, a signal dish and two stern ports.
 - Each entry has `directionIndex` `k`, `facing` `world-{k}` and `craft`.
 
 Every galaxy's stranded craft share this schema and one producer,
@@ -180,12 +180,10 @@ Every galaxy's stranded craft share this schema and one producer,
 `display`, `blink` and `frameMs` for a blinking craft, and `headings[k]` with
 `tow` and `collision`);
 the core `tow` link keeps the line below and Cartwheel's craft. Pods and buoys
-blink a waiting light, `a` lit and `b` dim at 700 ms; crewed craft show one
-frame with their power off, dark glass, dim lamps and a list. No stranded craft
-has jets. The game does not use the `collision` parts: a stranded craft takes no
-hits and passes through scenery. On a
-light field every stranded craft draws over the ink keyline (`strandedCraft`
-in `lightField.keylined`). The other galaxies' craft:
+blink a waiting light, `a` lit and `b` dim at 700 ms; the other craft show one
+frame. The game does not use the `collision` parts: a stranded craft takes no
+hits and passes through scenery. In every galaxy each stranded craft draws over
+the ink keyline (`strandedCraft` in `lightField.keylined`). The other galaxies' craft:
 
 | Galaxy    | Craft                                                              |
 | --------- | ------------------------------------------------------------------ |
@@ -197,7 +195,7 @@ in `lightField.keylined`). The other galaxies' craft:
 
 ## Tow line
 
-Ada attaches with Use (labelled Tow) within 120 world units, and the craft
+Ada attaches with Use (labelled Tow) within 150 world units, and the craft
 trails on an 80 world unit line; range, length and handling are Gameplay values,
 listed here for reference. The line is a vector Tech draws (`line` in
 `friendly-tow.json`, logical px), written from `TOW_LINE` in
@@ -206,15 +204,16 @@ listed here for reference. The line is a vector Tech draws (`line` in
 - `layers`: a steel cable from Ada's pivot to the craft's tow point, an outer
   stroke `#4F5462` 3 px wide and a core `#B8BFC9` 1.4 px wide, round caps
   and joins.
-- `lightInk` 4.2: the ink stroke under the cable on a light field.
+- `lightInk` 4.2: the ink stroke under the cable, drawn in every galaxy.
 - `clamp`: one `#4F5462` block at the tow point, from `before` 3.2 px along
   the line toward Ada to `after` 2.6 px past the point and `across` 5.2 px
   wide, with a `face` band `#B8BFC9` `depth` 2.2 px on its screen-upper edge.
-  On a light field it takes the ink keyline as the effect kind `towClamp`
+  It takes the ink keyline as the effect kind `towClamp`
   ([light fields](galaxies.md#light-fields)).
 - No beads and no end cap.
 - `craft[i].headings[k].tow` is the tow point for heading `k` in frame px of
-  that craft's frame (the pod's lug, the hauler's nose).
+  that craft's frame: the top of the hull's forward-most points on the centre
+  line.
 - Draw the line under both Ada and the craft, so it leaves from under Ada's
   hull, and above every play object
   ([draw order](asteroids.md#placement-and-draw-order)).
@@ -254,8 +253,8 @@ drawn as a full [crystal rock](asteroids.md#ore-field-rocks), among dim purple
 
 Field counts, size, spacing and guards are Gameplay values
 ([Ships](../gameplay/ships.md)). Tech places a field's layout
-by a seeded family choice for its existing rock count, with the layout centre
-at the field centre and its existing seeded rotation. Field centres, counts,
+by a seeded family choice for its rock count, with the layout centre
+at the field centre and its seeded rotation. Field centres, counts,
 frequencies, guard rolls and identities keep their independent seeds. A guard
 remains 610 units from the centre on its independently seeded angle; its
 platform stays facing world +X. Positions are rest positions; drift is the
@@ -326,4 +325,4 @@ ordinary rocks keep.
 | Cleared | When the field's last rock is destroyed, each speck goes at `phase` times `clearSeconds`. A field without rocks has no dust, and it returns with them |
 
 The dust must not read as a pickup. A speck is at most 6 px wide where the nugget is
-20, and has no outline, no white, no star shape and no motion.
+9 or 18, and has no outline, no white, no star shape and no motion.

@@ -3,47 +3,41 @@
 Source: Chibi, repository `andornaut/chibis-way-home`, commit
 `55ecc2eedd3761fc2c7c9a91fd63f56f0202ef03` for fonts and palette, and commit
 `04720cc115c6db655e4b25a9cfa6630e54ce10c7` for the control sheets. Fonts and palette
-match their commit's tracked bytes. Source files remain unchanged.
+match their commit's tracked bytes.
 [Controls](controls.md) defines how the sheets are used.
 
 ## Consumer contract
 
-Serve these outputs under `/art/ui/`. The nested `manifest.json` retains only
-`font-body`, `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-project`,
-`ui-button-tile`,
-`ui-settings-card` and `ui-focus`, preserving their exact entries, slices and
-relative paths, sorted by key.
-The [settings navigation icon](settings-icon.md) supplies `icon-settings-nav`
-from its separately pinned source. Its entry uses the same sprite schema.
-The [touch joystick sheets](touch-joystick.md) supply `ui-move-hint` and
-`ui-move-knob` the same way. Settings rows and Install Steps load their
-[icons](settings-icons.md) directly from `/art/ui/icons/` as SVGs.
-The [Shop, Jobs and Projects icons](shop-icons.md) load SVGs directly from
-`/art/ui/icons/`.
-The [24px gear](settings-icon.md#24px-gear) supplies `icon-settings-nav-24` the same way.
-The [Achievements navigation icon](achievements-icon.md) supplies `icon-achievements` the same way.
-[Stardust](stardust.md#ui-icon) supplies `icon-stardust` and `icon-stardust-20` the same way.
-[The rock](rock.md#sheets) supplies `icon-rock`, `icon-rock-24`, `icon-rock-32` and `rock-closeup` the same way.
-[The holodisk](holodisk.md#item-icon) supplies `icon-holodisk-24` the same way; its `icon-holodisk` and `icon-holodisk-20` are SVG icons.
-`ui-pause` is Chibi's pause button sheet from commit
-`9fb52cec066eba6801912e66c9e37b549d864647`, PNG bytes unchanged (SHA-256
-`dffc046021eda682de667121948a69d39c24ae30dd6f41373db35f3d123eb46c`), JSON data
-unchanged with Prettier whitespace (source
-`054c38c2cbfa6662c2fc94aa8b01ca431a206c9dcf6bbb6686fa4687452c2469`, destination
-`78a3dd1952a8466f104ffd0a932f7218bb51c28d4133eb44bfd7fdb9dd96406c`). Its navy,
-cream and ink already match Ada's HUD buttons, so it is not recoloured. Ada
-draws the button from the [pause SVGs](controls.md#pause); the sheet supplies
-its tags and frame timing.
-Resolve those paths against `/art/ui/` instead of `/art/`; no entry rewrite is needed.
+Serve these outputs under `/art/ui/`. Paths in the nested `manifest.json` resolve
+against `/art/ui/`, not `/art/`. It lists, sorted by key:
+
+| Keys                                                                                                                                    | Source                                                    |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `font-body`, `ui-button`, `ui-button-primary`, `ui-button-project`, `ui-button-story`, `ui-button-tile`, `ui-focus`, `ui-settings-card` | This page                                                 |
+| `ui-pause`                                                                                                                              | [Pause sheet](#pause-sheet)                               |
+| `icon-settings-nav`                                                                                                                     | [Settings navigation icon](settings-icon.md)              |
+| `icon-settings-nav-24`                                                                                                                  | [24px gear](settings-icon.md#24px-gear)                   |
+| `icon-achievements`                                                                                                                     | [Achievements navigation icon](achievements-icon.md)      |
+| `icon-shop-weapon-upgrade`                                                                                                              | [Shop raster references](shop-icons.md#raster-references) |
+| `icon-rock`, `icon-rock-24`, `icon-rock-32`, `rock-closeup`                                                                             | [The rock](rock.md#sheets)                                |
+| `icon-holodisk-24`                                                                                                                      | [The holodisk](holodisk.md#item-icon)                     |
+| `ui-move-hint`, `ui-move-knob`                                                                                                          | [Touch joystick sheets](touch-joystick.md)                |
+
+Every other icon is an SVG under `/art/ui/icons/`, outside `sprites`: the
+[Settings and Install Steps icons](settings-icons.md), the
+[Shop, Jobs and Projects icons](shop-icons.md), `icon-stardust-20`
+([Stardust](stardust.md#ui-icon)), and `icon-holodisk` and `icon-holodisk-20`.
+
 Boot-required SVG controls are listed in the manifest's top-level `icons`
 array, between `fonts` and `sprites`, as `{ "key", "svg" }` entries whose `svg`
 is `icons/<key>.svg` under `/art/ui/`. Boot waits for each to decode, and a
 failure shows Loading failed with Retry, as for a sprite. The list holds
-`ui-close`, `ui-switch-off`, `ui-switch-off-disabled`, `ui-switch-on` and
+`ui-close`, `ui-no-entry`, `ui-switch-off`, `ui-switch-off-disabled`, `ui-switch-on` and
 `ui-switch-on-disabled`; add each later SVG control there.
-The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged,
-except the five button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
-to the 2 px lip. JSON whitespace is normalized.
+
+Sprite JSON data and palette schema match Chibi's, except the five button sheets'
+slice, which [the recolour](#dark-lavender-recolour) shortens to the 2 px lip. JSON
+whitespace is normalized.
 
 | Sprite            | Sheet | Frame | Tags (inclusive indices)        | Nine-slice margins |
 | ----------------- | ----- | ----- | ------------------------------- | ------------------ |
@@ -60,7 +54,7 @@ json-hash frame names and forward tags. Card slice centre is (2,2,12,12);
 focus slice centre is (4,4,8,8), both within (0,0,16,16) bounds. Button slice
 centre is (2,4,12,20) within (0,0,16,28).
 
-The runtime retains the body bitmap for the Penny question-mark mask.
+The body bitmap is published but no surface draws it.
 The imported BMFont descriptors and title bitmap are preserved in
 `art/sources/fonts/chibi-bitmap/`.
 For DOM text, use family AdaUI with weight 400 from
@@ -68,19 +62,16 @@ For DOM text, use family AdaUI with weight 400 from
 `/art/ui/fonts/adaui/AdaUI-Bold.woff2`, served as `font/woff2`. They are Liberation Sans
 Regular and Bold subset to the UI glyph set below and renamed, retaining those glyphs'
 outlines, hinting, metrics and kerning. `OFL.txt` ships beside them.
-The original TTF files remain source assets, not a second required web format.
-Ring and knob are procedural
-and require no raster asset.
+The TTF files are source assets only.
 
 `node art/tools/ui-fonts.ts --strings <ui-strings.json> [output-directory]`
-regenerates both WOFF2 files from the preserved TTFs with `subsetWoff2` from published
-`@andornaut/art-kit/build/woff2` (0.31.0 or newer) and its optional producer peers
-`harfbuzzjs@1.6.4` and `wawoff2@2.0.1`. Provision the peers in an isolated toolchain;
-the game requires neither at runtime. Inputs are
+regenerates both WOFF2 files from the preserved TTFs with `subsetWoff2` from
+`@andornaut/art-kit/build/woff2` and its optional producer peers
+`harfbuzzjs@1.6.4` and `wawoff2@2.0.1`, both development dependencies. The
+game needs neither at runtime. Inputs are
 `art/sources/fonts/liberation/LiberationSans-{Regular,Bold}.ttf`; only WOFF2 outputs
 are written, as `AdaUI-{Regular,Bold}.woff2`. Omit the output directory to write under
-`public/art/ui/fonts/adaui/`. Output is deterministic. Regular is 13,980 bytes and Bold
-is 13,668 bytes.
+`public/art/ui/fonts/adaui/`. Output is deterministic.
 
 ### UI glyph set
 
@@ -172,12 +163,11 @@ Prettier on the written JSON.
 | `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge            |
 | `ui-button-tile`    | `#c0cbdc`     | per frame  | See the per-frame table |
 | `ui-focus`          | `#fee761`     | `#ead4aa`  | Ring band               |
-| Card icons (seven)  | `#3a4466`     | `#ead4aa`  | Icon ink                |
 
 The close X and the switch are SVGs in `public/art/ui/icons/`, written by
 `art/tools/control-glyphs-svg.ts` ([Close X](controls.md#close-x),
 [Switch](controls.md#switch)). The Local Map uses the shared Close X at the
-safe top-right. It and the footer button invoke the same dismissal action.
+safe top-right. It and the footer button run the same dismissal.
 
 Chibi's `ui-button` uses `#c0cbdc` for both the enabled top highlight and the
 disabled face, so that colour maps per frame in both sheets drawn from it. The
@@ -207,8 +197,8 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ui-button-story.png   | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `0a3983c4324520433593a2cf1914cd9696ac73c69a3fb72e031eab0a762886f9` |
 | ui-button-project.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `82f8cb91508553ce8b0dad714e8978f95bc0cf9213497ac6371f46d7d121cef2` |
 | ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `53f8fd1418e4f6a98a870c1d41f252e466d9b9dc6d6b757a600f9a3b34aaf110` |
-| ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
-| ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
+| ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `56d449aa9ca155a2556b1ff54f54fb1af2edd939962dfb7c2c7420417b62ef23` |
+| ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `e85a9738efcd6382709051e6cd9b32960af7e0fd6732029e7032866b2f225ad6` |
 
 | JSON                   | Source SHA-256                                                     | Formatted destination SHA-256                                      |
 | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
@@ -218,12 +208,25 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ui-button-project.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `e3f777d7504b642ddfcca428bdcb4f8c49401a93c80c4df5d3ec978ef07cd49f` |
 | ui-button-tile.json    | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22` |
 
+## Pause sheet
+
+`ui-pause` is Chibi's pause button sheet, with PNG bytes and JSON data unchanged. Its
+navy, cream and ink already match Ada's HUD buttons. Ada draws the button from the
+[pause SVGs](controls.md#pause); the sheet supplies its tags and frame timing.
+
+| Item             | Value                                                              |
+| ---------------- | ------------------------------------------------------------------ |
+| Commit           | `9fb52cec066eba6801912e66c9e37b549d864647`                         |
+| PNG SHA-256      | `dffc046021eda682de667121948a69d39c24ae30dd6f41373db35f3d123eb46c` |
+| Source JSON      | `054c38c2cbfa6662c2fc94aa8b01ca431a206c9dcf6bbb6686fa4687452c2469` |
+| Destination JSON | `78a3dd1952a8466f104ffd0a932f7218bb51c28d4133eb44bfd7fdb9dd96406c` |
+
 ## Licensing
 
 `fonts/adaui/OFL.txt` preserves the SIL OFL 1.1 and Google/Red Hat
-copyright notices. No separate font copyright file is present. The source
-checkout and tracked tree contain no project LICENSE file. Project sprites are
-reused with the project owner's explicit authorization.
+copyright notices. No separate font copyright file is present. Chibi's source
+tree contains no project LICENSE file. Project sprites are
+reused with the project owner's authorization.
 Original TTF bytes are preserved in `art/sources/fonts/liberation/`; their
 checksums below use the upstream paths. The public `fonts/adaui/OFL.txt` is
 byte-identical to the upstream `fonts/liberation/OFL.txt` row.
@@ -231,12 +234,12 @@ byte-identical to the upstream `fonts/liberation/OFL.txt` row.
 ## SHA-256 provenance
 
 Paths below are relative to source `public/art/` and destination
-`public/art/ui/`. The table records source checksums, except the destination manifest row.
+`public/art/ui/`. The table records source checksums.
 Font PNG, FNT, TTF, OFL and palette files are byte-identical; sprite PNGs are the
 recolours above and sprite JSON data is unchanged with normalized formatting, apart from
-the button slices. The source manifest hash
-pins the full input; the destination manifest is the documented subset. The
-control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
+the button slices. The manifest hash pins the
+full source input. The control-sheet commit has the same manifest, sprite PNG and
+sprite JSON bytes.
 
 | Path                                        | SHA-256                                                            |
 | ------------------------------------------- | ------------------------------------------------------------------ |
@@ -252,8 +255,7 @@ control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 | sprites/ui-focus.png                        | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` |
 | sprites/ui-focus.json                       | `1ab8a4c81c35ab038530df74ae6be1f696a5dd766f4688f22dc6411ae521390c` |
 | palette.json                                | `083925bef07449205f067a6826adab748fa8e3d33658d111d6259f77292c9928` |
-| manifest.json (source full)                 | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
-| manifest.json (destination subset)          | `eaa9aef0f557e42555e5fb1db9096084ec849c0b858ab20c73185df708c356c1` |
+| manifest.json                               | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
 
 ## Formatted destination metadata SHA-256
 

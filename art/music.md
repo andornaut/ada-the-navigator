@@ -209,8 +209,10 @@ move.
   drops or takes the repeat limit of a cue.
 - Encounter state only reads danger. It changes no rule or save.
 - Schedule a bed's notes at most 1 s ahead and release every node when it ends.
-- The layer may play from a loop rendered in advance. The loop's start then
-  carries the hall and releases left over from its end.
+- The layer plays from loops rendered in advance for each galaxy: the encounter
+  loop, and one with only what a boss fight adds, which plays over it. Each
+  loop's start carries the hall and releases left over from its end. Until
+  the encounter loop is ready, danger leaves the bed as it is.
 
 ## Setting
 

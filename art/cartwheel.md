@@ -19,60 +19,48 @@
 
 ## Sizes and frames
 
-- Geometry is built at its intended size. Structure is about 1.55 times the
-  outposts' proportions on the hub and 1.45 on the buoy; window panes, lamps,
-  beacons, dock collar depth, corner lights and approach lights keep the
-  outposts' sizes. The miner and the visitors are modelled in design units and
-  built whole at 1.3 and 1.45 times, lamps and panes included.
-- Frames are multiples of 16 px. Each SVG's intrinsic `width` and `height` are
-  its display size (`frame * 0.4375`, times 1.25 for the hub and its changes,
-  the hub scale in [Destinations](destinations.md#scale)) and its `viewBox` is the frame
-  in frame px. Tech rasterizes at the on-screen device size
-  ([Layout](layout.md#coordinates-and-scale)).
-- Manifest `width` and `height` are the frame (the `viewBox`), so pivots, docks,
-  berths, moorings and jets are frame px, as for the station and the outposts.
-  `displayWidth` and `displayHeight` equal the SVG's intrinsic size.
+- Frames are multiples of 8 px. Manifest `width` and `height` are the frame, so
+  pivots, berths, moorings and jets are frame px. `displayWidth` and
+  `displayHeight` are the drawn size: `frame * 0.4375`, times 1.25 for the hub and its
+  changes, the hub scale in [Destinations](destinations.md#scale). Tech rasterizes at
+  the on-screen device size ([Layout](layout.md#coordinates-and-scale)).
 
-| Asset       | Ids                                                | Frame px | Display       | Pivot            |
-| ----------- | -------------------------------------------------- | -------- | ------------- | ---------------- |
-| Hub, worn   | `outpost-hub-a`, `outpost-hub-b`                   | 304, 320 | 166.25 by 175 | `(0.5, 0.5625)`  |
-| Hub repairs | `outpost-hub-repaired-a`, `-b`                     | 304, 320 | 166.25 by 175 | `(0.5, 0.5625)`  |
-| Second bay  | `outpost-hub-bay-a`, `-b` (overlay)                | 304, 320 | 166.25 by 175 | `(0.5, 0.5625)`  |
-| Buoy        | `mooring-buoy-a`, `mooring-buoy-b`                 | 96, 96   | 42 by 42      | `(0.5, 0.65625)` |
-| Miner       | `craft-miner-{0..15}`                              | 128      | 56            | `(0.5, 0.5)`     |
-| Visitors    | `craft-visitor1-{0..15}`, `craft-visitor2-{0..15}` | 80       | 35            | `(0.5, 0.5)`     |
-| Blocker     | `craft-blocker-{0..15}`                            | 96       | 42            | `(0.5, 0.5)`     |
+| Asset       | Ids                                 | Frame px | Display          | Pivot            |
+| ----------- | ----------------------------------- | -------- | ---------------- | ---------------- |
+| Hub, worn   | `outpost-hub-a`, `outpost-hub-b`    | 360, 288 | 196.875 by 157.5 | `(0.5, 0.58333)` |
+| Hub repairs | `outpost-hub-repaired-a`, `-b`      | 360, 288 | 196.875 by 157.5 | `(0.5, 0.58333)` |
+| Second bay  | `outpost-hub-bay-a`, `-b` (overlay) | 360, 288 | 196.875 by 157.5 | `(0.5, 0.58333)` |
+| Buoy        | `mooring-buoy-a`, `mooring-buoy-b`  | 112, 80  | 49 by 35         | `(0.5, 0.5875)`  |
+| Miner       | `craft-miner-{0..15}`               | 136      | 59.5             | `(0.5, 0.5)`     |
+| Visitor 1   | `craft-visitor1-{0..15}`            | 104      | 45.5             | `(0.5, 0.5)`     |
+| Visitor 2   | `craft-visitor2-{0..15}`            | 112      | 49               | `(0.5, 0.5)`     |
+| Blocker     | `craft-blocker-{0..15}`             | 120      | 52.5             | `(0.5, 0.5)`     |
 
 ## Hub
 
-A teal and slate mining hub with a centered face and matching rectangular
-side housings. The face has a concentric bezel around a rectangular plate and
-a horizontal light strip. Each side housing repeats the same pair of square
-lights. The lower contact plate carries the two recessed story-craft berths.
-Ada enters the hub by Use.
+A six-spoke wheel under a smaller three-spoke wheel on one tapered axle, in bone and
+slate with a red cap. Ada enters the hub by Use.
 
 - Fixed orientation in the station schema: `facing` `fixed`, `frameMs` 700.
-  Windows and berth guide lights alternate with the station blink. Reduced
-  motion shows A.
-- The pivot is the deck centre on the world plane. Entries carry
+  A lights the lamps and B dims them. Reduced motion shows A.
+- The pivot is the axle on the world plane, at the large wheel's mid height. Entries carry
   `destination` `hub` and `variant` (`worn` or `repaired`), not `outpost`, so
   the sector one outpost reader does not pick them up.
 - `berths` lists the free berths left then right on screen, each in the dock
-  schema with its own outward screen direction: `(53.374, 220.72)` outward
-  `[-0.924, 0.382]` and `(250.626, 220.72)` outward `[0.924, 0.382]`, width
-  28.169. A craft docks moving opposite `outward`.
+  schema with its own outward screen direction: `(26.592, 168)` outward
+  `[-1, 0]` and `(333.408, 168)` outward `[1, 0]`, width 28.169: the large wheel's rim
+  at its screen left and right. A craft docks moving opposite `outward`.
 - A docked craft holds just outside its berth: its pivot sits on the berth
   point moved along `outward` by the craft's
   [`nose[k].distance`](#nose) for its docking heading `k`, so the nose meets
-  the berth's face and the pier stays visible. The same rule holds at the
+  the berth's face. The same rule holds at the
   second bay's berth.
 
 ### Worn and repaired
 
-The hub looks worn but working until the Hub repairs project is funded.
-
-Restoring the hub lights the repaired panel and more of the guide lights.
-Both states retain the same frame, pivot and recessed berth mouths.
+Until the Hub repairs project is funded, the large wheel's rim is open from 42.19 to
+109.69 degrees and its spoke at 90 degrees is missing. The repaired hub has the whole
+rim. Both states share the frame, pivot and berths.
 
 ## World changes
 
@@ -83,41 +71,37 @@ Both project changes keep the hub's frame, pivot and berths.
 - Second docking bay (`project` `second-docking-bay`): an overlay pair. Draw
   `outpost-hub-bay-a` over the current hub frame A and `-b` over B, at the hub's
   position with the same pivot, over either the worn or the repaired hub. The
-  overlay is a small guide slit in the forward hull plate. The third story
-  craft meets the hull at this point.
-- The overlay entry has `overlay` `true` and `berths` with the forward
-  attachment at `(140, 239.571)`, outward `[-0.612, 0.791]`, width 36.742.
-  Its offset from the frame pivot is `(-12, 59.571)` frame px. In the
-  story's 240 px reference frame it is `(108, 194.571)`.
+  overlay is a berth drum on a thick arm off the large rim at the lower right, where
+  both hub states have the rim.
+- The overlay entry has `overlay` `true` and one berth in `berths`:
+  `(346.277, 264)`, outward `[0.866, 0.5]`, width 36.742. Its offset from the pivot is
+  `(166.277, 96)` frame px, `(90.933, 52.5)` display px.
 
 ### Placement anchors
 
 Both changes anchor on the hub destination's own position: the hub pivot, offset
-`(0, 0)`. Keys for the projects file:
+`(0, 0)`. The manifest rows carry `project`; the changes have no entry in
+`projects.json`.
 
 | Key           | Hub repairs                    | Second docking bay                 |
 | ------------- | ------------------------------ | ---------------------------------- |
-| `id`          | `hub-repairs`                  | `second-docking-bay`               |
-| `galaxy`      | `cartwheel`                    | `cartwheel`                        |
+| `project`     | `hub-repairs`                  | `second-docking-bay`               |
 | `destination` | `hub`                          | `hub`                              |
-| `change`      | `replace`                      | `overlay`                          |
-| `frames`      | `outpost-hub-repaired-a`, `-b` | `outpost-hub-bay-a`, `-b`          |
-| `replaces`    | `outpost-hub-a`, `-b`          | none                               |
-| `anchor`      | `pivot`, offset `(0, 0)`       | `pivot`, offset `(0, 0)`           |
-| `adds`        | none                           | one berth (the overlay's `berths`) |
+| Change        | Replace                        | Overlay (`overlay` `true`)         |
+| Frames        | `outpost-hub-repaired-a`, `-b` | `outpost-hub-bay-a`, `-b`          |
+| Replaces      | `outpost-hub-a`, `-b`          | none                               |
+| Anchor        | The hub's pivot                | The hub's pivot                    |
+| Adds          | none                           | one berth (the overlay's `berths`) |
 
 ## Mooring buoy
 
-A static prop where the story craft hold between scenes: a cream buoy with a
-stepped top, a beacon, a decorative dock collar and three mooring arms ending in
-cream eyes with blue lamps.
+A static prop where the story craft hold between scenes: a small wheel on its axle,
+three spokes ending in mooring cleats and one red dome lamp.
 
-- `facing` `fixed`, `frameMs` 700. A lights the beacon, the dock corner lights
-  and the left and back eyes; B lights the right eye and dims the rest.
-- `moorings` lists the arm tips on the world plane in frame px with each arm's
-  outward screen direction: left `(10.033, 63)` `[-1, 0]`, right
-  `(85.967, 63)` `[1, 0]`, back `(61.019, 42.409)` `[0.534, -0.845]`.
-  These tips keep their world offsets from the pivot as the core grows.
+- `facing` `fixed`, `frameMs` 700. A lights the lamp and B dims it to `#7a3a48`.
+- `moorings` lists the top centre of each arm's cleat in frame px with the arm's
+  outward screen direction: `(89.716, 58.679)` `[0.866, 0.5]`, `(9.944, 46.339)`
+  `[-0.988, 0.153]` and `(68.341, 12.623)` `[0.421, -0.907]`.
 
 ## Story craft
 
@@ -130,19 +114,16 @@ through them, so they have no hit circle.
   selected frame with rotation zero. No blink and no thrust frames.
 - Entries carry `craft` (the craft name), `directionIndex` and `facing`
   `world-{k}`. Ids match `^craft-([a-z][a-z0-9]*)-(\d+)$`.
-- Groups draw far to near, and a group resting on the hull or cab top draws
-  after every group below that level.
 
-| Craft      | Length, span (model units) | Shape                                                                               |
-| ---------- | -------------------------- | ----------------------------------------------------------------------------------- |
-| `miner`    | 93, 49.9                   | White ore hauler: a rounded cab hull with an ore bin and drill cone on each side    |
-| `visitor1` | 43.5, 22.6                 | Sage tour ship: a wide glass bridge across the bow, a narrow neck and a stern block |
-| `visitor2` | 31, 22.6                   | Periwinkle coach with one long glass roof                                           |
-| `blocker`  | 53, 38.6                   | Chartreuse wedge: side intakes, a high rear spoiler and two white high beams        |
+| Craft      | Shape                                                                               |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `miner`    | Bone ore hauler: a rounded cab hull with an ore bin and a drill cone on each side   |
+| `visitor1` | Sage tour ship: a wide glass bridge across the bow, a narrow neck and a stern block |
+| `visitor2` | Periwinkle coach with one long glass roof                                           |
+| `blocker`  | Chartreuse wedge: side intakes, a high rear spoiler and two white high beams        |
 
-Ada's wingspan is 42.88 model units. The blocking pilot reads as pushy (a loud
-hot rod with a ram bar and white high beams) without Admiral Archie's coral,
-forward pincers, dark visor or insignia. Its chartreuse stays clear of the
+The blocking pilot's ship reads as loud without Admiral Archie's coral,
+forward pincers or dark visor. Its chartreuse stays clear of the
 holodisk magenta `#E868C8`, the coral drones and the
 [claim jumpers](heavies.md#cartwheel-claim-jumpers)' rust and ember.
 
@@ -150,49 +131,38 @@ holodisk magenta `#E868C8`, the coral drones and the
 
 `friendly-{craft}-jets.json` beside the frames uses the [enemy speed jets](enemies.md#speed-jets)
 schema (version 1, outer and core layers, no halo, length
-`(6 + 24 f²) * sqrt(frame / 96)`) in one civil palette for every story craft:
-outer `#c9a978` to `#ffe9b8` and core `#efe4cf` to `#ffffff`.
+`(6 + 24 f²) * sqrt(frame / 96)`) in the friendly craft's blues, Ada's level-one jets:
+outer `#5b93cc` to `#b9ecff` and core `#8cc4f0` to `#ffffff`. Each heading also carries
+the craft's `collision` parts.
 
-| Craft      | Mouths | Mouth width | Mouth (u, v, z), u forward                  |
-| ---------- | -----: | ----------: | ------------------------------------------- |
-| `miner`    |      3 |        5.72 | `(-45.76, 0, 7.8)`, `(-39.26, ±19.5, 6.24)` |
-| `visitor1` |      2 |        4.64 | `(-22.91, ±7.83, 7.54)`                     |
-| `visitor2` |      2 |        4.64 | `(-22.91, ±7.83, 7.54)`                     |
-| `blocker`  |      2 |           6 | `(-26, ±15, 7)`                             |
+| Craft      | Mouths | Port radius, display px |
+| ---------- | -----: | ----------------------: |
+| `miner`    |      2 |                     2.7 |
+| `visitor1` |      3 |                   1.862 |
+| `visitor2` |      2 |                     2.7 |
+| `blocker`  |      2 |                    2.85 |
 
 ### Nose
 
-`{craft}-jets.json` also carries `nose`: 16 entries, `nose[k]` for heading `k`,
-from [art/tools/nose.ts](tools/nose.ts), shared with every story craft.
-The nose reaches to the forward-most solid part (hull, wing, pod, ram bar or
-lamp); the 0.6-deep window panes on the walls do not count.
+`friendly-{craft}-jets.json` also carries `nose`: 16 entries, `nose[k]` for heading
+`k`, on every friendly craft with jets. The nose tip is the top of the hull's
+forward-most points, on their middle.
 
 - `distance`: world units from the pivot to the point under the nose on the
-  centre line. The generator projects that point the art's way at display
-  scale (0.4375) and inverts the game's projection `(x - y, (x + y) / 2)`, as
-  for the [asteroid footprints](asteroids.md#footprint). The two projections
-  differ in aspect, so it depends on heading `k` at angle `a = k * 22.5`
-  degrees: `0.4375 * reach * sqrt(7/8 + sin(2a) / 8)`, from 0.866 to 1 times
-  `0.4375 * reach`.
-- `tip`: `[x, y]` in frame px, the drawn tip projected like the frames: the
-  midpoint of the forward-most top edge nearest the centre line. The generator
-  fails unless it lies within 0.5 frame px of an edge of a face the heading's
-  frame draws.
+  centre line. The generator projects that point the art's way and inverts the
+  game's projection `(x - y, (x + y) / 2)`, as for the
+  [asteroid footprints](asteroids.md#footprint) ([nose.ts](tools/nose.ts)). The two
+  projections differ in aspect, so the distance depends on the heading.
+- `tip`: `[x, y]` in frame px, the drawn tip.
 
-| Craft      | Reach (u) | Forward-most part         | `distance` at 2, 10 | At 0, 4, 8, 12 | At 6, 14 |
-| ---------- | --------: | ------------------------- | ------------------: | -------------: | -------: |
-| `miner`    |     47.45 | Drill tip                 |              20.759 |         19.419 |   17.978 |
-| `visitor1` |    21.025 | Hull nose                 |               9.198 |          8.604 |    7.966 |
-| `visitor2` |    21.025 | Hull nose                 |               9.198 |          8.604 |    7.966 |
-| `blocker`  |        27 | High beams (tip: v = -13) |              11.813 |          11.05 |    10.23 |
+| Craft      | `distance` at 2, 10 | At 1, 3, 9, 11 | At 0, 4, 8, 12 | At 5, 7, 13, 15 | At 6, 14 |
+| ---------- | ------------------: | -------------: | -------------: | --------------: | -------: |
+| `miner`    |                14.5 |         14.232 |         13.564 |           12.86 |   12.557 |
+| `visitor1` |              15.876 |         15.583 |         14.851 |          14.081 |   13.749 |
+| `visitor2` |               14.75 |         14.477 |         13.797 |          13.082 |   12.774 |
+| `blocker`  |              14.799 |         14.526 |         13.843 |          13.126 |   12.817 |
 
 ## Palettes
-
-Ore on the hub, the miner's bins, the stranded hauler's bins and the ore pod's
-band takes ore's solid tones (`ORE_SOLID` in `art/tools/ore.ts`): lit tops
-`#e798cd`, tops and bands `#d481b9`, sides `#a56490` and the unlit band
-`#774667`, so everything that means ore reads as the
-[ore nugget](cartwheel-props.md#ore-nugget).
 
 Contrast is WCAG against Cartwheel's field background `#BC9D90`, a light field;
 the table lists top colours. The hub takes the 2 px ink
@@ -200,28 +170,17 @@ the table lists top colours. The hub takes the 2 px ink
 carries its silhouette. The mooring buoy (`mooringBuoy`) and the story craft
 (`storyCraft`, their jets included) take the 1 px keyline.
 
-| Asset     | Role                 | Colour    |   Fill | Keyline |
-| --------- | -------------------- | --------- | -----: | ------: |
-| Hub, buoy | Cream structure      | `#efe4cf` | 1.99:1 |  7.18:1 |
-| Hub       | Slate tower, collars | `#9aaccb` | 1.09:1 |  7.18:1 |
-| Hub       | Slate cap            | `#c3cfe2` | 1.60:1 |  7.18:1 |
-| Hub       | Ore, lit tops        | `#e798cd` | 1.17:1 |  7.18:1 |
-| Hub       | Ore tops, bands      | `#d481b9` | 1.09:1 |  7.18:1 |
-| Hub       | Worn patch plate     | `#b3a68a` | 1.04:1 |  7.18:1 |
-| Hub       | Worn rust streak     | `#9a5f48` | 2.04:1 |  7.18:1 |
-| Hub       | Worn scorch          | `#a39784` | 1.14:1 |  7.18:1 |
-| All       | Blue lights          | `#70ace8` | 1.05:1 |  7.18:1 |
-| All       | Warm windows         | `#ffe9b8` | 2.10:1 |  7.18:1 |
-| Miner     | Sand hull            | `#dcc49a` | 1.48:1 |  7.18:1 |
-| Miner     | Bins, beams, engines | `#6e7482` | 1.87:1 |  7.18:1 |
-| Miner     | Drill                | `#b8bfc9` | 1.36:1 |  7.18:1 |
-| Visitor 1 | Sage hull            | `#a7c49a` | 1.32:1 |  7.18:1 |
-| Visitor 2 | Periwinkle hull      | `#aab0e6` | 1.20:1 |  7.18:1 |
-| Blocker   | Chartreuse hull      | `#b6dd30` | 1.60:1 |  7.18:1 |
-| Blocker   | Graphite pods, ram   | `#7d7a92` | 1.65:1 |  7.18:1 |
-| Blocker   | High beams           | `#fffbea` | 2.42:1 |  7.18:1 |
+| Asset     | Role             | Colour    |   Fill | Keyline |
+| --------- | ---------------- | --------- | -----: | ------: |
+| Hub, buoy | Bone structure   | `#f3ece1` | 2.14:1 |  7.18:1 |
+| Hub, buoy | Slate            | `#465066` | 3.22:1 |  7.18:1 |
+| Hub, buoy | Red cap and lamp | `#c22b40` | 2.25:1 |  7.18:1 |
+| Buoy      | Lamp, frame B    | `#7a3a48` | 3.31:1 |  7.18:1 |
+| All craft | Canopy           | `#2585d0` | 1.56:1 |  7.18:1 |
+| Visitor 1 | Sage hull        | `#a9c29a` | 1.30:1 |  7.18:1 |
+| Visitor 2 | Periwinkle hull  | `#9aa8e0` | 1.08:1 |  7.18:1 |
+| Blocker   | Chartreuse hull  | `#c7d63a` | 1.57:1 |  7.18:1 |
+| Blocker   | Slate parts      | `#6a7388` | 1.89:1 |  7.18:1 |
+| Blocker   | High beams       | `#ffffff` | 2.51:1 |  7.18:1 |
 
-Sides use the darker partner of each top: slate `#6a7c9e`, sand `#a8916a`
-(rear `#8a7656`), sage `#728f66` (rear `#5a7351`), periwinkle `#7379b4` (rear
-`#5b6093`), chartreuse `#84a41e` (rear `#617c18`), graphite `#5e5b72`. No craft is
-coral, amber or Ada's blue.
+The miner takes the hub's bone and slate. No craft hull is coral, amber or Ada's blue.

@@ -10,7 +10,7 @@ hue all differ.
 - `icon-holodisk` and `icon-holodisk-20` are vector UI icons from
   [shared-resource-svg.ts](tools/shared-resource-svg.ts).
 - `icon-holodisk-24` is a UI subset sprite with its Aseprite data in
-  `public/art/ui/sprites/`, written by `node art/tools/friendly.ts` with its
+  `public/art/ui/sprites/`, written by `node art/tools/friendly.ts`. The UI producer adds its
   [UI manifest](../public/art/ui/manifest.json) entry.
 
 ## Colour

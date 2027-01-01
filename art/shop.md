@@ -17,7 +17,7 @@ owns the strings, prices, stock order, eligibility and transaction rules.
 | Job glyphs          | `icon-job-*.svg` and disabled counterparts. See [Shop icons](shop-icons.md#job-icons).             |
 | Status mark         | `icon-shop-check.svg`, 12x8                                                                        |
 | Repeatable mark     | `icon-repeat-12`, 12x12, as a mask. See [Repeatable mark](#repeatable-mark).                       |
-| Ship paint swatches | The scheme's 48-heading ship art, `ship-48` for Classic and `ship-<scheme>-48` for other schemes   |
+| Ship paint swatches | The scheme's ship art at heading 48                                                                |
 
 Text uses the [controls text tokens](controls.md#colour-tokens). Titles are
 white `#ffffff`, names and balance amounts are cream `#ead4aa`, and supporting
@@ -151,20 +151,20 @@ in Gameplay table order as their rows update on contribution and funding.
 
 The Jobs heading pairs its category colour with “Earn Stardust” and the
 Stardust icon. Community projects pairs its category colour with “Donate
-Stardust” and the same icon. Both hints have equivalent spoken text. The job and project
+Stardust, make a friend” and the same icon. Both hints have equivalent spoken text. The job and project
 colours (`#feae34` and `#8f9cf0`) also tint the well edges.
 
 Each tile has one action. A job shows its type glyph, title, detail and
 reward pill prefixed with a plus sign. An activity uses `icon-job-activity`, its name and its goal. A
-held task shows Active in cream with the check, and its tile takes the
-selected face: navy `#262b44` inside the tile's ordinary frame and lip, with
-the name and Active in cream (9.59:1). A held tile draws no outline. Project
+held task shows Active in cream with the check, and its tile, like a funded
+project's, takes a flat active face: the tile face mixed 4% toward white
+(`#4d4a64`), with no frame or lip, its text in cream (5.84:1). Project
 tiles show the project glyph, name, detail and a signed donation price or Funded. Busy jobs use the
 flat disabled appearance and remain inspectable.
 
 Show focus with the [focus ring](controls.md#focus-ring), and press and
-selection with changes in face fill, text or icon colour. Keep the tile's
-ordinary border in every state.
+selection with changes in face fill, text or icon colour. An outline never
+marks a state.
 
 ### Repeatable mark
 

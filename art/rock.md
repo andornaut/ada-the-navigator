@@ -1,8 +1,10 @@
 # The rock
 
 - Rebuild with `node art/tools/rock.ts`. It writes four UI subset sheets in
-  `public/art/ui/sprites/` with their Aseprite data and sorted entries in the
-  [UI manifest](../public/art/ui/manifest.json).
+  `public/art/ui/sprites/` with sorted entries in the
+  [UI manifest](../public/art/ui/manifest.json), and their Aseprite data, for checks only,
+  in `art/.check-results/rock/`.
+- The game draws none of these sheets yet. The uses below are the intended ones.
 - Pixel art drawn procedurally at native size. Every pixel is opaque or clear;
   draw with nearest-neighbour filtering.
 
@@ -12,7 +14,7 @@ also hints at galaxies.
 
 ## Sheets
 
-| Key            | Frame    | Use                                           |
+| Key            | Frame    | Intended use                                  |
 | -------------- | -------- | --------------------------------------------- |
 | `icon-rock`    | 16 by 16 | Inline and row icons                          |
 | `icon-rock-24` | 24 by 24 | HUD and item wells                            |

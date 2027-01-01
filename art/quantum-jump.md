@@ -4,26 +4,24 @@
   `public/art/quantum-jump.json`, five sheets in `public/art/` (field, glow,
   star, authored tunnel and cinematic current), shared material pose data,
   the sheets' root [manifest](../public/art/manifest.json) entries and the
-  manifest's `quantumJump` path. `--data-only` writes only the effect JSON,
-  without changing images, SVGs or manifest entries. Legacy `--paint-only`
-  leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
-- Cinematic normal-motion jumps use the hyperspace sequence below. Reduced
-  motion keeps the authored still cross-fade. Boarding from Ada's room
-  uses the rock's glow.
+  manifest's `quantumJump` path. `--data-only` writes only the effect JSON, and
+  `--paint-only` writes nothing.
+- In normal motion every jump plays the [cinematic hyperspace](#cinematic-hyperspace). Under
+  reduced motion every jump plays the [still cross-fade](#reduced-motion). Boarding from
+  Ada's room uses the rock's glow.
 - Jump ship art comes from the shared [ship model](ship.md) in the selected
   paint.
 
 The root requires `shipHeadings: { count: 64, version: 2 }`, independently of
 its version 1 effect and pose geometry encoding. The authored tunnel poses
-use a world angle of 270 degrees (heading 48). Pose geometry retains local
-heading 0, the same 54 hull paths, bank/roll/stretch transforms, pivots and
-authored 16-unit jet length.
+use a world angle of 270 degrees (heading 48). Each pose's jet geometry has one heading, at
+index 0.
 
 The nine pose definitions share `art/tools/ship-poses.ts` with the
 [shared material geometry](ship.md#shared-material-geometry) exporter.
 `ship-materials.json` contains each pose's actual ordered material paths,
-with the same frame, pivot and transform. Pose paths remain logical metadata;
-54 physical coloured pose SVGs are retired and must not be emitted. Pose
+with the same frame, pivot and transform. The 54 pose paths (nine poses in six paints) are
+names only: no SVG exists at them, and the producer must not write any. Pose
 jets are the three-layer teardrop plumes described in
 [speed jets](ship.md#speed-jets), rooted at each pose's projected mouth
 centres with that pose's occluders.
@@ -33,7 +31,7 @@ centres with that pose's occluders.
 The camera stays at normal framing. A 300 ms ice-blue ignition glow with
 a 60 logical px radius lights the first band at Ada's ship. The irregular
 blue-violet tunnel expands from the projected ship position to fill the
-viewport. The bands twist faster than the edge expands. The tunnel art
+viewport in 833 ms. The bands twist faster than the edge expands. The tunnel art
 has no bright spokes.
 
 Full cover stays opaque until the destination can draw, with the tunnel
@@ -91,31 +89,34 @@ startup splash is used for app launch and recovery.
 
 Canvas 2D paints the current as navy and violet contours with bands that
 twist, drift and counterflow. Each play uses a fresh cosmetic seed. The
-contours run at 1.2× the preview motion rate through expansion, full cover
-and reveal. The paint clock is independent of cover, flash and ship timing.
+contours move at 1.2 times the play clock through expansion, full cover
+and reveal (`CURRENT_SPEED`). The paint clock is independent of cover, flash and ship timing.
 
-The `cinematic-warp-current` WebP remains the fallback when procedural paint
-is unavailable. It carries 40 opaque frames, each 480 × 270 px. Frames
+The `cinematic-warp-current` WebP is the fallback when procedural paint
+is unavailable, and the authored tunnel's `t3` frame, turning, the fallback while that
+image loads. It carries 40 opaque frames, each 480 × 270 px. Frames
 `t0` through `t39` fill an eight-column, five-row grid. The renderer blends
 successive frames cyclically.
 
 ## Authored sprite and tunnel timeline
 
-The normal-motion sprite and tunnel sequence takes 1000 ms in seven phases. The game switches to the destination at 520 ms, the
+No jump plays this sequence: both callers ask for the cinematic warp in normal motion. The
+renderer still draws it for a normal-motion play that is not cinematic. It takes 1000 ms in
+seven phases. The game switches to the destination at 520 ms, the
 start of the `jump` phase, the only bright one. Each phase holds a list of
 steps (`steps`); each step holds for its `ms`, and nothing tweens between
 steps. The step at the switch can last longer while the destination loads; the
 picture holds still for that time. The data's `frames` list holds the phases and their steps.
 
-| Phase  | Start  | Steps                  | Shows                                                                                                                                    |
-| ------ | ------ | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| space  | 0 ms   | 100                    | The source scene, unchanged                                                                                                              |
-| charge | 100 ms | 50, 50, 50             | The ship turns to the arrival heading through its sprite frames; glow `full`; specks streak toward it (1.0)                              |
-| close  | 250 ms | 50, 50, 50             | The tunnel closes from the edges (opening 0.86, 0.74, 0.62 of the half-diagonal); the ship banks 8, 16, 24 degrees at 1.25x, 1.55x, 1.9x |
-| tight  | 400 ms | 60, 60                 | The tunnel over the whole view; the ship banked 30 degrees with thrust at 2.6x, then 3.2x                                                |
-| jump   | 520 ms | 80                     | The bright tunnel; the ship stretched 3.2x along its heading at 3.3x, 70% white, under the star                                          |
-| open   | 600 ms | 50, 50, 50, 50, 50, 50 | The destination opens round the ship (radius 46, 90, 140, 196, 258, 320); the ship unbanks, unstretches and settles to 1.1x              |
-| clear  | 900 ms | 50, 50                 | Only the corners remain (opening 0.86, 0.96 of the half-diagonal); the ship at its in-game size                                          |
+| Phase  | Start  | Steps                  | Shows                                                                                                                                                         |
+| ------ | ------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| space  | 0 ms   | 100                    | The source scene, unchanged                                                                                                                                   |
+| charge | 100 ms | 50, 50, 50             | The ship turns to the arrival heading through its sprite frames; glow `full`; specks streak toward it (1.0)                                                   |
+| close  | 250 ms | 50, 50, 50             | The tunnel closes from the edges (opening 0.86, 0.74, 0.62 of the half-diagonal); specks streak (1.4); the ship banks 8, 16, 24 degrees at 1.25x, 1.55x, 1.9x |
+| tight  | 400 ms | 60, 60                 | The tunnel over the whole view; the ship banked 30 degrees with thrust at 2.6x, then 3.2x                                                                     |
+| jump   | 520 ms | 80                     | The bright tunnel; the ship stretched 3.2x along its heading at 3.3x, 70% white, under the star                                                               |
+| open   | 600 ms | 50, 50, 50, 50, 50, 50 | The destination opens round the ship (radius 46, 90, 140, 196, 258, 320); the ship unbanks, unstretches and settles to 1.1x                                   |
+| clear  | 900 ms | 50, 50                 | Only the corners remain (opening 0.86, 0.96 of the half-diagonal); the ship at its in-game size                                                               |
 
 After 1000 ms the destination shows unchanged.
 
@@ -155,8 +156,8 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
   paint's `ship-{scheme}-N`) at `scale` times its display size. Its heading is
   the source ship's heading turned `turn` of the shortest way to the arrival
   heading, rounded to a whole frame; without `turn`, the arrival heading.
-- Any other pose draws that pose's SVG for the selected paint, from
-  `warp.poses[].paths`, at `scale * warp.frame * warp.displayScale` logical
+- Any other pose draws the selected paint's pose, named by `warp.poses[].paths` and built
+  from the shared material geometry, at `scale * warp.frame * warp.displayScale` logical
   px square (112 at scale 1, the in-game size), as vector art at that size.
 
 | Pose         | Roll | Stretch | Squash | Thrust |
@@ -172,11 +173,11 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 | `settle-5`   |    5 |       1 |      1 | No     |
 
 - Every authored tunnel pose faces heading 48 (`warp.heading`) and draws from
-  the shared ship model in all six paints:
-  `quantum-jump-ship/{scheme}/{pose}.svg`, 256 frame px
+  the shared ship model in all six paints, named
+  `quantum-jump-ship/{scheme}/{pose}.svg`: 256 frame px
   square, pivot at the centre, frame px times `warp.displayScale` (0.4375) at
-  scale 1. SVGs contain only the opaque hull and its materials. Seven thrust
-  poses carry optional `jets` geometry instead of baked flame colours. Its
+  scale 1. A pose holds only the opaque hull and its materials. The seven thrust
+  poses carry `jets` geometry instead of baked flame colours. Its
   version 1 geometry has the same 256 frame and one heading at index 0, with
   projected mouths for that exact bank, roll, stretch and squash.
 - The jet renderer uses the selected main engine/field layers with the same
@@ -187,8 +188,7 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
   apply frame conversion or stretch again.
 - The runtime does not use a separate warp palette. Whitening and alpha follow
   the existing ship step, and non-thrust poses retain no jets.
-- From the route map the charge steps draw the sprite at the jump centre,
-  turning from the heading the route map ship shows.
+
 - In the authored jump timeline, the flight destination's live ship appears
   at the jump centre where the warp ship ends.
 - In the authored jump timeline, a destination without a ship draws no warp
@@ -227,9 +227,8 @@ streaks, glow, bank, stretch, whitening, star or flash. The switch is at
 
 The ship holds still at the jump centre above the cross-fade, at its source
 heading and in-game size, until 550 ms (`reducedMotion.ship.holdToMs`), then
-cross-fades into the destination's ship by 750 ms (`crossFadeToMs`), or out
-on a destination without it. From the route map it holds the route map ship's
-heading.
+cross-fades into the destination's ship by 750 ms (`crossFadeToMs`), or out on a destination without it. From the route map it holds the Start heading. A jump from
+or to the title draws no ship, and an emergency jump starts at 100 ms, at the fade.
 
 `still` is the tunnel's first frame blended 45% toward the space background
 `#292734`, so the luminance change stays gentle. It
@@ -239,8 +238,8 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 ## Flashing
 
 The cinematic warp follows the [visible ship flash rule](#cinematic-hyperspace).
-The authored normal-motion sequence has one 80 ms bright step. Reduced
-motion uses the still cross-fade.
+The [authored sequence](#authored-sprite-and-tunnel-timeline) has one 80 ms bright step.
+Reduced motion has no flash.
 
 ## Authored in-between field and tunnel
 
@@ -293,29 +292,28 @@ sheets are PNG.
 - A step: `ms`, and any of `tunnel` (a tunnel frame name), `iris`
   (`{ reach }` or `{ radius }`), `glow`, `streak`, `star: true` and `ship`
   (`{ pose, scale, turn?, white? }`). A phase's steps' `ms` sum to its `ms`.
-- `warp`: `heading` (24), `frame` (256), `displayScale` (0.4375), `tunnel`
+- `warp`: `heading` (48), `frame` (256), `displayScale` (0.4375), `tunnel`
   (the sheet id) and `poses`, each with `id`, `roll`, `stretch`, `squash`,
-  `thrust` and `paths` (one hull SVG path per paint scheme id), plus optional
+  `thrust` and `paths` (one hull name per paint scheme id), plus optional
   `jets` for thrust poses: `{ version, frame, length, headings }`. Each
   heading mouth uses `anchor`, `axis`, `half` and `occluders`, as in
   `ship-jets.json`.
 - `iris` (`rim`, `line`), `streak`, `emergency` and `reducedMotion`
   (`durationMs`, `still`, `steps`, `ship`) as above.
 - CLEANUP (added 2026-11-12): each phase also keeps `iris`, `field`, `white`,
-  `streak`, `glow` and `star` for the renderer that draws one hold per phase,
-  with the field frames `close`, `tight`, `jump`, `open` and `clear`. Remove
-  them from the data, the field sheet and this list once the game draws the
-  steps.
+  `streak`, `glow` and `star`, and the field sheet keeps the frames `close`, `tight`,
+  `jump`, `open` and `clear`. The game reads none of them: it draws the steps. Remove them
+  from the data, the field sheet and this list.
 
 ## Colour
 
-| Role                | Colour                                                                                                               |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| In-between ramp     | `#1f1a38`, `#3a2f6b`, `#5f4fa3`, `#9b82d4`, `#dcc3f2` ([space palette](space-palette.md#in-between))                 |
-| Shimmer             | `#8fe0f2`                                                                                                            |
-| Iris rim, star arms | `#dcc3f2`                                                                                                            |
-| Iris outer ring     | `#181425`                                                                                                            |
-| Tunnel streaks      | `#dcc3f2`, `#8fe0f2`                                                                                                 |
-| Charge glow         | `#a8dcff`: for level g (1, 0.6, 0.2), a disc of alpha `120 g` and radius `24 + 9.23 g` logical px, blurred by 7.4 px |
-| Emergency           | `#e43b44`                                                                                                            |
-| Speck streaks       | `#4a4858`                                                                                                            |
+| Role                | Colour                                                                                               |
+| ------------------- | ---------------------------------------------------------------------------------------------------- |
+| In-between ramp     | `#1f1a38`, `#3a2f6b`, `#5f4fa3`, `#9b82d4`, `#dcc3f2` ([space palette](space-palette.md#in-between)) |
+| Shimmer             | `#8fe0f2`                                                                                            |
+| Iris rim, star arms | `#dcc3f2`                                                                                            |
+| Iris outer ring     | `#181425`                                                                                            |
+| Tunnel streaks      | `#dcc3f2`, `#8fe0f2`                                                                                 |
+| Charge glow         | `#a8dcff`                                                                                            |
+| Emergency           | `#e43b44`                                                                                            |
+| Speck streaks       | `#4a4858`                                                                                            |

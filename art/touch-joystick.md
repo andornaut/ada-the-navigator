@@ -10,13 +10,15 @@ changes. Both on-screen sticks use the 75 by 75 ring frame and the 11 by 11 knob
 - `ui-move-hint` tags: `rest` 0, `held-left` 1, `held-right` 2, each 100 ms.
 - `ui-move-knob` tags: `rest` 0, `held` 1, each 100 ms.
 - The renderer redraws ring and knob pixels from vector layers (ink outline,
-  cream at rest, white when lit) at the sheet frame sizes, with the rest pose at
-  alpha 0.85. The sheets supply frame names, sizes, tags and timing.
+  cream at rest, white when lit) at the sheet frame sizes, at alpha 0.85
+  in every pose (`TOUCH_CHROME_ALPHA`). The sheets supply frame names, sizes, tags
+  and timing.
 - Only the move stick draws a speed line, under the knob, stopping at the move
   input reach; see [Controls](controls.md#touch-sticks).
 
 PNG bytes are unchanged. JSON data is unchanged; whitespace follows Ada's formatter.
-Source files remain untouched. Reuse is explicitly authorized by the project owner.
+Reuse is
+authorized by the project owner.
 
 | File                | Source SHA-256                                                     | Destination SHA-256                                                |
 | ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |

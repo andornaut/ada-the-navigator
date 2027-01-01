@@ -164,9 +164,9 @@ shared ink edge.
 
 | File                                           | SHA-256                                                            |
 | ---------------------------------------------- | ------------------------------------------------------------------ |
-| `public/art/sunflower/landmarks-sheet.svg`     | `25c5a99c1b2459b480d96699402a5ad92ebf99059aceae14dddbd2dc826fcfe1` |
-| `public/art/whirlpool/landmarks-sheet.svg`     | `62600d59f0cbce469724bd455d6b9ab467227ec341b6a4fc1cc2ff72ad0f14a7` |
-| `public/art/needle/landmarks-sheet.svg`        | `2efde1e04cef8239586b008eab13a9977240713f8468201b0927b625eb38bb36` |
+| `public/art/sunflower/landmarks-sheet.svg`     | `004cec35ee60791d05900392ace28b8a2d0c0b3629bcf05d3af2db6c4ef21c64` |
+| `public/art/whirlpool/landmarks-sheet.svg`     | `9b6b5959d874d9af9364114eb47c5937c0b1a86850f4e9400aae3f56064545df` |
+| `public/art/needle/landmarks-sheet.svg`        | `40cecfd81aad40abb30d1dc4c8ccfb9bf33961358a0c50f8f14ef85f847b9fb0` |
 | `public/art/andromeda/landmarks-sheet.svg`     | `ca02acfdb815d72dc3c4625abb085e2578291265836a1cf13f1f42024b3615c9` |
 | `public/art/andromeda/star-nursery-outer.svg`  | `f06e0cc129d4e1e4cec798ca975c55a7c11a8355b19fbd73e8c497cb387b673d` |
 | `public/art/andromeda/star-nursery-middle.svg` | `408eb4104f367f790522d075394a33788adba88c6f74708838a3b757c033b955` |

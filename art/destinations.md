@@ -9,9 +9,9 @@ drawn on them.
 
 Destination sources use `DISPLAY_SCALE` (0.4375) with the destination
 multiplier (1.5) or Cartwheel hub multiplier (1.25). Each family's producer
-sets its final display dimensions. Sunflower outposts and their project
-frames grow by 1.4, Andromeda and Phantom settlements by 1.45, and Andromeda
-guide beacons by 1.5. The scale of a sprite converts its frame-px measurements
+sets its final display dimensions. Sunflower's outposts and their station-producer
+project frames grow by a further 1.4, and Andromeda and Phantom settlements by 1.45. Guide
+beacons and the salvage beacons draw at `DISPLAY_SCALE` alone. The scale of a sprite converts its frame-px measurements
 to display px. Placement uses its authored pivot at the current world position.
 
 Every guide beacon state shares the dark beacon's frame and pivot, so a state
@@ -19,15 +19,14 @@ change swaps in place. The spare has its own frame and world anchor.
 
 ## Light-field keyline
 
-On a light field (`tint.light`) a destination draws over a 2 px ink keyline
+In every galaxy, light field or dark, a destination draws over a 2 px ink keyline
 in place of the 1 px one: `lightField.destinationKeyline` in
 [galaxies.json](../public/art/galaxies.json), `width` 2 for the kinds
 `station`, `outpost` and `storyPlace`. The keyline is otherwise the
 [light-field rule](galaxies.md#light-fields): the silhouette at alpha 0.5,
 grown by `width` in all eight directions, opaque ink `#181425` (10.90:1 on
-Sunflower's sand), and one silhouette with the destination's overlays. Dark
-fields draw no keyline. Sunflower's growers otherwise meet the sand at their
-leaf green `#9ccc5a`, 1.13:1.
+Sunflower's sand), and one silhouette with the destination's overlays. Sunflower's growers otherwise meet the sand at their
+petal gold `#f2b31c`, 1.13:1.
 
 ## Use callout
 
@@ -77,8 +76,9 @@ The callout shares the world pin's 28 × 34 logical px frame. The disc centre
   as listed in [Use callout symbols](#use-callout-symbols). The Use disc never
   shows a quest icon, so neither does the callout.
 - **Contrast**: the cream symbol is 9.59:1 on the navy face; the face is
-  8.40:1 on Sunflower's sand and the ink edge 10.90:1 there; the cream rim is
-  10.17:1 on Andromeda's field and above 10:1 on every dark field. The callout
+  8.40:1 on Sunflower's sand and the ink edge 10.90:1 there. On Phantom the cream rim
+  is 5.96:1; on the light fields it is 1.96:1 or less, and the ink edge, 6.33:1 or
+  more, carries the callout. The callout
   is the same on every field.
 - It stays apart from the other marks: the edge markers' badges and discs on
   the game area's border, the hunt glint's lavender rays and its ping ring, the
@@ -115,11 +115,27 @@ centred on the destination.
   berths and the courier school's pier.
 - **Clearance**: every rule stated as an object's silhouette radius plus a
   margin keeps large rocks clear of stations, destinations and launch points.
-  Centre-to-centre spacings are 8000 between stations, 1200 between story
-  destinations and from them to stations, 2000 from launches. The callout
-  fills the 34 px from 4 to 38 px above a destination's top and is pass-through.
-- **Story craft at the hub**: the hub's berth points in world units from the
-  pivot at 1.25 are left (-4.699, 49.237), right (49.237, -4.699), and the
-  funded forward attachment (29.297, 35.859). The mooring buoy stays at 1. The Weavers'
-  station's berths at 1.5: (-52.243, 52.243) and (29.738, -29.738), the Loom
-  hall's second (45.813, -45.813).
+  The callout fills the 34 px from 4 to 38 px above a destination's top and is
+  pass-through.
+
+| Least centre-to-centre spacing         | World units | Source                                          |
+| -------------------------------------- | ----------: | ----------------------------------------------- |
+| Between stations                       |        5657 | `station.minimumSpacing`, `src/data/economy.ts` |
+| Station to the galaxy's origin         |        3000 | `station.originClearance`, the same file        |
+| Station to story destination           |        1200 | `station.destinationClearance`, the same file   |
+| Between story destinations at relaunch |        1200 | `storySpacing`, `src/data/content.ts`           |
+
+The starter station is the exception to the origin row: it stands 1500 to 2500
+from the origin (`starterDistance`). The two story spacings add the new
+destination's radius where the caller gives one.
+
+- **Story craft berths**: the points below are world units from the pivot, from
+  the berths in [Station redesign](station-redesign.md#pivots-docks-and-berths).
+  The hub draws at 1.25 and its mooring buoy at 1.
+
+| Berth                          | First             | Second            |
+| ------------------------------ | ----------------- | ----------------- |
+| Hub, left and right            | (-41.943, 41.943) | (41.943, -41.943) |
+| Hub's docking bay, once funded | (97.966, 7.034)   |                   |
+| Weavers' station               | (-78.996, 78.996) | (78.996, -78.996) |
+| Weavers' station, Loom hall    | (-85.12, 85.12)   | (85.12, -85.12)   |

@@ -1,19 +1,18 @@
 # Space visual pass
 
-Original rollout baseline: `f393139fa876944d8cdee14cd26e8039b1380545`.
-Palette: approved `public/art/space-palette.json`, version 1, supplied by Art.
-This spec uses its semantic keys; Tech owns runtime integration.
+Semantic roles and primitive shapes for space, using the keys of
+[space-palette.json](../public/art/space-palette.json) ([Space palette](space-palette.md)).
+Tech owns runtime integration.
 
 ## Semantic rendering
 
 These are the Art requirements for semantic roles and primitive shapes.
 Authored assets take precedence where the game has them.
 
-| Existing subject                                       | Palette keys                                                   | Shape and emphasis                                                                                                                          |
+| Subject                                                | Palette keys                                                   | Shape and emphasis                                                                                                                          |
 | ------------------------------------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | Space field                                            | `background` `#292734`                                         | Dark muted violet field.                                                                                                                    |
 | Ordinary scenery: `rock`, stationary `debris`          | `environment` `#34333F`, `environmentDetail` `#403F4D`         | Muted solid silhouettes with restrained seams; visible blocking contours, no hazard cross or bright combat accents.                         |
-| Resource-bearing `resource`                            | `environment`, `active` `#65C9BF`                              | Solid rock body with bright collectible/resource inset; retain distinction from ordinary scenery.                                           |
 | Damaging `hazard`                                      | `obstacle` `#D68B72`                                           | Bright crossed circle with a clear outer damage boundary.                                                                                   |
 | Ballistic `debris` with `velocity`                     | `environment`, `obstacle`                                      | Muted body, bright warning contour and directional marks. Retain a distinct warning cue for moving debris.                                  |
 | Friendly `destination`, including space NPC encounters | `pointOfInterest` `#C4AFCC`                                    | Distinct authored silhouette or double-ellipse fallback, without an in-world name label. Preserve safe interaction space.                   |
@@ -29,19 +28,19 @@ Ordinary scenery has a muted visual treatment and can deal bump damage.
 cover scenery, the Needle gate-rim exception, attacks and marked hazards.
 [Space encounters and feedback](../gameplay/rules.md#space-encounters-and-feedback)
 covers ballistic debris motion and terrain. Keep Ada's compact white-and-blue
-ship and existing character sprites. Preserve NPC encounter identity and approved dialogue. Keep friendly
+ship and character sprites. Preserve NPC encounter identity and dialogue. Keep friendly
 encounters visually distinct from hostile hulls and hazard symbols.
 
 ## Bounded spatial variety
 
-Use existing ordinary rock silhouettes for faceted asteroids, compact ribbed
+Use ordinary rock silhouettes for faceted asteroids, compact ribbed
 space structures, stepped bulkhead-like masses and segmented wall-like obstacles.
-Keep each variation within its existing collision footprint. Derive stable
-variants from existing identity; no extra object kinds or simulation state are
+Keep each variation within its collision footprint. Derive stable
+variants from the object's identity; no extra object kinds or simulation state are
 needed. Distinguish constructed-looking seams from resource insets and weapon
 mounts. Do not introduce story identities for decorative structures.
 
-Use the existing open areas, asteroid clusters and paired-wall narrow passages.
+Use the open areas, asteroid clusters and paired-wall narrow passages.
 Keep combat groups sparse with quiet stretches and no enemy-entry warning.
 Preserve clear passable paths, quest access and safe NPC, destination and teleport
 zones. Do not join separated collision circles with a solid visual wall, draw
@@ -52,18 +51,14 @@ and Descent-style interior transitions are not approved or implemented contracts
 
 ## Concrete Tech integration points
 
-The original rollout proposed moving the fixed background, greyscale
-primitives and white effects to the semantic palette. Current source loads
-the palette from the core manifest and falls back to
-`FALLBACK_SPACE_PALETTE` if parsing fails (`src/game/scene.ts`,
-`src/game/sceneUi.ts`). Galaxy data can retint the background and environment.
+The game loads the palette from the core manifest and falls back to
+`FALLBACK_SPACE_PALETTE` if parsing fails (`src/art/spacePalette.ts`,
+`src/game/sceneUi.ts`). Galaxy data retints the background and environment.
 
-`src/game/sceneObjects.ts` prefers authored art for destinations, resource
-rocks, traveling debris and pickups where their assets are available. A
-primitive destination uses two ellipses without a name label. The resource
-circle fallback uses `pointOfInterest` via `spaceObjectColor`
-(`src/art/spacePalette.ts`). The `active` resource accent in the table is the
-design intent. Primitive debris with a velocity uses the hazard-coloured
+`src/game/sceneObjects.ts` prefers authored art for destinations, rocks,
+traveling debris and pickups where their assets are available. A
+primitive destination uses two ellipses without a name label. `spaceObjectColor` (`src/art/spacePalette.ts`) picks each primitive's colour.
+Primitive debris with a velocity uses the hazard-coloured
 contour. Flight shots select friendly or hostile colour from `Shot.enemy`.
 Keep motion marks readable against the field and retain distinct feedback
 pulse shapes, with damage styling reserved for damage.

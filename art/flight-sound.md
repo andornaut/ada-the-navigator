@@ -1,14 +1,12 @@
 # Sound cues
 
 The flight cues share the Sound effects setting, gesture unlock and Web Audio
-output with damage, pickups, Scan, Undock and Use refusal. Weapon cues use
-a separate repeat limit so firing leaves room for damage and defeat.
+output with damage, pickups, Scan, Undock and Use refusal. Weapon cues have their own repeat limits, 65 ms for Ada's releases and 120 ms for
+enemies', so firing leaves room for damage and defeat.
 
 ## Cue set
 
-Gains are linear peaks before the [output level](#output-level). Synthesis uses short oscillator sweeps
-and filtered noise through the existing sound setting, gesture unlock and
-output path.
+Gains are linear peaks before the [output level](#output-level). Synthesis uses short oscillator sweeps and filtered noise.
 
 | Cue               | Trigger                                                                                                                                | Audible shape                                                                                                                                           | In-flight audition                                                                                                                    |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,16 +25,15 @@ output path.
 | Defeat            | Start of the enemy wreck animation                                                                                                     | Bright retro blast that falls in pitch over a thud. Medium and large ships build through the visual beats.                                              | Defeat a fighter, a Retaliator and a frigate or capital. Listen at breakup and through the drop.                                      |
 
 Local weapon release should still be heard when its projectile hits an
-obstacle on the firing tick. Enemy fire sounds only for an admitted,
-nearby attack. It is as loud as Ada's release and does not advertise
-offscreen simulation. Enemy missiles share the missile launch, enemy
+obstacle on the firing tick. Enemy fire sounds only for a release inside the device-safe flight view, and is as loud as
+Ada's. Enemy missiles share the missile launch, enemy
 Phasers have their own sound, and all other enemy releases share one cue.
 
-A damaging scenery bump uses the collision sound once, and a closing hull
-impact with an enemy the ship contact sound, while retaining visual shield
-feedback. Neither adds the Ada hit or Enemy hit cue. Any other damage uses the
-Ada hit cue.
-One enemy defeat cue can contain several short pulses. The wreck's
+A damaging scenery bump plays the collision sound once, and a closing hull
+impact with an enemy the ship contact sound. Both keep the visual shield
+feedback, and neither adds the Ada hit or Enemy hit cue. A scenery bump also
+replaces a rock hit in the same step. Any other damage uses the Ada hit cue.
+The wreck's
 Stardust and other pickups keep their own existing sound on collection.
 
 ## Output level
@@ -95,16 +92,21 @@ Weapon cues, missile explosions included, take a 0.55 level during a collision,
 ship contact or defeat, and hits take it during a defeat. Rock breaks, mine pops
 and defeats always play at full level.
 
+## Stepped noise
+
+Stepped noise takes one of two values, plus or minus its gain, at random with
+equal chance, and holds it for one tick of the noise rate. Values in between
+make it about 5 dB quieter and break the loudness levels.
+
 ## Hit voices
 
 A soft square tone is a sine with its third harmonic at 0.18 of the gain and its
-fifth at 0.06. Rough noise is random steps between plus and minus the gain,
-each held for one tick of the noise rate, through a one-pole low-pass filter
-at 900 Hz. Its gain is before the filter.
+fifth at 0.06. Rough noise is [stepped noise](#stepped-noise) through a one-pole low-pass
+filter at 900 Hz. Its gain is before the filter.
 
 Soft noise is the same noise through two one-pole low-pass filters in a row,
-both at 380 Hz. In a straight line, Rock hit fades in over 10 ms and both parts of
-Weapon destroyed over 4 ms.
+both at 380 Hz. Rock hit fades in over 10 ms and both parts of Weapon destroyed
+over 4 ms, in a straight line.
 
 | Cue              | Part             | Start | Pitch or noise rate | Fall time constant | Gain   | Decay time constant | Duration |
 | ---------------- | ---------------- | ----- | ------------------- | ------------------ | ------ | ------------------- | -------- |
@@ -130,12 +132,6 @@ from that peak. The noise gain is before the filter.
   repeat limit.
 - Ada hit has its own 200 ms repeat limit and plays beside a hit on a target.
 - Hits do not delay or drop pickup, credit, deposit or teleport tones.
-
-## Stepped noise
-
-Every stepped noise below takes one of two values, plus or minus its gain, at
-random with equal chance, and holds it for one tick of the noise rate. Values
-in between make it about 5 dB quieter and break the loudness levels.
 
 ## Laser voices
 
@@ -185,8 +181,7 @@ enemy's plays the same samples slower, which lowers and lengthens it.
 
 ## Missile voice
 
-The whoosh is noise of random steps between plus and minus the gain, each held
-for one tick of 12000 Hz, through a resonant band-pass (a state-variable filter)
+The whoosh is [stepped noise](#stepped-noise) at 12000 Hz through a resonant band-pass (a state-variable filter)
 whose centre sweeps up, then a one-pole low-pass at twice the sweep's end. The
 faster missile sounds higher. Gain is before the filters.
 
@@ -269,9 +264,8 @@ together, at the beat's level.
 | Medium    | 0, 110           | 0.6, 1               | 820 ms              | 265 ms        |
 | Large     | 0, 125, 265, 410 | 0.6, 0.66, 0.78, 1.2 | 1120 ms             | 680 ms        |
 
-Every beat before the final one lasts 300 ms. The noise is random steps
-between plus and minus its gain, each held for one tick of the noise rate. The
-rate falls during the beat, so the blast drops in pitch, unlike a rock break.
+Every beat before the final one lasts 300 ms. The noise is
+[stepped noise](#stepped-noise) whose rate falls during the beat, so the blast drops in pitch, unlike a rock break.
 
 | Ship size | Noise rate     | Thud pitch   | Gain of each part |
 | --------- | -------------- | ------------ | ----------------- |
@@ -299,8 +293,7 @@ rate falls during the beat, so the blast drops in pitch, unlike a rock break.
 
 - Ada's release sounds from the committed volley, including a shot that
   hits immediately. Scattershot's later rows share the initial cue.
-- Enemy releases use the device-safe flight view. Beams cue when they
-  fire after the tell. Pellets in a release share one cue.
+- Enemy beams cue when they fire after the tell. Pellets in a release share one cue.
 - A scenery bump uses the physical contact admission and shares its
   repeat limit. If scenery and another source both damage Ada during
   the same step, ordinary damage still sounds.
@@ -317,19 +310,19 @@ gains are peaks, and times are in milliseconds from the cue's start. The
 sweep glide is where the pitch reaches its end; the fade is where the
 voice ends. A noise voice lists its filter frequency and duration.
 
-| Cue              | Trigger                                                                                                              | Shape                                                                    |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Rock break       | `asteroidDestroyed` within the device-safe flight view                                                               | Arcade explosion: stepped low noise, deeper and longer for a bigger rock |
-| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                                           | One short soft pop                                                       |
-| Weapon change    | The equipped weapon changes by the player's choice                                                                   | Two rising ticks                                                         |
-| Out of ammo      | `outOfAmmo`                                                                                                          | Two dry clicks and a low note                                            |
-| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                      | Three even pulses                                                        |
-| Emergency return | The emergency warning begins                                                                                         | Three falling notes                                                      |
-| Dock             | Ada docks at a station                                                                                               | Undock's sweep reversed, with a soft low settle                          |
-| Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone | Two rising notes, a fifth apart                                          |
-| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone                                                                      | The pickup sweep, then the same sweep a fifth higher                     |
-| Achievement      | An achievement's celebration line first shows                                                                        | Four rising notes, the last held                                         |
-| Squeak           | Ada picks up Archie's ball, or squeezes it in the talk with Archie                                                   | A toy's [squeak](#squeak-voice), up then down                            |
+| Cue              | Trigger                                                                                                               | Shape                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Rock break       | `asteroidDestroyed` within the device-safe flight view                                                                | Arcade explosion: stepped low noise, deeper and longer for a bigger rock |
+| Mine pop         | A mine starts its pop within that view. A fizzle is silent                                                            | One short soft pop                                                       |
+| Weapon change    | The equipped weapon changes by the player's choice                                                                    | Two rising ticks                                                         |
+| Out of ammo      | `outOfAmmo`                                                                                                           | Two dry clicks and a low note                                            |
+| Critical shield  | The shield falls to 10% of its maximum or less and is not empty                                                       | Three even pulses                                                        |
+| Emergency return | The emergency warning begins                                                                                          | Three falling notes                                                      |
+| Dock             | Ada docks at a station                                                                                                | Undock's sweep reversed, with a soft low settle                          |
+| Transaction      | A purchase, donation, trade or deposit from the station card succeeds. A hub deposit with Use keeps its deposit tone  | Two rising notes, a fifth apart                                          |
+| Upgrade pickup   | `upgradeCollected`, in place of the pickup tone. Also when Ada leaves the holodisk memory page that ends with a burst | The pickup sweep, then the same sweep a fifth higher                     |
+| Achievement      | An achievement's celebration line first shows                                                                         | Four rising notes, the last held                                         |
+| Squeak           | Ada picks up Archie's ball, or squeezes it in the talk with Archie                                                    | A toy's [squeak](#squeak-voice), up then down                            |
 
 ### Event cue voices
 
@@ -429,9 +422,8 @@ Each part is a sine with its second, third and fourth harmonics at 0.55, 0.35 an
 
 ### Rock break voice
 
-The rock's catalog size sets the voice. The noise is random steps between
-plus and minus the gain, each held for one tick of the noise rate, through a
-one-pole low-pass filter (6 dB an octave) at 110 Hz. Gain is before the filter.
+The rock's catalog size sets the voice. The noise is
+[stepped noise](#stepped-noise) through a one-pole low-pass filter (6 dB an octave) at 110 Hz. Gain is before the filter.
 
 | Size           | Noise rate | Duration | Gain   |
 | -------------- | ---------- | -------- | ------ |

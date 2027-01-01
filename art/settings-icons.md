@@ -10,13 +10,13 @@ decorative down-arrow and tray before its label. See the
 
 | Settings row   | Icon key              |
 | -------------- | --------------------- |
+| Difficulty     | `icon-difficulty`     |
 | Move controls  | `icon-move-controls`  |
 | Aim controls   | `icon-aim-controls`   |
 | Sound effects  | `icon-sound`          |
 | Music          | `icon-music`          |
 | FPS counter    | `icon-fps-counter`    |
 | Reduced motion | `icon-reduced-motion` |
-| Difficulty     | `icon-difficulty`     |
 | Install        | `icon-install`        |
 
 The Install Steps card places the browser glyph and `icon-install` before
@@ -25,7 +25,8 @@ its instructions. Apple browsers use `icon-ios-share`. Other browsers use
 
 ## Geometry
 
-- Settings and Install Steps load `/art/ui/icons/<key>.svg` by URL. These
+- Settings and Install Steps load the key's view in
+  `/art/ui/icons/icons-16x16.svg`. These
   decorative images draw at 16 by 16 logical px with smooth sampling from a
   20 by 20 viewBox.
 - The SVGs carry cream ink `#ead4aa` on a clear ground. The switch rows align
@@ -56,12 +57,12 @@ follows “Use”.
 
 The retired Ada PNG and JSON files are preserved at
 `587b8e1d08375975e488af5647b8199307c96b32` under
-`public/art/ui/sprites/`. The tables identify those archived bytes.
+`public/art/ui/sprites/`. The tables give their hashes.
 
-Install, Share and browser menu were reused with the project owner's
-authorization from `andornaut/chibis-way-home` at
+Install, Share and browser menu come from `andornaut/chibis-way-home` at
 `04720cc115c6db655e4b25a9cfa6630e54ce10c7`, under
-`public/art/sprites/`. The Ada recolour replaced `#3a4466` with `#ead4aa`
+`public/art/sprites/`, with the project owner's authorization. The Ada recolour
+replaced `#3a4466` with `#ead4aa`
 and kept alpha and frame geometry.
 
 | File                     | Source SHA-256                                                     | Destination SHA-256                                                |

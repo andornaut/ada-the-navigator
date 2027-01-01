@@ -52,7 +52,7 @@ for the animation and its pickup release.
 ## Art sources
 
 The [enemy fleet](enemy-redesign.md) supplies the hull art, frame scale and
-heading. Existing `{key}-shards-packed.json` sidecars supply per-heading
+heading. `{key}-shards-packed.json` files supply per-heading
 shard polygons for small and Retaliator hulls. Each shard carries its
 centroid, drift vector, spin and draw order. Large hull fragments retain the
 ship's last visible surfaces and mount states. The viewport and HUD stay
@@ -67,8 +67,7 @@ Scale them by the display size like the idle frame.
 
 - `halfSpan`: the hull's largest `|x|` in model units.
 - `shards[i]`: the fixed per-shard draw table, identical for every heading.
-  `kind` is `hull` (a wedge of the hull with the plates and guns on it, and
-  its piece of the insignia, which is cut along the same wedge rays), `part`
+  `kind` is `hull` (a wedge of the hull with the plates and guns on it), `part`
   (a loose visor, turret or barrel) or `fleck` (small debris). `spin` is the
   signed total spin in radians. `jitter`, `distance` and `lift` are the inputs
   already applied to `drift`: direction jitter (rad), drift in half-spans and
@@ -77,8 +76,7 @@ Scale them by the display size like the idle frame.
   rest. `shard` indexes `shards`. `centroid` is the pivot for spin and shrink.
   `drift` is the full displacement. `nearness` and `nearnessDrift` give the draw
   order. `polygons` are the shard's faces as they appear in the idle frame, in
-  draw order: `color` and flat `points` `[x0, y0, x1, y1, ...]`. Insignia
-  pieces never move a shard's `centroid` or `drift`.
+  draw order: `color` and flat `points` `[x0, y0, x1, y1, ...]`.
 
 ## Stardust and reduced motion
 

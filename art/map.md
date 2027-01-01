@@ -1,19 +1,20 @@
 # Map
 
 The pause card's Map opens a full-screen map of the current galaxy: Ada's
-position and heading, the [explored area](#fog), every place that has been
-within the [reveal radius](#fog) of Ada by exact distance, the objective once
-mapped, how much of the galaxy is mapped and how many of its landmarks are
-charted (Gameplay's rule, `gameplay/rules.md` "Local map"). This is the same
-test edge markers use, so a place never shows on the Map before its edge marker
-has; the fog's drawn cells may reach slightly farther than the places shown.
-A place Ada has not seen shows `?`. A place a quest step or story line reveals
-appears with its real icon wherever it lies; no other place appears. Every distance and size comes from [Layout](layout.md) or the tokens
-below; states and colours of shared controls are in [Controls](controls.md).
+position and heading, the [explored area](#fog), the places Gameplay's rule
+shows ([Flight and combat](../gameplay/rules.md#flight-and-combat)), how much of
+the galaxy is mapped and how many of its landmarks are charted. A place shows
+once it has been within the [reveal radius](#fog) of Ada by exact distance, the
+test edge markers use; the fog's drawn cells may reach slightly farther. A place
+Ada has not seen shows `?`. A place a quest step or story line reveals appears
+with its real icon wherever it lies. Distances and sizes come from
+[Layout](layout.md) or the tokens below; states and colours of shared controls
+are in [Controls](controls.md).
 
-Constants: `MAP_SCREEN`, `MAP_PANEL`, `MAP_SYMBOL`, `TASK_COLORS`, `MAP_GLYPHS`
-and `MAP_TOOLS` in `src/ui/map/layout/mapScreen.ts`; the panel's height is
-`panelHeight` in `src/ui/map/mapScreen.ts`.
+Constants: `MAP_SCREEN`, `MAP_GLYPHS` and `MAP_TOOLS` in
+`src/ui/map/layout/mapScreen.ts`, `MAP_PANEL` and `MAP_SYMBOL` in
+`src/data/layout.ts` and `TASK_COLORS` in `src/data/taskCategories.ts`. The
+panel's height is `panelHeight` in `src/ui/map/mapScreen.ts`.
 
 ## Screen
 
@@ -27,7 +28,7 @@ the footer's contextual Back or Close action. Both use the same one-layer
 return and focus restoration. The 48 x 48 target centres the 24 px
 `ui-close.svg` frame over the Map's 33 px resting disc.
 
-The existing page-relative parts use `safeRect(insets, SPACING.pageInset, view)`:
+The page-relative parts use `safeRect(insets, SPACING.pageInset, view)`:
 16 in from each view edge, or the edge offset (left and right both the larger
 side inset) where that is larger:
 
@@ -39,17 +40,16 @@ side inset) where that is larger:
 | Part   | Anchor                                                                                                                             |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Field  | The whole logical view, with the galaxy's `background` and fog inside the playable boundary                                        |
-| Header | Top on the page rect's top; left `SPACING.gap` right of the pause press area while the pause button shows, as the status pill      |
+| Header | Top and left on the page rect's top-left corner                                                                                    |
 | Tools  | Three `HUD_BUTTON` targets at the top of the page rect, immediately left of the shared Close X target                              |
 | Footer | Galaxies, then the [footer dismissal](#footer). Align the dismissal's right edge and each button's bottom edge with the page rect. |
 | Panel  | Left and bottom on the page rect's bottom-left corner                                                                              |
 | Fit    | The region left for the map: see [Projection and fit](#projection-and-fit)                                                         |
-| Quests | A place's Quest action opens the shared [Quests screen](#shared-quests) over the Map                                               |
+| Quests | A place's Quest and Job actions open the shared [Quests screen](#shared-quests) over the Map                                       |
 
-The approved Local Map design uses near-black `#131119` beyond the full
-playable boundary, the diamond formed by projecting the wrapped galaxy square.
-The boundary follows the field as it pans and zooms. Keep the dashed charting
-oval as a distinct marker inside the playable field: a 2 px supporting
+The Local Map is near-black `#131119` beyond the full playable boundary, the diamond formed by projecting the wrapped galaxy square.
+The boundary follows the field as it pans and zooms. The dashed charting oval is
+a distinct marker inside the playable field: a 2 px supporting
 `#B8B3C9` dash over 4 px of ink at alpha 0.8, 6 on and 4 off, as the
 [charting line](../gameplay/rules.md#charting-line) in flight.
 
@@ -92,16 +92,17 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
   by shape as well as colour. Under a tenth charted fills none, every landmark
   charted fills all ten, and a galaxy with no landmark inside the circle fills
   none.
-- The header's width is capped at `mapHeaderCap`:
+- The header is as wide as its content, and at least 53% of the page rect's
+  width. Its width is capped at `mapHeaderCap`:
   `toolColumnLeft - SPACING.gap - header left`, so it always ends at least
   `SPACING.gap` left of the tools. The pips always draw at full size, never
-  scaled. With the 720x360 reference ink widths, the longest galaxy name with
-  "100% mapped" and the 107 px pip row is 395 logical px:
+  scaled. At 720x360 the longest galaxy name, Andromeda, with "100% mapped" and
+  the 107 px pip row is 414 logical px:
 
-  | View    | `toolColumnLeft` | Cap                           | Spare at 395 |
+  | View    | `toolColumnLeft` | Cap                           | Spare at 414 |
   | ------- | ---------------: | ----------------------------- | -----------: |
-  | 720x360 |              494 | 470 (`494 - 8 - 16`)          |           75 |
-  | 874x402 |           517.16 | 453.64 (`517.16 - 8 - 55.52`) |        58.64 |
+  | 720x360 |              494 | 470 (`494 - 8 - 16`)          |           56 |
+  | 874x402 |           517.16 | 453.64 (`517.16 - 8 - 55.52`) |        39.64 |
 
 - The fit region's top is `SPACING.gap` below the header's 64.
 - The header takes no input. Its accessible text is the name and the percent;
@@ -153,9 +154,8 @@ target, so target `i` (0 to 2) is at
   679.16 at 874x402), with the recentre disc's right edge 7.5 inside the row.
   The targets end 24 above the fit region's top (88).
 - The footer and the place panel anchor to the page rect's bottom, so they
-  never reach the tools: the tallest panel (128, the job and reason lines)
-  tops at 216 at 720x360 (213.19 at 874x402), 152 (149.19) below the
-  targets' end.
+  never reach the tools: a selected place's panel is at most 208 high at 720x360
+  (205.19 at 874x402), so its top is at 136 or lower, 72 below the targets' end.
 - At `maxScale`, zoom in plays the [refusal cue](controls.md#refusal-cue) with
   its glyph as the label and does not zoom; zoom out does the same at
   `minScale`. Neither changes face.
@@ -193,7 +193,7 @@ it measures 727.47 after device pixel snapping).
   stranded. In danger it shows the unavailable face
   (disabled face, focusable), activation plays the
   [refusal cue](controls.md#refusal-cue), and the panel shows the danger
-  reason (below).
+  reason ([Place panel](#place-panel)).
 
 ### Place panel
 
@@ -203,14 +203,14 @@ no places, or the danger reason while Ada is in danger. Its
 `ui-settings-card` nine-slice face keeps its left and bottom on the page
 rect's bottom-left corner.
 
-| Token                 | Value | Rule                                                   |
-| --------------------- | ----- | ------------------------------------------------------ |
-| `MAP_PANEL.padding`   | 16    | `SPACING.panelPadding`, including the 2 frame          |
-| `MAP_PANEL.markGap`   | 8     | Chip to the text block                                 |
-| `SPACING.gap`         | 8     | Vertical gap from the chip and text to Travel here     |
-| `MAP_PANEL.row`       | 48    | Chip and text row minimum (`TEXT_BUTTON.height`)       |
-| `MAP_PANEL.textTop`   | 4     | Padding above and below the text block's 20 line pitch |
-| `MAP_PANEL.reasonGap` | 8     | Content block to the reason (`SPACING.gap`)            |
+| Token                 | Value | Rule                                                               |
+| --------------------- | ----- | ------------------------------------------------------------------ |
+| `MAP_PANEL.padding`   | 16    | `SPACING.panelPadding`, including the 2 frame                      |
+| `MAP_PANEL.markGap`   | 8     | Chip to the text block                                             |
+| `SPACING.gap`         | 8     | Vertical gap from the chip and text, or the reason, to the actions |
+| `MAP_PANEL.row`       | 48    | Chip and text row minimum (`TEXT_BUTTON.height`)                   |
+| `MAP_PANEL.textTop`   | 4     | Padding above and below the text block's 20 line pitch             |
+| `MAP_PANEL.reasonGap` | 8     | Content block to the reason (`SPACING.gap`)                        |
 
 The first row, left to right:
 
@@ -220,28 +220,32 @@ The first row, left to right:
    height): the place's name (`TYPE.label`, cream `#ead4aa`), then
    "{type} · {distance}" (`TYPE.body`, supporting `#b8b3c9`), then, when the
    place is the held job's target, "Job: {objective}" (`TYPE.body`,
-   supporting). A job's own spot shows its name only.
+   supporting). A boss the story does not need yet has "Optional encounter: {ship}"
+   on that line. A job's own spot shows its name only, and an unidentified place
+   "Unknown signal" over its distance alone.
 
 When only the name is shown, vertically centre the chip and text block in
 the row. When a detail line is shown, align the chip's visible glyph to the
 name's visible label and leave the detail lines in place.
 
-Travel here, Quest and tracking share one left-aligned row below the chip and
-text. Each secondary `TEXT_BUTTON` is 48 high. Travel's label, Stardust icon
-and price stay together, with `TEXT_BUTTON.inset` on each side. Every named map
-place can offer travel (`MapPlace.travel`) under the travel rules. If the row
-exceeds the panel width, scroll the panel horizontally to reach the remaining
-actions.
+Travel here (labelled "Travel"), Quest, Job and tracking share one left-aligned
+row below the chip and text. Each secondary `TEXT_BUTTON` is 48 high. Travel's
+label, Stardust icon and price stay together, with `TEXT_BUTTON.inset` on each
+side. Only a discovered friendly station, the mining hub included, offers travel
+(`MapPlace.travel`). If the row exceeds the panel width, the panel scrolls
+horizontally to the remaining actions.
 
-Below the block, `reasonGap` apart, one reason (`TYPE.body`, supporting,
-left-aligned at the inner left) shows while Travel here or Galaxies is
-unavailable. Inactive reasons take no space.
+Between the block and the actions, `reasonGap` from each, one reason (`TYPE.body`,
+supporting, left-aligned at the inner left, after the shared blocked-action icon)
+shows while Travel here or Galaxies is unavailable. Inactive reasons take no
+space.
 
 - With unwrapped text, the chip and text row is 48 high with one or two lines
   and 68 with the job line.
 - Width: the panel takes the `max-content` width of its widest visible row,
-  plus panel padding, up to `maxWidth`. The header sizes independently. Detail
-  and reason text can wrap inside the cap and increase the measured height.
+  plus panel padding, up to `maxWidth`. Detail
+  and reason text can wrap inside the cap and increase the measured height, up to
+  `selectedPanelMaxHeight`; past it the panel scrolls.
 - `maxWidth` (`panelMaxWidth`) is `Galaxies left - SPACING.gap - page left`,
   using the measured footer row. The panel ends at least `SPACING.gap`
   left of the footer.
@@ -251,42 +255,50 @@ unavailable. Inactive reasons take no space.
   left-aligned, height `16 + 20 + 16` = 52. With no places the empty note comes
   first and the danger line follows it, `reasonGap` apart, both centred: 80
   high.
-- Travel here unavailable: the disabled face, focusable; activation plays the
-  refusal cue ([Controls](controls.md#buttons)). The reason is "Unavailable
-  while you are in danger." or "Unavailable while towing." (Gameplay). One
-  reason shows at a time; danger wins over towing.
+- Travel here unavailable: the disabled face. In danger, towing or carrying it
+  stays focusable and activation plays the refusal cue
+  ([Controls](controls.md#buttons)); too close, or without the Stardust for the
+  price, it is disabled. One reason shows at a time, the first that applies:
+
+  | Case                                    | Reason                          |
+  | --------------------------------------- | ------------------------------- |
+  | In danger                               | "Get clear of the fight first"  |
+  | Towing                                  | "Tow the craft to safety first" |
+  | Carrying a job or activity item         | "Deliver your cargo first"      |
+  | The station is inside Ada's flight view | "Too close to warp"             |
+  | Ada has less Stardust than the price    | "Not enough Stardust"           |
+
 - In danger the danger line shows with every selection, whether or not the
-  place offers Travel here, because Galaxies is unavailable too. The
-  towing line shows only while a place offering Travel here is selected.
+  place offers Travel here, because Galaxies is unavailable too. The other
+  reasons show only while a place offering Travel here is selected.
 - The panel's chip and text are decorative to the pointer: a press on the panel
   outside Travel here does nothing and never reaches the field.
 
 ### Shared Quests
 
-The Place panel's Quest action delegates from `src/ui/map/mapScreen.ts` through
+The Place panel's Quest and Job actions go from `src/ui/map/mapScreen.ts` through
 `src/ui/pause/pauseCard.ts` to the shared screen in `src/ui/quests/questsScreen.ts`.
-It opens over the dimmed Map, and dismissing it keeps the Map's view and
-selection. The Map has no list of every quest: that opens from Quests on the
+It opens that quest's detail over the dimmed Map, and dismissing it keeps the
+Map's view and selection. The Map has no list of every quest: that opens from Quests on the
 Paused card. The screen is the
 [Quest detail](layout.md#quest-detail) card: its pinned footer follows the
 [footer rule](layout.md#modals), and its pager is the Game Kit pager in
 [Cards and modals](controls.md#cards-and-modals).
 
-The shared list has two groups, in this order:
+The shared list has three groups, in this order. Each heading takes its task tint,
+teal for the first two and orange for Jobs:
 
-| Group          | Rows                                |
-| -------------- | ----------------------------------- |
-| “Story quests” | Story quests                        |
-| “Jobs”         | Job, lead, survey and activity rows |
+| Group          | Rows                                        |
+| -------------- | ------------------------------------------- |
+| “Story quests” | Story quests                                |
+| “Friends”      | A friend's story                            |
+| “Jobs”         | The accepted job or activity, unsold charts |
 
-A list opened from a place or from a quest's detail shows two entries per page.
-Pause → Quests shows only the
-current galaxy's active story quests, accepted jobs and repeatable activities.
-It fits up to four full-width rows in one column between the header and pinned
-footer. Keep each section heading with its first row on every page and
-move a row to the next page if its full wrapped height does not fit. The existing
-touch targets and Game Kit pager remain in use. Selecting a quest opens its
-detail in the shared card. An empty list shows “Explore to find something to do.”
+A list opened from a quest's detail shows two entries per page. Pause → Quests / Jobs
+shows only the current galaxy's rows, up to four full-width rows in one column
+between the header and pinned footer. Each section heading stays with its first
+row on every page, and a row moves to the next page if its full wrapped height
+does not fit. Selecting a quest opens its detail in the shared card. An empty list shows “Explore to find something to do.”
 
 The following geometry applies to shared list rows from every opener.
 Measure from the row's left edge in logical px. The horizontal inset uses
@@ -302,8 +314,8 @@ the standard 44 px button face as its reference.
 Quest labels wrap from the text column. Corresponding plain rows align to
 that same column.
 
-A tracked quest's row, its Quest Details title and its tracked label pill
-carry the tracked badge (`TRACKED_BADGE`, `src/ui/trackedBadge.ts`):
+A tracked quest's row (at its right end), its Quest Details title and its tracked
+label pill carry the tracked badge (`TRACKED_BADGE`, `src/ui/trackedBadge.ts`):
 
 | Part  | Value     | Rule                                                                         |
 | ----- | --------- | ---------------------------------------------------------------------------- |
@@ -320,15 +332,14 @@ in the text column: `SPACING.rowGap` (4) below the label's last line, the 12
 `icon-repeat-12` centred on the 20 line box, `SPACING.markGap` (6) to
 “Repeatable” in `TYPE.label`. Icon and text take the row's label colour: ink
 `#181425` on the secondary face `#9690b4` (5.95:1), and each press and
-forced-colors state the label takes. The row grows by 24, and its chip stays
-centred on the text column as on other rows.
+forced-colors state the label takes. The row grows by 24, and its chip
+aligns with the label's first line.
 
 ## Symbols
 
-Every place carries a symbol key (`MapPlace.symbol`, the table below), the
-holodisk waypoint included; `src/model/map.test.ts` covers every key and its
-type line. Each place is a round chip: a `chip` disc in the symbol's face
-colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. Every tracked point carries the tracked indicator.
+Every place carries a symbol key (`MapPlace.symbol`, the table below);
+`src/model/map.test.ts` covers every key and its type line. Each place is a round chip: a `chip` disc in the symbol's face
+colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her ship. The one tracked point carries the tracked indicator.
 
 Edge markers and Map chips share this one glyph set: a target's
 [edge marker](space-palette.md#target-badges) is its Map chip, with the same
@@ -340,66 +351,62 @@ Place chips are native buttons. The current selected place alone has
 handles pointer selection and dragging; the chip handles keyboard and
 assistive activation. Apply the [button state rules](controls.md#buttons) to
 the face or glyph for press. Draw the keyboard focus ring outside the
-marker's edge in every state. Allow 2 logical px beyond the focus
-ring for the keep-clear calculation.
+marker's edge in every state.
 
 | Token                         | Value  | Rule                                                                               |
 | ----------------------------- | ------ | ---------------------------------------------------------------------------------- |
 | `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                                      |
 | `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13                                 |
 | `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face                    |
-| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre                                             |
+| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre, 2 beyond the focus ring                    |
 | `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                                                |
 | `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                             |
 | `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                           |
 | `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                          |
 | `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; fill in the tracked kind's face |
-| `MAP_SYMBOL.ada.size`         | 36     | Arrow box, centred on Ada's position                                               |
-| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                       |
+| `MAP_SYMBOL.ada.size`         | 36     | Ship frame, centred on Ada's position                                              |
+| `MAP_SYMBOL.ada.keyline`      | 1.5    | Blur of the ink drop shadow that is the hull's keyline                             |
 | `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                          |
-| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                     |
-| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5                        |
-| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the keep-clear reservation  |
 | `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`                                 |
 | `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                    |
-| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                  |
+| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip; the friend badge shares it                               |
 
-| Symbol           | Place                          | Glyph                     | Type line    |
-| ---------------- | ------------------------------ | ------------------------- | ------------ |
-| `station`        | A trading station              | `map-station.svg`         | Station      |
-| `miningHub`      | The mining hub                 | `map-mining-hub.svg`      | Station      |
-| `person`         | A character Ada meets in space | `map-person.svg`          | Story place  |
-| `ship`           | A ship to find                 | `map-ship.svg`            | Story place  |
-| `growers`        | The growers' outpost           | `map-growers.svg`         | Outpost      |
-| `workshop`       | The workshop outpost           | `map-workshop.svg`        | Outpost      |
-| `salvagers`      | The salvagers' outpost         | `map-salvagers.svg`       | Outpost      |
-| `destination`    | Any other story destination    | `map-destination.svg`     | Story place  |
-| `destination`    | A boss's waypoint              | `map-destination.svg`     | Story place  |
-| `holodisk`       | Known, unrecovered holodisk    | `map-holodisk.svg`        | Holodisk     |
-| `nebula`         | A nebula landmark              | `map-nebula.svg`          | Nebula       |
-| `wreck`          | A wreck landmark               | `map-wreck.svg`           | Wreck        |
-| `beacon`         | A beacon landmark              | `map-beacon.svg`          | Beacon       |
-| `seedCloud`      | Sunflower's seed cloud         | `map-seed-cloud.svg`      | Seed cloud   |
-| `sunstone`       | Sunflower's sunstone           | `map-sunstone.svg`        | Sunstone     |
-| `iceComet`       | Whirlpool's ice comet          | `map-ice-comet.svg`       | Ice comet    |
-| `eddy`           | Whirlpool's eddy               | `map-eddy.svg`            | Eddy         |
-| `oldGate`        | Needle's old gate              | `map-old-gate.svg`        | Old gate     |
-| `crystalWeb`     | Needle's crystal web           | `map-crystal-web.svg`     | Crystal web  |
-| `starNursery`    | Andromeda's star nursery       | `map-star-nursery.svg`    | Star nursery |
-| `rogueMoon`      | Andromeda's rogue moon         | `map-rogue-moon.svg`      | Rogue moon   |
-| `spentMine`      | Cartwheel's spent mine         | `map-spent-mine.svg`      | Spent mine   |
-| `geode`          | Cartwheel's geode              | `map-geode.svg`           | Geode        |
-| `ghostLight`     | Phantom's ghost light          | `map-ghost-light.svg`     | Ghost light  |
-| `echoShell`      | Phantom's echo shell           | `map-echo-shell.svg`      | Echo shell   |
-| `hostileStation` | A hostile station              | `map-hostile-station.svg` | Station      |
-| `job`            | A held job's own spot          | `map-job-<type>.svg`      | None         |
+| Symbol           | Place                                            | Glyph                     | Type line    |
+| ---------------- | ------------------------------------------------ | ------------------------- | ------------ |
+| `station`        | A trading station                                | `map-station.svg`         | Station      |
+| `miningHub`      | The mining hub                                   | `map-mining-hub.svg`      | Station      |
+| `person`         | A character Ada meets in space                   | `map-person.svg`          | Story place  |
+| `ship`           | A ship to find                                   | `map-ship.svg`            | Story place  |
+| `growers`        | The growers' outpost                             | `map-growers.svg`         | Outpost      |
+| `workshop`       | The workshop outpost                             | `map-workshop.svg`        | Outpost      |
+| `salvagers`      | The salvagers' outpost                           | `map-salvagers.svg`       | Outpost      |
+| `destination`    | Any other story destination, ore fields included | `map-destination.svg`     | Story place  |
+| `destination`    | A boss's waypoint                                | `map-destination.svg`     | Story place  |
+| `holodisk`       | Known, unrecovered holodisk                      | `map-holodisk.svg`        | Holodisk     |
+| `nebula`         | A nebula landmark                                | `map-nebula.svg`          | Nebula       |
+| `wreck`          | A wreck landmark                                 | `map-wreck.svg`           | Wreck        |
+| `beacon`         | A beacon landmark                                | `map-beacon.svg`          | Beacon       |
+| `seedCloud`      | Sunflower's seed cloud                           | `map-seed-cloud.svg`      | Seed cloud   |
+| `sunstone`       | Sunflower's sunstone                             | `map-sunstone.svg`        | Sunstone     |
+| `iceComet`       | Whirlpool's ice comet                            | `map-ice-comet.svg`       | Ice comet    |
+| `eddy`           | Whirlpool's eddy                                 | `map-eddy.svg`            | Eddy         |
+| `oldGate`        | Needle's old gate                                | `map-old-gate.svg`        | Old gate     |
+| `crystalWeb`     | Needle's crystal web                             | `map-crystal-web.svg`     | Crystal web  |
+| `starNursery`    | Andromeda's star nursery                         | `map-star-nursery.svg`    | Star nursery |
+| `rogueMoon`      | Andromeda's rogue moon                           | `map-rogue-moon.svg`      | Rogue moon   |
+| `spentMine`      | Cartwheel's spent mine                           | `map-spent-mine.svg`      | Spent mine   |
+| `geode`          | Cartwheel's geode                                | `map-geode.svg`           | Geode        |
+| `ghostLight`     | Phantom's ghost light                            | `map-ghost-light.svg`     | Ghost light  |
+| `echoShell`      | Phantom's echo shell                             | `map-echo-shell.svg`      | Echo shell   |
+| `hostileStation` | A hostile station                                | `map-hostile-station.svg` | Station      |
+| `job`            | A held job's own spot                            | `map-job-<type>.svg`      | None         |
 
-| Task tint | Value     | Face of                                                 |
-| --------- | --------- | ------------------------------------------------------- |
-| `generic` | `#EAD4AA` | A place with no eligible task                           |
-| `job`     | `#FEAE34` | A station job's target or own spot, and a lead's issuer |
-| `project` | `#8F9CF0` | A community project's site                              |
-| `story`   | `#65C9BF` | A story quest's target, and every boss's waypoint       |
+| Task tint | Value     | Face of                                           |
+| --------- | --------- | ------------------------------------------------- |
+| `generic` | `#EAD4AA` | A place with no eligible task                     |
+| `job`     | `#FEAE34` | A station job's target or own spot                |
+| `project` | `#8F9CF0` | A community project's site                        |
+| `story`   | `#65C9BF` | A story quest's target, and every boss's waypoint |
 
 - A chip's face is its task tint (`TASK_COLORS`), the same tint as the
   target's edge marker: story quest first, then station job, then community
@@ -408,26 +415,27 @@ ring for the keep-clear calculation.
   follows this rule: `generic` until a task targets it, the job-orange face as
   a survey's target.
 - A hostile station's face is the space palette's `threat` red (`#E4574E`,
-  `palette.threat`, as its edge marker draws it), whatever task it serves.
+  `MAP_THREAT_FACE`, as its edge marker draws it), whatever task it serves.
+- An ore field with no rock left has a grey `#9A96AD` face (`MAP_MINED_OUT_FACE`),
+  with the label "Ore field (mined out)"
+  ([Ore field labels](../gameplay/rules.md#ore-field-labels)).
 - Bosses, the Phantom flagship included, take the story chip: their Map
   waypoint is the `destination` symbol, `map-destination` on the story tint
-  `#65C9BF` face, whatever task it serves, never the `threat` face or the
-  holodisk symbol. A fighting boss's edge marker is its own
+  `#65C9BF` face, whatever task it serves. A fighting boss's edge marker is its own
   [ringed disc](space-palette.md#threat-discs).
 - A discovery cache has no Map chip and no edge marker
   ([Marker state](../gameplay/quests.md#marker-state-and-presentation)).
 - Unknown state: a target not yet identified shows `map-unknown`, a `?`, on
   its task tint face, else `generic`, with no place name, the same as its
   edge marker.
-- Job marks, one cue for every held job: the job-orange `#FEAE34` face
-  (`MAP_JOB_FACE`). A held job's target that is another place (a survey's
+- Job marks, one cue for every held job: the job-orange `#FEAE34` face. A held job's target that is another place (a survey's
   landmark, a delivery's station or outpost) keeps its own symbol and glyph on
   the orange face. A job's own spot, a target that is no other place (a
   rescue's stranded craft, a hunt's search area centre), takes the `job`
   symbol: the round chip on the orange face with its job type's glyph,
   `map-job-survey`, `map-job-delivery`, `map-job-rescue` or `map-job-hunt`
-  (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
-  [search area](#search-area).
+  (the board row's [job icons](shop-icons.md#job-icons)). An activity's own spot
+  has no glyph. A hunt also draws its [search area](#search-area).
 - Selection keeps the resting marker diameter and centre in both maps.
   The Local Map fills the selected face with solid `mapSelection` `#DAFB66`
   and centres the ink symbol on it. The Galaxy Map fills the face, disc edge
@@ -441,12 +449,9 @@ ring for the keep-clear calculation.
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
   The one tracked point carries it and no other point does; with nothing
-  tracked, no point carries it. Its face follows the tracked item's kind: a
-  story quest, a job (a lead's issuer and a chart sale's held station
-  included), or neutral ink for a station or other point with no known task. A
-  project site can still be tracked as a map point. Keep the indicator visible
-  when the POI is unselected or another POI is selected. When the tracked POI
-  is selected, keep the triangle and switch its fill to `mapSelection`
+  tracked, no point carries it. Its face follows the tracked item's kind (table
+  below). A project site can be tracked as a map point. The indicator stays
+  whether or not its place is selected; selected, its fill is `mapSelection`
   (`SelectedItem` in forced colors).
 - One filled triangle pointing down at the chip, with a lavender rim and no
   circle. Above the chip at `(x, y)`: tip `(x, y - 23)` (`objective.tip`),
@@ -456,85 +461,63 @@ ring for the keep-clear calculation.
   the stroke's inner half, so the triangle shows its face, a 1 px lavender
   rim and a 1 px ink edge on every field.
 
-  | Tracked kind             | Face      | Token               |
-  | ------------------------ | --------- | ------------------- |
-  | Story                    | `#65C9BF` | `TASK_COLORS.story` |
-  | Job, lead and chart sale | `#FEAE34` | `TASK_COLORS.job`   |
-  | Other station or point   | `#181425` | `MAP_COLORS.ink`    |
+  | Tracked kind                                     | Face      | Token               |
+  | ------------------------------------------------ | --------- | ------------------- |
+  | Story quest, friend's story, unfound story place | `#65C9BF` | `TASK_COLORS.story` |
+  | Job, activity, a chart sale's station            | `#FEAE34` | `TASK_COLORS.job`   |
+  | Other station or point                           | `#181425` | `MAP_COLORS.ink`    |
 
-- The ink edge carries every face on the light fields (10.89:1 on Sunflower,
-  7.17:1 on Cartwheel). On Phantom a task face carries it at 3.36:1 or more
+- The ink edge carries every face on the light fields (6.33:1 or more). On Phantom a task face carries it at 3.36:1 or more
   and the ink face's lavender rim at 4.25:1. Against the ink edge, story
   and job faces reach 9.14:1 and 9.71:1. See [Contrast per field](#contrast-per-field).
   The ink edge's round tip reaches `y - 21` in either selection state.
 - The indicator draws at its chip's place whatever lies there: chips stay at
   their world positions, and an indicator may overlap a neighbouring chip.
-  It follows the [draw order](#symbols) below, with clearance for the tracked triangle where chips overlap.
-- Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
-  existing `shipHeading` helper. The 36 logical pixel wrapper stays centred
+- Ada uses Classic's `ship-{0..31}.svg` frames, selected by `shipHeading`. The 36 logical pixel wrapper stays centred
   on her map position at the frame's centre pivot, independent of map zoom.
-  The frames already include the heading's projection, with no additional
-  CSS rotation. Requested headings decode on demand and stay cached. A pending
+  The frames include the heading's projection, so CSS does not rotate them.
+  Requested headings decode on demand and stay cached. A pending
   or failed heading retains the last decoded frame. The image alpha supplies
-  the ink drop-shadow keyline using the existing `MAP_SYMBOL.ada.keyline`
-  and `MAP_COLORS.ink`, without separate hull or canopy geometry.
+  the ink drop-shadow keyline (`MAP_SYMBOL.ada.keyline`, `MAP_COLORS.ink`).
 - Ada is not a press target.
-- Lead badge: while a posted lead is untaken, its issuer's chip carries the
-  lead badge ([Posted leads](../gameplay/quests.md#posted-leads)). Taking or
-  replacing the lead removes it. The lead adds no edge marker until it is
-  tracked; tracking the issuer adds the tracked indicator in the job face, which
-  sits clear of the badge.
-- The badge is `map-lead-badge.svg`, a two-colour SVG drawn in its own
-  colours, not a mask: an ink `#181425` disc inside a 1 px job-orange
-  `#FEAE34` rim, carrying a job-orange "!" of whole-pixel runs (a 2 x 3 bar, a
-  1 px gap and a 2 x 2 dot), 1 px or more inside the rim. On a chip centred at
-  `(x, y)` its centre is `(x + 9, y - 9)` for every issuer and chip state, so
-  it reaches 18.73 and stays inside the 20 px keep-clear reservation. It
-  covers part of the growers, workshop and salvagers glyphs (the workshop's
-  jaw); the station glyph keeps 1.81 px or more of clearance.
-- The orange "!" on the ink disc is 9.71:1. The ink disc carries the badge on
-  the light fields and on every chip face, the held-job orange included; the
-  orange rim carries it on Phantom (see [Contrast per field](#contrast-per-field)).
-- The badge is not a press target. The chip's press area, focus and
-  selection are unchanged. In forced colors the badge draws a `ButtonText`
-  disc with a `ButtonFace` rim and "!", in every chip state.
 - Repeat badge: while an activity is offered or active, its offering place's
   chip carries the repeat badge
   ([Repeatable activities](../gameplay/quests.md#repeatable-activities)). The
   offering places are the outposts and story destinations whose activity Talk
   offers, and the mining hub, a station. The badge changes nothing else on the
   chip: its glyph, `?` or identified state, face, press area, focus and
-  selection stay as they are. Station jobs and posted leads take no repeat badge.
+  selection stay as they are. Station jobs take no repeat badge.
 - The badge is `map-repeat-badge.svg`, a two-colour SVG drawn in its own
-  colours, not a mask: the lead badge's 12 disc, an ink `#181425` disc inside
-  a 1 px row supporting `#C0BBD0` rim, carrying the job board's activity icon,
+  colours, not a mask: a 12 disc of ink `#181425` inside a 1 px row supporting `#C0BBD0` rim, carrying the job board's activity icon,
   the repeat arrow ([Job icons](shop-icons.md#job-icons)), in the same row
   supporting. The arrow is `icon-job-activity`'s path scaled by 0.34 about its
   arc's centre to the badge centre, a 1.19 px round-capped stroke, reaching
   3.91 from the centre, 1.09 inside the ink disc. On a chip at `(x, y)` its
-  centre is always `(x - 9, y - 9)`, the upper left, whether or not the chip
-  also carries a lead badge, so the corner itself marks a repeatable place:
-  upper left is repeat, upper right is lead. It reaches 18.73 inside the 20 px
-  keep-clear reservation and draws in the same layer, directly above its chip.
+  centre is `(x - 9, y - 9)`. It reaches 18.73, inside the 20 px keep-clear
+  reservation, and draws directly above its chip.
 - The tracked indicator's ink edge (`y - 21`) stays 6 clear of the badge
-  top (`y - 15`), and beside a lead badge the two are 6 apart. Of the
-  offering places' glyphs the upper-left badge covers part of the growers,
-  salvagers and destination glyphs; the station keeps 1.81 and the workshop
-  2.94 of clearance.
-- The two badges differ in mark, a "!" against a repeat arrow, and in hue,
-  saturated orange against a grey lavender. Their rims share a luminance
-  (1.00:1), so in greyscale the mark tells them apart.
+  top (`y - 15`). Of the offering places' glyphs the badge covers part of the
+  growers, salvagers, mining hub and destination glyphs and the corner of the
+  person's; the workshop keeps 2.94 of clearance.
 - In forced colors the repeat badge draws a `ButtonText` disc with a
   `ButtonFace` rim and arrow, in every chip state. It is not a press target.
+- Friend badge: while a friend waits to tell Ada a story, their place's chip
+  carries a heart in the repeat badge's corner and size: an ink disc inside a
+  1 px supporting `#B8B3C9` rim, with `icon-heart` in story teal `#65C9BF`
+  (9.14:1) 2 px inside the edge. In forced colors it is a `ButtonText` disc with a
+  `ButtonFace` heart. It is not a press target.
+- The Place panel's chip carries neither badge.
 
-Draw order, bottom to top: field, [currents](#currents), fog, the dashed charting oval, the search area, landmark chips, other chips (an
-issuer's lead badge and an offering place's repeat badge directly above its chip), the
-tracked indicators, the selected chip and its badges and indicator, Ada, then the header,
-footer, tools and panel. Within a layer, later places in the map's order draw on top.
+Draw order, bottom to top: field, [currents](#currents), fog, the dashed
+charting oval, the [search areas](#search-area), the near-black outside the
+playable boundary, landmark chips, other chips (each with its badges directly
+above it), the tracked indicator, the selected chip with its badges, its
+indicator when it is the tracked place, Ada, then the header, footer, tools and
+panel. Within a layer, places later in reading order draw on top.
 
 ### Glyphs
 
-Thirty-six 20 x 20 pixel grids in `art/tools/map-icons.ts`, written as one path of
+Thirty-five 20 x 20 pixel grids, written by `art/tools/map-icons.ts` as one path of
 whole-pixel runs each, like the [ammunition icons](weapon-icons.md#ammunition-icons). The tool
 fails if a symbol pixel reaches past the chip's 13 face radius. The fill is
 each file's default colour only (ink for symbols, cream for tools); the
@@ -544,16 +527,18 @@ sampling, so it stays sharp at fractional scales. Every SVG is decorative
 icons, shared from `art/tools/job-glyphs.ts`, and the `map-hostile-station`
 grid comes from `art/tools/hostile-station-icon.ts`. All of them pack into
 `public/art/ui/icons/icons-20x20.svg`, the one 20 px set that edge markers
-and Map chips draw from. The same tool writes `map-lead-badge.svg` from a 12 x
-12 grid for the "!" over two circles. It is the one two-colour map glyph, drawn as an
-image in its own colours, not a mask, and is written loose to `public/art/ui/icons/`,
-outside the icon sheets; the tool fails if it reaches past its 19 px radius limit
-or its mark comes within 1 px of the rim. It also writes `map-repeat-badge.svg`
-loose beside it, on the lead badge's disc and rim, with the repeat arrow from
-`art/tools/repeat-arrow.ts` as its mark; the tool fails if the arrow, stroke
-included, comes within 1 px of the rim. Rebuild with
-`node art/tools/map-icons.ts`, then pack the sheets with
-`node art/tools/ui-icon-sheets.ts --out <scratch directory>`.
+and Map chips draw from. Rebuild with `node art/tools/map-icons.ts`, then pack the
+sheets with `node art/tools/ui-icon-sheets.ts --out <scratch directory>`.
+
+The same tool writes two badges on 12 x 12 discs, two-colour SVGs that keep their
+own colours. They are loose files in `public/art/ui/icons/`, outside the icon
+sheets:
+
+- `map-repeat-badge.svg`, with the repeat arrow from `art/tools/repeat-arrow.ts`.
+  The tool fails if the arrow, stroke included, comes within 1 px of the rim.
+- `map-lead-badge.svg`, an ink disc with a job-orange `#FEAE34` rim and "!". The
+  game does not draw it. The tool fails if it reaches past 19 px from the chip
+  centre or its mark comes within 1 px of the rim.
 
 The hostile station's symbol, `map-hostile-station`, is four crossed beams
 with a blunt pod on each end, round a hub with an open core
@@ -594,29 +579,7 @@ stem and leaves, unlike the sunstone's rays. The star nursery's full round
 holds pointed stars, unlike the rogue moon's crescent. The ghost light's two
 arcs flank a solid orb, unlike the holodisk's closed ring.
 
-### Search area
-
-A held hunt's search area, the circle Gameplay marks around the lost item
-(`gameplay/quests.md`, 900 world units in radius), draws on the Map around the
-hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
-
-| Token               | Value   | Rule                                                                       |
-| ------------------- | ------- | -------------------------------------------------------------------------- |
-| Shape               | Ellipse | The world circle projected: `rx = radius * sqrt(2) * scale`, `ry = rx / 2` |
-| `mapArea.width`     | 2       | Job-orange `#FEAE34` dots                                                  |
-| `mapArea.ink`       | 4       | Ink `#181425` dots under them on the same path, on every field             |
-| `mapArea.spacing`   | 7       | From one dot to the next, in logical px along the path                     |
-| `mapArea.minRadius` | 19      | Hidden while `rx` is below 19                                              |
-
-- It draws over the fog and under every chip, so the hunt's chip sits on top.
-  The ellipse reaches the 19 logical px `rx` threshold at a scale of about
-  0.01493. All three reference views below reach
-  that threshold at `maxScale`. At 720x360 the ellipse is about 54 x 27 logical
-  px at `maxScale` before clipping. At `minScale` the chip alone marks the hunt
-  in all three views.
-- It takes no press: the hunt's chip is the place.
-- The search area draws over the fog, so it shows whether or not Ada has
-  explored around it.
+Each source SVG, before packing:
 
 | SVG                       | Glyph                                                            | SHA-256                                                            |
 | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -625,6 +588,9 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-growers.svg`         | Flower side on, six petals, a stem and two leaves                | `c1b00add370107f86835895ec690975523646caea31a527ee61ec08fd9de40de` |
 | `map-workshop.svg`        | Wrench on the diagonal, jaw to the top right                     | `44ebde453e4c2cc37b16cfb93fae76349f6ca5342e1e940293c87f22858a19a3` |
 | `map-salvagers.svg`       | Electromagnet: horseshoe with gapped pole tips                   | `349287b87d73a3abc8850ac6f80472614631e30d0607679ca88f19e734d78a67` |
+| `map-mining-hub.svg`      | Pickaxe, its handle to the lower left                            | `b71ce96ecea135705574fa868a6840bc5f6562c11eedfc816084dd6ed9650fec` |
+| `map-person.svg`          | Head over shoulders                                              | `6d0033e60c0c0e1698a93dbb0c77f2976a2ffb24804dbf09a7818fc362f72dc1` |
+| `map-ship.svg`            | Rocket, nose up, with a flame                                    | `4d49b315ebd13db7d0f2df786e9cc82c84a3c29355d9832830a0931aab5c1173` |
 | `map-destination.svg`     | Swallowtail flag on a footed pole                                | `c08853609fb79bbd8b90a9412e68de255ea8950892b3b74eede63d1edec67a25` |
 | `map-holodisk.svg`        | Disc band around a spindle hole                                  | `a0af8690c6897e9fe24b0b647cc6fc9d270a74a7c664f2ff102a6374b0eac937` |
 | `map-nebula.svg`          | Galaxy swirl: two arms round a solid core                        | `2bbfe9863b0763c27f8f4c03213b8ec17bc46eb53f4c63a88427f56dd2377ac2` |
@@ -655,55 +621,69 @@ hunt's own chip, from `mapArea` in [jobs.json](../public/art/jobs.json).
 | `map-lead-badge.svg`      | Ink disc, job-orange rim and "!", 12 x 12, in its own colours    | `732e5d237336c3ab7d21cf8a89e8a4cc2e0629d56b2bcded82f5f8c176143c49` |
 | `map-repeat-badge.svg`    | Ink disc, row supporting rim and repeat arrow, 12 x 12           | `229f6bc6fb8acafa74697101baeb2a525a5221513be1544fd17898f2d5b48cb2` |
 
+### Search area
+
+The search area of a held hunt or a friend's story, the circle Gameplay marks
+around the lost item or ship (`gameplay/quests.md`, 900 world units in radius),
+draws on the Map around its own chip, from `mapArea` in
+[jobs.json](../public/art/jobs.json).
+
+| Token               | Value   | Rule                                                                       |
+| ------------------- | ------- | -------------------------------------------------------------------------- |
+| Shape               | Ellipse | The world circle projected: `rx = radius * sqrt(2) * scale`, `ry = rx / 2` |
+| `mapArea.width`     | 2       | Job-orange `#FEAE34` dots                                                  |
+| `mapArea.ink`       | 4       | Ink `#181425` dots under them on the same path, on every field             |
+| `mapArea.spacing`   | 7       | From one dot to the next, in logical px along the path                     |
+| `mapArea.minRadius` | 19      | Hidden while `rx` is below 19                                              |
+
+- It draws over the fog, whether or not Ada has explored around it, and under
+  every chip. The ellipse reaches the 19 logical px `rx` threshold at a scale of about
+  0.01493, below `maxScale` at both reference views. At 720x360 the ellipse is about 54 x 27 logical
+  px at `maxScale` before clipping. At `minScale` the chip alone marks the hunt.
+- It takes no press: the hunt's chip is the place.
+
 ### Contrast per field
 
 WCAG ratios of each mark against each galaxy's `background`
-([Galaxies](galaxies.md)), truncated to two decimals. Sunflower, Cartwheel and
-Whirlpool are light fields (`tint.light`); Phantom is dark.
+([Galaxies](galaxies.md)), truncated to two decimals. Every field but Phantom is
+light (`tint.light`).
 
-| Mark                                          | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
-| --------------------------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Project chip face                             | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
-| Story face, chip and indicator                | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Generic tint face                             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
-| Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face                                   | `#E4574E` | 2.20                | 1.45                | 2.19                | 2.37              |
-| Threat chip edge on a dark field              | `#FFFFFF` | Ink edge            | Ink edge            | Ink edge            | 8.63              |
-| Search area dots                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge rim                                | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge disc                               | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Repeat badge rim                              | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
-| Repeat badge disc                             | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Ada hull                                      | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
-| Tracked indicator rim                         | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Ink edge, keyline, fringe, ink indicator face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Tool disc face                                | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
+| Mark                                                      | Colour    | Sunflower `#D8C994` | Whirlpool `#B8CEC4` | Needle `#C6BBA6` | Andromeda `#9298B5` | Cartwheel `#BC9D90` | Phantom `#514955` |
+| --------------------------------------------------------- | --------- | ------------------- | ------------------- | ---------------- | ------------------- | ------------------- | ----------------- |
+| Project chip face                                         | `#8F9CF0` | 1.55                | 1.54                | 1.35             | 1.10                | 1.02                | 3.36              |
+| Story face, chip and indicator                            | `#65C9BF` | 1.19                | 1.18                | 1.03             | 1.44                | 1.27                | 4.37              |
+| Generic tint face                                         | `#EAD4AA` | 1.14                | 1.14                | 1.31             | 1.96                | 1.73                | 5.95              |
+| Job face, chip and indicator, search area dots            | `#FEAE34` | 1.12                | 1.11                | 1.02             | 1.53                | 1.35                | 4.64              |
+| Threat face                                               | `#E4574E` | 2.20                | 2.19                | 1.91             | 1.27                | 1.44                | 2.37              |
+| Threat chip edge on a dark field                          | `#FFFFFF` | Ink edge            | Ink edge            | Ink edge         | Ink edge            | Ink edge            | 8.62              |
+| Mined-out ore field face                                  | `#9A96AD` | 1.73                | 1.72                | 1.50             | 1.00                | 1.13                | 3.01              |
+| Repeat badge rim                                          | `#C0BBD0` | 1.12                | 1.12                | 1.01             | 1.52                | 1.34                | 4.62              |
+| Ada hull                                                  | `#FFFFFF` | 1.65                | 1.65                | 1.89             | 2.84                | 2.51                | 8.62              |
+| Tracked indicator rim                                     | `#C4AFCC` | 1.22                | 1.22                | 1.06             | 1.40                | 1.23                | 4.25              |
+| Ink edge, keyline, fringe, badge disc, ink indicator face | `#181425` | 10.89               | 10.86               | 9.48             | 6.33                | 7.17                | 2.08              |
+| Tool disc face                                            | `#262B44` | 8.40                | 8.37                | 7.31             | 4.88                | 5.53                | 1.61              |
 
-- Light-field keyline rule: on a light field (`tint.light`) every face and the
-  stroke fall below 2:1, and Ada's hull is 2.51:1 or less, so the
-  ink parts carry each mark at 7.17:1 or more (Cartwheel; 10.89:1 on
-  Sunflower): the chip's edge, Ada's keyline and the indicator's ink stroke.
-  On Phantom the colours carry it
-  (3.36:1 or more) and the ink parts are outlines; a `threat` chip's edge is
-  white there, 8.63:1. Every mark draws its ink parts on
-  every field, so a mark has one look across galaxies; a map mark with no ink
-  edge is not allowed. [Currents](#currents) are scenery, not marks.
-- The search area's ink dots carry it on the light fields, 7.17:1 or more on
-  the field and 4.93:1 or more on the fog (Cartwheel); its orange dots carry
+- Light-field keyline rule: on a light field every face and the stroke is
+  2.20:1 or less, and Ada's hull 2.84:1 or less, so the ink parts carry each mark
+  at 6.33:1 or more (Andromeda): the chip's edge, Ada's keyline and the
+  indicator's ink stroke. On Phantom the task colours carry it (3.36:1 or more)
+  and the ink parts are outlines; a `threat` chip's edge is white there, 8.62:1.
+  Every mark draws its ink parts on every field, so a mark has one look across
+  galaxies; a map mark with no ink edge is not allowed. [Currents](#currents) are
+  scenery, not marks.
+- The search area's ink dots carry it on the light fields, 6.33:1 or more on
+  the field and 4.55:1 or more on the fog (Andromeda); its orange dots carry
   it on Phantom, 4.64:1 on the field and 3.18:1 on the fog.
-- The lead badge's ink disc carries it on the light fields, 7.17:1 or more on
-  the field and 4.93:1 or more on the fog (Cartwheel); its orange rim carries
-  it on Phantom, 4.64:1 on the field and 3.18:1 on the fog. The orange "!" is
-  9.71:1 on the disc. It and the repeat badge are the map marks whose ink
-  part is a disc inside their rim rather than their outer edge.
-- The repeat badge's ink disc carries it on the light fields, 7.17:1 or more
-  on the field and 4.93:1 or more on the fog (Cartwheel); its row supporting
-  rim carries it on Phantom, 4.62:1 on the field and 3.16:1 on the fog. The
-  arrow is 9.66:1 on the disc. Against the chip faces the ink disc is 6.49:1
-  (`threat`) to 12.43:1 (`generic`); the rim is 1.00:1 to 1.48:1 against them,
-  so the ink disc and the chip's ink edge, not the rim, part badge and chip.
+- The repeat badge's ink disc carries it on the light fields, at the search
+  area dots' ratios; its row supporting rim carries it on Phantom, 4.62:1 on the
+  field and 3.16:1 on the fog. The arrow is 9.66:1 on the disc. Against the task
+  faces the ink disc is 7.01:1 (project) to 12.43:1 (generic); the rim is 1.00:1
+  to 1.37:1 against them, so the ink disc and the chip's ink edge, not the rim,
+  part badge and chip. The two badges are the map marks whose ink part is a disc
+  inside their rim rather than their outer edge.
 - Glyphs are ink on the task tint face: 7.01:1 (project) to 12.43:1
-  (generic); 9.71:1 on job and 9.14:1 on story.
+  (generic), 9.71:1 on job and 9.14:1 on story, 4.95:1 on `threat` and 6.29:1 on
+  the mined-out grey.
 - Tool glyphs on the navy disc: supporting 6.83:1, as in flight.
   On Phantom the disc is 1.61:1 and its glyph carries it.
 - Header, ink at 0.65 over the field: on the light fields cream text 5.17:1 or
@@ -733,6 +713,7 @@ none of their own.
 | 2           | 3000                        |
 | 3           | 3500                        |
 | 4           | 4000                        |
+| 5           | 4500                        |
 
 | Token                       | Value | Rule                                                                                                |
 | --------------------------- | ----- | --------------------------------------------------------------------------------------------------- |
@@ -743,14 +724,16 @@ none of their own.
 
 - Colour: the sRGB channel mean of the galaxy's `environment` and
   `environmentDetail`, rounded half up. It steps darker than the field on the
-  light fields and lighter on Phantom, at 1.26 to 1.46:1: quiet, and never the
-  only carrier of meaning.
+  light fields and lighter on Phantom, at 1.26 to 1.46:1, and never carries
+  meaning alone.
 
 | Galaxy    | Fog       | Against the field |
 | --------- | --------- | ----------------- |
 | Sunflower | `#C2B37F` | 1.26              |
-| Cartwheel | `#9F7F73` | 1.45              |
 | Whirlpool | `#9CB4AA` | 1.32              |
+| Needle    | `#A99E88` | 1.39              |
+| Andromeda | `#787F9C` | 1.38              |
+| Cartwheel | `#9F7F73` | 1.45              |
 | Phantom   | `#6C6072` | 1.46              |
 
 - The record marks every cell within the reveal radius of a flown cell as
@@ -759,7 +742,7 @@ none of their own.
   `250 * scale` down, the cut blurred by `sigma = max(minFeather, feather * rx)`.
   `rx = revealRadius * sqrt(2) * scale` is the reveal circle's on-screen x
   radius, so the feather scales with the reveal. At `minScale` it rests on the
-  3 floor at every radar level. The table is for level 2, radius 3000; `rx`
+  3 floor up to radar level 4. The table is for level 2, radius 3000; `rx`
   is proportional to the radius:
 
 | View, CSS px   | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
@@ -769,8 +752,8 @@ none of their own.
 
 - The explored record (the flown cells, run-length encoded) persists per
   galaxy across flights and clears on Restart.
-- Marks on fog: on the light fields the ink edge is 4.93:1 (Cartwheel) or more
-  on the fog; on Phantom the faces are 2.03:1 (holodisk) or more and the ink
+- Marks on fog: on the light fields the ink edge is 4.55:1 (Andromeda) or more
+  on the fog; on Phantom the task faces are 2.30:1 (project) or more and the ink
   edge 3.04:1.
 - Fallback: with no explored record, draw the plain field and no fog. Places,
   Ada and the header then carry all the information.
@@ -907,32 +890,32 @@ and take presses first; a chip under them takes no press there.
   limit.
 - Keyboard: Tab visits the tools left to right (zoom out, zoom in, recentre),
   places in reading order (drawn centre top to bottom, then left to right),
-  the focusable Place panel when present, then its visible actions (Travel
-  here, Quest, tracking). The footer follows with Galaxies and the
-  [footer dismissal](#footer), then the Close X. Tab wraps at either end.
+  the Place panel while it is a tab stop, then its visible actions (Travel
+  here, Quest, Job, tracking). The footer follows with Galaxies and the
+  [footer dismissal](#footer), then the Close X. Tab wraps at either end, and the
+  arrow keys follow the same order.
   Enter or Space selects a focused place. Focusing a place pans it clear by
   the keep-clear rule. Initial focus goes to the footer dismissal.
-- Travel here: Gameplay's teleport. While Ada is in danger or towing it is
-  unavailable, with the reason line; activation plays the refusal cue.
-- Galaxies: see [Footer](#footer).
+- Travel here and Galaxies: see [Place panel](#place-panel) and
+  [Footer](#footer).
 
 ## States
 
 Local Map selection and tracking use the treatments described under [Symbols](#symbols).
 
-| State                 | Field and symbols                         | Panel                                                                           |
-| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
-| Nothing mapped        | Ada only, fog except around her path      | Empty note, "No destinations mapped yet."                                       |
-| Places, none selected | Chips; each tracked point's indicator     | None; in danger, the reason-only panel                                          |
-| Travel place selected | Selected chip                             | Chip, name, type line, Travel here (secondary)                                  |
-| Other place selected  | Selected landmark or holodisk chip        | Chip, name, type line; no action                                                |
-| Job target selected   | Selected chip, ink glyph on selection     | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
-| Job spot selected     | Selected job chip, ink glyph on selection | Job chip and the job's name; no action                                          |
-| In danger             | Galaxies unavailable                      | Travel here unavailable, "Unavailable while you are in danger."                 |
-| Towing                | Galaxies available                        | Travel here unavailable, "Unavailable while towing."                            |
-| Quests open           | Under the modal dim                       | Under the modal dim                                                             |
-| Light field           | Ink parts carry every mark (keyline rule) | Unchanged                                                                       |
-| No explored record    | Plain field, no fog                       | Unchanged                                                                       |
+| State                 | Field and symbols                         | Panel                                                                                           |
+| --------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Nothing mapped        | Ada only, fog except around her path      | Empty note, "No destinations mapped yet."                                                       |
+| Places, none selected | Chips; each tracked point's indicator     | None; in danger, the reason-only panel                                                          |
+| Travel place selected | Selected chip                             | Chip, name, type line, Travel here and Track (secondary)                                        |
+| Other place selected  | Selected landmark or holodisk chip        | Chip, name, type line, Track                                                                    |
+| Job target selected   | Selected chip, ink glyph on selection     | Row grows to 68: name, type line, "Job: {objective}"; Job, Track, and Travel here where offered |
+| Job spot selected     | Selected job chip, ink glyph on selection | Job chip and the job's name, Job and Track                                                      |
+| In danger             | Galaxies unavailable                      | Travel here unavailable, "Get clear of the fight first"                                         |
+| Towing                | Galaxies available                        | Travel here unavailable, "Tow the craft to safety first"                                        |
+| Quests open           | Under the modal dim                       | Under the modal dim                                                                             |
+| Light field           | Ink parts carry every mark (keyline rule) | Unchanged                                                                                       |
+| No explored record    | Plain field, no fog                       | Unchanged                                                                                       |
 
 ## Pause card
 
@@ -943,17 +926,16 @@ are unavailable on the map.
 
 ## Strings
 
-Gameplay's, from `gameplay/player-copy.md`: Map; "{percent}% mapped"; Travel
-here; Quest; Galaxies; "No destinations mapped yet."; "Unavailable
-while you are in danger.";
-the galaxy names; "Unavailable while towing."; the tools' accessible labels;
-the footer dismissal, Back from the Paused card and Close otherwise;
-and "Job: {objective}" (`jobObjective`, also in `gameplay/quests.md`), under
-the type line of the held job's target. The type line uses:
+Gameplay's, from `gameplay/player-copy.md`: Map; "{percent}% mapped"; Travel;
+Quest; Job; Track and Untrack; Galaxies; "No destinations mapped yet."; the
+[refusal reasons](#place-panel); the galaxy names; the tools' accessible labels;
+the footer dismissal, Back from the Paused card and Close otherwise; and
+"Job: {objective}" (`jobObjective`, also in `gameplay/quests.md`), under the type
+line of the held job's target. The type line uses:
 
-- Types: Station, Outpost, Story place, Holodisk, Nebula, Wreck, Beacon.
-  Outposts say "Outpost" without their name.
-- Form "{type} · {distance}". The distance is the world distance from Ada
-  divided by 1000, in light-years: one decimal below 10 ("0.4 light-years"),
-  whole numbers from 10 ("12 light-years"), en-US grouping, and "1 light-year"
-  when it rounds to 1.
+- Types: Station, Outpost, Story place, Holodisk, and each landmark kind's own
+  name ([Symbols](#symbols)). Outposts say "Outpost" without their name.
+- Form "{type} · {distance}". The distance is the shortest wrapped distance from
+  Ada, scaled so that half the galaxy's width is 1,000,000 km
+  ([Map distance](../gameplay/player-copy.md#shared-interface-text)): whole
+  kilometres below 1,000 ("120 km"), then whole thousands ("4K km").

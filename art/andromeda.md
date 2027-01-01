@@ -1,16 +1,17 @@
 # Andromeda
 
 Andromeda's art: the settlers' station, the settlements, the guide beacons,
-Pip's courier, the two project world changes, the garnet drones and the
-portraits of Pip and the settlers.
+Pip's courier, the three project world changes, the garnet drones and the
+portraits. Glim's ship and the Last Lamp are in
+[Friend stories](friend-stories.md#last-lamp-and-glims-ship).
 
 - `node art/tools/stations.ts` draws the settlers' station, the settlements and
   the courier school ([Station redesign](station-redesign.md)), and
   `node art/tools/friendly.ts` the guide beacons, the spare beacon, the route
-  exchange and Pip's scooter ([Friendly object redesign](friendly-redesign.md)),
+  exchange and Pip's courier ([Friendly object redesign](friendly-redesign.md)),
   into [Andromeda's manifest](../public/art/andromeda/manifest.json). Pip's
   `craft-pip-` entries are in the [core manifest](../public/art/manifest.json),
-  since the Phantom finale draws the scooter too; its files stay in
+  since the Phantom finale draws it too; its files stay in
   `public/art/andromeda/`.
 - Nothing is labelled: no text, signs or letters are drawn on or beside any
   asset.
@@ -21,29 +22,30 @@ portraits of Pip and the settlers.
   sky and under everything else. Andromeda's plates are shadow plates only
   (`lighter` false in
   [its backdrop-lattice.json](../public/art/andromeda/backdrop-lattice.json)):
-  they multiply the haze darker as they pass and never brighten its core, so
-  the core stays Andromeda's brightest backdrop tone. A lavender crescent and
+  they darken the haze as they pass. The haze steps are darker than the field.
+  A lavender crescent and
   blue-white star clusters complete the sky.
 
 ## Sizes and frames
 
 As for [Cartwheel](cartwheel.md#sizes-and-frames): frames are multiples of
-16 px with the pivot on the vertical centre line at an exact five-decimal
-fraction; each SVG's intrinsic `width` and `height` are its display size
-(`frame * 0.4375` times the applicable art scale) and its `viewBox` is the frame in frame px. Manifest `width`
-and `height` are the frame, so pivots and docks are frame px; `displayWidth`
-and `displayHeight` equal the SVG's intrinsic size.
+8 px with the pivot on the vertical centre line. Manifest `width` and `height`
+are the frame, so pivots, docks and berths are frame px; `displayWidth` and
+`displayHeight` are the drawn size, `frame * 0.4375` times the applicable art
+scale. Only the station's sheet roots are at display size; every other root is
+at frame size.
 
 | Asset             | Ids                                                                         | Frame px | Display          | Pivot            |
 | ----------------- | --------------------------------------------------------------------------- | -------- | ---------------- | ---------------- |
-| Settlers' station | `station-settlers-a`, `station-settlers-b`                                  | 304, 240 | 199.5 by 157.5   | `(0.5, 0.5125)`  |
-| Hamlet            | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 80, 80   | 76.125 by 76.125 | `(0.5, 0.4375)`  |
-| Lamp house        | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 64, 80   | 60.9 by 76.125   | `(0.5, 0.6)`     |
-| Guide beacon      | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 48, 64   | 47.25 by 63      | `(0.5, 0.75)`    |
+| Settlers' station | `station-settlers-a`, `station-settlers-b`                                  | 312, 232 | 204.75 by 152.25 | `(0.5, 0.42241)` |
+| Hamlet            | `outpost-hamlet-a`, `outpost-hamlet-b`                                      | 96, 88   | 91.35 by 83.738  | `(0.5, 0.36364)` |
+| Lamp house        | `outpost-lamphouse-a`, `outpost-lamphouse-b`                                | 72, 96   | 68.513 by 91.35  | `(0.5, 0.45833)` |
+| Guide beacon      | `beacon-guide-lit-{a,b}`, `beacon-guide-dented`, `beacon-guide-relit-{a,b}` | 104, 152 | 45.5 by 66.5     | `(0.5, 0.7105)`  |
 | Lane lamp         | `beacon-lane-lit`, `beacon-lane-dark`                                       | 56, 96   | 24.5 by 42       | `(0.5, 0.78125)` |
-| Pip's courier     | `craft-pip-{0..15}`                                                         | 80       | 35               | `(0.5, 0.5)`     |
-| Courier school    | `station-settlers-school-a`, `-b`                                           | 64, 96   | 42 by 63         | `(0.5, 0.3125)`  |
-| Spare beacon      | `beacon-guide-spare-a`, `-b`                                                | 48, 64   | 47.25 by 63      | `(0.5, 0.625)`   |
+| Pip's courier     | `craft-pip-{0..15}`                                                         | 104      | 45.5             | `(0.5, 0.5)`     |
+| Courier school    | `station-settlers-school-a`, `-b`                                           | 104, 64  | 68.25 by 42      | `(0.5, 0.46875)` |
+| Spare beacon      | `beacon-guide-spare-a`, `-b`                                                | 96, 112  | 42 by 49         | `(0.5, 0.6429)`  |
+| Route exchange    | `andromeda-route-exchange-a`, `-b`                                          | 80, 64   | 35 by 28         | `(0.5, 0.53125)` |
 
 ## Settlers' station
 
@@ -53,15 +55,12 @@ and `-b` for every station in Andromeda, with the trading station's shop and
 blink. Ada enters it by Use, so it has no `dock`. Entries carry `station`
 `settlers`.
 
-A raised blue concourse and lilac and blue pressure modules sit on a
-cross-truss with paired, ribbed dark-blue solar leaves at each end. An offset
-laboratory sits behind the right wing under an antenna gantry. The pressure
-complex extends to starboard of the station pivot, leaving clearance for the
-courier school to port. A swept service spur meets a sealed contact with a
-dark recessed plate and a small lower bevel on the near side.
+A saucer: a cream rim deck, stepped tiers and a bulge, an indigo turret with a
+gold lamp band and a cap, and an indigo keel below. The
+[courier school](#courier-school) stands at its screen left.
 
-`facing` is `fixed` and `frameMs` is 700. Frame A lights the mast, wingtip
-markers and service windows. Frame B dims them. Reduced motion shows frame A.
+`facing` is `fixed` and `frameMs` is 700. Frame A lights the lamps and
+frame B dims them. Reduced motion shows frame A.
 
 ## Settlements
 
@@ -70,19 +69,16 @@ Ada enters the settlements by Use. Entries use the
 `settlement` and `variant` naming the design, `hamlet` or `lamphouse`. Both
 use the station's fixed orientation, blink timing and reduced-motion frame.
 
-- Hamlet is a compact cluster of lilac and blue pressure modules on a utility
-  spine with one solar bank.
-- Lamp House is a tall relay satellite with an elevated blue antenna array and
-  offset solar leaves.
-- Their service faces are sealed. Frame A lights the service windows and Lamp
-  House's antenna marker. Frame B dims them.
+- The hamlet is a smaller saucer of the station's family.
+- The lamp house is a saucer with a tall turret.
+- Frame A lights the lamps. Frame B dims them.
 
-The outpost entries retain their frame-space dock metadata.
+Each entry carries its `dock`.
 
 | Variant     | Dock `(x, y)`  | Dock width | Below the pivot |
 | ----------- | -------------- | ---------: | --------------: |
-| `hamlet`    | `(40, 59.042)` |     22.045 |          24.042 |
-| `lamphouse` | `(32, 69.213)` |     19.596 |          21.213 |
+| `hamlet`    | `(48, 56.136)` |     22.045 |          24.136 |
+| `lamphouse` | `(36, 61.983)` |     19.596 |          17.983 |
 
 Dock values are frame px with `outward` `[0, 1]`, in the outposts' dock
 schema.
@@ -96,28 +92,27 @@ a story place, and the rest of the chain is scenery. Entries carry `beacon`
 the world plane. Every state shares one frame and pivot, so a state change
 swaps the sprite in place.
 
-- A pearl float with three fins, a banded pearl tower (marker-dark band
-  `#6f78b8`), a cream gallery, an eight-sided lantern and a slate-blue cap.
-  About 33 units across the fins and 41 tall: larger than Sunflower's salvage
-  beacons.
-- `lit` (`beacon-guide-lit-a`, `-b`): the chain. Frame A shows the lantern
-  `#b8c1ff` with a white core, frame B `#8f9cf0`. Neighbouring beacons in a
+- A cream saucer float with a navy keel, a stout tapered cream tower with a navy
+  band, a large lamp and a navy cap. It draws 44 by 63 px, larger than
+  Sunflower's salvage beacons.
+- `lit` (`beacon-guide-lit-a`, `-b`): the chain. Frame A lights the lamp
+  `#ffc43d`, frame B dims it to `#8f8a6a`. Neighbouring beacons in a
   chain blink opposite: the n-th beacon along the chain shows frame A while
   its neighbours show B.
 - `dented` (`beacon-guide-dented`): the dark beacon before it is relit, one
-  frame with no `frameMs`. The lantern is dark glass `#2a2d48`; the head is
-  knocked askew toward screen right, the front of the gallery is caved in,
-  and a crease `#7d7a9c` and a scrape `#cfcde0` mark the tower. It is dented,
-  not shot: no scorch, breach or ember.
+  frame with no `frameMs`. The lamp is dark glass `#2a2d48` and the lamp house is
+  knocked off the tower's axis. It is dented, not shot: no scorch, breach or
+  ember.
 - `relit` (`beacon-guide-relit-a`, `-b`): the dark beacon once relit,
-  straight again with a cream patch plate over the crease, blinking as `lit`.
+  straight again with a cream repair collar in place of the navy band, blinking
+  as `lit`.
 - Reduced motion shows frame A of a blinking beacon.
 
 ## Lane lamps
 
 The lamps of a lost ship's lane, `beacon` `lane` with `state` `lit` or `dark`, one
 frame each on one frame and pivot. A round glass on a short navy stem over a small
-pearl float, under a navy cap: no tower, so it reads apart from the guide beacon and
+cream float, under a navy cap: no tower, so it reads apart from the guide beacon and
 the drifting lamp buoy. The lit glass is cream and gold, the dark one navy. It takes
 the `guideBeacon` keyline and does not blink.
 
@@ -129,14 +124,14 @@ The next dark lamp's marker is the story destination's, `map-destination`.
 `lampLight`: solid marks flat on the ground round a lit lamp. They draw above the
 backdrop and below every play object, and a dark lamp has none.
 
-| Value         | Rule                                                                                           |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| Units         | World units, through the view projection                                                       |
-| `radius`      | From the lamp to each mark's centre                                                            |
-| `marks.count` | Mark `i` lies at angle `2 pi (i + 0.5) / count`                                                |
-| Shape         | A rectangle `halfLength` each way along the ring and `halfWidth` each way across it, in `fill` |
-| `edge`, `rim` | Under it, the same rectangle larger by `edge` on every side, in `rim`                          |
-| Motion        | None                                                                                           |
+| Value         | Rule                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| Units         | World units, through the view projection                                                                        |
+| `radius`      | 320, from the lamp to each mark's centre                                                                        |
+| `marks.count` | 24; mark `i` lies at angle `2 pi (i + 0.5) / count`                                                             |
+| Shape         | A rectangle `halfLength` 12 each way along the ring and `halfWidth` 3.5 each way across it, in `fill` `#f2c14e` |
+| `edge`, `rim` | Under it, the same rectangle larger by `edge` 2 on every side, in `rim` `#34376f`                               |
+| Motion        | None                                                                                                            |
 
 ## Pip's courier
 
@@ -153,72 +148,70 @@ it, drones ignore it and it has no hit circle.
 - A slim pointed cream hull with a blue canopy and one amber roof lamp, through
   one large navy engine ring at the stern
   ([Friendly object redesign](friendly-redesign.md)).
-- Groups draw far to near; a group resting on the cab top (19.5) draws after
-  every group below that level.
 
 ### Speed jets and nose
 
-`pip-jets.json` uses the [enemy speed jets](enemies.md#speed-jets) schema
-(version 1, outer and core layers, no halo, length
-`(6 + 24 f²) * sqrt(frame / 96)`) in the civil story-craft palette shared
-with Cartwheel's story craft: outer `#c9a978` to `#ffe9b8` and core `#efe4cf`
-to `#ffffff`. Two mouths 3.9 units wide at `(u, v, z)` `(-17.4, ±3.9, 8.1)`,
-u forward.
+`friendly-pip-jets.json` uses the [enemy speed jets](enemies.md#speed-jets)
+schema (version 1, outer and core layers, no halo, length
+`(6 + 24 f²) * sqrt(frame / 96)`) in the friendly craft's blues, Ada's level-one
+jets: outer `#5b93cc` to `#b9ecff` and core `#8cc4f0` to `#ffffff`. There is one
+mouth, at the stern. Each heading also carries its `collision` parts.
 
-The file also carries `nose`: 16 entries, `nose[k]` for heading `k`. The nose
-reaches to the forward-most solid part; the 0.6-deep window panes do not count.
+The file also carries `nose`: 16 entries, `nose[k]` for heading `k`, as the
+[Cartwheel story craft](cartwheel.md#nose) do. `distance` is the world distance
+from the pivot to the point under the nose, and `tip` is the drawn tip in frame
+px.
 
-- `distance`: world units from the pivot to the point under the nose on the
-  centre line. The generator projects that point the art's way at display
-  scale (0.4375) and inverts the game's projection `(x - y, (x + y) / 2)`, so
-  it depends on heading `k` at angle `a = k * 22.5` degrees:
-  `0.4375 * reach * sqrt(7/8 + sin(2a) / 8)`.
-- `tip`: `[x, y]` in frame px, the drawn tip projected like the frames: the
-  midpoint of the forward-most top edge nearest the centre line. The generator
-  fails unless it lies within 0.5 frame px of an edge of a face the heading's
-  frame draws.
+| Headings     | `distance` |
+| ------------ | ---------: |
+| 2, 10        |       17.6 |
+| 1, 3, 9, 11  |     17.275 |
+| 0, 4, 8, 12  |     16.463 |
+| 5, 7, 13, 15 |      15.61 |
+| 6, 14        |     15.242 |
 
-The scooter's reach is 13.31 units, to the cab pod's bow: `distance` is 5.824
-at headings 2 and 10, 5.448 at 0, 4, 8 and 12, and 5.044 at 6 and 14. A docked scooter
-holds with its pivot on the dock or berth point moved along `outward` by
-`nose[k].distance` for its docking heading `k`, so the nose meets the dock
-face.
+A docked courier holds with its pivot on the dock or berth point moved along
+`outward` by `nose[k].distance` for its docking heading `k`, so the nose meets the
+dock face.
 
 ## World changes
 
-Both of Andromeda's [community projects](projects.md#world-changes) are
-overlays: every part sits beside its base, so the base frames stay unchanged
-and drawing the overlay beside the base gives the same pixels as one depth
-sort of both. Each overlay's pivot is its own site on the world plane, and
-`projects.json` places it with one anchor and `phase` 0, blinking on the base's
-clock: the school `front`, drawn with the station and keeping only what the
-station leaves visible, and the spare beacon `behind`, clear of the relit
-beacon at its screen left. Reduced motion holds frame A.
+Each of Andromeda's three [community projects](projects.md#world-changes) adds
+frames beside its base, and the base frames do not change. Each overlay's pivot is
+its own site on the world plane.
+`projects.json` gives the courier school and the spare beacon two frames, one anchor
+and `phase` 0, the base's blink clock. The school is `front`: it is drawn with
+the station and keeps only what the station leaves visible. The spare beacon is
+`behind`, clear of the relit beacon at its screen left. The route exchange is
+placed by `site` and `offset`. Reduced motion holds frame A.
 
-| Project         | Base                                                      | Anchor `(x, y)`    | Entries                                                                      |
-| --------------- | --------------------------------------------------------- | ------------------ | ---------------------------------------------------------------------------- |
-| `courierSchool` | Every settlers' station (`station` `settlers`)            | `(-194.093, 0)`    | `station-settlers-school-a`, `-b`: `overlay`, `station`, `project`, `berths` |
-| `spareBeacon`   | The relit dark beacon (`beacon` `guide`, `state` `relit`) | `(-124.709, -4.5)` | `beacon-guide-spare-a`, `-b`: `overlay`, `beacon`, `project`                 |
+| Project         | Base                                                          | Anchor `(x, y)`               | Entries                                                                      |
+| --------------- | ------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------- |
+| `courierSchool` | Every settlers' station (`station` `settlers`)                | `(-194.093, 0)`               | `station-settlers-school-a`, `-b`: `overlay`, `station`, `project`, `berths` |
+| `spareBeacon`   | The relit dark beacon (`beacon` `guide`, `state` `relit`)     | `(-124.709, -4.5)`            | `beacon-guide-spare-a`, `-b`: `overlay`, `beacon`, `project`                 |
+| `routeExchange` | Pip's site (`site` `pip`, `reference` `andromeda.settlement`) | None; `offset` `[-110, -143]` | `andromeda-route-exchange-a`, `-b`: `project`, `frameMs` 700                 |
 
 ### Courier school
 
-A small training dock beside the station at the screen left, its pad centre
-104 units from the station pivot at plan angle 150 degrees: a pearl training
-pad with a classroom cottage, a short pier toward the viewer ending in a
-narrow cream collar with its own mouth and corner lights, and a slalom of four
-slate buoys whose lamps alternate warm `#ffe9b8` and marker `#b8c1ff` (frame A
-lights the first and third, frame B the second and fourth in `#4a5080` off).
+A small cream saucer with an indigo turret on a thick indigo spur from the
+station, at the screen left. Its axis is 104 model units from the station's at plan
+angle 135 degrees. Frame A lights its lamps and frame B dims them.
 
-- `berths` adds the pier's mouth in the dock schema, frame px of the overlay:
-  `(27.101, 51.213)`, outward `[0, 1]`, width 19.596. A craft docks there
+- `berths` adds the saucer's wall straight down the screen, in the dock schema and
+  frame px of the overlay: `(52, 47.24)`, outward `[0, 1]`, width 19.596. A craft docks there
   moving opposite `outward`, held off the face by its nose distance.
 
 ### Spare beacon
 
-A spare guide beacon held upright in a slate cradle on a small pad, its site
-34 units left and 30 back of the relit beacon (screen left, just behind it).
-Its lantern is on standby, a steady dim `#6f78b8` in both frames, and a blue
-standby light on the pad blinks: `#70ace8` in frame A, `#3f5878` in B.
+A smaller guide beacon held upright in a navy cradle on a small pad, to the left
+of the relit beacon and just behind it. Its lamp is on standby, a steady dim
+`#6f78b8` in both frames. A blue standby light on the pad is lit `#70ace8` in frame A
+and dim `#3f5878` in B.
+
+### Route exchange
+
+A small cream float with a navy rim band and keel, carrying a flared board with one
+lamp, near Pip's site. Frame A lights the lamp and frame B dims it.
 
 ## Garnet drones
 
@@ -240,23 +233,18 @@ garnet drones, frigate, capital and hostile station take the 1 px ink
 carries each silhouette, their jets included; the fills below are their own
 figures.
 
-| Role                   | Coral                           | Garnet    |   Fill | Keyline |
-| ---------------------- | ------------------------------- | --------- | -----: | ------: |
-| Hull top               | `#d68b72`                       | `#e47485` | 1.03:1 |  6.33:1 |
-| Hull side              | `#a8654f`                       | `#b0495b` | 1.87:1 |  6.33:1 |
-| Hull rear              | `#7f4b3d`                       | `#823643` | 2.89:1 |  6.33:1 |
-| Plates                 | `#e6a890`                       | `#deb7b6` | 1.57:1 |  6.33:1 |
-| Turret top             | `#c27a62`                       | `#c65c6d` | 1.43:1 |  6.33:1 |
-| Scorch top             | `#5c3a31`                       | `#583237` | 3.83:1 |  6.33:1 |
-| Scorch side            | `#42291f`                       | `#3f2125` | 5.07:1 |  6.33:1 |
-| Burn (deck paint)      | `#6e4436`                       | `#6b3a41` | 3.20:1 |  6.33:1 |
-| Guns, lights, disc     | `#f0bd68`                       | unchanged | 1.65:1 |  6.33:1 |
-| Visor, claw ink, ember | `#2a2433`, `#181425`, `#f0a07c` | unchanged |        |         |
+| Role                  | Coral     | Garnet    |   Fill | Keyline |
+| --------------------- | --------- | --------- | -----: | ------: |
+| Hull top              | `#d68b72` | `#e47485` | 1.03:1 |  6.33:1 |
+| Hull side             | `#a8654f` | `#b0495b` | 1.87:1 |  6.33:1 |
+| Hull rear             | `#7f4b3d` | `#823643` | 2.89:1 |  6.33:1 |
+| Plates                | `#e6a890` | `#deb7b6` | 1.57:1 |  6.33:1 |
+| Turret top            | `#c27a62` | `#c65c6d` | 1.43:1 |  6.33:1 |
+| Guns, lights          | `#f0bd68` | unchanged | 1.65:1 |  6.33:1 |
+| Visor, wrecked mounts | `#2a2433` | unchanged |        |         |
 
 Garnet is Oklab hue 12: 27 degrees from coral, 38 from claim rust and 34 from
-the holodisk magenta `#E868C8`, at a higher chroma than coral. Claw ink is
-6.12:1 on the garnet hull; scorch is 3.70:1 on it, so deck wrecks read; the
-wreck ember is 5.20:1 on garnet scorch and 1.36:1 on the field.
+the holodisk magenta `#E868C8`, at a higher chroma than coral.
 
 Speed jets ramp slow to fast, in place of Archie's jet colours:
 
@@ -274,23 +262,24 @@ silhouette.
 
 Andromeda's conversation and storybook portraits, drawn as Munix, Andromeda's
 androids, in the chibi bust style of the set: Pip, Wick (the story's settler,
-on the `settler` sheet), the settlements' greeter and the station keepers. Rebuild with
-`node art/tools/andromeda-portraits.ts`; it writes
-`public/art/andromeda/portraits/` and replaces its own entries at the end of
-Andromeda's manifest. Sizes, frames, the frame and face colours and the
-integer nearest-neighbour scale follow
-[Conversation portraits](conversation.md).
+on the `settler` rows), Glim, the settlements' greeter and the station keepers.
+Rebuild with `node art/tools/andromeda-portraits.ts`; it writes
+`public/art/andromeda/portraits/` and replaces its own entries in Andromeda's
+manifest. Sizes, frames, the frame and face colours and the integer
+nearest-neighbour scale follow [Conversation portraits](conversation.md).
 
-| Manifest id                | Sheet                   | Frames                              |
-| -------------------------- | ----------------------- | ----------------------------------- |
-| `pip-portrait`             | `pip.png`, 96 by 32     | `happy` 0, `neutral` 1, `worried` 2 |
-| `pip-portrait-compact`     | `pip-compact.png`       | The same, 22 px, displayed at 44    |
-| `settler-portrait`         | `settler.png`, 96 by 32 | `happy` 0, `neutral` 1, `worried` 2 |
-| `settler-portrait-compact` | `settler-compact.png`   | The same, 22 px, displayed at 44    |
-| `settler-greeter-portrait` | `settler-greeter.png`   | `neutral` 0                         |
-| `lumen-portrait`           | `lumen.png`             | `neutral` 0                         |
-| `dial-portrait`            | `dial.png`              | `neutral` 0                         |
-| `cog-portrait`             | `cog.png`               | `neutral` 0                         |
+Each portrait has two rows: `{key}-portrait`, 32 px frames, and
+`{key}-portrait-compact`, 22 px frames displayed at 44. Pip, Wick and the keepers
+share the packed sheets `andromeda-full.png` (98 by 98) and
+`andromeda-compact.png` (202 by 22), where a row's `portraitCrop` is its strip.
+Glim and the greeter have sheets of their own, `{key}.png` and
+`{key}-compact.png`.
+
+| Key                       | Frames                              | Sheet  |
+| ------------------------- | ----------------------------------- | ------ |
+| `pip`, `settler`          | `happy` 0, `neutral` 1, `worried` 2 | Packed |
+| `lumen`, `dial`, `cog`    | `neutral` 0                         | Packed |
+| `glim`, `settler-greeter` | `neutral` 0                         | Own    |
 
 - A Munix: a pearl dome `#e9e3da` (shade `#b3aba1`, light `#ffffff`) with a
   seam over the crown, periwinkle ear discs, a metal neck `#8b9bb4` and a
@@ -302,84 +291,62 @@ integer nearest-neighbour scale follow
 - Pip: a young courier under a periwinkle cap `#8f9cf0` (brim and shade
   `#5b6093`) with a white badge and the antenna through it, a periwinkle jacket
   with a panel seam and a tan satchel strap `#e4a672` with an amber buckle.
-- Wick, on the `settler` sheet: a brimmed hat `#b86f50` with a periwinkle band,
+- Wick, on the `settler` rows: a brimmed hat `#b86f50` with a periwinkle band,
   a brown coat `#c28569`, a pearl collar and a periwinkle tie `#5b6093`.
 - The settlements' greeter (tab "Settler"), every settler but Wick: a rose
   bobble hat `#f2a7c6` (shade `#c46f98`) with a white pompom and the antenna
   through it, and a rose sweater with a periwinkle stripe and a pearl collar.
+- Glim, keeper of the Last Lamp: an elderly Munix with a yellowed shell `#e6d3ac`,
+  a bent antenna, half-moon spectacles under amber LEDs `#ffcf6b` and a plum shawl
+  `#8c5a86` with a cream edge and a lamp brooch.
 - The station keepers, each with the keepers' mic boom: Lumen, a lantern
   antenna lit `#fee761` and warm `#ffe9a0` LEDs on a periwinkle body; Dial, a
   periwinkle shell `#b9c2f7`, big pearl dial ears, twin lit antennae and a
   pearl body; Cog, a silver shell `#c0cbdc`, a cog crown round a lit hub, green
   `#9ff7a0` LEDs and a deep periwinkle body.
-- Each `-compact` sheet is the exact 22 by 22 crop of its 32 frames: Pip, Wick
-  and Dial at (5, 2), the greeter, Lumen and Cog at (5, 1), from the antenna
+- Each `-compact` sheet is the exact 22 by 22 crop of its 32 frames: Pip, Wick,
+  Dial and Glim at (5, 2), the greeter, Lumen and Cog at (5, 1), from the antenna
   ball or crown to the chin.
 
 ## Stranded craft
 
-Two craft for Andromeda's rescue tows, in the settlers' pearl, slate-blue and marker colours, drawn by `node art/tools/friendly.ts`. Each craft follows
-Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema: the
-sixteen enemy headings, the smallest square frame (a multiple of 8 px) with
-4 px padding round a centred pivot and no jets. Files are
-`/art/andromeda/{craft}-{k}[-{a,b}].svg`;
-[andromeda/friendly-tow.json](../public/art/andromeda/friendly-tow.json), linked from
-[Andromeda's manifest](../public/art/andromeda/manifest.json) as `tow`, gives each craft's
-`frame`, `display`, `blink` and `frameMs`, and `headings[k]` with the `tow`
-point and `collision` parts in frame px. The game does not use the `collision`
-parts.
+Two craft for Andromeda's rescue tows, drawn by `node art/tools/friendly.ts` to
+Cartwheel's [stranded craft](cartwheel-props.md#stranded-craft) schema. Their data
+is [andromeda/friendly-tow.json](../public/art/andromeda/friendly-tow.json), linked
+from [Andromeda's manifest](../public/art/andromeda/manifest.json) as `tow`.
 
 | Craft                | Job subject          | Manifest ids                         | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------- | -------------------- | ------------------------------------ | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-courier`   | a lost courier       | `craft-stranded-courier-{k}`         |   104 |    45.5 | one                      |  `#e4e2ef` 2.23:1 |  6.33:1 |
-| `stranded-lamp-buoy` | a drifting lamp buoy | `craft-stranded-lamp-buoy-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#e4e2ef` 2.23:1 |  6.33:1 |
+| `stranded-courier`   | a lost courier       | `craft-stranded-courier-{k}`         |   104 |    45.5 | one                      |  `#8d94c4` 1.03:1 |  6.33:1 |
+| `stranded-lamp-buoy` | a drifting lamp buoy | `craft-stranded-lamp-buoy-{k}-{a,b}` |    72 |    31.5 | `a` lit, `b` dim, 700 ms |  `#f4ead3` 2.38:1 |  6.33:1 |
 
 Each craft takes the 1 px ink [light-field keyline](galaxies.md#light-fields),
 6.33:1 on the field, which carries its silhouette.
 
-- Lost courier: a pearl mail capsule with a slate-blue roof stripe and a rack of
-  cream and periwinkle mail crates on its back, one crate drifted loose; dark
-  bow panes, a dead courier lamp on its mast and two dark engine bells; listing
-  12 degrees to starboard and 5 nose down. It reads apart from
-  [Pip's courier](#pips-courier) by its single capsule.
-- Drifting lamp buoy: a communications relay with opposed solar vanes and a
-  blinking lamp in an open antenna yoke.
-- Each tow point is the bow lug's or mooring eye's face.
+- Lost courier: Pip's hull in slate-blue livery with a cream engine ring and no
+  lamp. It reads apart from [Pip's courier](#pips-courier) by its colour and its
+  missing lamp.
+- Drifting lamp buoy: a small guide beacon, drawn the same at all 16 headings. Only
+  its tow point turns: it is the float's rim on the side the craft faces.
 
 ## Palette
 
-Contrast is WCAG against Andromeda's field background `#9298B5`, a light
-field; the table lists top colours. The station and the dark beacon, dented and
-relit, take the 2 px ink [light-field keyline](galaxies.md#light-fields),
-6.33:1 on the field, which carries their silhouettes. The lit chain beacons
-and the spare beacon (`guideBeacon`) and Pip with his jets (`storyCraft`) take
-the 1 px keyline. The dark beacon's glass reads against its pearl tower and cream
-gallery, not the field.
+Contrast is WCAG against Andromeda's field background `#9298B5`, a light field.
+The station, the settlements and the dark beacon, dented and relit, take the 2 px
+ink [light-field keyline](galaxies.md#light-fields). The lit chain beacons, the
+spare beacon and the lane lamps (`guideBeacon`) and Pip with his jets
+(`storyCraft`) take the 1 px keyline. The keyline is 6.33:1 on the field and
+carries every silhouette, because cream, slate blue and gold are all below 3:1 on it.
 
-| Asset   | Role                | Colour    |   Fill | Keyline |
-| ------- | ------------------- | --------- | -----: | ------: |
-| Station | Pearl structure     | `#e4e2ef` | 2.23:1 |  6.33:1 |
-| Station | Pearl side          | `#a9a6c2` | 1.21:1 |  6.33:1 |
-| Station | Cream walls, collar | `#efe4cf` | 2.26:1 |  6.33:1 |
-| Station | Slate-blue roofs    | `#8d94c4` | 1.03:1 |  6.33:1 |
-| Station | Lighthouse band     | `#6f78b8` | 1.46:1 |  6.33:1 |
-| Station | Lantern, frame A    | `#b8c1ff` | 1.64:1 |  6.33:1 |
-| Station | Lantern, frame B    | `#8f9cf0` | 1.11:1 |  6.33:1 |
-| Station | Tanks               | `#8d9bb0` | 1.01:1 |  6.33:1 |
-| Beacons | Lantern, frame A    | `#b8c1ff` | 1.64:1 |  6.33:1 |
-| Beacons | Lantern, frame B    | `#8f9cf0` | 1.11:1 |  6.33:1 |
-| Beacons | Dark glass          | `#2a2d48` | 4.71:1 |  6.33:1 |
-| Beacons | Dent crease         | `#7d7a9c` | 1.44:1 |  6.33:1 |
-| Beacons | Scrape              | `#cfcde0` | 1.82:1 |  6.33:1 |
-| Pip     | Cream hull          | `#efe4cf` | 2.26:1 |  6.33:1 |
-| Pip     | Periwinkle panniers | `#8f9cf0` | 1.11:1 |  6.33:1 |
-| Pip     | Courier lamp        | `#b8c1ff` | 1.64:1 |  6.33:1 |
-| Pip     | Engines             | `#6e7482` | 1.65:1 |  6.33:1 |
-| Pip     | Jet outer, fast     | `#ffe9b8` | 2.38:1 |  6.33:1 |
-| All     | Warm windows        | `#ffe9b8` | 2.38:1 |  6.33:1 |
-| All     | Blue lights         | `#70ace8` | 1.19:1 |  6.33:1 |
-
-The lantern takes the galaxy's marker `#b8c1ff`
-([Markers](galaxies.md#markers)), the field's own hue at Oklab L 0.83, so
-Andromeda's lights read as its own; it sits 1.17:1 from the
-`pointOfInterest` lavender.
+| Asset          | Role                | Lit to shadow or single colour  | Top fill |
+| -------------- | ------------------- | ------------------------------- | -------: |
+| Station family | Cream structure     | `#f4ead3`, `#cfc2a4`, `#a99c80` |   2.38:1 |
+| Station family | Indigo turret, keel | `#34376f`, `#25275a`, `#1a1b3c` |   3.84:1 |
+| Station family | Gold lamp, frame A  | `#ffc43d`                       |   1.79:1 |
+| Guide beacon   | Lamp, frame B       | `#8f8a6a`                       |   1.23:1 |
+| Guide beacon   | Dark glass          | `#2a2d48`                       |   4.71:1 |
+| Spare beacon   | Standby lamp        | `#6f78b8`                       |   1.46:1 |
+| Lane lamp      | Lit glass           | `#fff0b0`, `#ffc43d`, `#e29a26` |   2.49:1 |
+| Lane lamp      | Dark glass          | `#565c96`, `#34376f`, `#22244c` |   2.19:1 |
+| Lost courier   | Slate-blue hull     | `#8d94c4`                       |   1.03:1 |
+| Pip            | Jet outer, fast     | `#b9ecff`                       |   2.24:1 |
