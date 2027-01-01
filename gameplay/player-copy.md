@@ -1288,7 +1288,7 @@ Quest Details shows one description for the whole story:
 
 ### Clover's sunflower
 
-Call, Clover: "Ada, it's Clover! Come by when you can. I need help with something big. Really big."
+Call, Clover: "Ada, it's Clover! Come by the growers' outpost when you can. I need help with something big. Really big."
 
 Offer, PARTY Clover:
 
@@ -1325,7 +1325,7 @@ Leaving line, Ada: "It's already taller than the outpost! Grandma would love thi
 
 ### The calf's song
 
-Call, Marlo: "Ada, it's Marlo. Our smallest calf won't sing. Could you come and see us?"
+Call, Marlo: "Ada, it's Marlo. Our smallest calf won't sing. Could you come and see me and my family?"
 
 Offer, PARTY Marlo:
 
@@ -1363,7 +1363,7 @@ Story call, once the calf has swum off:
 
 ### Reed's last ring
 
-Call, Elder Loom: "Young pilot, someone here has a question for you. Come when you can."
+Call, Elder Loom: "Young pilot, someone here has a question for you. Come and see me when you can."
 
 Offer, PARTY Reed:
 
@@ -1484,7 +1484,7 @@ Leaving line, Ada: "They waited, Penny! All the way to the end of the line."
 
 ### The Admiral's ball
 
-Call, Dollop: "Blub! Navigator? It's Dollop. The Admiral's sad, and he won't say why."
+Call, Dollop: "Blub! Navigator? It's Dollop. The Admiral's sad, and he won't say why. Can you come to our settlement?"
 
 Offer, PARTY Dollop:
 

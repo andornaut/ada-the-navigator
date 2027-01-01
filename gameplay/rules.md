@@ -322,6 +322,39 @@ Dismissing the line keeps the reveal. One line plays per galaxy in a save,
 whichever set it comes from, and the reveal is saved. A save that already meets
 the conditions gets the line on its next flight in that galaxy.
 
+### Place tags
+
+An in-flight line that sends Ada to a place shows a tag for that place at the top left of the conversation box, right
+after the speaker's name tab. The tag is the place's own marker icon, then its map name on a dark rounded pill.
+
+| Line                                                                           | Place on the tag                   |
+| ------------------------------------------------------------------------------ | ---------------------------------- |
+| A friend's [call](quests.md#friends-stories)                                   | The friend's place, with its heart |
+| Astra's line about an [unfound story place](#unfound-story-place)              | The first story place              |
+| [Astra's next-step lines](player-copy.md#astras-next-step-lines)               | The step's destination             |
+| A [leaving line](player-copy.md#leaving-lines) that names where to go next     | That place                         |
+| Any other quest, job or activity line that tells Ada to go to one marked place | That place                         |
+
+- **Same as the marker:** the icon, its colour and its badge match the place's edge marker and map chip.
+- **Not identified yet:** the tag is `?` alone, with no name.
+- **The speaker is the place:** the tag is the icon alone, since the name tab already gives the name. This covers Pip and
+  Elder Loom.
+- **No tag:** a line that only mentions a place, one that could mean several places, one about an enemy, and every line
+  on a Talk or station page.
+- **In a conversation of several lines,** only the line that sends Ada there has the tag.
+- **Not a button:** a press on the tag acts as a press on the rest of the box. The tag adds no height to the box.
+
+### Place icons
+
+These places have their own icons on the map, the edge marker, the tag and everywhere else the place's icon shows:
+
+| Icon     | Places                                                                                                    |
+| -------- | --------------------------------------------------------------------------------------------------------- |
+| Pickaxe  | The mining hub. Its kind on the map stays Station                                                         |
+| A person | Characters Ada meets in space: Marlo, the whale family, Elder Loom, Pip, Mica, and Opal with the visitors |
+| A ship   | Andromeda's lost ships, and the pilot's ship in [The pilot in trouble](quests.md#friends-stories)         |
+| The flag | Every other story place                                                                                   |
+
 ### Dialogue navigation
 
 On Earth and in space, Next opens another dialogue page. Use Done for a generic
