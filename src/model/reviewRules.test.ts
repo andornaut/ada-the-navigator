@@ -55,7 +55,7 @@ describe("reviewed rules", () => {
     object.velocity
       ? "drifting"
       : `${object.kind}:${object.asteroid ? ASTEROID_SHAPES.get(object.asteroid)?.size : ""}`;
-  it.each(["rock:medium", "drifting"])(
+  it.each(["rock:large", "drifting"])(
     "deals bump damage from generated play rocks of kind %s, 1 a bump, at most every 0.5 s",
     (expectedKind) => {
       seedLaunches(173);
