@@ -155,11 +155,6 @@ export function statusEndPadding(aboard: StatusAboardKind | null): number {
   return STATUS_PILL.padding - (aboard ? HUD_ICON_BEARINGS[aboard].right : 0);
 }
 
-/** The last icon box's centre in from the pill's right edge. */
-export function statusCargoInset(aboard: StatusAboardKind | null): number {
-  return statusEndPadding(aboard) + STATUS_PILL.cargoIcon / 2;
-}
-
 /** Each shown count's +N tick centre across, from the pill's left edge. */
 export function statusTickCentres(counts: StatusCounts): { ore: number | null; stardust: number } {
   const stardust = countSlot(counts.stardust);
@@ -212,18 +207,5 @@ export function shieldPillRect(insets: EdgeBox, view: Size, level = 1): Rect {
     width,
     x: hud.x + hud.width / 2 - width / 2,
     y: bottom - PILL.height,
-  };
-}
-
-/**
- * The shield pill's icon centre in HUD rect px at Shield level `level` (the pill's left + 15, on
- * its centre line), where an item notice for a Shield level lands.
- */
-export function shieldIconCentre(insets: EdgeBox, view: Size, level = 1): { x: number; y: number } {
-  const hud = hudRect(HUD_AREA, insets, view);
-  const pill = shieldPillRect(insets, view, level);
-  return {
-    x: pill.x - hud.x + SHIELD_PILL.padding.left + SHIELD_PILL.icon / 2,
-    y: pill.y - hud.y + PILL.height / 2,
   };
 }

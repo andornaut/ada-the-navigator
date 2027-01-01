@@ -5,14 +5,7 @@ import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
-import {
-  createItemNotices,
-  gainNotice,
-  NOTICE_ACCENTS,
-  noticeDestination,
-  noticeLanding,
-  NoticeQueue,
-} from "./itemNotice.ts";
+import { createItemNotices, gainNotice, NOTICE_ACCENTS, NoticeQueue } from "./itemNotice.ts";
 
 const LABELS = CONTENT.labels;
 const notice = (gain: Parameters<typeof gainNotice>[2]) => gainNotice(LABELS, undefined, gain);
@@ -58,7 +51,7 @@ describe("item notice wording", () => {
     });
   });
 
-  it("gives each gain Art's icon, accent and landing place", () => {
+  it("gives each gain Art's icon and accent", () => {
     expect(NOTICE_ACCENTS).toEqual({
       cargo: "#feae34",
       holodisk: "#e868c8",
@@ -67,21 +60,12 @@ describe("item notice wording", () => {
     });
     expect([holodisk.accent, parts.accent, ammo.accent]).toEqual(["#e868c8", "#feae34", "#bfa06f"]);
     expect(notice({ kind: "weapon", weapon: "phaser" }).accent).toBe("#bfa06f");
-    expect([holodisk.kind, holodisk.icon, holodisk.target]).toEqual([
-      "holodisk",
-      { sprite: "icon-holodisk-20" },
-      { kind: "none" },
-    ]);
-    expect([parts.kind, parts.icon, parts.target]).toEqual([
-      "cargo",
-      { sprite: "icon-cargo-20" },
-      { kind: "cargo" },
-    ]);
+    expect([holodisk.kind, holodisk.icon]).toEqual(["holodisk", { sprite: "icon-holodisk-20" }]);
+    expect([parts.kind, parts.icon]).toEqual(["cargo", { sprite: "icon-cargo-20" }]);
     const tow = notice({ aboard: { kind: "towing", name: "Pod" }, kind: "aboard" });
     expect([tow.kind, tow.icon, tow.accent]).toEqual(["tow", { sprite: "icon-tow-20" }, "#b8bfc9"]);
     expect(ammo.kind).toBe("weapon");
     expect("mask" in ammo.icon && ammo.icon.mask).toContain("rapidMissile");
-    expect(ammo.target).toEqual({ kind: "weapon", weapon: "rapidMissile" });
   });
 
   it("retains levels only on level-specific gains", () => {
@@ -170,26 +154,6 @@ describe("item notice timeline", () => {
   });
 });
 
-describe("item notice geometry", () => {
-  it("lands on the cargo icon, a weapon's disc, the shield icon, or the pill's centre", () => {
-    const places = {
-      cargo: 200,
-      leftmostTarget: 400,
-      pill: { left: 50.75, width: 219.84 },
-      right: 696,
-      row: 16.5,
-      shield: { x: 297, y: 306 },
-      weapons: new Map([["phaser", 520]]),
-    };
-    expect(noticeDestination(places, { kind: "cargo" })).toBe(200);
-    expect(noticeDestination(places, { kind: "weapon", weapon: "phaser" })).toBe(520);
-    expect(noticeDestination(places, { kind: "none" })).toBeCloseTo(50.75 + 219.84 / 2, 9);
-    expect(noticeDestination(places, { kind: "shield" })).toBe(297);
-    expect(noticeLanding(places, { kind: "shield" })).toBe(306);
-    expect(noticeLanding(places, { kind: "weapon", weapon: "phaser" })).toBe(16.5);
-  });
-});
-
 describe("top-centre item notice routing", () => {
   afterEach(() => vi.unstubAllGlobals());
 
@@ -214,15 +178,7 @@ describe("top-centre item notice routing", () => {
       reducedMotion: () => false,
     });
     notices.push([{ added: 5, kind: "ammo", weapon: "rapidMissile" }]);
-    notices.update(0, true, {
-      cargo: null,
-      leftmostTarget: 400,
-      pill: { left: 50, width: 200 },
-      right: 700,
-      row: 16,
-      shield: { x: 300, y: 300 },
-      weapons: new Map(),
-    });
+    notices.update(0, true, 700);
     expect(nodes[0]!.hidden).toBe(true);
   });
 });

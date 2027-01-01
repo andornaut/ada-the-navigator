@@ -221,23 +221,18 @@ export const BALANCE = { icon: 20, line: TYPE.label.lineHeight, markGap: SPACING
 // The item notice's chip (art/layout.md "Item notice"), in logical px from the HUD rect's top-left
 // corner: 24 high, its top HUD rect top + 32.5 (2 below the status pill), opaque ink
 // with a 1 rim inside the edge, holding the 20 icon PILL.padding in, a mark gap, then the label
-// and PILL.padding. It centres across on where its gain lands, clamped between the pill's left
-// edge and SPACING.pageInset left of the leftmost weapon target.
+// and PILL.padding. It centres across the HUD rect.
 export const ITEM_NOTICE = {
   /** The appear's start offset: out from under the pill. */
   appearDrop: -8,
-  /** The fly's control point lies this far below its start. */
-  flyDip: 6,
   height: 24,
   icon: 20,
   markGap: SPACING.markGap,
   padding: PILL.padding,
   radius: PILL.radius,
   rim: 1,
-  /** A holodisk's notice rises this far as it fades in place. */
+  /** The notice rises this far as it fades in place. */
   rise: 4,
-  /** The collapsed square round the icon. */
-  square: 24,
   top: 32.5,
 } as const;
 

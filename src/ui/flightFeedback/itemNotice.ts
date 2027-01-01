@@ -15,7 +15,6 @@ import {
   fromHudEdge,
   ITEM_NOTICE,
   noticeIconLayout,
-  statusCargoInset,
   TYPE,
   units,
 } from "../layout/index.ts";
@@ -44,13 +43,6 @@ export const NOTICE_ACCENTS = {
 // A level's rim: its tier's colour, which a level 2 or 3 always has.
 const levelAccent = (level: number) => tierColour(level) ?? NOTICE_ACCENTS.weapon;
 
-/** Where a notice lands: the pill's cargo segment, a weapon's disc, the shield bar, or nowhere. */
-type NoticeTarget =
-  | { readonly kind: "cargo" }
-  | { readonly kind: "none" }
-  | { readonly kind: "shield" }
-  | { readonly kind: "weapon"; readonly weapon: string };
-
 export interface Notice {
   /** The rim and "+" colour. */
   readonly accent: string;
@@ -63,7 +55,6 @@ export interface Notice {
   /** Colour art, or a weapon glyph in cream. */
   readonly icon:
     { readonly sprite: string } | { readonly mask: string } | { readonly vector: string };
-  readonly target: NoticeTarget;
 }
 
 /** Each upgrade track's shop icon and its level's item label. */
@@ -91,7 +82,6 @@ export function gainNotice(
       key: "holodisk",
       kind: "holodisk",
       label: label(labels.itemHolodisk),
-      target: { kind: "none" },
     };
   }
   if (gain.kind === "aboard") {
@@ -103,7 +93,6 @@ export function gainNotice(
       kind: towing ? "tow" : "cargo",
       // The model names what Ada carries by its display name (src/data/itemNames.ts).
       label: label(gain.aboard.name),
-      target: { kind: "cargo" },
     };
   }
   if (gain.kind === "level") {
@@ -116,7 +105,6 @@ export function gainNotice(
       kind: shield ? "shield" : "upgrade",
       label: label(fill(labels[track.label], { n: gain.level })),
       level: gain.level,
-      target: { kind: shield ? "shield" : "none" },
     };
   }
   if (gain.kind === "paint") {
@@ -130,7 +118,6 @@ export function gainNotice(
       key: `paint:${gain.scheme}`,
       kind: "upgrade",
       label: label(fill(labels.itemPaint, { paint: name })),
-      target: { kind: "none" },
     };
   }
   const name = weaponName(labels, gain.weapon);
@@ -152,7 +139,6 @@ export function gainNotice(
     kind: "weapon",
     label: label(item),
     ...(level ? { level: gain.level } : {}),
-    target: { kind: "weapon", weapon: gain.weapon },
   };
 }
 
@@ -358,8 +344,7 @@ export const ITEM_NOTICE_STYLE = `
 }
 .ada-controls .ada-item-notice-panel{
   position:absolute;
-  top:0;
-  height:100%;
+  inset:0;
   box-sizing:border-box;
   border:${units(ITEM_NOTICE.rim)} solid var(--notice-accent);
   border-radius:${units(ITEM_NOTICE.radius)};
@@ -399,45 +384,7 @@ export const ITEM_NOTICE_STYLE = `
 }
 `;
 
-/** Where the chip and its destinations sit now, in HUD rect px. */
-export interface NoticePlaces {
-  /** The pill's left edge and width. */
-  readonly pill: { readonly left: number; readonly width: number };
-  /** The cargo segment's icon centre across, or null without one. */
-  readonly cargo: number | null;
-  /** Each weapon disc's centre across. */
-  readonly weapons: ReadonlyMap<string, number>;
-  /** The shield pill's icon centre. */
-  readonly shield: { readonly x: number; readonly y: number };
-  /** The leftmost weapon target's left edge, or null without weapons. */
-  readonly leftmostTarget: number | null;
-  /** The HUD row's centre line, where the fly lands. */
-  readonly row: number;
-  /** The right edge the chip may reach when no weapons show. */
-  readonly right: number;
-}
-
-/** The chip's destination centre across for a target, the pill's centre without one. */
-export function noticeDestination(places: NoticePlaces, target: NoticeTarget): number {
-  const pillCentre = places.pill.left + places.pill.width / 2;
-  if (target.kind === "cargo") {
-    return places.cargo ?? places.pill.left + places.pill.width - statusCargoInset(null);
-  }
-  if (target.kind === "weapon") {
-    return places.weapons.get(target.weapon) ?? pillCentre;
-  }
-  if (target.kind === "shield") {
-    return places.shield.x;
-  }
-  return pillCentre;
-}
-
-/** Where down the fly lands for a target: the shield pill's icon centre, or the HUD row's. */
-export function noticeLanding(places: NoticePlaces, target: NoticeTarget): number {
-  return target.kind === "shield" ? places.shield.y : places.row;
-}
-
-/** Centres the notice across the HUD independently of its cargo and weapon destinations. */
+/** Centres the notice across the HUD. */
 function centredNoticeLeft(hudWidth: number, noticeWidth: number): number {
   return Math.max(0, (hudWidth - noticeWidth) / 2);
 }
@@ -536,8 +483,11 @@ export function createItemNotices(
         }
       }
     },
-    /** Steps the timeline to now and draws the chip; running false pauses it and hides it. */
-    update(now: number, running: boolean, places: NoticePlaces): void {
+    /**
+     * Steps the timeline to now and draws the chip across a HUD rect `hudWidth` wide; running
+     * false pauses it and hides it.
+     */
+    update(now: number, running: boolean, hudWidth: number): void {
       const ms = last === undefined ? 0 : now - last;
       last = now;
       const frame = queue.advance(ms, running);
@@ -553,33 +503,25 @@ export function createItemNotices(
       const { fixedWidth, iconLeft, labelLeft } = noticeIconLayout(
         noticeIconBearings(frame.notice.icon),
       );
-      const width = fixedWidth + showNotice(frame, places.right - fixedWidth);
-      const left = centredNoticeLeft(places.right, width);
+      const width = fixedWidth + showNotice(frame, hudWidth - fixedWidth);
+      const left = centredNoticeLeft(hudWidth, width);
       icon.style.left = units(iconLeft);
       label.style.left = units(labelLeft);
       let opacity = 1;
-      const panelOpacity = 1;
-      const labelOpacity = 1;
-      let shift = { x: 0, y: 0 };
-      const panelLeft = 0;
-      const panelWidth = width;
+      let rise = 0;
       const t = frame.progress;
       const reduced = options.reducedMotion();
       if (frame.phase === "appear") {
         opacity = reduced ? t : EASE_OUT(t);
-        shift = { x: 0, y: reduced ? 0 : ITEM_NOTICE.appearDrop * (1 - EASE_OUT(t)) };
+        rise = reduced ? 0 : ITEM_NOTICE.appearDrop * (1 - EASE_OUT(t));
       } else if (frame.phase === "fade") {
         opacity = 1 - (reduced ? t : EASE_OUT(t));
-        shift = { x: 0, y: reduced ? 0 : -ITEM_NOTICE.rise * EASE_OUT(t) };
+        rise = reduced ? 0 : -ITEM_NOTICE.rise * EASE_OUT(t);
       }
       root.style.left = fromHudEdge("left", left);
       root.style.width = units(width);
       root.style.opacity = String(opacity);
-      root.style.translate = `${units(shift.x)} ${units(shift.y)}`;
-      panel.style.left = units(panelLeft);
-      panel.style.width = units(panelWidth);
-      panel.style.opacity = String(panelOpacity);
-      label.style.opacity = String(labelOpacity);
+      root.style.translate = `0 ${units(rise)}`;
     },
   };
 }

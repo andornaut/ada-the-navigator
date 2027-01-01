@@ -42,7 +42,7 @@ export const MOORING_BUOY = {
   pivot: { x: 0.5, y: 0.5875 },
 } as const;
 
-/** Half the drawn size of the largest story craft, the miner's 63 display px frame. */
+/** Half the room a story craft is placed with, a little over the miner's 59.5 display px frame. */
 export const STORY_DRAWN_HALF = 31.5;
 
 /** A craft moored `gap` display px beyond a buoy's arm tip, along the arm. */

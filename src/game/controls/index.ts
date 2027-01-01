@@ -50,11 +50,7 @@ import {
   subscribePressScope,
 } from "../../ui/actions/index.ts";
 import { type CheatLabels, createCheats } from "../../ui/cheats/index.ts";
-import {
-  createItemNotices,
-  type NoticePlaces,
-  type PaintSwatch,
-} from "../../ui/flightFeedback/index.ts";
+import { createItemNotices, type PaintSwatch } from "../../ui/flightFeedback/index.ts";
 import {
   activateNavigation,
   type BackLayer,
@@ -71,7 +67,6 @@ import {
   type DeviceStorage,
   holdModalStack,
   type MarkerDetailUse,
-  pillCount,
   type PlayLayout,
   pressBack,
   REFUSAL_CUE,
@@ -87,13 +82,6 @@ import {
 } from "../../ui/index.ts";
 import {
   HUD_AREA,
-  HUD_BUTTON,
-  HUD_ROW,
-  hudButtonTarget,
-  shieldIconCentre,
-  STATUS_PILL,
-  statusCargoInset,
-  statusPillWidth,
   stickTargets,
   units,
   useDiscLayout,
@@ -682,7 +670,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     ...(options.paintSwatch ? { paintSwatch: options.paintSwatch } : {}),
     reducedMotion: () => reducedMotion,
   });
-  let weaponIds: readonly Weapon[] = [];
   let statusView: StatusView | undefined;
   let creatingUpdate = true;
   const update = options.update
@@ -813,36 +800,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   );
   const stopDesktopScope = subscribePressScope(() => desktop.reset(), settings.root);
   actions.assertBound(useButton);
-  // Where the item notice's chip and destinations sit now, in HUD rect px.
-  const noticePlaces = (): NoticePlaces => {
-    const view = canvasSize(sceneFit(scene));
-    const hud = hudRect(HUD_AREA, layout.insets, view);
-    const left = pauseButton.hidden ? STATUS_PILL.xAlone : STATUS_PILL.x;
-    const ore = statusView?.ore ?? 0;
-    const aboard = statusView?.aboard?.kind ?? null;
-    // The pill's width as it draws now, from the counts it shows.
-    const width = statusPillWidth(
-      {
-        ...(statusView?.charts ? { charts: `×${statusView.charts.count}` } : {}),
-        ore: pillCount(ore),
-        stardust: pillCount(statusView?.stardust ?? 0),
-      },
-      aboard,
-    );
-    const count = weaponIds.length;
-    const target = (index: number) => hud.width + hudButtonTarget(count - 1 - index).x;
-    return {
-      cargo: aboard ? left + width - statusCargoInset(aboard) : null,
-      leftmostTarget: count > 0 ? target(0) : null,
-      pill: { left, width },
-      right: hud.width,
-      row: HUD_ROW.centre,
-      shield: shieldIconCentre(layout.insets, view, statusView?.level ?? 1),
-      weapons: new Map(
-        weaponIds.map((id, index) => [id, target(index) + HUD_BUTTON.target / 2] as const),
-      ),
-    };
-  };
   const release = (pointerId: number) => state.release(pointerId);
   const stopPointers = listenPagePresses(
     (event) =>
@@ -947,7 +904,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     syncNavigationEntry();
     // Modal covers affect input eligibility, not the underlying scene paint.
     status.setShown(enabled && !pause.mapOpen());
-    notices.update(now(), flightShown, noticePlaces());
+    notices.update(
+      now(),
+      flightShown,
+      hudRect(HUD_AREA, layout.insets, canvasSize(sceneFit(scene))).width,
+    );
     weapons.setShown(flightShown);
     weapons.updateFeedback(now(), flightShown);
     for (const target of settings.joystickTargets) {
@@ -1216,10 +1177,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       status.setStatus(view, now());
       weapons.setLightField(view.lightField);
     },
-    setWeapons(choices) {
-      weaponIds = choices.map((choice) => choice.id);
-      weapons.setWeapons(choices);
-    },
+    setWeapons: (choices) => weapons.setWeapons(choices),
   };
   scene.events.once("shutdown", controls.dispose);
   draw();

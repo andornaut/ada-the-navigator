@@ -46,12 +46,10 @@ import {
   SHIELD_PILL,
   shieldBarWidth,
   shieldFillWidth,
-  shieldIconCentre,
   shieldPillRect,
   shieldPillWidth,
   startNavOrder,
   STATUS_PILL,
-  statusCargoInset,
   statusPillWidth,
   statusTickCentres,
   STICK_AREA_MARGIN,
@@ -422,32 +420,11 @@ describe("HUD anchors", () => {
     }
   });
 
-  it("lands a Shield notice on the pill's icon centre with phone insets", () => {
-    const { insets, view } = NOTCH;
-    const y = 327;
-    const hud = hudRect(HUD_AREA, insets, view);
-    for (const level of [1, 2, 3, 4, 5] as const) {
-      const pill = shieldPillRect(insets, view, level);
-      const icon = shieldIconCentre(insets, view, level);
-      expect(icon.x + hud.x).toBeCloseTo(pill.x + 15, 9);
-      expect(icon.y + hud.y).toBe(y);
-    }
-  });
-
   it("add 44 for cargo, 40 for tow and 49 plus its slot for the ore segment", () => {
     expect(STATUS_PILL.cargoIcon).toBe(20);
     const alone = statusPillWidth({ ore: null, stardust: "42" }, null);
     expect(statusPillWidth({ ore: null, stardust: "42" }, "carrying") - alone).toBeCloseTo(44, 9);
     expect(statusPillWidth({ ore: null, stardust: "42" }, "towing") - alone).toBeCloseTo(40, 9);
-    // An item notice for cargo lands on its own icon box's centre.
-    expect(statusCargoInset("carrying")).toBe(15);
-    expect(statusCargoInset("towing")).toBe(11);
-    expect(statusCargoInset(null)).toBe(16);
-    const counts = { ore: "18", stardust: "42" };
-    expect(statusPillWidth(counts, "carrying") - statusCargoInset("carrying")).toBeCloseTo(
-      statusPillWidth(counts, "towing") - statusCargoInset("towing"),
-      9,
-    );
     expect(statusPillWidth({ ore: "9999m", stardust: "42" }, null) - alone).toBeCloseTo(
       49 + countWidth("9999m"),
       9,

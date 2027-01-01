@@ -38,7 +38,7 @@ export { createRestartCard } from "./restart/index.ts";
 export { aboardLabel, type ShipView } from "./ship/index.ts";
 export { shopDisplayPrice, shopItemDetail, stationRow } from "./shopView.ts";
 export { createStationView } from "./station/index.ts";
-export { createStatusPill, pillCount, stardustCount, type StatusView } from "./statusPill.ts";
+export { createStatusPill, stardustCount, type StatusView } from "./statusPill.ts";
 export { STICK_DEPTHS, stickViews } from "./sticks.ts";
 export {
   aboardGalaxy,
