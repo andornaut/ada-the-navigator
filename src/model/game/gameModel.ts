@@ -319,6 +319,7 @@ import {
   type MapTracking,
   mapTravelTooClose,
   type PlaceTag,
+  placeTag,
   type RevealedMapPlace,
   stationForMapDestination,
   UNKNOWN_SIGNAL_LABEL,
@@ -1382,12 +1383,11 @@ export class GameModel {
     }
     const identified = this.markerStore(flight).get(id) === "identified";
     if (this.taggedLine?.line !== line || this.taggedLine.identified !== identified) {
-      const found = this.map?.places.find((place) => place.id === id);
-      const named = found?.identified && found.label !== speaker;
+      const place = this.map?.places.find((found) => found.id === id);
       this.taggedLine = {
         identified,
         line,
-        place: found && { ...(named ? { name: found.label } : {}), place: found },
+        place: place && placeTag(place, speaker),
       };
     }
     return this.taggedLine.place;

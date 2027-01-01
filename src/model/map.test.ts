@@ -34,8 +34,10 @@ import {
   type LandmarkChart,
   localMap,
   type MapContext,
+  type MapPlace,
   mapTravelTooClose,
   NO_LANDMARKS,
+  placeTag,
   placeType,
   withinChartingRadius,
 } from "./map.ts";
@@ -877,6 +879,25 @@ describe("galaxy map", () => {
     } satisfies MapContext;
     const map = localMap(context);
     expect(map.places.map(({ id, objective }) => [id, objective])).toEqual([["hub", true]]);
+  });
+
+  it("tags a place by its name, unless Ada has yet to identify it or it is the speaker", () => {
+    const place: MapPlace = {
+      id: "elderLoom",
+      identified: true,
+      job: false,
+      kind: "destination",
+      label: "Elder Loom",
+      objective: false,
+      symbol: "person",
+      travel: false,
+      x: 0,
+      y: 0,
+    };
+    const unknown = { ...place, identified: false };
+    expect(placeTag(place, "Astra")).toEqual({ name: "Elder Loom", place });
+    expect(placeTag(place, "Elder Loom")).toEqual({ place });
+    expect(placeTag(unknown, "Astra")).toEqual({ place: unknown });
   });
 
   it("reads each story destination's Map kind from its data: the hub a Station, with its own icon", () => {

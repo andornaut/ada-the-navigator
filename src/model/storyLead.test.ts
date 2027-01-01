@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATION_TUNING, SPEAKERS } from "../data/conversations.ts";
+import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import { radarRanges } from "../data/ranges.ts";
 import { STORY_LEAD_TUNING, storyLeadId, storyLeadPool } from "../data/storyLeads.ts";
@@ -170,24 +170,6 @@ describe("the lead's place tag", () => {
     model.dismissConversation();
     expect(model.conversation).toMatchObject({ speaker: "ada" });
     expect(model.conversation).not.toHaveProperty("place");
-  });
-
-  it("is the icon alone when the speaker is the place", () => {
-    const model = flying(4);
-    const at = sites(model)[0]!;
-    model.state.flight!.player = { ...at };
-    for (let time = 0; time < 2; time += 0.1) {
-      model.step(0.1, IDLE);
-      model.targetMarkers(GAME_AREA).forEach(({ id }) => model.markerTargetDisplayed(id));
-    }
-    const id = FIRST[4][0]!;
-    const named = (speaker: "astra" | "elderLoom") => {
-      const line = { sendsTo: id, speaker, text: "Come and see me." };
-      const view = Object.assign(Object.create(model) as GameModel, { taggedLine: null });
-      return view.linePlace(model.state.flight!, { line }, SPEAKERS[speaker].name);
-    };
-    expect(named("astra")).toMatchObject({ name: "Elder Loom", place: { symbol: "person" } });
-    expect(named("elderLoom")).not.toHaveProperty("name");
   });
 });
 

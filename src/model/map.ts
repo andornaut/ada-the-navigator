@@ -163,6 +163,11 @@ export interface PlaceTag {
   readonly place: MapPlace;
 }
 
+/** A place's tag beside a speaker's tab: named unless it is unidentified or is the speaker. */
+export function placeTag(place: MapPlace, speaker: string): PlaceTag {
+  return place.identified && place.label !== speaker ? { name: place.label, place } : { place };
+}
+
 /** Model-composed geographic rows before the map assigns travel. They confer no station services. */
 export interface KnownHostileStationMapPlace extends MapPlace {
   readonly hostileStationStatus: HostileStationMapStatus;
