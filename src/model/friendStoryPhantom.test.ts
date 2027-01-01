@@ -44,7 +44,7 @@ describe("The Admiral's ball", () => {
     expect(model.friendGlint).toBeUndefined();
 
     flyTo(model, place);
-    expect(marked(model)).toBe(false);
+    expect(marked(model)).toBe(true);
     expect(model.jobScenery.friendArea).toEqual({ radius: 900, ...place });
     besideBall(model);
     const spot = { ...model.friendGlint! };
@@ -57,6 +57,7 @@ describe("The Admiral's ball", () => {
     );
     expect(story(model)!.step).toBe(1);
     expect(model.friendGlint).toBeUndefined();
+    expect(marked(model)).toBe(false);
     expect(model.map!.friendArea).toBeUndefined();
 
     model = relaunch(CONTENT, model.save());

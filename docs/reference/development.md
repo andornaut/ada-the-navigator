@@ -472,6 +472,8 @@ flag and behind Ada, the talk, the bump at the last ring, and the ribbons with R
 notched phone and at 720x360. It fails if Quest Details scrolls.
 `place-tags` takes the place tag in the conversation box: on each friend's call and on Astra's lead to
 a place still unknown, at both views.
+`zone-markers` takes the markers of an ore field, a mined-out one and a search area with nothing
+tracked, from inside each and from beyond the screen, at both views, and the mined-out field on the map.
 `friend-sunflower` takes Clover's story at Sunflower's growers: the offer, the Quests list and
 Quest Details, the pod at rest and towed, the arrival, the talk and the giant sunflower, on the
 notched phone and at 720x360. It fails if Quest Details scrolls.

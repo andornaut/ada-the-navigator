@@ -1294,9 +1294,11 @@ An ore field is a point of interest. Ada finds it as any other, by sensing it wi
 | Has a rock left      | Ore field             |
 | Every rock destroyed | Ore field (mined out) |
 
-The map chip, the map's place panel, the in-flight marker and Quest Details always show the same label at the same time, with the same flag. The marker follows
-[Zone markers](quests.md#zone-markers): it stays while Ada is at the field, tracked or not. It turns grey and reads "Ore field (mined out)" as the last rock goes, keeps its place on screen and at the edge, and turns back to "Ore field" when the field's
-rocks [return](#mined-ore-fields). The field that Captain Claim holds shows his ship's name until the carrier is
+The map chip, the map's place panel, the in-flight marker and Quest Details always show the same label at the
+same time, with the same flag. The marker follows [Zone markers](quests.md#zone-markers): it stays while Ada
+is at the field, tracked or not. It turns grey and reads "Ore field (mined out)" as the last rock goes, keeps
+its place on screen and at the edge, and turns back to "Ore field" when the field's rocks
+[return](#mined-ore-fields). The field that Captain Claim holds shows his ship's name until the carrier is
 destroyed.
 
 #### Mined ore fields

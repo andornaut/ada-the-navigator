@@ -58,7 +58,10 @@ export const CARTWHEEL_CLAIM = {
 } as const;
 
 /** An ore field's label while a rock is left, and once every rock is destroyed. */
-export const CARTWHEEL_FIELD_LABELS = { minedOut: "Mined out", open: "Ore field" } as const;
+export const CARTWHEEL_FIELD_LABELS = {
+  minedOut: "Ore field (mined out)",
+  open: "Ore field",
+} as const;
 
 export const CARTWHEEL_CLAIM_CUES = {
   approach: {

@@ -1108,4 +1108,16 @@ it("keeps one registry node across the tracked edge, world and label transitions
   expect(node.dataset.tracked).toBe("true");
   expect(node.dataset).not.toHaveProperty("target");
   expect(node.children[4]!.children[1]!.textContent).toBe("Unknown signal");
+
+  // An untracked zone's label changes in place, without the highlight, its badge or a pulse.
+  const { pulses } = node;
+  const zone = { ...marker, identified: true, onScreen: true, x: 10, y: 0 };
+  for (const zoneLabel of ["Ore field", "Ore field (mined out)"]) {
+    ui.place(player, area, undefined, [{ ...zone, zoneLabel }]);
+    expect(layer.children).toEqual([node]);
+    expect(node.dataset).not.toHaveProperty("tracked");
+    expect(node.children[4]!.children[0]!.hidden).toBe(true);
+    expect(node.children[4]!.children[1]!.textContent).toBe(zoneLabel);
+  }
+  expect(node.pulses).toBe(pulses);
 });

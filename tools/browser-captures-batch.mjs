@@ -8043,6 +8043,69 @@ export function batchCaptures(ctx) {
     await still("ore-field-mined-out", model);
   }
 
+  // Zone markers with nothing tracked (gameplay/quests.md "Zone markers"): an ore field with its
+  // rocks and mined out, and a job's search area, each from inside it and from beyond the screen.
+  // The mined-out field shows on the map too.
+  async function zoneMarkers() {
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    const offsets = { away: { x: -700, y: 120 }, inside: { x: -120, y: 120 } };
+    const items = ["field", "mined-out", "search"].flatMap((zone) =>
+      Object.entries(offsets).flatMap(([place, offset]) =>
+        views.map((view) => ({ ...view, offset, place, zone })),
+      ),
+    );
+    await inTurn(items, async ({ insets, offset, place, viewport, zone }) => {
+      const { field, flight, model } = atOreField(offset);
+      withoutEnemies(flight);
+      delete flight.track;
+      if (zone === "search") {
+        const target = { id: "", x: field.x, y: field.y };
+        model.state.tasks[2] = {
+          id: "lost-ring",
+          item: "a ring",
+          kind: "job",
+          reward: 50,
+          rewardIsFinal: true,
+          spot: { x: field.x + 300, y: field.y },
+          station: "station:issuer",
+          target,
+          type: "search",
+        };
+        flight.objects = [];
+      } else {
+        const progress = model.state.progress[2];
+        progress.markerKnowledge = { [field.id]: "identified" };
+        progress.explored = recordFlownPath(progress.explored, flight.player, field);
+        if (zone === "mined-out") {
+          flight.objects = [];
+        }
+      }
+      const file = `zone-${zone}-${place}-${sizeName(insets, viewport)}`;
+      await open(canonical(model, file), { viewport });
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await ctx.pageShot(`${file}.png`);
+      const label = {
+        field: "Ore field",
+        "mined-out": "Ore field (mined out)",
+        search: "Search area",
+      };
+      const page = ctx.page();
+      assert.equal(
+        await page.locator(".ada-penny-tracked", { hasText: label[zone] }).count(),
+        1,
+        `${file} labels the zone`,
+      );
+      if (zone === "mined-out" && place === "inside") {
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-map"]').click();
+        await page.locator('[data-dialog="map"]').waitFor();
+        await ctx.pageShot(`${file}-map.png`);
+      }
+    });
+  }
+
   // The dust and scenery rocks round an ore field (art/cartwheel-props.md "Ore dust", "Dressing
   // rocks"): the field with every rock and mined out, from its middle and its edge.
   async function oreFieldDust() {
@@ -12512,6 +12575,7 @@ export function batchCaptures(ctx) {
     needle,
     "ore-field-dust": oreFieldDust,
     "ore-field-labels": oreFieldLabels,
+    "zone-markers": zoneMarkers,
     palette: () => palette({ insets: false, viewport: { height: 360, width: 720 } }),
     "palette-notch": () => palette(NOTCH_INSET_VIEW),
     "nose-heavy-missile": noseSet("heavyMissile", 1),

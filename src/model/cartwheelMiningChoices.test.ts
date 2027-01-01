@@ -55,5 +55,8 @@ it("offers two independently trackable real fields and drops a depleted choice",
   const available = resumed.map!.places.filter(({ id }) => id.startsWith("ore:"));
   expect(available.some(({ id }) => id === fields[0]!.id)).toBe(true);
   expect(available.some(({ id }) => id === fields[1]!.id)).toBe(false);
-  expect(resumed.targetMarkers(GAME_AREA).some(({ id }) => id === fields[1]!.id)).toBe(false);
+  // The tracked field keeps its marker.
+  expect(resumed.targetMarkers(GAME_AREA)).toContainEqual(
+    expect.objectContaining({ id: fields[1]!.id, trackedLabel: "Ore field (mined out)" }),
+  );
 });
