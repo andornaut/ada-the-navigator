@@ -124,9 +124,7 @@ visible and preserve existing quest and job identities.
   in the galaxy. A rescue posted by an exploration lead is the one exception:
   its craft waits at the lead site. See [Tow handling](#tow-handling).
 - **Search**: search a marked area for a lost item. The area has the
-  search radius and is centred at the search distance from the issuing station. The
-  indicator points to the area's centre while Ada is outside it and hides while
-  she is inside. The search area is the Search navigation cue. Near the area,
+  search radius and is centred at the search distance from the issuing station. Its marker points to the area's centre and stays while Ada is inside ([Zone markers](#zone-markers)). It goes when the search ends. The search area is the Search navigation cue. Near the area,
   Penny sniffs once per accepted Search and Ada responds. Use the area's
   boundary for proximity. Keep the exact
   item hidden until it glints within the glint range, like a
@@ -918,8 +916,7 @@ Full all-edge rendered acceptance remains unverified here.
   marker range, seen or not, or at any range while it is engaged with Ada, and required route guards and bosses Ada has seen
   keep the marker range. An unseen enemy shows its own enemy marker, never `?`.
   Leaving range hides the marker
-  without erasing knowledge; re-entry restores it. An on-screen target needs no
-  edge icon, and an on-screen enemy shows no marker at all, tracked or not.
+  without erasing knowledge; re-entry restores it. An on-screen target needs no edge icon, except a [zone](#zone-markers), and an on-screen enemy shows no marker at all, tracked or not.
 - Dialogue controls narration only. Dialogue expiry, elapsed time, a nearer
   target or save/Continue must not remove an otherwise eligible marker.
 - Destroyed or explicitly removed targets clear their markers. Unloading a
@@ -943,6 +940,21 @@ Full all-edge rendered acceptance remains unverified here.
   as a quest reveal, but the place shows `?` until Ada identifies it. Places no current or
   completed step has named keep the discoverability rules: unknown sensed places
   use `?`, and identification shows their real icon.
+
+### Zone markers
+
+A zone is a place Ada works inside, so its marker stays when she reaches it, whether or not she tracks it:
+
+| Zone                                     | Label on its marker                                     | Marker goes when                          |
+| ---------------------------------------- | ------------------------------------------------------- | ----------------------------------------- |
+| [Ore field](rules.md#ore-field-labels)   | Ore field, or Mined out in grey once every rock is gone | Ada leaves its marker range               |
+| Search area of a job or a friend's story | The same label as on the map                            | The item is found, or the task is dropped |
+
+- **On screen:** the marker and its label sit above the zone's centre. **Off screen:** the ordinary edge marker points to
+  the centre, also while Ada is inside the zone.
+- **No gap:** nothing hides the marker between the two, and a change of label changes it in place.
+- **Tracking** adds the usual highlight and distance rule. It does not decide whether the marker shows within range.
+- A field that Captain Claim holds keeps his ship's marker until the carrier is destroyed.
 
 ### Marker state and presentation
 
