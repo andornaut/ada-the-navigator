@@ -1,7 +1,7 @@
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { STORY_CHOICE_QUEST_ICON_SIZE, units } from "./layout/index.ts";
 
-/** Marks a text button that leaves its conversation or station (art/controls.md "Leave mark"). */
+/** Marks a text button that leaves its conversation or station (art/controls.md "Exit icon"). */
 export const LEAVE_MARK = "ada-leave";
 /** Leads the Projects tab and Donate with a heart (art/controls.md "Heart icon"). */
 export const HEART_MARK = "ada-heart";

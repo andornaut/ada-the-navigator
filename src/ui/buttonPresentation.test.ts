@@ -226,7 +226,6 @@ describe("actual typed-layout button presentation", () => {
       String(BUTTON_METRICS.compact.minWidth),
     );
     expect(button.getAttribute("data-ui-button-role")).toBe("primary");
-    expect(button.classList.contains("ada-compact")).toBe(true);
     expect(root.getAttribute("data-ui-placement")).toBe("center");
     expect(reason.textContent).toBe("Needs 20 Stardust");
     expect(reason.hidden).toBe(false);
@@ -236,7 +235,6 @@ describe("actual typed-layout button presentation", () => {
     unavailable = false;
     part.update(initial);
     expect(reason.hidden).toBe(true);
-    expect(button.classList.contains("ada-compact")).toBe(false);
     expect(root.getAttribute("data-ui-placement")).toBe("top");
     part.dispose();
     button.click();

@@ -30,9 +30,8 @@ export const CHAPTER_BACKGROUNDS: Readonly<
 
 /**
  * Each location's background in Art's root manifest, by asset id (art/storybook.md). Ada's room
- * through the overnight recharge is night, asleep (a composite: the night with the sleeping
- * figures over it) and morning (a composite: Ada's waking sprite over it); the concert hall is a
- * composite with Ada's playing sprite.
+ * through the overnight recharge is night, asleep (the night with the sleeping figures over it) and
+ * morning.
  */
 export const BACKGROUND_ART: Readonly<Record<ArtBackground, string>> = {
   adaRoom: "story-ada-room",

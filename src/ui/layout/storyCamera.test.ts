@@ -168,9 +168,9 @@ describe("story camera", () => {
     const house = { height: 540, width: 1440 };
     // Art's three room boxes (art/storybook.md), each within the notched phone's 782.69-wide crop.
     const rooms = {
-      adaRoom: { bottom: 165, left: 528, right: 912, top: 75 },
-      frontHall: { bottom: 267, left: 111, right: 681, top: 177 },
-      kitchen: { bottom: 267, left: 693, right: 1383, top: 177 },
+      adaRoom: { bottom: 162, left: 507, right: 905, top: 78 },
+      frontHall: { bottom: 264, left: 111, right: 681, top: 180 },
+      kitchen: { bottom: 264, left: 693, right: 1383, top: 180 },
     } as const;
 
     it.each(VIEWS.filter(({ name }) => name !== "2560x1080"))(
@@ -199,7 +199,7 @@ describe("story camera", () => {
       const left = (subject: SubjectBand) => storyCamera(view, 221, { canvas: house, subject }).x;
       // About 329 of overhang a side: each room's crop starts about 330 further along the house.
       expect(left(rooms.frontHall)).toBeCloseTo(view.width / 2 - 396, 9);
-      expect(left(rooms.adaRoom)).toBeCloseTo(view.width / 2 - 720, 9);
+      expect(left(rooms.adaRoom)).toBeCloseTo(view.width / 2 - 706, 9);
       expect(left(rooms.kitchen)).toBeCloseTo(view.width / 2 - 1038, 9);
       expect(left(rooms.kitchen)).toBeGreaterThanOrEqual(view.width - 1440);
     });

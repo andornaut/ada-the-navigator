@@ -662,7 +662,7 @@ export function createInteractionCard(
     }),
   });
   const skip = skipAction.element;
-  skip.classList.add("ada-compact", "ada-story-skip");
+  skip.classList.add("ada-story-skip");
   skip.dataset.action = "dialogue-skip";
   skip.hidden = true;
   const closeAction = createStandardCloseAction(

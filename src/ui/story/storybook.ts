@@ -518,7 +518,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const skip = skipAction.element;
   const previous = previousAction.element;
   const next = nextAction.element;
-  skip.classList.add("ada-compact", "ada-story-skip");
+  skip.classList.add("ada-story-skip");
   previous.classList.add("ada-story-button");
   next.classList.add("ada-story-button");
   const navigationActions = [skipAction, previousAction, nextAction];

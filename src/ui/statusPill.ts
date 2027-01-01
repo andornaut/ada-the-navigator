@@ -58,7 +58,7 @@ export const STATUS_COLOURS = {
   low: COLOURS.refusalRed,
   lowPanel: COLOURS.shieldLowPanel,
   lowPeak: COLOURS.shieldLowPeak,
-  // The ore +N tick: ore's light rust (art/controls.md "Status pill").
+  // The ore +N tick (art/controls.md "Status pill").
   oreTick: COLOURS.oreTick,
   panel: translucentInk(PANEL_ALPHA),
   // The separate recharge timer fill and its ink track (art/controls.md "Status pill").

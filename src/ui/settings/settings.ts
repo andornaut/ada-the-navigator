@@ -718,7 +718,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   installButton.dataset.action = "install";
   setButtonRole("secondary", installButton);
   const installAction = installKit;
-  installButton.classList.add("ada-compact");
   const installFace = createFooterFace(installButton);
   installFace.classList.add("ada-install-row");
 
