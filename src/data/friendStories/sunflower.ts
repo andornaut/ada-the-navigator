@@ -5,7 +5,7 @@ export const CLOVERS_SUNFLOWER: FriendStory<SharedFriendStep> = {
   accept: "I'll bring it home.",
   call: {
     speaker: "grower",
-    text: "Ada, it's Clover! Come by when you can. I need help with something big. Really big.",
+    text: "Ada, it's Clover! Come by the growers' outpost when you can. I need help with something big. Really big.",
   },
   description: "Clover's grandma grew giant sunflowers. This is her last seed.",
   galaxy: 1,

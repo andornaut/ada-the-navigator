@@ -27,7 +27,7 @@ export const WHIRLPOOL_FRIEND_STORY: FriendStory<SharedFriendStep | WhirlpoolFri
   accept: "Come on, little one.",
   call: {
     speaker: "marlo",
-    text: "Ada, it's Marlo. Our smallest calf won't sing. Could you come and see us?",
+    text: "Ada, it's Marlo. Our smallest calf won't sing. Could you come and see me and my family?",
   },
   description: "The smallest calf is too shy to sing. The stone might help.",
   galaxy: 3,

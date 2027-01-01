@@ -24,7 +24,7 @@ export const NEEDLE_FRIEND_STORY: FriendStory<NeedleFriendStep | SharedFriendSte
   accept: "Follow me, Reed.",
   call: {
     speaker: "elderLoom",
-    text: "Young pilot, someone here has a question for you. Come when you can.",
+    text: "Young pilot, someone here has a question for you. Come and see me when you can.",
   },
   description: "Reed always turns around before the last ring of the Bobbin.",
   galaxy: 4,

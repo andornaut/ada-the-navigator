@@ -115,9 +115,10 @@ describe("Clover's sunflower", () => {
     expect(model.state.flight!.track).toEqual(point);
   });
 
-  it.each(GALAXY_NUMBERS)("waits with Gameplay's objective in galaxy %i", (galaxy) => {
+  it.each(GALAXY_NUMBERS)("calls and waits in Gameplay's words in galaxy %i", (galaxy) => {
     const copy = gameplayDoc("player-copy.md").replace(/\s+/gu, " ");
     expect(copy).toContain(`| ${FRIEND_STORIES[galaxy]!.waiting} |`);
+    expect(copy).toContain(FRIEND_STORIES[galaxy]!.call.text);
   });
 
   it("offers the story, tracks it once accepted and draws its place in reach", () => {
