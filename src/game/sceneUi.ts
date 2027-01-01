@@ -939,6 +939,7 @@ export function buildScene(scene: UiContext): void {
       lockedAction: label("galaxyLockedAction"),
       lockedHomeAction: label("galaxyLockedHomeAction"),
       number: label("galaxyNumber"),
+      projectToFund: label("galaxyProjectToFund"),
       quest: label("quest"),
       stay: label("stayHere"),
       stayEarth: label("galaxyStayEarth"),
@@ -1011,6 +1012,7 @@ export function buildScene(scene: UiContext): void {
         name: card.name,
         opensAfterHome: scene.model.opensAfterHome(galaxy),
         preview: routePreviews(card),
+        projectToFund: scene.model.projectToFund(galaxy),
         unlocked: scene.model.isUnlocked(galaxy),
       };
     });

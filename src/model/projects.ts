@@ -65,6 +65,18 @@ export function projectsUnfunded(
   return projectsOffered(progress) && projects.some((project) => !projectFunded(project, progress));
 }
 
+/** Whether a galaxy offers a project that Ada can pay for now. */
+export function projectsAffordable(
+  projects: readonly CommunityProject[],
+  progress: ProjectProgress,
+  balance: number,
+): boolean {
+  return (
+    projectsOffered(progress) &&
+    projectViews(projects, progress).some((view) => canFundProject(view, balance))
+  );
+}
+
 /** The project a keeper names: the first Ada can afford, else the cheapest left to fund. */
 export function invitedProject(
   projects: readonly CommunityProject[],

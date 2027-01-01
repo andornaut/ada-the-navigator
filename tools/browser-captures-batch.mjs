@@ -1512,6 +1512,9 @@ export function batchCaptures(ctx) {
     model.state.prologueSeen = true;
     model.state.progress[1].opened = true;
     model.state.flight.objects = [];
+    // Needle has a project to fund; Andromeda has none yet.
+    Object.assign(model.state.progress[4], { holodisk: true, questComplete: true, resolved: true });
+    model.state.economy.stardust = 400;
     await ctx.openFixture(canonical(model, "focus-and-galaxy-action"), { live: true });
     const page = ctx.page();
     await page.clock.resume();
@@ -1533,7 +1536,7 @@ export function batchCaptures(ctx) {
     const jump = `${dialog} [data-action="galaxy-jump"]`;
     const widths = [];
     await inTurn(["Needle", "Andromeda"], async (name) => {
-      await page.locator(`${dialog} .ada-route-marker[aria-label$=", ${name}"]`).click();
+      await page.locator(`${dialog} .ada-route-marker[aria-label*=", ${name}"]`).click();
       await page.locator(jump, { hasText: name }).waitFor();
       await page.waitForTimeout(400);
       await ctx.pageShot(`focus-and-galaxy-action-${name.toLowerCase()}.png`);

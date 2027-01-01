@@ -22,6 +22,7 @@ import {
   donationRequest,
   type DonationResult,
   projectAllies,
+  projectsAffordable,
   projectsOffered,
   type ProjectView,
   projectViews,
@@ -257,6 +258,10 @@ export class DockedServices {
   }
   selectPaint(scheme: string): boolean {
     return selectPaint(ECONOMY, scheme, this.state.economy);
+  }
+  projectToFund(galaxy: GalaxyNumber): boolean {
+    const { economy, progress } = this.state;
+    return projectsAffordable(galaxyProjects(galaxy), progress[galaxy], economy.stardust);
   }
   /** The galaxy's community projects are open: its chapter is resolved and it has a catalog. */
   projectsUnlocked(galaxy: GalaxyNumber): boolean {

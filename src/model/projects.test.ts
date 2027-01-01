@@ -21,6 +21,7 @@ import {
   donationRequest,
   projectAllies,
   type ProjectProgress,
+  projectsAffordable,
   projectsOffered,
   projectViews,
   revealWorldChange,
@@ -177,6 +178,16 @@ describe("community projects", () => {
     ).toEqual({ kind: "refused" });
     expect(donate(sunflower, progress(true), 999, "salvageBeacons")).toEqual({ kind: "refused" });
     expect(donate(sunflower, progress(), 999, "hubRepairs")).toEqual({ kind: "refused" });
+  });
+
+  it("are affordable once offered, while an unfunded one is within Ada's balance", () => {
+    const costs = sunflower.map((entry) => entry.cost);
+    const cheapest = Math.min(...costs);
+    expect(projectsAffordable(sunflower, progress(), cheapest)).toBe(true);
+    expect(projectsAffordable(sunflower, progress(), cheapest - 1)).toBe(false);
+    expect(projectsAffordable(sunflower, progress(true), 9999)).toBe(false);
+    const all = Object.fromEntries(sunflower.map((entry) => [entry.id, entry.cost]));
+    expect(projectsAffordable(sunflower, progress(false, all), 9999)).toBe(false);
   });
 
   it("show Gameplay's effect line and description, keyed by Art's project ids", () => {

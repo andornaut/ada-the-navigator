@@ -717,7 +717,8 @@ the tab's button is pink; once all are funded, it has the other tabs' colour.
 
 When Ada boards after finishing a galaxy, Astra points her to its project board
 ([Project reminders](player-copy.md#project-reminders)). Keepers there invite her again from time to
-time while a project is unfunded.
+time while a project is unfunded. The galaxy map marks each open galaxy that has a project Ada can pay for now
+([Galaxy selector](../art/layout.md#galaxy-selector)).
 
 Two messages introduce a galaxy's projects, each once per save. On Ada's first
 flight in the galaxy after they unlock, Astra relays a message from the

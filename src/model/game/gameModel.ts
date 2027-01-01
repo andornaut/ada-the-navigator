@@ -9748,6 +9748,10 @@ export class GameModel {
     this.unlockFlight = null;
     delete this.state.newGalaxies;
   }
+  /** Whether the galaxy map marks the galaxy: Ada can pay for one of its projects now. */
+  projectToFund(galaxy: GalaxyNumber): boolean {
+    return this.dockedServices.projectToFund(galaxy);
+  }
   /** Whether only the home resolution of the galaxy before it on the route keeps `galaxy` locked. */
   opensAfterHome(galaxy: GalaxyNumber): boolean {
     return (

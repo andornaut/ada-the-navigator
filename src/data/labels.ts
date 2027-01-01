@@ -95,6 +95,7 @@ export const LABELS = {
   galaxyLockedAction: "Progress the story to unlock",
   galaxyLockedHomeAction: "Go home to Earth to unlock",
   galaxyNumber: "Galaxy {number}",
+  galaxyProjectToFund: "Project to fund",
   galaxyStayEarth: "Stay on Earth",
   galaxyStayIn: "Stay in {galaxy}",
   giveOre: "Give {amount} ore",

@@ -42,6 +42,7 @@ const destinationLabels = {
   galaxies: CONTENT.labels.galaxies,
   jumpEarth: CONTENT.labels.galaxyJumpEarth,
   jumpTo: CONTENT.labels.galaxyJumpTo,
+  projectToFund: CONTENT.labels.galaxyProjectToFund,
   stayEarth: CONTENT.labels.galaxyStayEarth,
   stayIn: CONTENT.labels.galaxyStayIn,
 };
@@ -362,6 +363,7 @@ function mapView(flight: GalaxyMapView["flight"]): GalaxyMapView {
       name: "",
       opensAfterHome: false,
       preview: { locked: "", open: "" },
+      projectToFund: false,
       unlocked: true,
     })),
     panel: 2,
@@ -865,6 +867,40 @@ it.each(["mouse", "hold"])(
     }
   },
 );
+
+it("marks an open galaxy with a project to fund, on its label, marker and panel", () => {
+  const fixture = dom();
+  const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
+  const show = (unlocked: boolean, projectToFund: boolean) => {
+    const view = mapView(null);
+    map.show({
+      ...view,
+      galaxies: view.galaxies.map((galaxy, index) =>
+        index === 1 ? { ...galaxy, name: "Whirlpool", projectToFund, unlocked } : galaxy,
+      ),
+    });
+    const at = (data: "position" | "routeLabel", value: string) =>
+      fixture.nodes.find((node) => node.dataset[data] === value)!;
+    return [
+      at("routeLabel", "2").attributes.has("data-project"),
+      at("position", "2").attributes.get("aria-label"),
+      fixture.nodes.find((node) => node.tag === "h2" && !node.hidden)!.textContent,
+      at("routeLabel", "1").attributes.has("data-project"),
+    ];
+  };
+  try {
+    expect(show(true, true)).toEqual([
+      true,
+      "2, Whirlpool, Project to fund",
+      "2 · Project to fund",
+      false,
+    ]);
+    expect(show(true, false)).toEqual([false, "2, Whirlpool", "2", false]);
+    expect(show(false, true)).toEqual([false, "2, Locked", "2", false]);
+  } finally {
+    map.dispose();
+  }
+});
 
 it("registers native route actions once and releases selection callbacks on dispose", () => {
   const fixture = dom();

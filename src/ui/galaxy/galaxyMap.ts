@@ -13,6 +13,7 @@ import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/in
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createFooterFace, createFooterGroup, fittedFooter, FOOTER_ROW } from "../actionFooter.ts";
@@ -99,6 +100,8 @@ export interface GalaxyMapLabels {
   readonly lockedHomeAction: string;
   /** "Galaxy {number}". */
   readonly number: string;
+  /** Beside the number of a galaxy with a project within Ada's Stardust. */
+  readonly projectToFund: string;
   readonly quest: string;
   /** Jump's label on the galaxy Ada is flying in, opened in flight. */
   readonly stay: string;
@@ -118,6 +121,8 @@ export interface GalaxyMapEntry {
   readonly opensAfterHome: boolean;
   /** Its preview in its own field, and the locked greyscale; empty where none exists yet. */
   readonly preview: { readonly locked: string; readonly open: string };
+  /** Whether Ada can pay for one of its community projects now. */
+  readonly projectToFund: boolean;
   readonly unlocked: boolean;
 }
 
@@ -378,6 +383,19 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   font:${font(TYPE.label)};
   color:${colors.cream};
   white-space:nowrap
+}
+/* A galaxy with a project Ada can pay for leads its name with the Projects heart. */
+.ada-controls .ada-route-label[data-project]::before{
+  content:"";
+  display:inline-block;
+  width:${units(label.heart.size)};
+  height:${units(label.heart.size)};
+  margin-inline-end:${units(label.heart.gap)};
+  vertical-align:${units(-label.heart.drop)};
+  background:currentColor;
+  -webkit-mask:url('${uiIconUrl("icon-heart")}') center / 100% 100% no-repeat;
+  mask:url('${uiIconUrl("icon-heart")}') center / 100% 100% no-repeat;
+  forced-color-adjust:none
 }
 /* The ellipsis has no cap band. Centre its ink within the unchanged pill. */
 .ada-controls .ada-route-label[data-locked]{
@@ -971,9 +989,15 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       button.style.setProperty("--hue", open ? hue : (art?.locked ?? colors.grey));
       tag.textContent = open ? galaxy.name : labels.locked;
       tag.toggleAttribute("data-locked", !open);
+      const project = open && galaxy.projectToFund;
+      tag.toggleAttribute("data-project", project);
       button.setAttribute(
         "aria-label",
-        `${labels.number.replace("{number}", String(position))}, ${open ? galaxy.name : labels.locked}`,
+        [
+          labels.number.replace("{number}", String(position)),
+          open ? galaxy.name : labels.locked,
+          ...(project ? [labels.projectToFund] : []),
+        ].join(", "),
       );
       button.toggleAttribute("data-selected", selected);
     }
@@ -1034,7 +1058,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     }
     const galaxy = view.galaxies[view.panel - 1]!;
     const title = labels.number.replace("{number}", String(view.panel));
-    number.textContent = title;
+    number.textContent =
+      galaxy.unlocked && galaxy.projectToFund ? `${title} · ${labels.projectToFund}` : title;
     screen.setAttribute("aria-label", title);
     text.toggleAttribute("data-locked", !galaxy.unlocked);
     name.textContent = galaxy.unlocked ? galaxy.name : labels.locked;
