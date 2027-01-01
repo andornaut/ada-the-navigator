@@ -308,12 +308,14 @@ export const ANDROMEDA_SEARCH_LINES = {
   firstLostShip: [
     { speaker: "lostPilot", text: "I can see home! Thank you!" },
     {
+      sendsTo: "secondLostShip",
       speaker: "astra",
       text: "I hear the other ship! I've marked it on the map. Something big is out there with it.",
     },
   ],
   ownsUp: [
     {
+      sendsTo: "firstLostShip",
       speaker: "astra",
       text: "I can hear a ship calling for help. I've marked it on the map.",
     },
@@ -402,7 +404,11 @@ export const ANDROMEDA_PIP_SEARCH_LINE = {
 export const ANDROMEDA_PIP_USE_LINES = {
   3: { speaker: "pip", text: "This way! I'll fly slow this time, promise." },
   4: { speaker: "pip", text: "The parts are at the settlement. Stay close!" },
-  5: { speaker: "pip", text: "The beacon's this way. Let's fix it." },
+  5: {
+    sendsTo: "darkBeacon",
+    speaker: "pip",
+    text: "The beacon's this way. Let's fix it.",
+  },
 } as const;
 
 export const ANDROMEDA_PLACES = {

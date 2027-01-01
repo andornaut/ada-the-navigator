@@ -71,7 +71,17 @@ describe("Clover's sunflower", () => {
     const model = finished();
     besideSunflowerPlace(model, "growers");
     expect(model.map!.places.find(({ id }) => id === "growers")?.friend).toBeUndefined();
-    wait(model, 40);
+    let tag;
+    for (let time = 0; time < 40; time += 0.1) {
+      wait(model, 0.1);
+      if (model.conversation?.key.startsWith(CALL)) {
+        tag = model.conversation.place;
+      }
+    }
+    expect(tag).toMatchObject({
+      name: "Growers' Outpost",
+      place: { friend: true, id: "growers", identified: true, symbol: "growers" },
+    });
     expect(model.state.seenConversations.filter((id) => id === CALL)).toHaveLength(1);
     expect(model.map!.places.find(({ id }) => id === "growers")?.friend).toBe(true);
     accept(model);

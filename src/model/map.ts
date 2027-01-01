@@ -81,11 +81,14 @@ const PLACE_TYPES: Readonly<Record<MapSymbol, MapPlaceType | null>> = {
   hostileStation: "station",
   iceComet: "iceComet",
   job: null,
+  miningHub: "station",
   nebula: "nebula",
   oldGate: "oldGate",
+  person: "story",
   rogueMoon: "rogueMoon",
   salvagers: "outpost",
   seedCloud: "seedCloud",
+  ship: "story",
   spentMine: "spentMine",
   starNursery: "starNursery",
   station: "station",
@@ -152,6 +155,12 @@ export interface MapPlace {
   readonly travel: boolean;
   readonly x: number;
   readonly y: number;
+}
+
+/** A place a flight line sends Ada to, and its name unless the line shows the icon alone. */
+export interface PlaceTag {
+  readonly name?: string;
+  readonly place: MapPlace;
 }
 
 /** Model-composed geographic rows before the map assigns travel. They confer no station services. */

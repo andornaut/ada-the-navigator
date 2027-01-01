@@ -1,3 +1,4 @@
+import { ANDROMEDA_PLACES } from "./andromeda.ts";
 import type { ConversationLine } from "./conversations.ts";
 import type { GalaxyNumber } from "./types.ts";
 
@@ -26,7 +27,11 @@ export const LEAVING_LINES = {
   },
 } as const satisfies Record<string, ConversationLine>;
 
-const ada = (text: string): ConversationLine => ({ speaker: "ada", text });
+const ada = (text: string, sendsTo?: string): ConversationLine => ({
+  speaker: "ada",
+  text,
+  ...(sendsTo ? { sendsTo } : {}),
+});
 
 /** Each galaxy's own story lines: its first talk's, and those of the stages a talk reaches. */
 export const LEAVING_STORY_LINES: Partial<
@@ -41,25 +46,25 @@ export const LEAVING_STORY_LINES: Partial<
   >
 > = {
   1: {
-    begun: ada("We've got the growers' food. Let's take it to the workshop."),
+    begun: ada("We've got the growers' food. Let's take it to the workshop.", "workshop"),
     stages: {
-      2: ada("The food's delivered, and we've got a tool kit for the salvagers."),
-      3: ada("They've got their tools. Now these spare parts go to the workshop."),
+      2: ada("The food's delivered, and we've got a tool kit for the salvagers.", "salvagers"),
+      3: ada("They've got their tools. Now these spare parts go to the workshop.", "workshop"),
     },
   },
   2: {
     begun: ada("The hub needs ore. Let's find an ore field."),
     captain: { 4: ada("Opal's coming too! Now for that carrier.") },
     stages: {
-      3: ada("Mica wants company flying in. Let's ask the others."),
-      4: ada("Opal's coming too! Let's head back to the hub."),
+      3: ada("Mica wants company flying in. Let's ask the others.", "visitors"),
+      4: ada("Opal's coming too! Let's head back to the hub.", "hub"),
     },
   },
   3: {
     begun: ada("Marlo's stuck! Let's shoot those rocks."),
     stages: {
       3: ada("Marlo's looking for his family. Let's help find them."),
-      4: ada("We found them! Let's tell Marlo where they are."),
+      4: ada("We found them! Let's tell Marlo where they are.", "whale"),
     },
   },
   4: { begun: ada("Two rings to practice on. One at a time.") },
@@ -67,7 +72,7 @@ export const LEAVING_STORY_LINES: Partial<
     stages: {
       3: ada("Pip's going to tell them. Let's stay with him."),
       4: ada("Two ships are still lost out there. Let's find them."),
-      5: ada("We've got the parts. Let's go and fix that beacon."),
+      5: ada("We've got the parts. Let's go and fix that beacon.", ANDROMEDA_PLACES.beacon),
     },
   },
 };

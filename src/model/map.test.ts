@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { DESTINATIONS } from "../data/destinations.ts";
+import { deliveryDestination, DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
 import { radarRanges } from "../data/ranges.ts";
@@ -879,11 +879,16 @@ describe("galaxy map", () => {
     expect(map.places.map(({ id, objective }) => [id, objective])).toEqual([["hub", true]]);
   });
 
-  it("reads each story destination's Map kind from its data: the hub a Station", () => {
+  it("reads each story destination's Map kind from its data: the hub a Station, with its own icon", () => {
     // Every destination of galaxies one to three, the holodisk waypoint included, declares one.
     const ids = [...([1, 2, 3] as const).flatMap((galaxy) => galaxyRoute(galaxy)), "holodisk"];
-    expect(Object.keys(DESTINATIONS).sort()).toEqual([...new Set(ids)].sort());
-    expect(DESTINATIONS.hub?.mapKind).toBe("station");
+    expect(Object.keys(DESTINATIONS)).toEqual(expect.arrayContaining(ids));
+    expect(DESTINATIONS.hub?.mapKind).toBe("miningHub");
+    expect(
+      Object.keys(DESTINATIONS)
+        .filter((id) => deliveryDestination(id))
+        .sort(),
+    ).toEqual(["growers", "hub", "salvagers", "workshop"]);
     expect(placeType({ symbol: DESTINATIONS.hub!.mapKind })).toBe("station");
     for (const story of ["whale", "family"]) {
       expect(placeType({ symbol: DESTINATIONS[story]!.mapKind }), story).toBe("story");

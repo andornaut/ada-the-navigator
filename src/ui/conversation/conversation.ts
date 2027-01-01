@@ -36,6 +36,7 @@ import {
   type InteractionContext,
   InteractionConversation,
   interactionCopy,
+  type PlaceTag,
 } from "../../model/index.ts";
 import { adaActions, invalidatePressScope, ownDismissTouch } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
@@ -85,6 +86,7 @@ import { TEXT_TOKENS } from "../modal.ts";
 import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { PLACE_TAG_STYLE, placeTag } from "./placeTag.ts";
 
 // The in-flight conversation box (layout/conversationBox.ts): one line at a time with the
 // speaker's name tab and portrait, over the play view and under the HUD controls and cards. The
@@ -107,6 +109,8 @@ export interface ConversationLineView {
   readonly text: string;
   readonly desktop?: string;
   readonly opacity?: number;
+  /** The marked place the line sends Ada to (gameplay/rules.md "Place tags"). */
+  readonly place?: PlaceTag;
   readonly portrait?: CastKey;
   /** Astra's answer to a refused press, which shows over the maps and cards. */
   readonly refusal?: true;
@@ -380,7 +384,7 @@ ${PORTRAIT_RULES}
 }
 
 ${TAB_RULES}
-
+${PLACE_TAG_STYLE}
 .ada-conversation[data-achievement]{
   box-shadow:inset 0 0 0 ${units(FRAME_LINE)} ${UNLISTED_COLOURS.achievementAccent};
   background:${UNLISTED_COLOURS.achievementPanel}d9;
@@ -497,7 +501,9 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         lineKey = nextLine;
         generation = {};
       }
-      const key = line ? `${line.key}:${desktop}:${line.name}:${line.achievement === true}` : "";
+      const key = line
+        ? `${line.key}:${desktop}:${line.name}:${line.achievement === true}:${line.place?.place.identified}`
+        : "";
       if (key !== shown) {
         shown = key;
         root.hidden = line === null;
@@ -525,6 +531,9 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
             : "";
           selectPortraitCrop(face, keeper ?? CAST_COMPACT[line.speaker]);
           name.textContent = line.name;
+          if (line.place) {
+            name.append(placeTag(line.place));
+          }
           // Keyboard wording is words alone; touch wording follows each named control with its icon.
           const wording = conversationWording(line, desktop);
           const inline = matchingDialogueText(wording, line.inlineText);

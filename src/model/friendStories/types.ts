@@ -1,4 +1,5 @@
 import type { ConversationLine } from "../../data/conversations.ts";
+import type { MapSymbol } from "../../data/destinations.ts";
 import type { FriendStep, FriendStepBase, FriendStory } from "../../data/friendStories/index.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import type { FlightState, FriendProgress, GalaxyProgress, UseAction } from "../types.ts";
@@ -17,6 +18,7 @@ export interface FriendTarget extends Vec {
   readonly id: string;
   /** Set for the story's own point, which no known place names. */
   readonly label?: string;
+  readonly symbol?: MapSymbol;
   /** The radius of the search area centred here, whose marker hides while Ada is inside. */
   readonly area?: number;
 }

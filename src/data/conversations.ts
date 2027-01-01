@@ -121,6 +121,8 @@ export interface ConversationLine {
   readonly desktop?: string;
   /** Ada's or Penny's portrait mood for the line, neutral when absent. */
   readonly mood?: Mood;
+  /** The one marked place the line sends Ada to (gameplay/rules.md "Place tags"). */
+  readonly sendsTo?: string;
 }
 
 export interface ConversationEligibility {

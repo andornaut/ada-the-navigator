@@ -25,7 +25,7 @@ export function friendPlaceTarget(
 ): FriendTarget | undefined {
   if ("label" in at) {
     const { x, y } = progress.place;
-    return { id: friendPointId(flight.galaxy), label: at.label, x, y };
+    return { ...at, id: friendPointId(flight.galaxy), x, y };
   }
   return knownPlaceTarget(flight, at.id);
 }

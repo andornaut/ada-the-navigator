@@ -68,6 +68,8 @@ describe("leaving lines", () => {
     }
     expect(flight.time - resumed).toBeGreaterThanOrEqual(LEAVING_TUNING.delaySeconds - 1e-6);
     expect(model.conversation).toMatchObject({ quest: { category: "story" }, speaker: "ada" });
+    // It sends Ada to any ore field, so it marks none.
+    expect(model.conversation).not.toHaveProperty("place");
     expect(heard(model)).toEqual([
       LEAVING_STORY_LINES[2]!.begun!.text,
       fill(LEAVING_LINES.oreMore.text, { amount: 35, left: firstGoal - 35 }),

@@ -1,8 +1,15 @@
 import type { ConversationLine, InteractionCopy } from "../conversations.ts";
+import type { MapSymbol } from "../destinations.ts";
 import type { GalaxyNumber } from "../types.ts";
 
 /** Where a step sends Ada: a place of the galaxy by its id, or the story's own point by its map name. */
-export type FriendPlace = { readonly id: string } | { readonly label: string };
+export type FriendPlace =
+  | { readonly id: string }
+  | {
+      readonly label: string;
+      /** Its Map symbol, else the flag. */
+      readonly symbol?: MapSymbol;
+    };
 
 /**
  * What a step can have, whatever its kind. A step without an objective belongs to the objective

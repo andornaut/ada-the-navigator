@@ -357,7 +357,13 @@ export function lightNextLamp(context: ChapterContext): void {
   }
   if (laneLamps(flight).findLast((other) => other.ship === ship)!.index === index) {
     state.lostShipsHelped = ANDROMEDA_LOST_SHIPS.indexOf(ship) + 1;
-    searchLines.set(flight, ANDROMEDA_SEARCH_LINES[ship]);
+    const { settlement } = state;
+    searchLines.set(
+      flight,
+      ANDROMEDA_SEARCH_LINES[ship].map((line) =>
+        line.speaker === "pip" && settlement ? { ...line, sendsTo: settlement } : line,
+      ),
+    );
   }
   ensureAndromedaWorld(context);
 }

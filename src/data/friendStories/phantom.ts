@@ -1,11 +1,17 @@
 import type { ConversationLine } from "../conversations.ts";
 import { PHANTOM_DESTINATIONS } from "../phantom.ts";
-import type { FriendStepBase, FriendStory, FriendTalkStep, SharedFriendStep } from "./types.ts";
+import type {
+  FriendPlace,
+  FriendStepBase,
+  FriendStory,
+  FriendTalkStep,
+  SharedFriendStep,
+} from "./types.ts";
 
 /** Search the area round the story's own point, as a Search job's. */
 interface FriendSearchStep extends FriendStepBase {
   readonly kind: "search";
-  readonly at: { readonly label: string };
+  readonly at: Extract<FriendPlace, { readonly label: string }>;
   readonly objective: string;
 }
 

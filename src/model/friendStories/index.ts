@@ -255,7 +255,11 @@ export function friendQuestEntry(
           label: placeLabel(at.id),
           symbol: DESTINATIONS[at.id]?.mapKind ?? "destination",
         }
-      : { id: friendPointId(galaxy), label: at.label, symbol: "destination" as const });
+      : {
+          id: friendPointId(galaxy),
+          label: at.label,
+          symbol: at.symbol ?? ("destination" as const),
+        });
   return {
     galaxy,
     id: friendQuestId(galaxy),

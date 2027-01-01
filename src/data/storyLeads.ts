@@ -152,13 +152,19 @@ const seen: Exchanges = {
 /** The galaxy's one lead a save, whichever set its line comes from. */
 export const storyLeadId = (galaxy: GalaxyNumber): string => `guidance:storyLead:${galaxy}`;
 
-/** The galaxy's lead exchanges for a place Ada has or has not seen, as one pool. */
-export function storyLeadPool(galaxy: GalaxyNumber, placeSeen: boolean): readonly Conversation[] {
+/** The galaxy's lead exchanges for a place Ada has or has not seen, as one pool; Astra's line sends her there. */
+export function storyLeadPool(
+  galaxy: GalaxyNumber,
+  placeSeen: boolean,
+  place?: string,
+): readonly Conversation[] {
   const id = storyLeadId(galaxy);
   const pool = `${id}:${placeSeen ? "seen" : "unseen"}`;
   return (placeSeen ? seen : unseen)[galaxy].map((lines, index) => ({
     id: `${pool}:${index}`,
-    lines,
+    lines: lines.map((line) =>
+      place && line.speaker === "astra" ? { ...line, sendsTo: place } : line,
+    ),
     pool,
     priority: "lore",
     repeat: "never",

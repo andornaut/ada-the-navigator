@@ -1,9 +1,9 @@
 import type { ConversationLine } from "../conversations.ts";
-import type { FriendStepBase, FriendStory, SharedFriendStep } from "./types.ts";
+import type { FriendPlace, FriendStepBase, FriendStory, SharedFriendStep } from "./types.ts";
 
 /** Fly to the story's own point with Mica, past the drones there. */
 interface FriendEscortStep extends FriendStepBase {
-  readonly at: { readonly label: string };
+  readonly at: Extract<FriendPlace, { readonly label: string }>;
   /** One swarm pack waits at the point, and Astra says this as it comes on screen. */
   readonly guarded: ConversationLine;
   readonly kind: "escort";
@@ -14,7 +14,7 @@ interface FriendEscortStep extends FriendStepBase {
 export type CartwheelFriendStep = FriendEscortStep;
 
 const CRAFT = "the pilot's ship";
-const PILOTS_SHIP = { label: "Pilot's ship" };
+const PILOTS_SHIP = { label: "Pilot's ship", symbol: "ship" } as const;
 
 /** The pilot in trouble (gameplay/player-copy.md "The pilot in trouble"). */
 export const CARTWHEEL_FRIEND_STORY: FriendStory<SharedFriendStep | CartwheelFriendStep> = {

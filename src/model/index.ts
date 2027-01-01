@@ -119,6 +119,7 @@ export {
   type MapPlaceType,
   type MapTrackFace,
   mapTravelTooClose,
+  type PlaceTag,
   placeType,
 } from "./map.ts";
 export { markerObjectTracked, validMarkerActors, validTargetKnowledge } from "./markerKnowledge.ts";

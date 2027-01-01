@@ -45,7 +45,12 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
-import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
+import {
+  deliveryDestination,
+  DESTINATIONS,
+  STATION_SENTENCE,
+  stationSymbol,
+} from "../../data/destinations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { type Difficulty, DIFFICULTY_HINT_LOSSES } from "../../data/difficulty.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
@@ -313,6 +318,7 @@ import {
   type MapPlace,
   type MapTracking,
   mapTravelTooClose,
+  type PlaceTag,
   type RevealedMapPlace,
   stationForMapDestination,
   UNKNOWN_SIGNAL_LABEL,
@@ -802,6 +808,8 @@ export interface ConversationView {
   readonly text: string;
   readonly inlineText?: DialogueText;
   readonly desktop?: string;
+  /** The marked place the line sends Ada to, beside the speaker's tab. */
+  readonly place?: PlaceTag;
   readonly quest?: { readonly category: DialogueCategory; readonly icon?: string };
   /** Astra's answer to a refused press, which shows over every surface. */
   readonly refusal?: true;
@@ -1320,6 +1328,7 @@ export class GameModel {
     }
     const { desktop, inlineText, mood = "neutral", speaker, text } = showing.line;
     const name = speakerName(this.state.progress, speaker);
+    const place = flight && this.linePlace(flight, showing, name);
     const { discoveryFadeEnd } = showing;
     const trigger = showing.conversation.trigger.kind;
     const category: DialogueCategory | undefined =
@@ -1344,11 +1353,44 @@ export class GameModel {
       mood,
       name,
       named: speaker === "archie" && name === ARCHIE_NAMED.name,
+      ...(place ? { place } : {}),
       ...(category ? { quest: { category } } : {}),
       side: SPEAKERS[speaker].side,
       speaker,
       text,
     };
+  }
+
+  private taggedLine: {
+    readonly identified: boolean;
+    readonly line: ConversationLine;
+    readonly place: PlaceTag | undefined;
+  } | null = null;
+
+  /**
+   * The Map place the line sends Ada to, named unless Ada has yet to identify it or it is the
+   * speaker. It is read once a line, and again when Ada identifies the place.
+   */
+  private linePlace(
+    flight: FlightState,
+    { line }: { readonly line: ConversationLine },
+    speaker: string,
+  ): PlaceTag | undefined {
+    const id = line.sendsTo;
+    if (id === undefined) {
+      return undefined;
+    }
+    const identified = this.markerStore(flight).get(id) === "identified";
+    if (this.taggedLine?.line !== line || this.taggedLine.identified !== identified) {
+      const found = this.map?.places.find((place) => place.id === id);
+      const named = found?.identified && found.label !== speaker;
+      this.taggedLine = {
+        identified,
+        line,
+        place: found && { ...(named ? { name: found.label } : {}), place: found },
+      };
+    }
+    return this.taggedLine.place;
   }
   /** Called only after the visible conversation box has rendered this exact line. */
   pennyNoticeDisplayed(key: string): void {
@@ -1588,9 +1630,16 @@ export class GameModel {
   ): ConversationLine | undefined {
     if (flight.galaxy === 5 && id === ANDROMEDA_PLACES.pip) {
       const text = this.pipGuidance();
-      return text ? { speaker: "astra", text } : undefined;
+      const checksBeacon = this.state.progress[5].introduced && this.state.progress[5].stage === 1;
+      return text
+        ? {
+            speaker: "astra",
+            text,
+            ...(checksBeacon ? { sendsTo: ANDROMEDA_PLACES.beacon } : {}),
+          }
+        : undefined;
     }
-    if (point.symbol === "station") {
+    if (stationSymbol(point.symbol)) {
       return poiDiscoveryPool(flight.galaxy, { id, kind: "station" })[0]?.lines[0];
     }
     if (point.category === "discovery") {
@@ -2149,8 +2198,8 @@ export class GameModel {
     }
     const friend = this.friendTarget(f);
     if (friend?.label !== undefined) {
-      const { id, label, x, y } = friend;
-      places.push({ id, kind: "destination", label, symbol: "destination", x, y });
+      const { id, label, symbol = "destination", x, y } = friend;
+      places.push({ id, kind: "destination", label, symbol, x, y });
     }
     return [...places, ...cartwheelMiningChoices(this.content, f, progress)];
   }
@@ -3334,17 +3383,21 @@ export class GameModel {
     const heard = (id: string) => this.state.seenConversations.includes(id);
     if (story) {
       if (this.calmFor >= STORY_CALLS.calmSeconds && !heard(callId)) {
-        this.talk.authoredCue(callId, story.call, {
-          onFirstShowing: () => {
-            if (this.state.flight === flight && !this.tracking(flight)) {
-              this.setQuestTrack(flight, friendQuestId(galaxy));
-            }
+        this.talk.authoredCue(
+          callId,
+          { ...story.call, sendsTo: story.place },
+          {
+            onFirstShowing: () => {
+              if (this.state.flight === flight && !this.tracking(flight)) {
+                this.setQuestTrack(flight, friendQuestId(galaxy));
+              }
+            },
+            relevant: () =>
+              this.state.flight === flight &&
+              !this.current.friendStory &&
+              (heard(callId) || !this.inDanger),
           },
-          relevant: () =>
-            this.state.flight === flight &&
-            !this.current.friendStory &&
-            (heard(callId) || !this.inDanger),
-        });
+        );
       }
       return;
     }
@@ -5421,7 +5474,7 @@ export class GameModel {
   }
   private sunflowerApproachCue(flight: FlightState, text: string, viaGrowers: boolean): void {
     this.talk.chapterCue(
-      { speaker: "astra", text },
+      { sendsTo: viaGrowers ? "growers" : "workshop", speaker: "astra", text },
       () =>
         this.state.flight === flight &&
         this.state.progress[1].questItem === "parts" &&
@@ -6838,7 +6891,7 @@ export class GameModel {
     quest?: string,
   ) {
     const station =
-      point.identified && (point.symbol === "station" || point.symbol === "hostileStation");
+      point.identified && (stationSymbol(point.symbol) || point.symbol === "hostileStation");
     return {
       kind: station ? ("station" as const) : ("other" as const),
       tracked: quest ? this.isTrackedQuest(quest) : this.pointTracked(flight, point.id),
@@ -6902,7 +6955,7 @@ export class GameModel {
         : (this.canonicalPoiName(f.galaxy, id) ??
           (site
             ? this.label(site.name)
-            : point?.symbol === "station"
+            : stationSymbol(point?.symbol)
               ? this.label("station")
               : this.destinationLabel(id))));
     const waypoint = named ?? mapped;
@@ -7040,7 +7093,11 @@ export class GameModel {
           return viaGrowers()
             ? {
                 category: "story",
-                line: { speaker: "astra", text: SUNFLOWER_APPROACH_COPY.growersGuidance },
+                line: {
+                  sendsTo: "growers",
+                  speaker: "astra",
+                  text: SUNFLOWER_APPROACH_COPY.growersGuidance,
+                },
                 relevant: viaGrowers,
               }
             : undefined;
@@ -7075,7 +7132,7 @@ export class GameModel {
     return guidance
       ? {
           category: "story",
-          line: { speaker: "astra", text: guidance.text },
+          line: { sendsTo: guidance.target, speaker: "astra", text: guidance.text },
           relevant: () => current() !== undefined,
           task,
         }
@@ -8579,7 +8636,7 @@ export class GameModel {
           );
         },
       },
-      { speaker: "astra", text },
+      { sendsTo: guidance.target, speaker: "astra", text },
     );
   }
 
@@ -8808,7 +8865,7 @@ export class GameModel {
     if (!place) {
       return;
     }
-    this.talk.guidancePool(storyLeadId(f.galaxy), storyLeadPool(f.galaxy, place.seen), {
+    this.talk.guidancePool(storyLeadId(f.galaxy), storyLeadPool(f.galaxy, place.seen, place.id), {
       onFirstShowing: () => this.revealStoryLead(f),
       // Seen since it was queued, the place takes a line of the other set.
       relevant: () =>
