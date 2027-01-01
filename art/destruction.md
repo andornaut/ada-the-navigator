@@ -52,7 +52,7 @@ for the animation and its pickup release.
 ## Art sources
 
 The [enemy fleet](enemy-redesign.md) supplies the hull art, frame scale and
-heading. Existing `{key}-shards-packed.json` sidecars supply per-heading
+heading. `{key}-shards-packed.json` files supply per-heading
 shard polygons for small and Retaliator hulls. Each shard carries its
 centroid, drift vector, spin and draw order. Large hull fragments retain the
 ship's last visible surfaces and mount states. The viewport and HUD stay

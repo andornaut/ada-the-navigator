@@ -28,16 +28,18 @@ too.
 | Field     | Body    | Shade  |
 | --------- | ------- | ------ |
 | Base      | 10.56:1 | 6.09:1 |
-| Cartwheel | 10.65:1 | 6.14:1 |
-| Whirlpool | 10.43:1 | 6.02:1 |
-| Needle    | 11.37:1 | 6.56:1 |
-| Andromeda | 10.62:1 | 6.13:1 |
-| Phantom   | 12.51:1 | 7.21:1 |
+| Sunflower | 1.19:1  | 1.45:1 |
+| Whirlpool | 1.20:1  | 1.45:1 |
+| Needle    | 1.37:1  | 1.27:1 |
+| Andromeda | 2.05:1  | 1.18:1 |
+| Cartwheel | 1.81:1  | 1.04:1 |
+| Phantom   | 6.22:1  | 3.59:1 |
 
-On Sunflower's light field the pickup draws over the ink keyline
-([Light fields](galaxies.md#light-fields)), 10.90:1. The body is 0.07 from the
-weapon pickup's amber `#F0BD68` in Oklab: the weapon pickup is a square with a
-glyph and darker, the Stardust a small star.
+In every galaxy the pickup draws over the ink keyline
+([Light fields](galaxies.md#light-fields)), which carries the contrast on the light fields:
+6.33:1 on Andromeda to 10.90:1 on Sunflower. The body is 0.07 from the upgrade pickup's
+amber `#F0BD68` in Oklab: the upgrade pickup is a darker square with chevrons, the
+Stardust a small star.
 
 ## Pickup
 
@@ -87,11 +89,11 @@ and the other quarters in shade, the four Stardust colours under a 2 px ink
 outline. It is a vector, never the pickup upscaled. It is full colour, so it
 never serves as a mask.
 
-| Drawn at | Use                                                                   |
-| -------- | --------------------------------------------------------------------- |
-| 20 px    | HUD status pill, station balances, confirm price, Trade and ship card |
-| 16 px    | Shop price pills                                                      |
-| 12 px    | Station pane count hint                                               |
+| Drawn at | Use                                                                                     |
+| -------- | --------------------------------------------------------------------------------------- |
+| 20 px    | HUD status pill, station balances, confirm price, Trade, ship card and Map travel price |
+| 16 px    | Shop price pills                                                                        |
+| 12 px    | Station pane count hint                                                                 |
 
 ## HUD count
 
