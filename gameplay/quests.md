@@ -182,14 +182,14 @@ their captains, and Ada can fight each one again, as often as she likes.
 
 | Galaxy    | Captain         | Ship              | Reward |
 | --------- | --------------- | ----------------- | -----: |
-| Sunflower | Captain Tally   | Hammer            |     20 |
-| Whirlpool | Captain Sounder | Manta Dreadnought |     40 |
-| Needle    | Captain Cadence | Crossbow          |     60 |
-| Andromeda | Captain Redact  | Broad Wing        |     80 |
-| Cartwheel | Captain Claim   | Outrigger Carrier |    100 |
+| Sunflower | Captain Tally   | Hammer            |     80 |
+| Whirlpool | Captain Sounder | Manta Dreadnought |    100 |
+| Needle    | Captain Cadence | Crossbow          |    120 |
+| Andromeda | Captain Redact  | Broad Wing        |    140 |
+| Cartwheel | Captain Claim   | Outrigger Carrier |    160 |
 
-The reward rises by 20 Stardust per route position, without the [job pay multiplier](#rewards). It stays low
-because the captain and its escorts also drop their own loot. The lines are in the
+The reward rises by 20 Stardust per route position, without the [job pay multiplier](#rewards). It rises more
+slowly than other job pay because the captain and its escorts also drop their own loot. The lines are in the
 [player copy](player-copy.md#captain-rematches).
 
 ### Tow handling

@@ -81,8 +81,8 @@ const BASE_JOB_REWARDS = {
   survey: [20, 30],
 } as const satisfies Readonly<Record<Exclude<JobRewardKind, "rematch">, RewardRange>>;
 
-/** A captain rematch's Stardust per route position (quests.md "Captain rematches"). */
-const REMATCH_REWARD_STEP = 20;
+/** A captain rematch's Stardust in Sunflower, and its rise per route position (quests.md "Captain rematches"). */
+const REMATCH_REWARD = { base: 80, step: 20 } as const;
 
 /** Each route position after Sunflower's adds this percentage of Sunflower's job pay. */
 const JOB_PAY_STEP_PERCENT = 40;
@@ -102,7 +102,7 @@ function jobRewardRange(kind: keyof typeof BASE_JOB_REWARDS, position: RoutePosi
 }
 
 function jobRewards(position: RoutePosition): Readonly<Record<JobRewardKind, RewardRange>> {
-  const rematch = REMATCH_REWARD_STEP * position;
+  const rematch = REMATCH_REWARD.base + REMATCH_REWARD.step * (position - 1);
   return {
     bounty: jobRewardRange("bounty", position),
     deliveryLong: jobRewardRange("deliveryLong", position),

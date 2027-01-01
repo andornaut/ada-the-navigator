@@ -23,7 +23,7 @@ import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const GALAXIES = [1, 2, 3, 4, 5] as const;
-const PAY = { 1: 20, 2: 100, 3: 40, 4: 60, 5: 80 } as const;
+const PAY = { 1: 80, 2: 160, 3: 100, 4: 120, 5: 140 } as const;
 const COMPLETE = {
   holodisk: true,
   introduced: true,
