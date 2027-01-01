@@ -8060,6 +8060,7 @@ export function batchCaptures(ctx) {
       delete flight.track;
       if (zone === "search") {
         const target = { id: "", x: field.x, y: field.y };
+        const [issuer] = stationsNear(ECONOMY, 2, 40000, field);
         model.state.tasks[2] = {
           id: "lost-ring",
           item: "ring",
@@ -8067,7 +8068,7 @@ export function batchCaptures(ctx) {
           reward: 50,
           rewardIsFinal: true,
           spot: { x: field.x + 300, y: field.y },
-          station: "station:issuer",
+          station: issuer.id,
           target,
           type: "search",
         };
@@ -8106,7 +8107,9 @@ export function batchCaptures(ctx) {
         await shown.clock.resume();
         await shown.locator('[data-ui-navigation="pause"]').click();
         await shown.locator('[data-action="pause-map"]').click();
-        await shown.locator('[data-dialog="map"]').waitFor();
+        const chip = shown.locator(`[data-dialog="map"] button[data-place="${field.id}"]`);
+        await chip.waitFor();
+        await chip.dispatchEvent("click");
         await shown.waitForTimeout(400);
         await ctx.pageShot(`${file}-map.png`);
       }
@@ -8300,7 +8303,7 @@ export function batchCaptures(ctx) {
   }
 
   // A flight line's place tag: each friend's call, and Astra's lead to a place still unknown.
-  async function placeTags() {
+  async function takePlaceTags(names, timeout) {
     const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
     const clearOf = (model) => {
       const { flight } = model.state;
@@ -8344,8 +8347,8 @@ export function batchCaptures(ctx) {
         return model;
       },
     };
-    const items = Object.entries(scenes).flatMap(([name, scene]) =>
-      views.map((view) => ({ ...view, name, scene })),
+    const items = names.flatMap((name) =>
+      views.map((view) => ({ ...view, name, scene: scenes[name] })),
     );
     await inTurn(items, async ({ insets, name, scene, viewport }) => {
       const file = `place-tag-${name}-${sizeName(insets, viewport)}`;
@@ -8356,11 +8359,16 @@ export function batchCaptures(ctx) {
       }
       await page.clock.resume();
       const tag = page.locator(".ada-conversation:not([hidden]) .ada-place-tag");
-      await tag.waitFor({ state: "visible", timeout: 20_000 }).catch(() => undefined);
+      await tag.waitFor({ state: "visible", timeout }).catch(() => undefined);
       await ctx.pageShot(`${file}.png`);
       assert.equal(await tag.count(), 1, `${file} shows the place's tag`);
     });
   }
+
+  const placeTags = () => takePlaceTags(["clover", "loom", "mica", "pip"], 20_000);
+
+  // Astra's lead waits for a quiet stretch of flight.
+  const placeTagUnknown = () => takePlaceTags(["unknown"], 50_000);
 
   // Phantom's The Admiral's ball, as friendSunflower.
   async function friendPhantom() {
@@ -12575,6 +12583,7 @@ export function batchCaptures(ctx) {
     "friend-needle": friendNeedle,
     "friend-sunflower": friendSunflower,
     "place-tags": placeTags,
+    "place-tag-unknown": placeTagUnknown,
     "friend-whirlpool": friendWhirlpool,
     "lamp-lanes": lampLanes,
     "station-defeat": stationDefeat,
