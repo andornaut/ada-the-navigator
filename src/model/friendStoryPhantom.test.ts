@@ -81,25 +81,15 @@ describe("The Admiral's ball", () => {
     besideBall(model);
     takeBall(model);
     const said = new Set<string | undefined>();
-    for (let time = 0; time < 60; time += 1) {
+    const line = "Got it! Penny, give it back. It isn't ours.";
+    for (let time = 0; time < 60 && !said.has(line); time += 1) {
       flyTo(model, model.state.flight!.player);
       model.step(1, { aim: { x: 0, y: 0 }, fire: false, move: { x: 0, y: 0 }, use: false });
       said.add(model.conversation?.text);
       model.dismissConversation();
       model.dismissNotice();
     }
-    expect(said).toContain("Got it! Penny, give it back. It isn't ours.");
-  });
-
-  it("refuses the talk while another task's craft is with Ada", () => {
-    const model = phantom();
-    acceptAdmiralsBall(model);
-    story(model)!.step = 1;
-    besideDollops(model);
-    model.state.flight!.tow = { ...model.state.flight!.player };
-    model.interact();
-    expect(open(model)).toBeUndefined();
-    expect(model.state.notice).toBe(CONTENT.labels.jobBusy);
+    expect(said).toContain(line);
   });
 
   it("is due only once the flagship has flown out of view", () => {

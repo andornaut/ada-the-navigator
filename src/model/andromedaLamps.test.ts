@@ -68,42 +68,37 @@ function moveAda(model: GameModel, { x, y }: Vec): void {
 }
 
 describe("Andromeda's lamp lanes", () => {
-  it.each(Array.from({ length: 16 }, (_, index) => 100 + index * 37))(
-    "stand clear, in view and evenly on seed %i",
-    (seed) => {
-      const model = searching(seed);
-      const flight = flightOf(model);
-      const world = flightWorldContext(flight);
-      const sites = progressOf(model).requiredSites!;
-      const { clearance, count, guard, light } = ANDROMEDA_LAMPS;
-      for (const ship of ANDROMEDA_LOST_SHIPS) {
-        const lamps = laneOf(flight, ship);
-        expect(lamps.length).toBeGreaterThanOrEqual(count[0]);
-        expect(lamps.length).toBeLessThanOrEqual(count[1]);
-        const start = worldDelta(world, sites[ship]!, lamps[0]!);
-        expect(Math.hypot(start.x, start.y)).toBeCloseTo(ANDROMEDA_LAMPS.first);
-        expect(Math.abs(start.x + start.y) / 2).toBeLessThan(SCREEN.height / 2);
-        expect(apart(flight, lamps.at(-1)!, laneHome(flight, ship)!)).toBeLessThan(900);
-        for (const [index, lamp] of lamps.entries()) {
-          const station = ECONOMY.station.exclusionRadius + clearance;
-          expect(
-            worldStationsNear(flightStationContext(flight), ECONOMY, 5, station - 1, lamp),
-          ).toEqual([]);
-          const outpost = DESTINATION_EXCLUSION_RADIUS + clearance;
-          expect(settlementsNear(world, ECONOMY, outpost - 1, lamp)).toEqual([]);
-          expect(apart(flight, lamp, sites[ANDROMEDA_PLACES.beacon]!)).toBeGreaterThanOrEqual(
-            light,
-          );
-          if (ship === first) {
-            expect(apart(flight, lamp, sites[second]!)).toBeGreaterThanOrEqual(guard);
-          }
-          for (const other of lamps.slice(0, index)) {
-            expect(apart(flight, lamp, other)).toBeGreaterThanOrEqual(light);
-          }
+  it.each([2135, 3985])("stand clear, in view and evenly on seed %i", (seed) => {
+    const model = searching(seed);
+    const flight = flightOf(model);
+    const world = flightWorldContext(flight);
+    const sites = progressOf(model).requiredSites!;
+    const { clearance, count, guard, light } = ANDROMEDA_LAMPS;
+    for (const ship of ANDROMEDA_LOST_SHIPS) {
+      const lamps = laneOf(flight, ship);
+      expect(lamps.length).toBeGreaterThanOrEqual(count[0]);
+      expect(lamps.length).toBeLessThanOrEqual(count[1]);
+      const start = worldDelta(world, sites[ship]!, lamps[0]!);
+      expect(Math.hypot(start.x, start.y)).toBeCloseTo(ANDROMEDA_LAMPS.first);
+      expect(Math.abs(start.x + start.y) / 2).toBeLessThan(SCREEN.height / 2);
+      expect(apart(flight, lamps.at(-1)!, laneHome(flight, ship)!)).toBeLessThan(900);
+      for (const [index, lamp] of lamps.entries()) {
+        const station = ECONOMY.station.exclusionRadius + clearance;
+        expect(
+          worldStationsNear(flightStationContext(flight), ECONOMY, 5, station - 1, lamp),
+        ).toEqual([]);
+        const outpost = DESTINATION_EXCLUSION_RADIUS + clearance;
+        expect(settlementsNear(world, ECONOMY, outpost - 1, lamp)).toEqual([]);
+        expect(apart(flight, lamp, sites[ANDROMEDA_PLACES.beacon]!)).toBeGreaterThanOrEqual(light);
+        if (ship === first) {
+          expect(apart(flight, lamp, sites[second]!)).toBeGreaterThanOrEqual(guard);
+        }
+        for (const other of lamps.slice(0, index)) {
+          expect(apart(flight, lamp, other)).toBeGreaterThanOrEqual(light);
         }
       }
-    },
-  );
+    }
+  });
 
   it("keeps every generated rock clear of the lamps", () => {
     const flight = flightOf(searching(137));

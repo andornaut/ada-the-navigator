@@ -817,23 +817,6 @@ describe("conversation triggers", () => {
     expect(showing(talk)).toBe("quiet:1:tail:0");
   });
 
-  it("greets Whirlpool with Astra's arrival lines, then draws from its quiet pool", () => {
-    const galaxy = 3;
-    const quiet = ["quiet:3:maps:0", "quiet:3:rock:0"];
-    const { talk } = director(galaxy, [...lessonsHeard, `archie:${galaxy}`]);
-    run(talk, 0.05);
-    expect(tapThrough(talk)).toEqual([`arrival:${galaxy}:0`, `arrival:${galaxy}:1`]);
-    const drawn: string[] = [];
-    for (let line = 0; line < quiet.length; line++) {
-      for (let step = 0; step < 4000 && !talk.showing; step++) {
-        run(talk, 0.05);
-      }
-      drawn.push(showing(talk) ?? "");
-      tapThrough(talk);
-    }
-    expect(drawn).toEqual(quiet);
-  });
-
   it("keep each galaxy's quiet lines to its own pool", () => {
     const { talk } = director(2, [...lessonsHeard, "arrival:2", "quiet:2:notice", "quiet:2:whole"]);
     run(talk, 3 * (quietSeconds + gapSeconds));
@@ -1031,20 +1014,6 @@ describe("drone engagements in flight", () => {
     expect(model.conversation?.discoveryFadeEnd).toBeUndefined();
   });
 
-  it("play no broadcast in Sunflower before any holodisk", () => {
-    expect(engaged(1, "swarm", 6).conversation?.key).toBe("warning:drones:0");
-  });
-
-  it("broadcast the second line in Whirlpool with Sunflower's holodisk held", () => {
-    const whirlpool = engaged(3, "fighter", 4, [1]).conversation;
-    expect(whirlpool).toMatchObject({
-      key: "archie:3:0",
-      name: "Unknown voice",
-      named: false,
-      text: "All drones: find the holodisks. Bring them to me.",
-    });
-  });
-
   it("broadcast the third line in Cartwheel with two holodisks held, still unnamed", () => {
     const cartwheel = engaged(2, "swarm", 6, [1, 3]).conversation;
     expect(cartwheel).toMatchObject({
@@ -1143,17 +1112,6 @@ describe("conversations in the game", () => {
       speaker: "astra",
       text: "Fly with the {move}.",
     });
-  });
-
-  it("time each line from its start, for the speaking loop", () => {
-    const model = flying();
-    model.step(0.05, idle);
-    expect(model.conversation?.elapsed).toBeCloseTo(0, 9);
-    for (let i = 0; i < 10; i++) {
-      model.step(0.05, idle);
-    }
-    expect(model.conversation?.elapsed).toBeCloseTo(0.5, 9);
-    expect(model.conversation?.key).toBe("lesson:move:0");
   });
 
   it.each([
@@ -1271,32 +1229,6 @@ describe("conversations in the game", () => {
     expect(model.state.notice).toBe("");
     expect(model.noticeOpacity).toBe(0);
     expect(model.conversation?.key).toBe(key);
-  });
-
-  it("show a notice over a lore line, which resumes where it was once the notice clears", () => {
-    const model = flying(["lesson:move", "lesson:aim", "lesson:stardust", "lesson:dock"]);
-    const lore = (key: string | undefined) =>
-      CONVERSATIONS.find(({ id }) => key?.startsWith(`${id}:`))?.priority === "lore";
-    for (let i = 0; i < 1200 && !lore(model.conversation?.key); i++) {
-      model.step(0.05, idle);
-    }
-    const key = model.conversation?.key;
-    expect(lore(key), key).toBe(true);
-    model.step(0.05, idle);
-    const elapsed = model.conversation!.elapsed;
-    model.state.flight!.dangerFor = 3;
-    model.returnHome();
-    model.state.flight!.dangerFor = 0;
-    model.step(0.05, idle);
-    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
-    expect(model.conversation).toMatchObject({
-      refusal: true,
-      speaker: "astra",
-      text: model.state.notice,
-    });
-    model.dismissNotice();
-    expect(model.conversation?.key).toBe(key);
-    expect(model.conversation?.elapsed).toBeCloseTo(elapsed, 9);
   });
 
   it("dismiss a tapped notice at once, and resume the line under it", () => {

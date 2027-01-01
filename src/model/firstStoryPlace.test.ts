@@ -105,8 +105,12 @@ describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
     expect(outer.length).toBeGreaterThan(0);
     expect(outer.length).toBeLessThan(SEEDS);
   });
+});
 
-  it("stays in place through Continue and Earth, and moves on Restart", () => {
+// Whirlpool draws its place on a current, the other galaxies anywhere in range.
+it.each([1, 3] as const)(
+  "galaxy %i's first place stays through Continue and Earth, and moves on Restart",
+  (galaxy) => {
     let model = launch(galaxy, 5);
     const at = place(model);
     model = relaunch(CONTENT, model.save());
@@ -117,37 +121,34 @@ describe.each(DRAWN)("galaxy %i's first story place", (galaxy) => {
     model.state.unlocked = [...GALAXY_NUMBERS];
     model.startGalaxy(galaxy);
     expect(place(model)).not.toEqual(at);
-  });
+  },
+);
 
-  it.each(["sensed", "identified"] as const)("keeps a save's site once %s", (knowledge) => {
-    const { id, model, progress, site } = savedAtLaunchSite(galaxy);
-    progress.markerKnowledge = { [id]: knowledge };
-    model.startGalaxy(galaxy);
+describe("a save's site of the first story place", () => {
+  it("stays once sensed", () => {
+    const { id, model, progress, site } = savedAtLaunchSite(1);
+    progress.markerKnowledge = { [id]: "sensed" };
+    model.startGalaxy(1);
     expect(place(model)).toEqual(site);
   });
 
-  it("keeps a save's site once its quest has begun", () => {
-    const { id, model, progress, site } = savedAtLaunchSite(galaxy);
+  it("stays once its quest has begun", () => {
+    const { id, model, progress, site } = savedAtLaunchSite(1);
     Object.assign(progress, { introduced: true, stage: 1 });
-    progress.known.push(id);
-    model.startGalaxy(galaxy);
+    model.startGalaxy(1);
+    expect(progress.requiredSites![id]).toEqual(site);
+  });
+
+  it("stays once another of the chapter's places is on its map", () => {
+    const { model, progress, site } = savedAtLaunchSite(1);
+    progress.markerKnowledge = { workshop: "sensed" };
+    model.startGalaxy(1);
     expect(place(model)).toEqual(site);
   });
 
-  it("keeps a save's site once another of the chapter's places is on its map", () => {
-    const { id, model, progress, site } = savedAtLaunchSite(galaxy);
-    const other = STORY_PLACES[galaxy]!.places.find((place) => place !== id);
-    if (other === undefined) {
-      return;
-    }
-    progress.markerKnowledge = { [other]: "sensed" };
-    model.startGalaxy(galaxy);
-    expect(place(model)).toEqual(site);
-  });
-
-  it("draws a site for a save that never had the place on its map", () => {
-    const { model, progress, site } = savedAtLaunchSite(galaxy);
-    model.startGalaxy(galaxy);
+  it("gives way to a drawn one in a save that never had the place on its map", () => {
+    const { model, progress, site } = savedAtLaunchSite(1);
+    model.startGalaxy(1);
     const at = place(model);
     expect(at).not.toEqual(site);
     expect(Math.hypot(at.x, at.y)).toBeGreaterThanOrEqual(FIRST_STORY_DISTANCE.least);

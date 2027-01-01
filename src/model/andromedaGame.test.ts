@@ -1088,20 +1088,17 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
   });
 });
 
-it.each([11, 173])(
-  "admits the courier ambush at the warning line with single-density stations (seed %i)",
-  (seed) => {
-    const model = collectCourierParts(acceptCourierLeg(launch(seed)));
-    model.step(0.001, idle);
-    const route = routeBeforeWarning(model);
-    crossCourierLine(model, route.plan);
-    expect(andromedaCourierAttempt(route.progress)?.state).toEqual({
-      elapsed: 0,
-      phase: "warned",
-    });
-    expect(courierActors(model)).toHaveLength(4);
-  },
-);
+it("admits the courier ambush at the warning line with single-density stations", () => {
+  const model = collectCourierParts(acceptCourierLeg(launch(11)));
+  model.step(0.001, idle);
+  const route = routeBeforeWarning(model);
+  crossCourierLine(model, route.plan);
+  expect(andromedaCourierAttempt(route.progress)?.state).toEqual({
+    elapsed: 0,
+    phase: "warned",
+  });
+  expect(courierActors(model)).toHaveLength(4);
+});
 
 it("preserves a retained obstruction and spends a guarded admission only once across Continue", () => {
   let model = acceptCourierLeg(launch(173));

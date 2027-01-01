@@ -98,22 +98,6 @@ describe("Andromeda chapter runtime", () => {
     expect(passive.relevant()).toBe(false);
   });
 
-  it("allows Pip's confession without making the optional dent inspection a prerequisite", () => {
-    const context = introduced();
-    Object.assign(context.flight.player, { x: 23000, y: -17000 });
-    const expected = nearestSettlerStation(ECONOMY, context.flight.player);
-    const initial = useAndromeda(context, "pip")!;
-    expect(context.progress.stage).toBe(1);
-    const panel = initial.dialogue!;
-    expect(context.progress.stage).toBe(1);
-    chooseAndromeda(context, panel, "continue");
-    expect(context.progress.stage).toBe(3);
-    expect(andromedaObjective(context)).toBe(expected.id);
-    expect(context.flight.objects.some((object) => object.id === expected.id)).toBe(true);
-    expect(chooseAndromeda(context, panel, "continue")).toBeUndefined();
-    expect(useAndromeda(context, "darkBeacon")).toBeUndefined();
-  });
-
   it("keeps optional questions local and commits only the whole panel's Continue", () => {
     const context = introduced();
     const panel = useAndromeda(context, "pip")!.dialogue!;

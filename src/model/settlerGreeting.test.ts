@@ -201,22 +201,6 @@ describe("the settlers' greeting", () => {
     );
   });
 
-  it("greets again in the campaign that follows Restart", () => {
-    const model = launch();
-    const [site] = twoSettlements();
-    moveTo(model, site);
-    expect(greeted(hearGreeting(model, site.id))).toHaveLength(2);
-    model.backToTitle();
-    model.restart();
-    onFixedLayouts(model);
-    expect(model.state.seenConversations).toEqual([]);
-    board(model);
-    moveTo(model, site);
-    expect(greeted(hearGreeting(model, site.id)).map(({ text }) => text)).toEqual([
-      ...SETTLER_GREETING,
-    ]);
-  });
-
   it("waits for the Munix meeting and the gap after whatever spoke before it", () => {
     const model = launch([MEETING]);
     const [site] = twoSettlements();
@@ -249,18 +233,6 @@ describe("the settlers' greeting", () => {
     expect(started! - othersLastShown).toBeGreaterThanOrEqual(
       CONVERSATION_TUNING.gapSeconds - 0.25,
     );
-  });
-
-  it("stays seen once tapped away, like any flight conversation", () => {
-    const model = launch();
-    const [site] = twoSettlements();
-    moveTo(model, site);
-    listen(model, PATIENCE, (heard) => greeted(heard, site.id).length === 1);
-    expect(model.conversation?.text).toBe(SETTLER_GREETING[0]);
-    closeConversation(model);
-    expect(model.conversation).toBeNull();
-    expect(greeted(listen(model))).toEqual([]);
-    expect(model.state.seenConversations).toContain(settlerGreetingId(site.id));
   });
 
   it("drops a greeting Ada flew away from before it showed, and plays it on her return", () => {

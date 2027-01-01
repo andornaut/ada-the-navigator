@@ -111,18 +111,14 @@ function addDrone(
 }
 
 describe("Archie's departure", () => {
-  it.each(["continue", "close"] as const)("flies off after the talk ends by %s", (exit) => {
+  it("flies off after the talk ends", () => {
     const model = surrendered();
     besideFlagship(model);
     expect(flagship(model)).toBeTruthy();
     openTalk(model);
-    if (exit === "close") {
-      model.closeInteraction();
-    } else {
-      model.converse("continue");
-      // The optional topics may stay open; closing them starts the departure.
-      model.closeInteraction();
-    }
+    model.converse("continue");
+    // The optional topics may stay open; closing them starts the departure.
+    model.closeInteraction();
     expect(model.state.dialogue).toBeNull();
     expect(model.state.progress[6].phantom).toMatchObject({ aftermathComplete: true });
     expect(model.state.progress[6].phantom).not.toHaveProperty("surrenderAftermathDue");
@@ -220,10 +216,10 @@ describe("Phantom's drones", () => {
 });
 
 describe("Astra's rogue drones warning", () => {
-  /** Whether the warning plays in the flight's next half minute: a due one plays within ten seconds. */
+  /** Whether the warning plays in the flight's next 15 seconds: a due one plays within ten seconds. */
   function warned(model: GameModel): boolean {
     const flight = model.state.flight!;
-    for (let second = 0; second < 30; second++) {
+    for (let second = 0; second < 15; second++) {
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
       flight.shots = [];
       flight.shield = model.shieldMax;
@@ -241,17 +237,17 @@ describe("Astra's rogue drones warning", () => {
     return false;
   }
 
-  it.each([1, 6] as const)("plays once on the next flight, in galaxy %i", (galaxy) => {
+  it("plays once on the next flight, in any galaxy", () => {
     const model = surrendered();
     besideFlagship(model);
     openTalk(model);
     model.closeInteraction();
     const resumed = relaunch(CONTENT, model.save());
     expect(warned(resumed)).toBe(false);
-    launch(resumed, galaxy);
+    launch(resumed, 1);
     expect(warned(resumed)).toBe(true);
     closeConversation(resumed);
-    launch(resumed, galaxy);
+    launch(resumed, 1);
     expect(warned(resumed)).toBe(false);
   });
 

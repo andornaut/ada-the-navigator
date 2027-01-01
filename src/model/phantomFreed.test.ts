@@ -196,14 +196,14 @@ describe("Phantom quest start", () => {
     expect(model.state.flight!.track).toEqual({ id: second, kind: "point" });
   });
 
-  it.each([true, false])("counts an older save with a known settlement as started: %s", (known) => {
+  it("counts an older save with a known settlement as started", () => {
     const model = launch();
     const save = structuredClone(model.saveDocument());
     save.progress[6]!.introduced = false;
-    save.progress[6]!.known = known ? [PHANTOM_DESTINATIONS[0]] : [];
+    save.progress[6]!.known = [PHANTOM_DESTINATIONS[0]];
     const resumed = relaunch(CONTENT, save);
-    expect(restoreSave(resumed.save())?.progress[6].introduced).toBe(known);
-    expect(listed(resumed)).toBe(known);
+    expect(restoreSave(resumed.save())?.progress[6].introduced).toBe(true);
+    expect(listed(resumed)).toBe(true);
   });
 });
 

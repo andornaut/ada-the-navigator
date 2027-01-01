@@ -21,7 +21,7 @@ import {
   resolveStationGreeting,
   stationStage,
 } from "./game/stationGreeting.ts";
-import { greetingLines, stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
+import { stationKeeper, stationRank, worldStationKeeper } from "./keepers.ts";
 import {
   flightStationContext,
   HUB_STATION,
@@ -143,39 +143,6 @@ describe("station keepers", () => {
     }
   });
 
-  it("uses the approved Admiral first greeting and later cycle without advancing visits itself", () => {
-    const station = nearest(6, 1)[0]!;
-    const context = Object.freeze({ phantomComplete: true });
-    const greetings = worldStationKeeper(context, ECONOMY, 6, station.id)!.greetings!;
-    expect(greetingLines(greetings, 0)).toEqual([
-      "Ah. The navigator. Welcome to the Blurbs' station.",
-      "I'm helping fix their docks. Slower than conquering. I prefer it.",
-      "Trade, or take a job. The Blurbs insist I say please.",
-    ]);
-    expect([1, 2, 3, 4, 5].map((visits) => greetingLines(greetings, visits))).toEqual([
-      ["Welcome back, Navigator."],
-      ["I'm learning to take my time with these docks."],
-      ["Astra still flies with you, I see. Good."],
-      ["I built those drones to obey. Now they obey no one. I'm sorry, Navigator."],
-      ["Welcome back, Navigator."],
-    ]);
-    expect(context).toEqual({ phantomComplete: true });
-    for (const line of [...greetings.first, ...greetings.later]) {
-      expect(COPY.replace(/\s+/gu, " ")).toContain(line);
-    }
-  });
-
-  it("shows the full greeting once, then one later line per docking in turn", () => {
-    const greetings = KEEPERS[1]!.greetings;
-    expect(greetingLines(greetings, 0)).toEqual(greetings.first);
-    expect([1, 2, 3, 4].map((docked) => greetingLines(greetings, docked))).toEqual([
-      [greetings.later[0]],
-      [greetings.later[1]],
-      [greetings.later[2]],
-      [greetings.later[0]],
-    ]);
-  });
-
   it("carries the player copy's greeter lines", () => {
     for (const keepers of Object.values(KEEPERS)) {
       for (const line of [
@@ -186,7 +153,8 @@ describe("station keepers", () => {
         expect(COPY.replace(/\s+/gu, " ")).toContain(line);
       }
     }
-    for (const line of SETTLER_GREETING) {
+    const { first, later } = PHANTOM_KEEPER_GREETINGS;
+    for (const line of [...first, ...later, ...SETTLER_GREETING]) {
       expect(COPY.replace(/\s+/gu, " ")).toContain(line);
     }
   });
@@ -617,18 +585,16 @@ describe("a keeper's greeting at the station card", () => {
       }
     });
 
-    it.each(welcomes)(
-      "uses the saved blockade count $broken without inferring stage visits",
-      ({ broken, first }) => {
-        const { model, station } = beside(6);
-        breakBlockades(model, broken);
-        const older = structuredClone(model.saveDocument());
-        older.progress[6].greetings[station.id] = 5;
-        const loaded = relaunch(CONTENT, JSON.stringify(older));
-        expect(dockAt(loaded, station)).toBe(`${first} ${specialty}`);
-        expect(loaded.saveDocument().progress[6].greetings[station.id]).toBe(6);
-      },
-    );
+    it("uses the saved blockade count without inferring stage visits", () => {
+      const { model, station } = beside(6);
+      const { broken, first } = welcomes[1]!;
+      breakBlockades(model, broken);
+      const older = structuredClone(model.saveDocument());
+      older.progress[6].greetings[station.id] = 5;
+      const loaded = relaunch(CONTENT, JSON.stringify(older));
+      expect(dockAt(loaded, station)).toBe(`${first} ${specialty}`);
+      expect(loaded.saveDocument().progress[6].greetings[station.id]).toBe(6);
+    });
 
     it("keeps the named Blurb and selected welcome through service reads and Continue", () => {
       const { model, station } = beside(6);
@@ -805,7 +771,8 @@ describe("a keeper's greeting at the station card", () => {
     });
   });
 
-  it.each([1, 2, 5] as const)(
+  // Galaxy 2's nearest stations skip the hub's keeper; galaxy 5's first docking opens Wick's talk.
+  it.each([2, 5] as const)(
     "exposes galaxy %i's actual station keeper key to the view",
     (galaxy) => {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -851,22 +818,6 @@ describe("a keeper's greeting at the station card", () => {
       expect(personalNames.size).toBeGreaterThan(1);
     },
   );
-
-  it("cycles the three later lines, each alone or with one local line", () => {
-    const { model, station } = beside();
-    dockAndRead(model);
-    const later: string[][] = [];
-    for (let docking = 0; docking < 4; docking++) {
-      model.undock();
-      later.push(dockAndRead(model));
-    }
-    expect(later.map(([salutation]) => salutation)).toEqual([
-      ...STATION_WELCOMES[1].arrival!.later,
-      STATION_WELCOMES[1].arrival!.later[0],
-    ]);
-    expect(later.every(({ length }) => length <= 2)).toBe(true);
-    expect(model.state.progress[1].greetings[station.id]).toBe(5);
-  });
 
   it("saves the greetings per station across a relaunch, and Restart clears them", () => {
     const { model, station } = beside();

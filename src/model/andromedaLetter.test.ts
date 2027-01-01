@@ -146,11 +146,16 @@ describe("the late letter", () => {
   it("has Astra point out the first and the last lamp in their own words", () => {
     // A launch drops the lines of the chapter still waiting.
     const model = relaunch(CONTENT, letterTaken().save());
-    expect(wait(model, 30).join("\n")).toContain("There's a lamp!");
+    const hears = (words: string, seconds: number) => {
+      const said = () => model.conversation?.text.includes(words) ?? false;
+      wait(model, seconds, said);
+      return said();
+    };
+    expect(hears("There's a lamp!", 30)).toBe(true);
     lightGlimLane(model, lamps(model).length - 1);
     const { x, y } = lamps(model).at(-1)!;
     besidePlace(model, { x, y });
-    expect(wait(model, 25).join("\n")).toContain("someone's kept a light on.");
+    expect(hears("someone's kept a light on.", 25)).toBe(true);
   });
 
   it("rejects a saved lane without its start or its count", () => {

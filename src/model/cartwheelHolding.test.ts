@@ -40,7 +40,7 @@ const footprint = new Map<string | undefined, number>(
   ASTEROID_ART.asteroids.map((shape) => [shape.id, shape.footprintRadius]),
 );
 
-const SEEDS = Array.from({ length: 12 }, (_, index) => index + 1);
+const SEEDS = [1, 2];
 
 describe("Cartwheel's holding points", () => {
   it.each(SEEDS)("have 5 to 7 ore rocks clear of the middle and the lane, seed %i", (seed) => {

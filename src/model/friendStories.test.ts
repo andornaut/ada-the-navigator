@@ -45,6 +45,15 @@ function wait(model: GameModel, seconds: number): void {
   }
 }
 
+/** Flies on until Clover's call has shown. */
+function hearCall(model: GameModel): void {
+  for (let time = 0; time < 40 && !model.state.seenConversations.includes(CALL); time += 0.1) {
+    wait(model, 0.1);
+  }
+  wait(model, 0.1);
+  expect(model.state.seenConversations).toContain(CALL);
+}
+
 function talkAtGrowers(model: GameModel): void {
   besideSunflowerPlace(model, "growers");
   model.interact();
@@ -94,7 +103,7 @@ describe("Clover's sunflower", () => {
     const row = () => model.quests.find(({ id }) => id === QUEST);
     expect(row()).toBeUndefined();
     besideSunflowerPlace(model, "growers");
-    wait(model, 40);
+    hearCall(model);
     expect(row()).toMatchObject({
       line: {
         description: CLOVERS_SUNFLOWER.description,
@@ -120,8 +129,7 @@ describe("Clover's sunflower", () => {
     const model = finished();
     const point = { id: "workshop", kind: "point" } as const;
     model.state.flight!.track = point;
-    wait(model, 40);
-    expect(model.state.seenConversations).toContain(CALL);
+    hearCall(model);
     expect(model.state.flight!.track).toEqual(point);
   });
 

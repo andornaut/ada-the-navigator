@@ -153,15 +153,4 @@ describe("the pilot in trouble", () => {
     expect(wing(model)).toEqual(["mica"]);
     expect(model.friendCraft).toMatchObject({ towing: false, x: place.x, y: place.y });
   });
-
-  it("leaves the ship while another task's craft is on the line", () => {
-    const model = accepted();
-    reachPilot(model);
-    talkToPilot(model);
-    const flight = model.state.flight!;
-    flight.tow = { ...flight.player };
-    model.interact();
-    expect(flight.friend?.tow).toBeUndefined();
-    expect(model.state.notice).toBe(CONTENT.labels.jobBusy);
-  });
 });

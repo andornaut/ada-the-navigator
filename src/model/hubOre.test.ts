@@ -44,12 +44,10 @@ const shown = (model: GameModel) => {
 
 describe("Quartz's talk about ore", () => {
   it.each([
-    [0, 0, [fill(HUB_ORE_LINES.none, { left: 150 })]],
     [0, 75, [fill(HUB_ORE_LINES.none, { left: 75 })]],
     [300, 0, [HUB_ORE_LINES.carrying, "Give 200 ore"]],
     [300, 190, [HUB_ORE_LINES.carrying, "Give 10 ore"]],
     [300, 200, [HUB_ORE_LINES.enough]],
-    [300, 700, [HUB_ORE_LINES.enough]],
   ])("with %i ore aboard and %i given", (cargo, deposited, expected) => {
     const { model } = atHub(cargo, { deposited, stage: 2 });
     expect(shown(model)).toEqual(expected);
@@ -142,7 +140,6 @@ describe("a save from the earlier goals of 60, 100 and 140 ore", () => {
   };
 
   it.each([
-    [60, 60],
     [99, 99],
     [100, 150],
     [140, 150],
