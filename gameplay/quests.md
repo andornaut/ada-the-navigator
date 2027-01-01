@@ -188,8 +188,9 @@ their captains, and Ada can fight each one again, as often as she likes.
 | Andromeda | Captain Redact  | Broad Wing        |     80 |
 | Cartwheel | Captain Claim   | Outrigger Carrier |    100 |
 
-The reward rises by 20 Stardust per route position, without the [job pay multiplier](#rewards). It stays low because the captain and its escorts
-also drop their own loot. The lines are in the [player copy](player-copy.md#captain-rematches).
+The reward rises by 20 Stardust per route position, without the [job pay multiplier](#rewards). It stays low
+because the captain and its escorts also drop their own loot. The lines are in the
+[player copy](player-copy.md#captain-rematches).
 
 ### Tow handling
 

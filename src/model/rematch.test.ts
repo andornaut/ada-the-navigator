@@ -23,7 +23,7 @@ import { flightWorldContext, worldDistance } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const GALAXIES = [1, 2, 3, 4, 5] as const;
-const PAY = { 1: 100, 2: 260, 3: 140, 4: 180, 5: 220 } as const;
+const PAY = { 1: 20, 2: 100, 3: 40, 4: 60, 5: 80 } as const;
 const COMPLETE = {
   holodisk: true,
   introduced: true,
@@ -140,6 +140,26 @@ describe("a rematch's offer", () => {
     expect(offered(model)).not.toContain("rematch");
     expect(offered(finished(6))).not.toContain("rematch");
   });
+});
+
+it("an accepted rematch keeps its quoted pay, and an open offer takes the current one", () => {
+  const model = finished(5);
+  const quote = () => {
+    atBoard(model, () => model.jobBoard());
+    for (const offers of Object.values(model.state.jobs.boards[5]!)) {
+      for (const offer of offers.filter(({ type }) => type === "rematch")) {
+        Object.assign(offer, { reward: 260 });
+      }
+    }
+  };
+  quote();
+  const shown = atBoard(model, () => model.jobBoard().find(({ type }) => type === "rematch")!);
+  expect(shown.reward).toBe(PAY[5]);
+  const job = accept(model);
+  Object.assign(job, { reward: 260 });
+  quote();
+  atBoard(model, () => model.jobBoard());
+  expect(relaunch(CONTENT, model.save()).state.tasks[5]).toMatchObject({ reward: 260 });
 });
 
 it("a rematch beyond the pane's rows takes the last ordinary offer's row", () => {
