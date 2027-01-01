@@ -154,10 +154,10 @@ describe("GameModel map quest detail integration", () => {
     const map = model.map!;
     const place = map.places.find(({ id }) => id === hub.id)!;
     const quest = model.quests.find(({ galaxy, line }) => galaxy === 2 && line.kind === "story")!;
-    expect(place).toMatchObject({ label: name, objective: true, symbol: "station" });
-    expect(quest.locations).toContainEqual({ id: hub.id, label: name, symbol: "station" });
+    expect(place).toMatchObject({ label: name, objective: true, symbol: "miningHub" });
+    expect(quest.locations).toContainEqual({ id: hub.id, label: name, symbol: "miningHub" });
     expect(questRoute(quest, map.places)).toEqual([
-      { kind: "target", location: { id: hub.id, label: name, symbol: "station" }, place },
+      { kind: "target", location: { id: hub.id, label: name, symbol: "miningHub" }, place },
     ]);
     if (model.isTrackedQuest(quest.id)) {
       expect(model.stopTrackingQuest(quest.id)).toBe(true);

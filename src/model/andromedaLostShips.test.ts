@@ -84,7 +84,10 @@ describe("Andromeda's lost ships", () => {
     expect(objectives[andromedaObjectiveIndex(progress)]).toBe("Help the two lost ships get home");
     expect(useAndromeda(context(), settlement!)).toBeUndefined();
     model.step(0.001, idle);
-    expect(model.conversation).toMatchObject(ANDROMEDA_SEARCH_LINES.ownsUp[0]);
+    expect(model.conversation).toMatchObject({
+      place: { place: { id: "firstLostShip", symbol: "ship" } },
+      text: ANDROMEDA_SEARCH_LINES.ownsUp[0].text,
+    });
 
     // The guard keeps Talk closed.
     const ship = placed(model, first)!;

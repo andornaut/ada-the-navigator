@@ -595,7 +595,7 @@ describe("production unified marker facade", () => {
       {
         id: "family",
         identified: true,
-        symbol: "destination",
+        symbol: "person",
         taskCategory: "story",
         x: 2000,
         y: 0,
