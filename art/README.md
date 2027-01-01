@@ -59,8 +59,6 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
 - [Ship geometry](ship.md), [sector one enemies](enemies.md) and
   [heavies](heavies.md) cover spacecraft. The heavies include Admiral Archie's
   capital, destructible hardpoints, aimed turrets and capped weapon mounts.
-  The [flight keyline mock](ship-keyline-proof.md) describes one outline round
-  Ada's hull and jets, and its review producer.
 - [Cartwheel claim jumpers and turret platform](heavies.md#cartwheel-claim-jumpers)
   and [Andromeda garnet drones](andromeda.md#garnet-drones) cover regional enemies.
 - [Enemy fleet](enemy-redesign.md) documents ship models, weapon tops and their
@@ -77,11 +75,6 @@ Gameplay supplies semantic requirements. Summaries of the decisions that still h
 ## Effects
 
 - [Destruction](destruction.md) and [weapon effects](weapons.md) cover combat.
-- The [polish set](polish-production.md) lists what each group ships; its
-  [Tech handoff](polish-handoff.md) covers the files, specifications and disabled
-  frames.
-- The [asset audit](asset-audit.md) is a record that judges every asset group
-  against the art principles at named commits.
 - [Stardust](stardust.md), the [holodisk](holodisk.md) and
   [quantum jump](quantum-jump.md) cover pickups and travel.
 

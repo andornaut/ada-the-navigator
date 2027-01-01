@@ -74,7 +74,7 @@ across it. The first wedge is `#c9a86a` over `(-2.5, -1.2) (-9, 0)
 (-2.5, 1.2)` and takes the ink keyline on a light field (`keyline`); the
 second is `#f6e4b8` over `(-2.5, -0.6) (-6, 0) (-2.5, 0.6)`. The wedges start
 inside the 9 px star and reach 4.5 px past its tips. `reducedMotion` is
-`false`: reduced motion draws no streak ([handoff](polish-handoff.md)).
+`false`: reduced motion draws no streak.
 
 ## UI icon
 
