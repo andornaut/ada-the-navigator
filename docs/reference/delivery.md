@@ -39,10 +39,10 @@ covers the CI wait, superseded commits and deployment. The game coordinator subm
 ad hoc deliveries with `delivery-kit delivery ship ada-the-navigator`.
 
 `delivery-kit.json` schedules hourly deliveries with `cron` `0 * * * *` in the
-system time zone and sets `deploy.mode` to `cloudflare`. It names no app and sets no
-`loadLimit`, so the [configuration defaults](https://github.com/andornaut/delivery-kit/blob/main/docs/reference/configuration.md)
-apply: the app is `ada-the-navigator`, from the Coordination Kit entry whose path holds the
-file, and the load limit is twice the CPU count. A pushed range that changes only Markdown,
+system time zone and sets `deploy.mode` to `cloudflare`. It names no app, so the
+[configuration default](https://github.com/andornaut/delivery-kit/blob/main/docs/reference/configuration.md)
+applies: the app is `ada-the-navigator`, from the Coordination Kit entry whose path holds the
+file. A pushed range that changes only Markdown,
 `art/` or `gameplay/` files (`deploy.skipPattern`) does not deploy. Delivery messages go to
 this app's Coordination Kit address. Credentials are not part of the repository. No manual
 deployment is part of this procedure.
